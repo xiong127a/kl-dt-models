@@ -12,6 +12,7 @@ public class KlDtModelsApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(KlDtModelsApplication.class, args);
+        System.out.println("模型定义编排启动成功！！！！--------------");
     }
 
 }
