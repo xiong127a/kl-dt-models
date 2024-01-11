@@ -7,24 +7,45 @@ package com.zb.kl.common;
  */
 public enum ResponseEnum {
 
-    SUCCESS(0, "请求成功！"),
-    FAILED(1, "请求失败！"),
+    /**
+     * 全局
+     */
+    SUCCESS(0, "successful!", "请求成功！"),
+    FAILED(1, "failure!", "请求失败！"),
+    LIST(2, "Exception in obtaining data list!", "获取数据列表异常！"),
+    GET(3, "Exception in obtaining data info!", "获取数据详情异常！"),
+    ADD(4, "Exception in adding data!", "新增数据异常！"),
+    DELETE(5, "Exception in deleting data!", "删除数据异常！"),
+    UPDATE(6, "Exception in updating data!", "更新数据异常！"),
+
+    /**
+     * 数字线程
+     */
+    DIGITAL_THREAD_NAME_EXIST(10168, "Digital_thread name {0} already exists！", "数字线程名称[{0}]已存在！"),
+
     ;
 
     private final Integer code;
 
-    private final String name;
+    private final String enMsg;
 
-    ResponseEnum(Integer code, String name) {
+    private final String zhMsg;
+
+    ResponseEnum(Integer code, String enMsg, String zhMsg) {
         this.code = code;
-        this.name = name;
+        this.enMsg = enMsg;
+        this.zhMsg = zhMsg;
     }
 
     public Integer getCode() {
         return code;
     }
 
-    public String getName() {
-        return name;
+    public String getEnMsg() {
+        return enMsg;
+    }
+
+    public String getZhMsg() {
+        return zhMsg;
     }
 }

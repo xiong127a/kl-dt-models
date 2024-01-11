@@ -2,7 +2,6 @@ package com.zb.kl.busi.digital_thread.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.zb.kl.busi.digital_thread.enums.ExecutionTypeEnum;
-import com.zb.kl.busi.digital_thread.enums.FlagEnum;
 import com.zb.kl.busi.digital_thread.enums.LineStateEnum;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -10,7 +9,7 @@ import lombok.experimental.SuperBuilder;
 /**
  * @author: guo hao
  * @date: 2024/1/10 11:24
- * @description: 数字线程定义 entity
+ * @description: 数字线程 entity
  */
 @Data
 @ToString(callSuper = true)
@@ -19,39 +18,9 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @TableName("digital_thread_definition")
-public class DigitalThreadDefinitionEntity extends BaseEntity {
+public class DigitalThreadEntity extends DefinitionEntity {
 
     private static final long serialVersionUID = 9177979485039399713L;
-
-    /**
-     * 项目 code
-     */
-    private Long projectCode;
-
-    /**
-     * 创建者用户 id
-     */
-    private Long userId;
-
-    /**
-     * code
-     */
-    private Long code;
-
-    /**
-     * 名称
-     */
-    private String name;
-
-    /**
-     * 当前版本
-     */
-    private Integer version;
-
-    /**
-     * 可用标志 0: 不可用; 1: 可用
-     */
-    private FlagEnum flag;
 
     /**
      * 上线状态 0: 下线; 1: 上线
@@ -82,10 +51,5 @@ public class DigitalThreadDefinitionEntity extends BaseEntity {
      * 全局参数
      */
     private String globalParams;
-
-    /**
-     * 描述
-     */
-    private String description;
 
 }

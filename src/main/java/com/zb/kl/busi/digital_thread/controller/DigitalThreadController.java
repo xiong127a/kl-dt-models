@@ -1,0 +1,92 @@
+package com.zb.kl.busi.digital_thread.controller;
+
+import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
+import com.zb.kl.busi.digital_thread.enums.ExecutionTypeEnum;
+import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
+import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.PageInfo;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+/**
+ * @author: guo hao
+ * @date: 2024/1/10 11:27
+ * @description: 数字线程 controller
+ */
+@Slf4j
+@Api(tags = "数字线程")
+@RestController
+@RequestMapping("/digitalThread/{projectCode}")
+@RequiredArgsConstructor
+public class DigitalThreadController {
+
+    private final IDigitalThreadService digitalThreadService;
+
+    @ApiOperation(value = "数字线程编排")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "pageNo", value = "当前页", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "pageSize", value = "页面大小", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "searchVal", value = "查询内容", paramType = "query", dataType = "String")
+    })
+    @GetMapping("/listDigitalThreadPage")
+    public APIResponse<PageInfo<DigitalThreadEntity>> listDigitalThreadPage(@PathVariable Long projectCode,
+                                                               @RequestParam("pageNo") Long pageNo,
+                                                               @RequestParam("pageSize") Long pageSize,
+                                                               @RequestParam(value = "searchVal", required = false) String searchVal) {
+        log.info("enter DigitalThreadController.listDigitalThreadPage()");
+
+        return APIResponse.success(this.digitalThreadService.listDigitalThreadPage(projectCode, pageNo, pageSize, searchVal));
+    }
+
+    @ApiOperation(value = "数字线程详情")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "code", value = "数字线程 code", required = true, paramType = "query", dataType = "Long"),
+    })
+    @GetMapping("/getDigitalThread")
+    public APIResponse<DigitalThreadInfoVo> getDigitalThread(@PathVariable Long projectCode,
+                                                @RequestParam("code") Long code) {
+        log.info("enter DigitalThreadController.getDigitalThread()");
+
+        return APIResponse.success(this.digitalThreadService.getDigitalThread(projectCode, code));
+    }
+
+    @ApiOperation(value = "创建数字线程")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "name", value = "名称", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "taskDefinitionJson", value = "任务定义 json", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "taskRelationJson", value = "任务关系 json", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "locations", value = "任务节点位置信息 json", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "executionType", value = "执行类型", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "timeout", value = "超时时间", paramType = "query", dataType = "Integer"),
+            @ApiImplicitParam(name = "globalParams", value = "全局参数", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "otherParamsJson", value = "其它参数 json", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "description", value = "描述", paramType = "query", dataType = "String")
+    })
+    @PostMapping("/addDigitalThread")
+    public APIResponse<Object> add(@PathVariable Long projectCode,
+                                   @RequestParam("name") String name,
+                                   @RequestParam("taskDefinitionJson") String taskDefinitionJson,
+                                   @RequestParam("taskRelationJson") String taskRelationJson,
+                                   @RequestParam("locations") String locations,
+                                   @RequestParam(value = "executionType", required = false) ExecutionTypeEnum executionType,
+                                   @RequestParam(value = "timeout", required = false) Integer timeout,
+                                   @RequestParam(value = "globalParams", required = false) String globalParams,
+                                   @RequestParam(value = "otherParamsJson", required = false) String otherParamsJson,
+                                   @RequestParam(value = "description", required = false) String description) {
+        log.info("enter DigitalThreadController.addDigitalThread()");
+
+        this.digitalThreadService.addDigitalThread(projectCode, name, taskDefinitionJson, taskRelationJson, locations,
+                executionType, timeout, globalParams, otherParamsJson, description);
+
+        return APIResponse.success();
+    }
+
+}

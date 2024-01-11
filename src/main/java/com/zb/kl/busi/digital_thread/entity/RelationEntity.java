@@ -1,0 +1,31 @@
+package com.zb.kl.busi.digital_thread.entity;
+
+import lombok.*;
+import lombok.experimental.SuperBuilder;
+
+/**
+ * @author: guo hao
+ * @date: 2024/1/11 16:00
+ * @description: relation entity
+ */
+@Data
+@ToString(callSuper = true)
+@SuperBuilder
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+public class RelationEntity extends BaseEntity {
+
+    private static final long serialVersionUID = 1256446664130263171L;
+
+    /**
+     * 项目 code
+     */
+    private Long projectCode;
+
+    /**
+     * 名称
+     */
+    private String name;
+
+}

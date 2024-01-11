@@ -33,7 +33,7 @@ public class APIResponse<T> {
     }
 
     public static <T> APIResponse<T> success(T data) {
-        return success(ResponseEnum.SUCCESS.getCode(), ResponseEnum.SUCCESS.getName(), data);
+        return success(ResponseEnum.SUCCESS.getCode(), ResponseEnum.SUCCESS.getZhMsg(), data);
     }
 
     public static <T> APIResponse<T> success(Integer code, String msg) {
@@ -49,7 +49,7 @@ public class APIResponse<T> {
     }
 
     public static <T> APIResponse<T> failure() {
-        return failure(ResponseEnum.FAILED.getCode(), ResponseEnum.FAILED.getName());
+        return failure(ResponseEnum.FAILED.getCode(), ResponseEnum.FAILED.getZhMsg());
     }
 
     public static <T> APIResponse<T> failure(Integer code, String msg) {

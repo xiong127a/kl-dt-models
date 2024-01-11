@@ -4,6 +4,7 @@ import com.zb.kl.common.ResponseEnum;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
+import java.text.MessageFormat;
 import java.util.Map;
 
 /**
@@ -22,6 +23,14 @@ public class GlobalException extends RuntimeException {
     private String msg;
 
     private Map<String, Object> data;
+
+    public GlobalException(ResponseEnum responseEnum) {
+        this(responseEnum.getCode(), responseEnum.getZhMsg());
+    }
+
+    public GlobalException(ResponseEnum responseEnum, Object...params) {
+        this(responseEnum.getCode(), MessageFormat.format(responseEnum.getZhMsg(), params));
+    }
 
     public GlobalException(String msg) {
         this(ResponseEnum.FAILED.getCode(), msg);

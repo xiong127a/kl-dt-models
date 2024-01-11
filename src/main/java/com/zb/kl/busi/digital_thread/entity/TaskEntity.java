@@ -1,0 +1,114 @@
+package com.zb.kl.busi.digital_thread.entity;
+
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.zb.kl.busi.digital_thread.enums.*;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
+
+/**
+ * @author: guo hao
+ * @date: 2024/1/11 11:28
+ * @description: 任务 entity
+ */
+@Data
+@ToString(callSuper = true)
+@SuperBuilder
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@TableName("task_definition")
+public class TaskEntity extends DefinitionEntity {
+
+    private static final long serialVersionUID = -1074547581279216607L;
+
+    /**
+     * 任务类型
+     */
+    private String taskType;
+
+    /**
+     * 任务执行类型 0: 批量; 1: 流
+     */
+    private TaskExecutionTypeEnum taskExecutionType;
+
+    /**
+     * 任务优先级 0: 最高级; 1: 高级; 2: 中级; 3: 低级; 4: 最低级
+     */
+    private PriorityEnum taskPriority;
+
+    /**
+     * 缓存执行 0: 否; 1: 是
+     */
+    private FlagEnum isCache;
+
+    /**
+     * work 分组
+     */
+    private String workGroup;
+
+    /**
+     * 环境 code
+     */
+    private Long environmentCode;
+
+    /**
+     * 任务组 id
+     */
+    private Integer taskGroupId;
+
+    /**
+     * 组内优先级
+     */
+    private Integer taskGroupPriority;
+
+    /**
+     * 失败重试次数
+     */
+    private Integer failRetryTimes;
+
+    /**
+     * 失败重试间隔
+     */
+    private Integer failRetryInterval;
+
+    /**
+     * 延时执行时间 单位：分钟
+     */
+    private Integer delayTime;
+
+    /**
+     * 超时时间 单位：分钟
+     */
+    private Integer timeout;
+
+    /**
+     * 超时告警 0: 关闭; 1: 打开
+     */
+    private TimeoutFlagEnum timeoutFlag;
+
+    /**
+     * 超时策略 0: 超时告警; 1: 超时失败
+     */
+    private TimeoutNotifyStrategyEnum timeoutNotifyStrategy;
+
+    /**
+     * 资源 ids 逗号分隔
+     */
+    private String resourceIds;
+
+    /**
+     * cpu 分配百分比
+     */
+    private Integer cpuQuota;
+
+    /**
+     * 最大内存
+     */
+    private Integer memoryMax;
+
+    /**
+     * 任务参数
+     */
+    private String taskParams;
+
+}

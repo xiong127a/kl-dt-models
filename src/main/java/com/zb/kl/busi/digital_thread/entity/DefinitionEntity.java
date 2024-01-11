@@ -1,0 +1,57 @@
+package com.zb.kl.busi.digital_thread.entity;
+
+import com.zb.kl.busi.digital_thread.enums.FlagEnum;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
+
+/**
+ * @author: guo hao
+ * @date: 2024/1/11 11:42
+ * @description: 定义 entity
+ */
+@Data
+@ToString(callSuper = true)
+@SuperBuilder
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+public class DefinitionEntity extends BaseEntity {
+
+    private static final long serialVersionUID = -9195014684513724252L;
+
+    /**
+     * 项目 code
+     */
+    private Long projectCode;
+
+    /**
+     * 创建者用户 id
+     */
+    private Long userId;
+
+    /**
+     * code
+     */
+    private Long code;
+
+    /**
+     * 名称
+     */
+    private String name;
+
+    /**
+     * 当前版本
+     */
+    private Integer version;
+
+    /**
+     * 可用标志 0: 不可用; 1: 可用
+     */
+    private FlagEnum flag;
+
+    /**
+     * 描述
+     */
+    private String description;
+
+}
