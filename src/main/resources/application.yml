@@ -49,16 +49,19 @@ spring:
   mvc:
     pathmatch:
       matching-strategy: ant_path_matcher
+
 mybatis-plus:
+  type-aliases-package: com.zb.kl
+  mapper-locations: classpath*:mapper/*.xml
   configuration:
     map-underscore-to-camel-case: true # 虽然默认为 true ，但是还是显示去指定下。
+    call-setters-on-nulls: true
+    cache-enabled: false
+    jdbc-type-for-null: null   #配置JdbcTypeForNull, oracle数据库必须配置
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
     #打印sql
     #      log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
     #mybatis resultType equal map void null value
-    call-setters-on-nulls: true
-    # mapper路径
-    mapper-locations: classpath:**/*.xml
   global-config:
     # 开启/关闭 banner 打印
     banner: false
@@ -69,9 +72,6 @@ mybatis-plus:
       #      id-type: ASSIGN_ID # 分配 ID，默认使用雪花算法。注意，Oracle、PostgreSQL、Kingbase、DB2、H2 数据库时，需要去除实体类上的 @KeySequence 注解
       logic-delete-value: 1 # 逻辑已删除值(默认为 1)
       logic-not-delete-value: 0 # 逻辑未删除值(默认为 0)
-  type-aliases-package: com.zb.kl
-  ### 数据库 配置 end  ####################################################
-
 
 pagehelper:
   helperDialect: mysql
