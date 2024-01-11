@@ -1,6 +1,5 @@
 package com.zb.kl.common;
 
-import com.zb.kl.busi.digital_thread.enums.ResponseEnum;
 import lombok.Data;
 
 /**

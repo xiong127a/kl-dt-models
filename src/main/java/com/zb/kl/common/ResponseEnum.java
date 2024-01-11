@@ -1,4 +1,4 @@
-package com.zb.kl.busi.digital_thread.enums;
+package com.zb.kl.common;
 
 /**
  * @author: guo hao

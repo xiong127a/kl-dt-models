@@ -20,4 +20,11 @@ public interface IDigitalThreadDefinitionService extends IService<DigitalThreadD
      */
     PageInfo<DigitalThreadDefinitionEntity> listPage(long currentPage, long pageSize, String searchContent);
 
+    /**
+     * 新增
+     * @param projectCode
+     * @param name
+     */
+    void add(Long projectCode, String name);
+
 }

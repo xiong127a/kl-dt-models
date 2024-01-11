@@ -42,4 +42,18 @@ public class DigitalThreadDefinitionController {
         return APIResponse.success(this.digitalThreadDefinitionService.listPage(pageNo, pageSize, searchVal));
     }
 
+    @ApiOperation(value = "创建数字线程")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "name", value = "名称", required = true, paramType = "query", dataType = "name")
+    })
+    @PostMapping("/add")
+    public APIResponse<Object> add(@PathVariable Long projectCode,
+                                   @RequestParam("name") String name) {
+        log.info("enter DigitalThreadDefinitionController.add()");
+
+        this.digitalThreadDefinitionService.add(projectCode, name);
+
+        return APIResponse.success();
+    }
+
 }

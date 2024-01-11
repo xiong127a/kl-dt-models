@@ -8,6 +8,8 @@ import com.zb.kl.busi.digital_thread.entity.DigitalThreadDefinitionEntity;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadDefinitionMapper;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadDefinitionService;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.exception.GlobalException;
+import com.zb.kl.util.CodeGenerateUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -40,4 +42,22 @@ public class DigitalThreadDefinitionServiceImpl extends ServiceImpl<DigitalThrea
 
         return PageInfo.page(result);
     }
+
+    @Override
+    public void add(Long projectCode, String name) {
+        log.info("enter DigitalThreadDefinitionServiceImpl.add()");
+
+        DigitalThreadDefinitionEntity entity = DigitalThreadDefinitionEntity.builder()
+                .projectCode(projectCode)
+                .name(name)
+                .code(CodeGenerateUtil.getInstance().genCode())
+                .build();
+
+        try {
+            this.digitalThreadDefinitionMapper.insert(entity);
+        } catch (Exception e) {
+            throw new GlobalException("Exception in creating digital-thread!", e);
+        }
+    }
+
 }
