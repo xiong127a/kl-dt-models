@@ -26,3 +26,15 @@ spring:
 
 #swagger 开关（生产系统请关闭）
 swagger-show: false
+
+# 单点登录配置
+sso:
+  client:
+    serverurl: http://192.168.1.174:8443/dc-sso-server
+    servicecode: KLIL
+    redirect: '--'
+    mypublishurl:
+    serverurl4-local:
+    active: true #单点登录开关
+    excludedpaths: ${excludedpaths},/user/login  #不需要单点登录拦截的接口地址 请不要删除
+    logoutpath: /user/logout

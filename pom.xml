@@ -168,7 +168,18 @@
             <version>1.0-SNAPSHOT</version>
         </dependency>
 
-
+        <!-- xxl 登录 -->
+        <dependency>
+            <groupId>com.norinaviation.starter.sso</groupId>
+            <artifactId>client</artifactId>
+            <version>0.0.7</version>
+            <exclusions>
+                <exclusion>
+                    <artifactId>log4j-api</artifactId>
+                    <groupId>org.apache.logging.log4j</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
 
 
     </dependencies>
