@@ -45,3 +45,4 @@ sso:
     active: true #单点登录开关
     excludedpaths: ${excludedpaths},/user/login  #不需要单点登录拦截的接口地址 请不要删除
     logoutpath: /user/logout
+    changepassword: /changepassword
