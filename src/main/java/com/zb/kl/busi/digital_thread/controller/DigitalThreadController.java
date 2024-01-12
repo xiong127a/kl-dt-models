@@ -1,11 +1,17 @@
 package com.zb.kl.busi.digital_thread.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
+import com.zb.kl.busi.digital_thread.entity.DigitalThreadLogEntity;
+import com.zb.kl.busi.digital_thread.entity.TaskEntity;
 import com.zb.kl.busi.digital_thread.enums.ExecutionTypeEnum;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.util.CodeGenerateUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -13,6 +19,8 @@ import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * @author: guo hao
@@ -86,6 +94,15 @@ public class DigitalThreadController {
         this.digitalThreadService.addDigitalThread(projectCode, name, taskDefinitionJson, taskRelationJson, locations,
                 executionType, timeout, globalParams, otherParamsJson, description);
 
+        return APIResponse.success();
+    }
+
+    @PostMapping("/test")
+    public APIResponse<Object> test(@PathVariable Long projectCode,
+                                    @RequestParam("json") String json) throws JsonProcessingException {
+        DigitalThreadEntity entity = new DigitalThreadEntity();
+        entity.setCode(CodeGenerateUtil.getInstance().genCode());
+        this.digitalThreadService.save(DigitalThreadLogEntity.builder().code(CodeGenerateUtil.getInstance().genCode()).build());
         return APIResponse.success();
     }
 

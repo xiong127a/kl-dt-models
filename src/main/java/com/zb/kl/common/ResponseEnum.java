@@ -18,6 +18,9 @@ public enum ResponseEnum {
     DELETE(5, "Exception in deleting data!", "删除数据异常！"),
     UPDATE(6, "Exception in updating data!", "更新数据异常！"),
 
+    DATA_INVALID(50017, "Data {0} is invalid!", "数据[{0}]无效！"),
+    REQUEST_PARAMETER_INVALID(10001, "Request parameter {0} is invalid!", "请求参数[{0}]无效！"),
+
     /**
      * 数字线程
      */

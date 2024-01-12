@@ -5,9 +5,9 @@ import com.baomidou.mybatisplus.annotation.EnumValue;
 /**
  * @author: guo hao
  * @date: 2024/1/11 14:35
- * @description: task execution type enum
+ * @description: task execute type enum
  */
-public enum TaskExecutionTypeEnum {
+public enum TaskExecuteTypeEnum {
 
     BATCH(0, "批量"),
     STREAM(1, "流"),
@@ -18,7 +18,7 @@ public enum TaskExecutionTypeEnum {
 
     private final String name;
 
-    TaskExecutionTypeEnum(Integer code, String name) {
+    TaskExecuteTypeEnum(Integer code, String name) {
         this.code = code;
         this.name = name;
     }

@@ -10,7 +10,7 @@ spring:
   jackson:
     time-zone: GMT+8
     date-format: "yyyy-MM-dd HH:mm:ss"
-    default-property-inclusion: non_null
+    default-property-inclusion: non_empty
   datasource:
     druid: # Druid 【监控】相关的全局配置
       web-stat-filter:

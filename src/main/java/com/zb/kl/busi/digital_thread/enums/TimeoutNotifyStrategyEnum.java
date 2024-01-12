@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.annotation.EnumValue;
  */
 public enum TimeoutNotifyStrategyEnum {
 
+    NONE(-1, "啥也不是"),
     WARN(0, "超时告警"),
     FAILED(1, "超时失败"),
     ;
@@ -29,5 +30,14 @@ public enum TimeoutNotifyStrategyEnum {
 
     public String getName() {
         return name;
+    }
+
+    public static TimeoutNotifyStrategyEnum getEnumByValue(String value) {
+        for (TimeoutNotifyStrategyEnum strategyEnum : TimeoutNotifyStrategyEnum.values()) {
+            if (strategyEnum.name().equals(value)) {
+                return strategyEnum;
+            }
+        }
+        return NONE;
     }
 }

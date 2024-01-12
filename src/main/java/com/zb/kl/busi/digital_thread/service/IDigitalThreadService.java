@@ -35,7 +35,7 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * @param projectCode
      * @param name
      * @param taskDefinitionJson
-     * @param taskRelationJson
+     * @param relationJson
      * @param locations
      * @param executionType
      * @param timeout
@@ -43,7 +43,7 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * @param otherParamsJson
      * @param description
      */
-    void addDigitalThread(Long projectCode, String name, String taskDefinitionJson, String taskRelationJson, String locations,
+    void addDigitalThread(Long projectCode, String name, String taskDefinitionJson, String relationJson, String locations,
                           ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description);
 
 }

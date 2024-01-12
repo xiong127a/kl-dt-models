@@ -1,7 +1,9 @@
 package com.zb.kl.busi.digital_thread.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.zb.kl.busi.digital_thread.enums.*;
+import com.zb.kl.util.StringDeserializer;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -29,7 +31,7 @@ public class TaskEntity extends DefinitionEntity {
     /**
      * 任务执行类型 0: 批量; 1: 流
      */
-    private TaskExecutionTypeEnum taskExecutionType;
+    private TaskExecuteTypeEnum taskExecuteType;
 
     /**
      * 任务优先级 0: 最高级; 1: 高级; 2: 中级; 3: 低级; 4: 最低级
@@ -44,7 +46,7 @@ public class TaskEntity extends DefinitionEntity {
     /**
      * work 分组
      */
-    private String workGroup;
+    private String workerGroup;
 
     /**
      * 环境 code
@@ -89,6 +91,7 @@ public class TaskEntity extends DefinitionEntity {
     /**
      * 超时策略 0: 超时告警; 1: 超时失败
      */
+    @JsonDeserialize(using = StringDeserializer.TimeoutNotifyStrategyEnumDeserializer.class)
     private TimeoutNotifyStrategyEnum timeoutNotifyStrategy;
 
     /**
