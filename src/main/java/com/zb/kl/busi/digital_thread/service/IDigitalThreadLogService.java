@@ -11,10 +11,10 @@ import com.zb.kl.busi.digital_thread.entity.DigitalThreadLogEntity;
 public interface IDigitalThreadLogService extends IService<DigitalThreadLogEntity> {
 
     /**
-     * 根据 code 获取最大版本号
+     * 根据 code 获取数字线程定义最终日志
      * @param code
      * @return
      */
-    Integer getMaxVersionByCode(Long code);
+    DigitalThreadLogEntity getDigitalThreadLastLogByCode(Long code);
 
 }

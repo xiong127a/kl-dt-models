@@ -1,7 +1,11 @@
 package com.zb.kl.busi.digital_thread.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.zb.kl.busi.digital_thread.enums.ConditionTypeEnum;
+import com.zb.kl.util.StringDeserializer;
+import com.zb.kl.util.StringSerializer;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -59,6 +63,8 @@ public class DigitalThreadTaskRelationEntity extends RelationEntity {
     /**
      * 条件参数
      */
+    @JsonSerialize(using = StringSerializer.StringJsonToObjectSerializer.class)
+    @JsonDeserialize(using = StringDeserializer.ObjectToStringDeserializer.class)
     private String conditionParams;
 
 }

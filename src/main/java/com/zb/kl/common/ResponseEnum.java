@@ -20,11 +20,14 @@ public enum ResponseEnum {
 
     DATA_INVALID(50017, "Data {0} is invalid!", "数据[{0}]无效！"),
     REQUEST_PARAMETER_INVALID(10001, "Request parameter {0} is invalid!", "请求参数[{0}]无效！"),
+    CURRENT_USER_NO_PERMISSIONS(30001, "The current user {0} does not have operation permissions!", "当前用户[{0}]无操作权限！"),
 
     /**
      * 数字线程
      */
-    DIGITAL_THREAD_NAME_EXIST(10168, "Digital_thread name {0} already exists！", "数字线程名称[{0}]已存在！"),
+    DIGITAL_THREAD_NAME_EXIST(10168, "Digital-thread name {0} already exists！", "数字线程名称[{0}]已存在！"),
+    DIGITAL_THREAD_DEFINITION_NOT_EXIST(50003, "Digital-thread definition {0} does not exist!", "数字线程[{0}]定义不存在！"),
+    DIGITAL_THREAD_IS_ALREADY_ONLINE(50021, "Digital-thread {0} is already online!", "数字线程已上线！"),
 
     ;
 

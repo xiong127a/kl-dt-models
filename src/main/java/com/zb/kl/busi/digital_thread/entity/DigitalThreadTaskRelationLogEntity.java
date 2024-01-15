@@ -17,7 +17,7 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
-@TableName("digital_thread_task_definition_log")
+@TableName("digital_thread_task_relation_log")
 public class DigitalThreadTaskRelationLogEntity extends DigitalThreadTaskRelationEntity {
 
     private static final long serialVersionUID = -6422539830273641692L;
@@ -32,4 +32,16 @@ public class DigitalThreadTaskRelationLogEntity extends DigitalThreadTaskRelatio
      */
     private Date operateTime;
 
+    public DigitalThreadTaskRelationLogEntity(DigitalThreadTaskRelationEntity entity) {
+        this.setProjectCode(entity.getProjectCode());
+        this.setName(entity.getName());
+        this.setDigitalThreadCode(entity.getDigitalThreadCode());
+        this.setDigitalThreadVersion(entity.getDigitalThreadVersion());
+        this.setPreTaskCode(entity.getPreTaskCode());
+        this.setPreTaskVersion(entity.getPreTaskVersion());
+        this.setPostTaskCode(entity.getPostTaskCode());
+        this.setPostTaskVersion(entity.getPostTaskVersion());
+        this.setConditionType(entity.getConditionType());
+        this.setConditionParams(entity.getConditionParams());
+    }
 }

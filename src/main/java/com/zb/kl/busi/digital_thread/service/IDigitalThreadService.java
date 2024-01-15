@@ -25,10 +25,10 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
     /**
      * 根据数字线程 id 获取详情
      * @param projectCode
-     * @param digitalThreadId
+     * @param code
      * @return
      */
-    DigitalThreadInfoVo getDigitalThread(Long projectCode, Long digitalThreadId);
+    DigitalThreadInfoVo getDigitalThread(Long projectCode, Long code);
 
     /**
      * 新增数字线程
@@ -45,5 +45,29 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      */
     void addDigitalThread(Long projectCode, String name, String taskDefinitionJson, String relationJson, String locations,
                           ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description);
+
+    /**
+     * 删除数字线程
+     * @param projectCode
+     * @param code
+     */
+    void deleteDigitalThread(Long projectCode, Long code);
+
+    /**
+     * 更新数字线程
+     * @param projectCode
+     * @param code
+     * @param name
+     * @param taskDefinitionJson
+     * @param relationJson
+     * @param locations
+     * @param executionType
+     * @param timeout
+     * @param globalParams
+     * @param otherParamsJson
+     * @param description
+     */
+    void updateDigitalThread(Long projectCode, Long code, String name, String taskDefinitionJson, String relationJson, String locations,
+                             ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description);
 
 }

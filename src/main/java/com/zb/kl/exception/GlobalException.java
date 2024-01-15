@@ -32,6 +32,10 @@ public class GlobalException extends RuntimeException {
         this(responseEnum.getCode(), MessageFormat.format(responseEnum.getZhMsg(), params));
     }
 
+    public GlobalException(ResponseEnum responseEnum, Exception e, Object...params) {
+        this(responseEnum.getCode(), MessageFormat.format(responseEnum.getZhMsg(), params), e);
+    }
+
     public GlobalException(String msg) {
         this(ResponseEnum.FAILED.getCode(), msg);
     }

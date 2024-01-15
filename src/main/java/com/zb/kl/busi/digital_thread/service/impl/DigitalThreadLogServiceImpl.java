@@ -8,7 +8,6 @@ import com.zb.kl.busi.digital_thread.service.IDigitalThreadLogService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.util.ObjectUtils;
 
 /**
  * @author: guo hao
@@ -24,13 +23,12 @@ public class DigitalThreadLogServiceImpl extends ServiceImpl<DigitalThreadLogMap
     private final DigitalThreadLogMapper digitalThreadLogMapper;
 
     @Override
-    public Integer getMaxVersionByCode(Long code) {
+    public DigitalThreadLogEntity getDigitalThreadLastLogByCode(Long code) {
         log.info("enter DigitalThreadLogServiceImpl.getMaxVersionByCode() code = {}", code);
 
-        DigitalThreadLogEntity entity = this.digitalThreadLogMapper.selectOne(new QueryWrapper<DigitalThreadLogEntity>()
-                .select("max(version)")
-                .eq("code", code));
-
-        return ObjectUtils.isEmpty(entity) ? null : entity.getVersion();
+        return this.digitalThreadLogMapper.selectOne(new QueryWrapper<DigitalThreadLogEntity>()
+                .select("max(version) as version")
+                .eq("code", code)
+                .groupBy("code"));
     }
 }
