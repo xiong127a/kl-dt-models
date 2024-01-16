@@ -28,6 +28,11 @@ public class DigitalThreadTaskRelationLogEntity extends DigitalThreadTaskRelatio
     private Long operator;
 
     /**
+     * 操作者用户名
+     */
+    private String modifyBy;
+
+    /**
      * 操作时间
      */
     private Date operateTime;

@@ -1,6 +1,7 @@
 package com.zb.kl.busi.digital_thread.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadTaskRelationEntity;
 import com.zb.kl.busi.digital_thread.entity.TaskEntity;
 
@@ -17,14 +18,13 @@ public interface IDigitalThreadTaskRelationService extends IService<DigitalThrea
     /**
      * 保存数字线程任务关系
      * @param userId
-     * @param projectCodee
-     * @param digitalThreadCode
-     * @param digitalThreadVersion
+     * @param username
+     * @param entity
      * @param tasks
      * @param relations
      */
-    void saveDigitalThreadTaskRelation(Long userId, Long projectCodee, Long digitalThreadCode, Integer digitalThreadVersion,
-                                       List<TaskEntity> tasks, List<DigitalThreadTaskRelationEntity> relations);
+    void saveDigitalThreadTaskRelation(Long userId, String username, DigitalThreadEntity entity, List<TaskEntity> tasks,
+                                       List<DigitalThreadTaskRelationEntity> relations);
 
     /**
      * 根据数字线程 code 和版本删除数字线程任务关系

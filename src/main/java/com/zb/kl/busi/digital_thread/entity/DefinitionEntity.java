@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.zb.kl.busi.digital_thread.enums.FlagEnum;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -30,6 +31,11 @@ public class DefinitionEntity extends BaseEntity {
     private Long userId;
 
     /**
+     * 创建者用户名
+     */
+    private String username;
+
+    /**
      * code
      */
     private Long code;
@@ -53,5 +59,11 @@ public class DefinitionEntity extends BaseEntity {
      * 描述
      */
     private String description;
+
+    /**
+     * 旧版本
+     */
+    @TableField(exist = false)
+    private Integer oldVersion;
 
 }

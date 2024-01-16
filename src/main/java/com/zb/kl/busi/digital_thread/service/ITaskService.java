@@ -2,6 +2,7 @@ package com.zb.kl.busi.digital_thread.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.digital_thread.entity.TaskEntity;
+import com.zb.kl.common.PageInfo;
 
 import java.util.List;
 import java.util.Set;
@@ -14,12 +15,24 @@ import java.util.Set;
 public interface ITaskService extends IService<TaskEntity> {
 
     /**
-     * 批量保存或更新任务
-     * @param userId
+     * 分页查询任务
      * @param projectCode
-     * @param tasks
+     * @param currentPage
+     * @param pageSize
+     * @param taskName
+     * @param taskType
+     * @return
      */
-    void saveOrUpdateTaskBatch(Long userId, Long projectCode, List<TaskEntity> tasks);
+    PageInfo<TaskEntity> listTaskPage(Long projectCode, Long currentPage, Long pageSize, String taskName, String taskType);
+
+    /**
+     * 新增任务
+     * @param projectCode
+     * @param digitalThreadCode
+     * @param upstreamCodes
+     * @param taskDefinitionJson
+     */
+    void addTask(Long projectCode, Long digitalThreadCode, String upstreamCodes, String taskDefinitionJson);
 
     /**
      * 删除任务
@@ -27,6 +40,15 @@ public interface ITaskService extends IService<TaskEntity> {
      * @param code
      */
     void deleteTask(Long projectCode, Long code);
+
+    /**
+     * 批量保存或更新任务
+     * @param userId
+     * @param username
+     * @param projectCode
+     * @param tasks
+     */
+    void saveOrUpdateTaskBatch(Long userId, String username, Long projectCode, List<TaskEntity> tasks);
 
     /**
      * 根据任务 codes 批量删除任务

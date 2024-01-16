@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
@@ -117,5 +118,29 @@ public class TaskEntity extends DefinitionEntity {
     @JsonSerialize(using = StringSerializer.StringJsonToObjectSerializer.class)
     @JsonDeserialize(using = StringDeserializer.ObjectToStringDeserializer.class)
     private String taskParams;
+
+    /**
+     * 数字线程 code
+     */
+    @TableField(exist = false)
+    private Long processDefinitionCode;
+
+    /**
+     * 数字线程名称
+     */
+    @TableField(exist = false)
+    private String processDefinitionName;
+
+    /**
+     * 数字线程版本
+     */
+    @TableField(exist = false)
+    private Integer processDefinitionVersion;
+
+    /**
+     * 数字线程上下线状态
+     */
+    @TableField(exist = false)
+    private LineStateEnum processReleaseState;
 
 }

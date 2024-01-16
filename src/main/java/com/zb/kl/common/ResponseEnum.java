@@ -17,6 +17,7 @@ public enum ResponseEnum {
     ADD(4, "Exception in adding data!", "新增数据异常！"),
     DELETE(5, "Exception in deleting data!", "删除数据异常！"),
     UPDATE(6, "Exception in updating data!", "更新数据异常！"),
+    PARSE_ERROR(7, "Exception in parsing data!", "解析解析数据异常！"),
 
     DATA_INVALID(50017, "Data {0} is invalid!", "数据[{0}]无效！"),
     REQUEST_PARAMETER_INVALID(10001, "Request parameter {0} is invalid!", "请求参数[{0}]无效！"),
@@ -28,6 +29,13 @@ public enum ResponseEnum {
     DIGITAL_THREAD_NAME_EXIST(10168, "Digital-thread name {0} already exists！", "数字线程名称[{0}]已存在！"),
     DIGITAL_THREAD_DEFINITION_NOT_EXIST(50003, "Digital-thread definition {0} does not exist!", "数字线程[{0}]定义不存在！"),
     DIGITAL_THREAD_IS_ALREADY_ONLINE(50021, "Digital-thread {0} is already online!", "数字线程已上线！"),
+
+    /**
+     * 任务
+     */
+    TASK_DEFINITION_NOT_EXIST(50030, "Task definition {0} does not exist!", "任务[{0}]定义不存在！"),
+    TASK_IS_ALREADY_ONLINE(50050, "The task {0} is already online!", "当前任务[{0}]已上线！"),
+    TASK_HAS_DOWNSTREAM_NODE(50051, "The task {0} has downstream node!", "当前任务[{0}]存在下游任务节点！"),
 
     ;
 

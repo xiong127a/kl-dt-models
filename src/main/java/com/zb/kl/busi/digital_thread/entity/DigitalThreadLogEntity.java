@@ -30,6 +30,11 @@ public class DigitalThreadLogEntity extends DigitalThreadEntity {
     private Long operator;
 
     /**
+     * 操作者用户名
+     */
+    private String modifyBy;
+
+    /**
      * 操作时间
      */
     private Date operateTime;
@@ -37,6 +42,7 @@ public class DigitalThreadLogEntity extends DigitalThreadEntity {
     public DigitalThreadLogEntity(DigitalThreadEntity entity) {
         this.setProjectCode(entity.getProjectCode());
         this.setUserId(entity.getUserId());
+        this.setUsername(entity.getUsername());
         this.setCode(entity.getCode());
         this.setName(entity.getName());
         this.setVersion(entity.getVersion());

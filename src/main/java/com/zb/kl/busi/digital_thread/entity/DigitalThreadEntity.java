@@ -1,10 +1,15 @@
 package com.zb.kl.busi.digital_thread.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.zb.kl.busi.digital_thread.enums.ExecutionTypeEnum;
 import com.zb.kl.busi.digital_thread.enums.LineStateEnum;
+import com.zb.kl.busi.digital_thread.vo.PropertyVo;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * @author: guo hao
@@ -51,5 +56,17 @@ public class DigitalThreadEntity extends DefinitionEntity {
      * 全局参数
      */
     private String globalParams;
+
+    /**
+     * 全局参数 list
+     */
+    @TableField(exist = false)
+    private List<PropertyVo> globalParamList;
+
+    /**
+     * 全局参数 map (key-value)
+     */
+    @TableField(exist = false)
+    private Map<String, String> globalParamMap;
 
 }

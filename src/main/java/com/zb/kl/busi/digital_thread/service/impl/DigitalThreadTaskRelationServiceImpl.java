@@ -2,6 +2,7 @@ package com.zb.kl.busi.digital_thread.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadTaskRelationEntity;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadTaskRelationLogEntity;
 import com.zb.kl.busi.digital_thread.entity.TaskEntity;
@@ -36,39 +37,53 @@ public class DigitalThreadTaskRelationServiceImpl extends ServiceImpl<DigitalThr
 
     @Override
     @Transactional
-    public void saveDigitalThreadTaskRelation(Long userId, Long projectCodee, Long digitalThreadCode, Integer digitalThreadVersion,
-                                              List<TaskEntity> tasks, List<DigitalThreadTaskRelationEntity> relations) {
-        log.info("enter DigitalThreadTaskRelationServiceImpl.saveDigitalThreadTaskRelation() userId = {}, projectCode = {}, digitalThreadCode = {}, " +
-                "digitalThreadVersion = {}, tasks = {}, relations = {}", userId, projectCodee, digitalThreadCode, digitalThreadVersion, tasks, relations);
+    public void saveDigitalThreadTaskRelation(Long userId, String username, DigitalThreadEntity entity, List<TaskEntity> tasks,
+                                              List<DigitalThreadTaskRelationEntity> relations) {
+        log.info("enter DigitalThreadTaskRelationServiceImpl.saveDigitalThreadTaskRelation() userId = {} username = {} " +
+                "entity = {} tasks = {} relations = {}",
+                userId, username, entity, tasks, relations);
 
         if (CollectionUtils.isEmpty(relations)) {
             return;
         }
 
-        Map<Long, TaskEntity> taskMap = tasks.stream().collect(Collectors.toMap(TaskEntity::getCode, Function.identity()));
+        Map<Long, TaskEntity> taskMap = null;
+        if (!CollectionUtils.isEmpty(tasks)) {
+            taskMap = tasks.stream().collect(Collectors.toMap(TaskEntity::getCode, Function.identity()));
+        }
 
         TaskEntity preTask, postTask;
         DigitalThreadTaskRelationLogEntity relationLog;
         List<DigitalThreadTaskRelationLogEntity> relationLogs = new ArrayList<>(relations.size());
         for (DigitalThreadTaskRelationEntity relation : relations) {
-            relation.setProjectCode(projectCodee);
-            relation.setDigitalThreadCode(digitalThreadCode);
-            relation.setDigitalThreadVersion(digitalThreadVersion);
+            relation.setId(null);
+            relation.setProjectCode(entity.getProjectCode());
+            relation.setDigitalThreadCode(entity.getCode());
+            relation.setDigitalThreadVersion(entity.getVersion());
 
-            if (!ObjectUtils.isEmpty(preTask = taskMap.get(relation.getPreTaskCode()))) {
-                relation.setPreTaskVersion(preTask.getVersion());
-            }
+            if (!CollectionUtils.isEmpty(taskMap)) {
+                if (!ObjectUtils.isEmpty(preTask = taskMap.get(relation.getPreTaskCode()))) {
+                    relation.setPreTaskVersion(preTask.getVersion());
+                }
 
-            if (!ObjectUtils.isEmpty(postTask = taskMap.get(relation.getPostTaskCode()))) {
-                relation.setPostTaskVersion(postTask.getVersion());
+                if (!ObjectUtils.isEmpty(postTask = taskMap.get(relation.getPostTaskCode()))) {
+                    relation.setPostTaskVersion(postTask.getVersion());
+                }
             }
 
             relationLog = new DigitalThreadTaskRelationLogEntity(relation);
             relationLog.setOperator(userId);
+            relationLog.setModifyBy(username);
             relationLogs.add(relationLog);
         }
 
-        saveBatch(relations);
+        if (entity.getOldVersion() > 0) {
+            this.digitalThreadTaskRelationMapper.delete(new QueryWrapper<DigitalThreadTaskRelationEntity>()
+                    .eq("digital_thread_code", entity.getCode())
+                    .eq("digital_thread_version", entity.getOldVersion()));
+        }
+
+        this.saveBatch(relations);
 
         this.digitalThreadTaskRelationLogService.saveBatch(relationLogs);
     }
