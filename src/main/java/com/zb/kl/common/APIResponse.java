@@ -20,6 +20,8 @@ public class APIResponse<T> {
 
     private T data;
 
+    public APIResponse() {}
+
     public APIResponse(Integer code, Boolean success, Boolean failed, String msg, T data) {
         this.code = code;
         this.success = success;
