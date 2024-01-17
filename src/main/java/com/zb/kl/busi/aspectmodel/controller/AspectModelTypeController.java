@@ -2,9 +2,7 @@ package com.zb.kl.busi.aspectmodel.controller;
 
 
 import com.alibaba.fastjson.JSONObject;
-import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
-import com.zb.kl.busi.aspectmodel.vo.AspectModelTypeVo;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
 import com.zb.kl.common.APIResponse;
 import io.swagger.annotations.*;
@@ -30,17 +28,6 @@ public class AspectModelTypeController {
 
     @Resource
     private IAspectModelTypeService aspectModelTypeService;
-
-
-    @ApiOperation(value = "自定义模型的树形菜单的分页查询列表",notes = "自定义模型的树形菜单的分页查询列表")
-    @GetMapping(value = "/getAspectModelTypePageList")
-    public APIResponse<PageInfo<AspectModelType>> getAspectModelTypePageList(AspectModelTypeVo aspectModelType){
-        log.info("AspectModelTypeController.getAspectModelTypePageList:自定义模型的树形菜单的分页查询列表请求参数为:{}", JSONObject.toJSONString(aspectModelType));
-        APIResponse<PageInfo<AspectModelType>> response=new APIResponse<>();
-        response=aspectModelTypeService.getAspectModelTypePageList(aspectModelType);
-        log.info("AspectModelTypeController.getAspectModelTypePageList:自定义模型的树形菜单的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
-        return response;
-    }
 
     @ApiOperation(value = "自定义模型的树形菜单的查询列表",notes = "自定义模型的树形菜单的查询列表")
     @ApiImplicitParams(value = {
@@ -70,15 +57,11 @@ public class AspectModelTypeController {
             @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
     })
     @GetMapping(value = "/deleteAspectModelType")
-    public APIResponse deleteAspectModelType(String ids){
+    public APIResponse deleteAspectModelType(@RequestParam("ids") String ids){
         log.info("AspectModelTypeController.deleteAspectModelType:自定义模型的树形菜单的删除接口请求参数为:{}", ids);
         APIResponse<List<AspectModelType>> response=new APIResponse<>();
         response=aspectModelTypeService.deleteAspectModelType(ids);
         log.info("AspectModelTypeController.deleteAspectModelType:自定义模型的树形菜单的删除接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
-
-
-   
-
 }

@@ -1,0 +1,152 @@
+package com.zb.kl.busi.aspectmodel.entity;
+
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import java.util.*;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * <p>
+ * 自定义模型中的属性定义表对象
+ * </p>
+ *
+ * @author hhw
+ * @since 2024-01-17 17:40:45
+ */
+@Data
+@TableName("aspect_model_property")
+@ApiModel(value = "自定义模型中的属性定义表对象", description = "自定义模型中的属性定义表对象")
+public class AspectModelProperty implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 主键id
+    */
+    
+    @ApiModelProperty("主键id")
+    @TableId("id")
+    private String id;
+
+    /**
+     * 字段名
+    */
+    
+    @ApiModelProperty("字段名")
+    @TableField("name")
+    private String name;
+
+    /**
+     * 字段说明
+    */
+    
+    @ApiModelProperty("字段说明")
+    @TableField("description")
+    private String description;
+
+    /**
+     * 数据类型
+    */
+    
+    @ApiModelProperty("数据类型")
+    @TableField("data_type")
+    private String dataType;
+
+    /**
+     * 数据长度
+    */
+    
+    @ApiModelProperty("数据长度")
+    @TableField("data_length")
+    private String dataLength;
+
+    /**
+     * 扩展信息，其中包括数据长度:存取一个json
+    */
+    
+    @ApiModelProperty("扩展信息，其中包括数据长度:存取一个json")
+    @TableField("extra_info")
+    private String extraInfo;
+
+    /**
+     * 数据示例
+    */
+    
+    @ApiModelProperty("数据示例")
+    @TableField("data_example")
+    private String dataExample;
+
+    /**
+     * 创建时间
+    */
+    
+    @ApiModelProperty("创建时间")
+    @TableField("create_time")
+    private LocalDateTime createTime;
+
+    /**
+     * 修改时间
+    */
+    
+    @ApiModelProperty("修改时间")
+    @TableField("update_time")
+    private LocalDateTime updateTime;
+
+    /**
+     * 创建者的id
+    */
+    
+    @ApiModelProperty("创建者的id")
+    @TableField("create_user_id")
+    private String createUserId;
+
+    /**
+     * 更新者的id
+    */
+    
+    @ApiModelProperty("更新者的id")
+    @TableField("update_user_id")
+    private String updateUserId;
+
+    /**
+     * 显示顺序
+    */
+    
+    @ApiModelProperty("显示顺序")
+    @TableField("ordinal")
+    private Integer ordinal;
+
+    /**
+     * 模型分类(来源于aspect_model_type表的id字段)
+    */
+    
+    @ApiModelProperty("模型分类(来源于aspect_model_type表的id字段)")
+    @TableField("model_type_id")
+    private String modelTypeId;
+
+    /**
+     * 预留菜单字段（最外层的模块的树形菜单的id，暂时没有具体表名称）
+    */
+    
+    @ApiModelProperty("预留菜单字段（最外层的模块的树形菜单的id，暂时没有具体表名称）")
+    @TableField("digital_model")
+    private String digitalModel;
+
+    /**
+     * 基本信息的id(aspect_model_information表的主键id)
+    */
+    
+    @ApiModelProperty("基本信息的id(aspect_model_information表的主键id)")
+    @TableField("ami_id")
+    private String amiId;
+
+
+}

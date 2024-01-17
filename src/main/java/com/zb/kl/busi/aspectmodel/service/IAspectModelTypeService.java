@@ -23,13 +23,6 @@ import java.util.List;
 public interface IAspectModelTypeService extends IService<AspectModelType> {
 
     /**
-     * 分页查询列表
-     * @param aspectModelType 查询条件,包括当前页数的key: page,以及每页显示的条数的key: size
-     * @return
-     */
-    APIResponse<PageInfo<AspectModelType>> getAspectModelTypePageList(AspectModelTypeVo aspectModelType);
-
-    /**
      * 按条件查询列表
      * @param name 查询的数据的字段名和字段值
      * @return

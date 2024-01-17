@@ -17,9 +17,9 @@ public class CrudTemplateUtils {
                 .password("Jd2019")
                 .author(TemplateConfig.AUTHOR)
                 .outPutPath(TemplateConfig.OUTPUTPATH)
-                .classComment("自定义模型的树形菜单")
+                .classComment("自定义模型中的属性定义表")
                 .packages("com.zb.kl.busi.aspectmodel")
-                .tablename("aspect_model_type")
+                .tablename("aspect_model_property")
                 .schema("kl_dt_models")
                 .build();
 
