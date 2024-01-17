@@ -26,6 +26,14 @@ public interface ITaskService extends IService<TaskEntity> {
     PageInfo<TaskEntity> listTaskPage(Long projectCode, Long currentPage, Long pageSize, String taskName, String taskType);
 
     /**
+     * 根据任务 code 获取详情
+     * @param projectCode
+     * @param code
+     * @return
+     */
+    TaskEntity getTask(Long projectCode, Long code);
+
+    /**
      * 新增任务
      * @param projectCode
      * @param digitalThreadCode

@@ -45,6 +45,19 @@ public class TaskController {
         return APIResponse.success(this.taskService.listTaskPage(projectCode, currentPage, pageSize, taskName, taskType));
     }
 
+    @ApiOperation(value = "任务详情")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "code", value = "任务 code", paramType = "path", dataType = "Long")
+    })
+    @GetMapping("/getTask/{code}")
+    public APIResponse<Object> getTask(@PathVariable Long projectCode,
+                                       @PathVariable Long code) {
+        log.info("enter TaskController.getTask()");
+
+        return APIResponse.success(this.taskService.getTask(projectCode, code));
+    }
+
     @ApiOperation(value = "新增任务")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),

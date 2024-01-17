@@ -36,6 +36,22 @@ public class DigitalThreadTaskRelationServiceImpl extends ServiceImpl<DigitalThr
     private final IDigitalThreadTaskRelationLogService digitalThreadTaskRelationLogService;
 
     @Override
+    public List<DigitalThreadTaskRelationEntity> listDigitalThreadTaskRelationByTaskCodes(Set<Long> taskCodes) {
+        log.info("enter DigitalThreadTaskRelationServiceImpl.listDigitalThreadTaskRelationByTaskCodes() taskCodes = {}", taskCodes);
+
+        if (CollectionUtils.isEmpty(taskCodes)) {
+            return Collections.emptyList();
+        }
+
+        return this.digitalThreadTaskRelationMapper.selectList(new QueryWrapper<DigitalThreadTaskRelationEntity>()
+                .and(condition -> {
+                    condition.in("pre_task_code", taskCodes)
+                            .or()
+                            .in("post_task_code", taskCodes);
+                }));
+    }
+
+    @Override
     @Transactional
     public void saveDigitalThreadTaskRelation(Long userId, String username, DigitalThreadEntity entity, List<TaskEntity> tasks,
                                               List<DigitalThreadTaskRelationEntity> relations) {

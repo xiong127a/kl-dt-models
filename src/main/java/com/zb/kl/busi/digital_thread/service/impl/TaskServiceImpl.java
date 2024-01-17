@@ -32,7 +32,6 @@ import org.springframework.util.StringUtils;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * @author: guo hao
@@ -78,8 +77,13 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
         IPage<TaskEntity> result = this.taskMapper.selectPage(page, queryWrapper);
 
         Set<Long> taskCodes = result.getRecords().stream().map(TaskEntity::getCode).collect(Collectors.toSet());
-        Map<Long, DigitalThreadEntity> digitalThreadMap = this.getDigitalThreadByTaskCodes(taskCodes);
+        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.listDigitalThreadTaskRelationByTaskCodes(taskCodes);
 
+        Map<Long, DigitalThreadEntity> digitalThreadMap = this.getDigitalThreadByRelations(relations);
+
+        Map<Long, Map<Long, String>> upstreamTaskMap = this.getUpstreamTaskByRelations(taskCodes, relations);
+
+        Map<Long, String> upstreamTasks;
         DigitalThreadEntity digitalThread;
         for (TaskEntity entity : result.getRecords()) {
             if (!ObjectUtils.isEmpty(digitalThread = digitalThreadMap.get(entity.getCode()))) {
@@ -88,11 +92,43 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
                 entity.setProcessDefinitionVersion(digitalThread.getVersion());
                 entity.setProcessReleaseState(digitalThread.getReleaseState());
             }
+
+            if (!CollectionUtils.isEmpty(upstreamTasks = upstreamTaskMap.get(entity.getCode()))) {
+                entity.setUpstreamTaskMap(upstreamTasks);
+            }
         }
 
-        // todo 构建 upstreamTaskMap
-
         return PageInfo.page(result);
+    }
+
+    @Override
+    public TaskEntity getTask(Long projectCode, Long code) {
+        log.info("enter TaskServiceImpl.getTask() projectCode = {} code = {}", projectCode, code);
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        // todo 根据项目 code 获取项目并鉴权（目前没有项目 故跳过）
+
+        TaskEntity entity = this.checkTask(code);
+
+        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService
+                .listDigitalThreadTaskRelationByTaskCodes(new HashSet<>(Collections.singletonList(code)));
+        if (CollectionUtils.isEmpty(relations)) {
+            return entity;
+        }
+
+        List<DigitalThreadTaskRelationEntity> upstreamRelations = new ArrayList<>();
+        for (DigitalThreadTaskRelationEntity relation : relations) {
+            if (relation.getPreTaskCode() == 0 || !code.equals(relation.getPostTaskCode())) {
+                continue;
+            }
+
+            upstreamRelations.add(relation);
+        }
+
+        entity.setProcessTaskRelationList(upstreamRelations);
+
+        return entity;
     }
 
     @Override
@@ -179,20 +215,12 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        TaskEntity entity = this.taskMapper.selectOne(new QueryWrapper<TaskEntity>()
-                .eq("code", code));
-        if (ObjectUtils.isEmpty(entity)) {
-            throw new GlobalException(ResponseEnum.TASK_DEFINITION_NOT_EXIST, code);
-        }
-
         // todo 根据项目 code 获取项目并鉴权（目前没有项目 故跳过）
 
-        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.list(new QueryWrapper<DigitalThreadTaskRelationEntity>()
-                .and(condition -> {
-                    condition.eq("pre_task_code", code)
-                            .or()
-                            .eq("post_task_code", code);
-                }));
+        TaskEntity entity = this.checkTask(code);
+
+        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService
+                .listDigitalThreadTaskRelationByTaskCodes(new HashSet<>(Collections.singletonList(code)));
 
         if (this.isTaskOnline(relations)) {
             throw new GlobalException(ResponseEnum.TASK_IS_ALREADY_ONLINE, code);
@@ -287,17 +315,85 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
     }
 
     /**
-     * 根据 taskCodes 获取数字线程定义
+     * 根据数字线程任务关系获取上游任务
      * @param taskCodes
+     * @param relations
      * @return
      */
-    private Map<Long, DigitalThreadEntity> getDigitalThreadByTaskCodes(Set<Long> taskCodes) {
-        if (CollectionUtils.isEmpty(taskCodes)) {
+    private Map<Long, Map<Long, String>> getUpstreamTaskByRelations(Set<Long> taskCodes, List<DigitalThreadTaskRelationEntity> relations) {
+        if (CollectionUtils.isEmpty(relations)) {
             return Collections.emptyMap();
         }
 
-        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.list(new QueryWrapper<DigitalThreadTaskRelationEntity>()
-                .in("post_task_code", taskCodes));
+        Set<Long> codes = null;
+        Set<Long> upstreamTaskCodes = null;
+        Map<Long, Set<Long>> upstreamNodeMap = new HashMap<>();
+        for (Long taskCode : taskCodes) {
+            for (DigitalThreadTaskRelationEntity relation : relations) {
+                if (relation.getPreTaskCode() == 0 || !taskCode.equals(relation.getPostTaskCode())) {
+                    continue;
+                }
+
+                if (CollectionUtils.isEmpty(upstreamTaskCodes = upstreamNodeMap.get(taskCode))) {
+                    upstreamTaskCodes = new HashSet<>();
+                }
+
+                upstreamTaskCodes.add(relation.getPreTaskCode());
+
+                if (CollectionUtils.isEmpty(codes)) {
+                    codes = new HashSet<>();
+                }
+
+                codes.add(relation.getPreTaskCode());
+            }
+
+            if (!CollectionUtils.isEmpty(upstreamTaskCodes)) {
+                upstreamNodeMap.put(taskCode, upstreamTaskCodes);
+            }
+        }
+
+        if (CollectionUtils.isEmpty(codes)) {
+            return Collections.emptyMap();
+        }
+
+        List<TaskEntity> tasks = this.taskMapper.selectList(new QueryWrapper<TaskEntity>()
+                .in("code", codes));
+        if (CollectionUtils.isEmpty(tasks)) {
+            return Collections.emptyMap();
+        }
+
+        Map<Long, TaskEntity> taskMap = tasks.stream().collect(Collectors.toMap(TaskEntity::getCode, Function.identity()));
+
+        TaskEntity entity;
+        Map<Long, String> upstreamTaskMap = null;
+        Map<Long, Map<Long, String>> map = new HashMap<>();
+        for (Map.Entry<Long, Set<Long>> entry : upstreamNodeMap.entrySet()) {
+            for (Long upstreamTaskCode : entry.getValue()) {
+                if (ObjectUtils.isEmpty(entity = taskMap.get(upstreamTaskCode))) {
+                    continue;
+                }
+
+                if (CollectionUtils.isEmpty(upstreamTaskMap = map.get(entry.getKey()))) {
+                    upstreamTaskMap = new HashMap<>();
+                }
+
+                upstreamTaskMap.put(entity.getCode(), entity.getName());
+            }
+
+            if (!CollectionUtils.isEmpty(upstreamTaskMap)) {
+                map.put(entry.getKey(), upstreamTaskMap);
+            }
+        }
+
+        return map;
+    }
+
+    /**
+     * 根据数字线程任务关系获取数字线程定义
+     * @param relations
+     * @return
+     */
+    private Map<Long, DigitalThreadEntity> getDigitalThreadByRelations(List<DigitalThreadTaskRelationEntity> relations) {
         if (CollectionUtils.isEmpty(relations)) {
             return Collections.emptyMap();
         }
@@ -333,6 +429,21 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
     }
 
     /**
+     * 校验任务
+     * @param code
+     * @return
+     */
+    private TaskEntity checkTask(Long code) {
+        TaskEntity entity = this.taskMapper.selectOne(new QueryWrapper<TaskEntity>()
+                .eq("code", code));
+        if (ObjectUtils.isEmpty(entity)) {
+            throw new GlobalException(ResponseEnum.TASK_DEFINITION_NOT_EXIST, code);
+        }
+
+        return entity;
+    }
+
+    /**
      * 获取数字线程版本
      * @param entity
      */
@@ -355,7 +466,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
         }
 
         for (DigitalThreadTaskRelationEntity relation : relations) {
-            if (taskCode.equals(relation.getPostTaskCode())) {
+            if (relation.getPreTaskCode() != 0 && taskCode.equals(relation.getPostTaskCode())) {
                 return true;
             }
         }

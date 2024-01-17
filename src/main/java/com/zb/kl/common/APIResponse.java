@@ -1,5 +1,7 @@
 package com.zb.kl.common;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
@@ -8,16 +10,20 @@ import lombok.Data;
  * @description: api response
  */
 @Data
+@ApiModel(value = "API 响应体",description = "API 响应体")
 public class APIResponse<T> {
 
+    @ApiModelProperty(value = "响应码 0: 成功; 1: 失败")
     private Integer code;
 
     private Boolean success;
 
     private Boolean failed;
 
+    @ApiModelProperty(value = "响应信息")
     private String msg;
 
+    @ApiModelProperty(value = "响应数据")
     private T data;
 
     public APIResponse() {}

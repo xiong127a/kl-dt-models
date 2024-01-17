@@ -16,6 +16,13 @@ import java.util.Set;
 public interface IDigitalThreadTaskRelationService extends IService<DigitalThreadTaskRelationEntity> {
 
     /**
+     * 根据任务 codes 获取 relations
+     * @param taskCodes
+     * @return
+     */
+    List<DigitalThreadTaskRelationEntity> listDigitalThreadTaskRelationByTaskCodes(Set<Long> taskCodes);
+
+    /**
      * 保存数字线程任务关系
      * @param userId
      * @param username

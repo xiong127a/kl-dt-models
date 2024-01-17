@@ -10,6 +10,9 @@ import com.zb.kl.util.StringSerializer;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * @author: guo hao
  * @date: 2024/1/11 11:28
@@ -142,5 +145,17 @@ public class TaskEntity extends DefinitionEntity {
      */
     @TableField(exist = false)
     private LineStateEnum processReleaseState;
+
+    /**
+     * 上游任务节点
+     */
+    @TableField(exist = false)
+    private Map<Long, String> upstreamTaskMap;
+
+    /**
+     * 数字线程任务关系列表
+     */
+    @TableField(exist = false)
+    private List<DigitalThreadTaskRelationEntity> processTaskRelationList;
 
 }

@@ -23,7 +23,7 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
     PageInfo<DigitalThreadEntity> listDigitalThreadPage(Long projectCode, Long currentPage, Long pageSize, String searchContent);
 
     /**
-     * 根据数字线程 id 获取详情
+     * 根据数字线程 code 获取详情
      * @param projectCode
      * @param code
      * @return
