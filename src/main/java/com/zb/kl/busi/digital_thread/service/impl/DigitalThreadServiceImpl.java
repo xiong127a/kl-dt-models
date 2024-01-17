@@ -18,6 +18,7 @@ import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadTaskRelationService;
 import com.zb.kl.busi.digital_thread.service.ITaskService;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
+import com.zb.kl.busi.digital_thread.vo.DigitalThreadVo;
 import com.zb.kl.busi.digital_thread.vo.PropertyVo;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseEnum;
@@ -134,6 +135,39 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     }
 
     @Override
+    public List<DigitalThreadVo> listDigitalThread(Long projectCode, String name) {
+        log.info("enter DigitalThreadServiceImpl.listDigitalThread() projectCode = {} name = {}", projectCode, name);
+
+        QueryWrapper<DigitalThreadEntity> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("project_code", projectCode);
+
+        if (StringUtils.hasText(name)) {
+            queryWrapper.like("name", name);
+        }
+
+        List<DigitalThreadEntity> list = this.digitalThreadMapper.selectList(queryWrapper);
+
+        DigitalThreadVo vo;
+        List<DigitalThreadVo> digitalThreads = new ArrayList<>();
+        for (DigitalThreadEntity entity : list) {
+            if (entity.getProjectCode() == 0 || entity.getCode() == 0 || !StringUtils.hasText(entity.getName())) {
+                continue;
+            }
+
+            vo = DigitalThreadVo.builder()
+                    .id(entity.getId())
+                    .projectCode(entity.getProjectCode())
+                    .code(entity.getCode())
+                    .name(entity.getName())
+                    .build();
+
+            digitalThreads.add(vo);
+        }
+
+        return digitalThreads;
+    }
+
+    @Override
     @Transactional
     public void addDigitalThread(Long projectCode, String name, String taskDefinitionJson, String relationJson, String locations,
                                  ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description) {
@@ -230,6 +264,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         List<DigitalThreadTaskRelationEntity> relations = this.parseDigitalThreadTaskRelation(relationJson, tasks);
 
         DigitalThreadEntity digitalThread = DigitalThreadEntity.builder()
+                .id(entity.getId())
                 .projectCode(entity.getProjectCode())
                 .userId(entity.getUserId())
                 .username(entity.getUsername())
@@ -291,8 +326,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         entity.setOldVersion(oldVersion);
         entity.setVersion(oldVersion + 1);
 
-        this.saveOrUpdate(entity, new QueryWrapper<DigitalThreadEntity>()
-                .eq("code", entity.getCode()));
+        this.saveOrUpdate(entity);
 
         DigitalThreadLogEntity digitalThreadLog = new DigitalThreadLogEntity(entity);
         digitalThreadLog.setId(null);

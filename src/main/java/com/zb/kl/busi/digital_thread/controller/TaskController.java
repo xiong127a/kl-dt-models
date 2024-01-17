@@ -92,4 +92,23 @@ public class TaskController {
         return APIResponse.success();
     }
 
+    @ApiOperation(value = "更新任务")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "code", value = "任务 code", paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "taskDefinitionJsonObj", value = "任务定义 json", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "upstreamCodes", value = "上游任务 codes（逗号分隔）", paramType = "query", dataType = "String")
+    })
+    @PutMapping("/updateTask/{code}")
+    public APIResponse<Object> updateTask(@PathVariable Long projectCode,
+                                          @PathVariable Long code,
+                                          @RequestParam("taskDefinitionJsonObj") String taskDefinitionJson,
+                                          @RequestParam(value = "upstreamCodes", required = false) String upstreamTaskCodes) {
+        log.info("enter TaskController.updateTask()");
+
+        this.taskService.updateTask(projectCode, code, taskDefinitionJson, upstreamTaskCodes);
+
+        return APIResponse.success();
+    }
+
 }
