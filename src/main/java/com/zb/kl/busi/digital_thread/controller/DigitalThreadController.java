@@ -6,6 +6,7 @@ import com.zb.kl.busi.digital_thread.entity.DigitalThreadLogEntity;
 import com.zb.kl.busi.digital_thread.enums.ExecutionTypeEnum;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
+import com.zb.kl.busi.digital_thread.vo.DigitalThreadVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.util.CodeGenerateUtil;
@@ -16,6 +17,8 @@ import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * @author: guo hao
@@ -50,8 +53,8 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "数字线程详情")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", required = true, paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "code", value = "code", required = true, paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "code", value = "code", paramType = "query", dataType = "Long"),
     })
     @GetMapping("/getDigitalThread/{code}")
     public APIResponse<DigitalThreadInfoVo> getDigitalThread(@PathVariable Long projectCode,
@@ -59,6 +62,19 @@ public class DigitalThreadController {
         log.info("enter DigitalThreadController.getDigitalThread()");
 
         return APIResponse.success(this.digitalThreadService.getDigitalThread(projectCode, code));
+    }
+
+    @ApiOperation(value = "数字线程列表")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", required = true, paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "name", value = "数字线程名称", paramType = "query", dataType = "String"),
+    })
+    @GetMapping("/listDigitalThread")
+    public APIResponse<List<DigitalThreadVo>> listDigitalThread(@PathVariable Long projectCode,
+                                               @RequestParam(value = "name", required = false) String name) {
+        log.info("enter DigitalThreadController.listDigitalThread()");
+
+        return APIResponse.success(this.digitalThreadService.listDigitalThread(projectCode, name));
     }
 
     @ApiOperation(value = "创建数字线程")

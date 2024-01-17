@@ -37,10 +37,10 @@ public interface ITaskService extends IService<TaskEntity> {
      * 新增任务
      * @param projectCode
      * @param digitalThreadCode
-     * @param upstreamCodes
+     * @param upstreamTaskCodes
      * @param taskDefinitionJson
      */
-    void addTask(Long projectCode, Long digitalThreadCode, String upstreamCodes, String taskDefinitionJson);
+    void addTask(Long projectCode, Long digitalThreadCode, String upstreamTaskCodes, String taskDefinitionJson);
 
     /**
      * 删除任务
@@ -48,6 +48,15 @@ public interface ITaskService extends IService<TaskEntity> {
      * @param code
      */
     void deleteTask(Long projectCode, Long code);
+
+    /**
+     * 更新任务
+     * @param projectCode
+     * @param code
+     * @param taskDefinitionJson
+     * @param upstreamTaskCodes
+     */
+    void updateTask(Long projectCode, Long code, String taskDefinitionJson, String upstreamTaskCodes);
 
     /**
      * 批量保存或更新任务

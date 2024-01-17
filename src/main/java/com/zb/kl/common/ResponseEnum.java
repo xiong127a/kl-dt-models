@@ -36,6 +36,7 @@ public enum ResponseEnum {
     TASK_DEFINITION_NOT_EXIST(50030, "Task definition {0} does not exist!", "任务[{0}]定义不存在！"),
     TASK_IS_ALREADY_ONLINE(50050, "The task {0} is already online!", "当前任务[{0}]已上线！"),
     TASK_HAS_DOWNSTREAM_NODE(50051, "The task {0} has downstream node!", "当前任务[{0}]存在下游任务节点！"),
+    NOT_SUPPORT_UPDATE_TASK_DEFINITION(50056, "The task {0} state does not support modification!", "当前任务[{0}]状态不支持修改！"),
 
     ;
 

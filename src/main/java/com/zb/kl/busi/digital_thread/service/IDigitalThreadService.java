@@ -4,7 +4,10 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
 import com.zb.kl.busi.digital_thread.enums.ExecutionTypeEnum;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
+import com.zb.kl.busi.digital_thread.vo.DigitalThreadVo;
 import com.zb.kl.common.PageInfo;
+
+import java.util.List;
 
 /**
  * @author: guo hao
@@ -29,6 +32,14 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * @return
      */
     DigitalThreadInfoVo getDigitalThread(Long projectCode, Long code);
+
+    /**
+     * 数字线程列表
+     * @param projectCode
+     * @param name
+     * @return
+     */
+    List<DigitalThreadVo> listDigitalThread(Long projectCode, String name);
 
     /**
      * 新增数字线程
