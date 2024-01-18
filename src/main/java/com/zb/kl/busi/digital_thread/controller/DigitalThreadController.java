@@ -4,11 +4,15 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadLogEntity;
 import com.zb.kl.busi.digital_thread.enums.ExecutionTypeEnum;
+import com.zb.kl.busi.digital_thread.enums.LineStateEnum;
+import com.zb.kl.busi.digital_thread.enums.RunningStateEnum;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.ResponseEnum;
+import com.zb.kl.exception.GlobalException;
 import com.zb.kl.util.CodeGenerateUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -154,6 +158,58 @@ public class DigitalThreadController {
 
         this.digitalThreadService.updateDigitalThread(projectCode, code, name, taskDefinitionJson, taskRelationJson, locations,
                 executionType, timeout, globalParams, otherParamsJson, description);
+
+        return APIResponse.success();
+    }
+
+    @ApiOperation(value = "发布/撤销数字线程")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "code", value = "code", paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "releaseState", value = "发布/撤销状态", paramType = "query", dataType = "String")
+    })
+    @PostMapping("/release/{code}")
+    public APIResponse<Object> releaseDigitalThread(@PathVariable Long projectCode,
+                                                    @PathVariable Long code,
+                                                    @RequestParam("releaseState") LineStateEnum releaseState) {
+        log.info("enter DigitalThreadController.releaseDigitalThread()");
+
+        switch (releaseState) {
+            case ON_LINE:
+                this.digitalThreadService.releaseDigitalThread(projectCode, code);
+                break;
+            case OFF_LINE:
+                this.digitalThreadService.revokeDigitalThread(projectCode, code);
+                break;
+            default:
+                throw new GlobalException(ResponseEnum.DATA_INVALID, releaseState);
+        }
+
+        return APIResponse.success();
+    }
+
+    @ApiOperation(value = "上线/暂停/下线/重跑/数字线程")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "code", value = "code", paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "releaseState", value = "发布/撤销状态", paramType = "query", dataType = "String")
+    })
+    @PostMapping("/running/{code}")
+    public APIResponse<Object> runningDigitalThread(@PathVariable Long projectCode,
+                                                    @PathVariable Long code,
+                                                    @RequestParam("runningState") RunningStateEnum runningState) {
+        log.info("enter DigitalThreadController.runningDigitalThread()");
+
+        switch (runningState) {
+            case OFFLINE:
+                this.digitalThreadService.offlineDigitalThread(projectCode, code);
+                break;
+            case RUNNING:
+                this.digitalThreadService.onlineDigitalThread(projectCode, code);
+                break;
+            default:
+                throw new GlobalException(ResponseEnum.DATA_INVALID, runningState);
+        }
 
         return APIResponse.success();
     }

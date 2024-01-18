@@ -19,6 +19,8 @@ public enum ResponseEnum {
     UPDATE(6, "Exception in updating data!", "更新数据异常！"),
     PARSE_ERROR(7, "Exception in parsing data!", "解析解析数据异常！"),
 
+    DATA_DOES_NOT_EXIST(1000, "The data {0} does not exist!", "数据[{0}]不存在！"),
+
     DATA_INVALID(50017, "Data {0} is invalid!", "数据[{0}]无效！"),
     REQUEST_PARAMETER_INVALID(10001, "Request parameter {0} is invalid!", "请求参数[{0}]无效！"),
     CURRENT_USER_NO_PERMISSIONS(30001, "The current user {0} does not have operation permissions!", "当前用户[{0}]无操作权限！"),

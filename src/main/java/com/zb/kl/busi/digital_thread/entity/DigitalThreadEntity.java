@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.zb.kl.busi.digital_thread.enums.ExecutionTypeEnum;
 import com.zb.kl.busi.digital_thread.enums.LineStateEnum;
+import com.zb.kl.busi.digital_thread.enums.RunningStateEnum;
 import com.zb.kl.busi.digital_thread.vo.PropertyVo;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -28,9 +29,14 @@ public class DigitalThreadEntity extends DefinitionEntity {
     private static final long serialVersionUID = 9177979485039399713L;
 
     /**
-     * 上线状态 0: 下线; 1: 上线
+     * 发布撤销状态 0: 撤销; 1: 发布
      */
     private LineStateEnum releaseState;
+
+    /**
+     * 运行状态 0: 暂停; 1: 运行中; 2: 成功; 3: 失败
+     */
+    private RunningStateEnum runningState;
 
     /**
      * 执行类型 0: 并行; 1: 串行等待; 2: 串行抛弃; 3: 串行优先

@@ -9,8 +9,8 @@ import com.baomidou.mybatisplus.annotation.EnumValue;
  */
 public enum LineStateEnum {
 
-    OFF_LINE(0, "下线"),
-    ON_LINE(1, "上线"),
+    OFF_LINE(0, "下线/撤销"),
+    ON_LINE(1, "上线/发布"),
     ;
 
     @EnumValue

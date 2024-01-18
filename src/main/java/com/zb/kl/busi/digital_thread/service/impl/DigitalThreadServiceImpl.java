@@ -72,7 +72,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         IPage<DigitalThreadEntity> page = new Page<>(currentPage, pageSize);
         IPage<DigitalThreadEntity> result = this.digitalThreadMapper.selectPage(page, queryWrapper);
 
-        // todo 根据 codes 获取数字线程定时任务并填充定时任务上线状态（当前版本无定时任务 故跳过）
+        // todo 根据 codes 获取数字线程定时任务并填充定时任务上线状态（第一版无定时任务 故跳过）
 
         String globalParams;
         List<PropertyVo> globalParamList;
@@ -203,7 +203,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         this.saveDigitalThread(entity, tasks, relations);
 
-        // todo 发布创建数字线程事件（当前版本无事件 故跳过）
+        // todo 发布创建数字线程事件（第一版无事件 故跳过）
     }
 
     @Override
@@ -223,7 +223,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         this.checkDigitalThreadState(entity);
 
-        // todo 根据 code 获取其对应定时任务 并检查定时任务是否上线 若未上线则删除（当前版本无定时任务 故跳过）
+        // todo 根据 code 获取其对应定时任务 并检查定时任务是否上线 若未上线则删除（第一版无定时任务 故跳过）
 
         this.digitalThreadMapper.deleteById(entity.getId());
 
@@ -233,6 +233,8 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         Set<Long> taskCodes = this.digitalThreadTaskRelationService.deleteDigitalThreadTaskRelationByCodeAndVersion(code, entity.getVersion());
 
         this.taskService.deleteTaskByCodes(taskCodes);
+
+        // todo 删除数字线程实例 删除任务实例
     }
 
     @Override
@@ -278,7 +280,78 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         this.updateDigitalThread(user.getUserId(), user.getUsername(), digitalThread, tasks, relations);
 
-        // todo 发布更新数字线程事件（当前版本无事件 故跳过）
+        // todo 发布更新数字线程事件（第一版无事件 故跳过）
+    }
+
+    @Override
+    public void releaseDigitalThread(Long projectCode, Long code) {
+        log.info("enter DigitalThreadServiceImpl.releaseDigitalThread() projectCode = {} code = {}", projectCode, code);
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        // todo 项目权限校验
+
+        DigitalThreadEntity entity = this.checkDigitalThread(code);
+
+        if (LineStateEnum.ON_LINE.equals(entity.getReleaseState())) {
+            return;
+        }
+
+        // todo 数字线程和任务节点定义存在性、状态、配置校验 数字线程构建 调用多芬工作流保存接口 即模型构建服务-数字线程构建接口
+
+        entity.setReleaseState(LineStateEnum.ON_LINE);
+
+        this.digitalThreadMapper.updateById(entity);
+    }
+
+    @Override
+    public void revokeDigitalThread(Long projectCode, Long code) {
+        log.info("enter DigitalThreadServiceImpl.revokeDigitalThread() projectCode = {} code = {}", projectCode, code);
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        // todo 项目权限校验
+
+        DigitalThreadEntity entity = this.checkDigitalThread(code);
+
+        if (LineStateEnum.OFF_LINE.equals(entity.getReleaseState())) {
+            return;
+        }
+
+        entity.setReleaseState(LineStateEnum.OFF_LINE);
+
+        this.digitalThreadMapper.updateById(entity);
+
+        // todo 撤销数字线程相关定时任务（第一版无定时任务 故跳过）
+    }
+
+    @Override
+    public void onlineDigitalThread(Long projectCode, Long code) {
+        log.info("enter DigitalThreadServiceImpl.onlineDigitalThread() projectCode = {} code = {}", projectCode, code);
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        // todo 项目权限校验
+
+        DigitalThreadEntity entity = this.checkDigitalThread(code);
+
+        // todo 调用模型构建服务-数字线程上线接口
+
+        // todo 更新数字线程运行状态为 运行中 并生成数字线程实例、任务实例
+    }
+
+    @Override
+    public void offlineDigitalThread(Long projectCode, Long code) {
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        // todo 项目权限校验
+
+        DigitalThreadEntity entity = this.checkDigitalThread(code);
+
+        // todo 调用模型构建服务-数字线程下线接口（模型构建服务调用多芬自定义下线接口）
+
+        // todo 更新数字线程运行状态为 下线 并删除数字线程实例和任务实例
     }
 
     /**
