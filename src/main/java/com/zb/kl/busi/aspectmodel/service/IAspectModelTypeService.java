@@ -1,14 +1,9 @@
 package com.zb.kl.busi.aspectmodel.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
-import com.zb.kl.busi.aspectmodel.vo.AspectModelTypeVo;
-import org.springframework.web.multipart.MultipartFile;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.PageInfo;
+
 import java.util.List;
 
 

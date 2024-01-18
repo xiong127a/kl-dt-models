@@ -43,9 +43,9 @@ public class DigitalThreadController {
     })
     @GetMapping("/listDigitalThreadPage")
     public APIResponse<PageInfo<DigitalThreadEntity>> listDigitalThreadPage(@PathVariable Long projectCode,
-                                                               @RequestParam("pageNo") Long currentPage,
-                                                               @RequestParam("pageSize") Long pageSize,
-                                                               @RequestParam(value = "searchVal", required = false) String searchVal) {
+                                                                            @RequestParam("pageNo") Long currentPage,
+                                                                            @RequestParam("pageSize") Long pageSize,
+                                                                            @RequestParam(value = "searchVal", required = false) String searchVal) {
         log.info("enter DigitalThreadController.listDigitalThreadPage()");
 
         return APIResponse.success(this.digitalThreadService.listDigitalThreadPage(projectCode, currentPage, pageSize, searchVal));
@@ -66,7 +66,7 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "数字线程列表")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", required = true, paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),
             @ApiImplicitParam(name = "name", value = "数字线程名称", paramType = "query", dataType = "String"),
     })
     @GetMapping("/listDigitalThread")
