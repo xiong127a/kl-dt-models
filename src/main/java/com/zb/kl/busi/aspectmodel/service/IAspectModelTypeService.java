@@ -2,8 +2,9 @@ package com.zb.kl.busi.aspectmodel.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
+import com.zb.kl.busi.aspectmodel.vo.AspectModelTypeVo;
 import com.zb.kl.common.APIResponse;
-
+import com.zb.kl.common.PageInfo;
 import java.util.List;
 
 
@@ -16,6 +17,13 @@ import java.util.List;
  * @since 2024-01-17 14:34:00
  */
 public interface IAspectModelTypeService extends IService<AspectModelType> {
+
+    /**
+     * 分页查询列表
+     * @param aspectModelType 查询条件,包括当前页数的key: page,以及每页显示的条数的key: size
+     * @return
+     */
+    APIResponse<PageInfo<AspectModelType>> getAspectModelTypePageList(AspectModelTypeVo aspectModelType);
 
     /**
      * 按条件查询列表

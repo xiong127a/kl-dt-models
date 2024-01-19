@@ -19,7 +19,7 @@ public class CrudTemplateUtils {
                 .outPutPath(TemplateConfig.OUTPUTPATH)
                 .classComment("自定义模型中的属性定义表")
                 .packages("com.zb.kl.busi.aspectmodel")
-                .tablename("aspect_model_property")
+                .tablename("aspect_model_information")
                 .schema("kl_dt_models")
                 .build();
 

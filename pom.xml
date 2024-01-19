@@ -186,6 +186,13 @@
             </exclusions>
         </dependency>
 
+        <!-- 公共对象 -->
+        <dependency>
+            <groupId>com.zb.kl</groupId>
+            <artifactId>kl-dt-commons</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+
 
     </dependencies>
 

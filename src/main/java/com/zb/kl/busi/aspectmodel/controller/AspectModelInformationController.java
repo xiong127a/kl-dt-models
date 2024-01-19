@@ -2,6 +2,7 @@ package com.zb.kl.busi.aspectmodel.controller;
 
 
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
@@ -34,6 +35,20 @@ public class AspectModelInformationController {
     @Resource
     private IAspectModelInformationService aspectModelInformationService;
 
+
+    @ApiOperation(value = "根据id查询自定义模型的详情",notes = "根据id查询自定义模型的详情")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60")
+    })
+    @GetMapping(value = "/getModelAndPropertyDetailById")
+    public APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(@RequestParam("id") String id){
+        log.info("AspectModelInformationController.getModelAndPropertyDetailById:根据id查询自定义模型的详情的请求参数为:{}", id);
+        APIResponse<AspectModelInformationRequest> response=new APIResponse<>();
+        response=aspectModelInformationService.getModelAndPropertyDetailById(id);
+        log.info("AspectModelInformationController.getModelAndPropertyDetailById:根据id查询自定义模型的详情的响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
     @ApiOperation(value = "自定义模型列表的分页查询列表",notes = "自定义模型列表的分页查询列表")
     @GetMapping(value = "/getAspectModelInformationPageList")
     public APIResponse<PageInfo<AspectModelInformation>> getAspectModelInformationPageList(AspectModelInformationVo aspectModelInformation){
@@ -44,19 +59,9 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "自定义模型列表的查询列表",notes = "自定义模型列表的查询列表")
-    @GetMapping(value = "/getAspectModelInformationList")
-    public APIResponse<List<AspectModelInformation>> getAspectModelInformationList(AspectModelInformation aspectModelInformation){
-        log.info("AspectModelInformationController.getAspectModelInformationList:自定义模型列表的查询列表请求参数为:{}", JSONObject.toJSONString(aspectModelInformation));
-        APIResponse<List<AspectModelInformation>> response=new APIResponse<>();
-        response=aspectModelInformationService.getAspectModelInformationList(aspectModelInformation);
-        log.info("AspectModelInformationController.getAspectModelInformationList:自定义模型列表的查询列表响应参数为:{}", JSONObject.toJSONString(response));
-        return response;
-    }
-
     @ApiOperation(value = "自定义模型列表的新增或者保存接口",notes = "自定义模型列表的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateAspectModelInformation")
-    public APIResponse saveOrUpdateAspectModelInformation(@RequestBody AspectModelInformation aspectModelInformation){
+    public APIResponse saveOrUpdateAspectModelInformation(@RequestBody AspectModelInformationRequest aspectModelInformation){
         log.info("AspectModelInformationController.saveOrUpdateAspectModelInformation:自定义模型列表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(aspectModelInformation));
         APIResponse<List<AspectModelInformation>> response=new APIResponse<>();
         response=aspectModelInformationService.saveOrUpdateAspectModelInformation(aspectModelInformation);
@@ -66,7 +71,7 @@ public class AspectModelInformationController {
 
     @ApiOperation(value = "自定义模型列表的删除接口",notes = "自定义模型列表的删除接口")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
+            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60")
     })
     @GetMapping(value = "/deleteAspectModelInformation")
     public APIResponse deleteAspectModelInformation(String ids){

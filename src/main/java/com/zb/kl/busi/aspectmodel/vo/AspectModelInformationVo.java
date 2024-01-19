@@ -29,6 +29,9 @@ public class AspectModelInformationVo implements Serializable {
     @ApiModelProperty("每页显示条数")
     private Long pageSize;
 
+    @ApiModelProperty("模型类型的主键id")
+    private String id;
+
     @ApiModelProperty("名称")
     private String name;
 

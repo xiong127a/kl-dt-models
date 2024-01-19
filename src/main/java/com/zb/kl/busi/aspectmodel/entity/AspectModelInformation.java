@@ -122,7 +122,7 @@ public class AspectModelInformation implements Serializable {
     @JsonIgnore
     @ApiModelProperty("最后修改时间")
     @TableField("last_modified_timestamp")
-    private String lastModifiedTimestamp;
+    private Long lastModifiedTimestamp;
 
     /**
      * 创建者的id
@@ -139,6 +139,10 @@ public class AspectModelInformation implements Serializable {
     @ApiModelProperty("更新者的id")
     @TableField("update_user_id")
     private String updateUserId;
+
+    @TableField(exist = false)
+    @ApiModelProperty("模型分类")
+    private String modelName;
 
 
 }

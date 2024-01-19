@@ -20,14 +20,11 @@ import java.io.Serializable;
  */
 @ApiModel(value = "自定义模型的树形菜单请求对象",description = "自定义模型的树形菜单请求对象")
 @Data
-public class AspectModelTypeVo  implements Serializable {
-
-    @ApiModelProperty("当前页数")
-    private Long pageNo;
-
-    @ApiModelProperty("每页显示条数")
-    private Long pageSize;
+public class AspectModelTypeVo extends BasePageInfo implements Serializable {
 
     @ApiModelProperty("菜单名称")
     private String name;
+
+    @ApiModelProperty("描述")
+    private String description;
 }

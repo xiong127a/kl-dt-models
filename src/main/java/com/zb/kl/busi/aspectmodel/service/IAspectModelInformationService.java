@@ -2,9 +2,11 @@ package com.zb.kl.busi.aspectmodel.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
+import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 
 import java.util.List;
 
@@ -19,6 +21,14 @@ import java.util.List;
  */
 public interface IAspectModelInformationService extends IService<AspectModelInformation> {
 
+
+    /**
+     * 自定义模型的详情查询
+     * @param id  自定义模型的主键id
+     * @return
+     */
+    APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(String id);
+
     /**
      * 分页查询列表
      * @param aspectModelInformation 查询条件,包括当前页数的key: page,以及每页显示的条数的key: size
@@ -26,19 +36,21 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
      */
     APIResponse<PageInfo<AspectModelInformation>> getAspectModelInformationPageList(AspectModelInformationVo aspectModelInformation);
 
-    /**
-     * 按条件查询列表
-     * @param aspectModelInformation 查询的数据的字段名和字段值
-     * @return
-     */
-    APIResponse<List<AspectModelInformation>> getAspectModelInformationList(AspectModelInformation aspectModelInformation);
 
     /**
      * 新增或者更新
      * @param aspectModelInformation 需要处理的对象
      * @return
      */
-    APIResponse saveOrUpdateAspectModelInformation(AspectModelInformation aspectModelInformation);
+    APIResponse saveOrUpdateAspectModelInformation(AspectModelInformationRequest aspectModelInformation);
+
+    /**
+     * 模型信息发布和撤回
+     * @param id  模型信息的主键id
+     * @param operateType 发布和撤回类型: publish:发布  revocation:撤回
+     * @return
+     */
+    APIResponse modelInformationPublishOrRevocation(String id,String operateType);
 
     /**
      * 按条件进行删除

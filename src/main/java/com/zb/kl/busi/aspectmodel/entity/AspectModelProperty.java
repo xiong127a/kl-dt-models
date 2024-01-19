@@ -71,7 +71,7 @@ public class AspectModelProperty implements Serializable {
     /**
      * 扩展信息，其中包括数据长度:存取一个json
     */
-    
+    @JsonIgnore
     @ApiModelProperty("扩展信息，其中包括数据长度:存取一个json")
     @TableField("extra_info")
     private String extraInfo;
@@ -87,7 +87,7 @@ public class AspectModelProperty implements Serializable {
     /**
      * 创建时间
     */
-    
+    @JsonIgnore
     @ApiModelProperty("创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
@@ -95,7 +95,7 @@ public class AspectModelProperty implements Serializable {
     /**
      * 修改时间
     */
-    
+    @JsonIgnore
     @ApiModelProperty("修改时间")
     @TableField("update_time")
     private LocalDateTime updateTime;
@@ -103,7 +103,7 @@ public class AspectModelProperty implements Serializable {
     /**
      * 创建者的id
     */
-    
+    @JsonIgnore
     @ApiModelProperty("创建者的id")
     @TableField("create_user_id")
     private String createUserId;
@@ -111,7 +111,7 @@ public class AspectModelProperty implements Serializable {
     /**
      * 更新者的id
     */
-    
+    @JsonIgnore
     @ApiModelProperty("更新者的id")
     @TableField("update_user_id")
     private String updateUserId;
@@ -135,7 +135,7 @@ public class AspectModelProperty implements Serializable {
     /**
      * 预留菜单字段（最外层的模块的树形菜单的id，暂时没有具体表名称）
     */
-    
+    @JsonIgnore
     @ApiModelProperty("预留菜单字段（最外层的模块的树形菜单的id，暂时没有具体表名称）")
     @TableField("digital_model")
     private String digitalModel;
@@ -148,5 +148,8 @@ public class AspectModelProperty implements Serializable {
     @TableField("ami_id")
     private String amiId;
 
+    @TableField(exist = false)
+    @ApiModelProperty("是否需要保存: true:需要保存 false:不需要保存")
+    private Boolean saveFlag;
 
 }

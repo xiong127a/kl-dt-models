@@ -1,5 +1,6 @@
 package com.zb.kl.busi.aspectmodel.service.impl;
 
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
@@ -8,6 +9,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelPropertyVo;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelPropertyMapper;
@@ -19,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -104,7 +107,10 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
         APIResponse response=new APIResponse();
         try{
             log.info("AspectModelPropertyServiceImpl.saveOrUpdateAspectModelProperty,自定义模型中的属性定义表新增或者修改的请求参数为:{}",JSONObject.toJSONString(aspectModelProperty));
-            if(StrUtil.isNotBlank(aspectModelProperty.getId())){
+            String id=aspectModelProperty.getId();
+            if(StrUtil.isNotBlank(id)){
+                aspectModelProperty.setUpdateTime(LocalDateTime.now());
+                aspectModelProperty.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
                 boolean flag = this.saveOrUpdate(aspectModelProperty);
                 if(flag){
                     response= APIResponse.success(0,"更新成功!");
@@ -112,6 +118,10 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
                     response=APIResponse.failure(1,"更新失败!");
                 }
             }else {
+                id= IdUtil.simpleUUID();
+                aspectModelProperty.setId(id);
+                aspectModelProperty.setCreateTime(LocalDateTime.now());
+                aspectModelProperty.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
                 boolean flag = this.saveOrUpdate(aspectModelProperty);
                 if(flag){
                     response=APIResponse.success(0,"新增成功!");

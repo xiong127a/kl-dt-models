@@ -119,8 +119,8 @@ public class AspectModelType implements Serializable {
      * 描述
     */
     @ApiModelProperty("描述")
-    @TableField("remark")
-    private String remark;
+    @TableField("description")
+    private String description;
 
     /**
      * 模块: 1:自定义模型分类 2:其他
