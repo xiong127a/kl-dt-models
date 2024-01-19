@@ -1,15 +1,12 @@
 package com.zb.kl.busi.twinArrange.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import java.util.*;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -69,12 +66,28 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     private String url;
 
     /**
-     * 孪生体编排状态 1:已保存 2:已发布
+     * 发布撤回状态 1:发布 2:撤回
     */
     
+    @ApiModelProperty("发布撤回状态 1:发布 2:撤回")
+    @TableField("twin_state")
+    private String twinState;
+
+    /**
+     * 孪生体编排状态 1:已保存 2:已发布
+    */
+
     @ApiModelProperty("孪生体编排状态  1:已保存 2:已发布")
     @TableField("arrange_state")
     private String arrangeState;
+
+    /**
+     * 能力中心id
+     */
+
+    @ApiModelProperty("能力中心id")
+    @TableField("ability_id")
+    private String abilityId;
 
     /**
      * 菜单图标

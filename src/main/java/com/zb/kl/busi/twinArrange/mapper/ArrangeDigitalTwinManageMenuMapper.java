@@ -3,6 +3,8 @@ package com.zb.kl.busi.twinArrange.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 
+import java.util.List;
+
 
 /**
  * <p>
@@ -13,5 +15,9 @@ import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
  * @since 2024-01-18 14:44:19
  */
 public interface ArrangeDigitalTwinManageMenuMapper extends BaseMapper<ArrangeDigitalTwinManageMenu>{
+
+    int selectCount(String name);
+
+    List<ArrangeDigitalTwinManageMenu> selectList(String name, Long start, Long pageSize);
 
 }

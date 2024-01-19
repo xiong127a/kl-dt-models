@@ -1,28 +1,22 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinManageMenuMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
-import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * <p>
@@ -39,40 +33,46 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     @Autowired
     private  ObjectMapper objectMapper;
 
+    @Autowired
+    public ArrangeDigitalTwinManageMenuMapper arrangeDigitalTwinManageMenuMapper;
+
+    @Override
+    public void updateTwinState(String name, String state){
+
+        LambdaUpdateWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getName, name);
+        wrapper.isNull(ArrangeDigitalTwinManageMenu::getArrangeState);
+        wrapper.set(ArrangeDigitalTwinManageMenu::getTwinState, state);
+        this.update(wrapper);
+
+    }
 
     @Override
     public void addArrangeTwin(String id){
-
+        // todo copy孪生体信息
+        //复制孪生体
+        //复制服务
+        //复制属性
+        //复制关系
     }
+
     @Override
     public APIResponse<PageInfo<ArrangeDigitalTwinManageMenu>> getArrangeDigitalTwinManageMenuPageList(ArrangeDigitalTwinManageMenuVo arrangeDigitalTwinManageMenu){
         APIResponse<PageInfo<ArrangeDigitalTwinManageMenu>> response=new APIResponse<>();
         try{
             log.info("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList,孪生体编排表分页查询列表的请求参数为:{}",JSONObject.toJSONString(arrangeDigitalTwinManageMenu));
-            if(ObjectUtil.isNotEmpty(arrangeDigitalTwinManageMenu)){
-                QueryWrapper<ArrangeDigitalTwinManageMenu> qw=new QueryWrapper<>();
-                Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinManageMenu, new TypeReference<Map<String, Object>>() {
-                });
-                String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
-                String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
-                size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
-                Long pageNo = Long.parseLong(current); //开始页
-                Long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
-                for(Map.Entry<String,Object> mp:columnMap.entrySet()){
-                    String key = mp.getKey();
-                    Object value= mp.getValue();
-                    if(ObjectUtil.isNotEmpty(value)){
-                        qw.eq(key,value);
-                    }
-                }
 
-                IPage<ArrangeDigitalTwinManageMenu> page = new Page<>(pageNo, pageSize);
-                IPage<ArrangeDigitalTwinManageMenu> pageInfo = this.page(page, qw);
-                PageInfo<ArrangeDigitalTwinManageMenu> result = PageInfo.page(pageInfo);
-                response=APIResponse.success(result);
+            int i = arrangeDigitalTwinManageMenuMapper.selectCount(arrangeDigitalTwinManageMenu.getName());
+            Long pageNo = Objects.isNull(arrangeDigitalTwinManageMenu.getPageNo())? 1: arrangeDigitalTwinManageMenu.getPageNo();
+            Long pageSize = Objects.isNull(arrangeDigitalTwinManageMenu.getPageSize())? 20: arrangeDigitalTwinManageMenu.getPageSize();
+
+            if(i <= (pageNo -1)* pageSize){
+                return APIResponse.success(PageInfo.page(new Page<>(pageNo, pageSize, i)));
             }
+            List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenus = arrangeDigitalTwinManageMenuMapper.selectList(arrangeDigitalTwinManageMenu.getName(), (pageNo - 1) * pageSize, pageSize);
+            Page<ArrangeDigitalTwinManageMenu> page = new Page<>(pageNo, pageSize, i);
+            page.setRecords(arrangeDigitalTwinManageMenus);
+            response = APIResponse.success(PageInfo.page(page));
             log.info("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList,孪生体编排表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();

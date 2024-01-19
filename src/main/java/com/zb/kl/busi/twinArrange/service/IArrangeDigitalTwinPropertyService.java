@@ -1,14 +1,9 @@
 package com.zb.kl.busi.twinArrange.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
-import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
-import org.springframework.web.multipart.MultipartFile;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.PageInfo;
+
 import java.util.List;
 
 
@@ -22,5 +17,10 @@ import java.util.List;
  */
 public interface IArrangeDigitalTwinPropertyService extends IService<ArrangeDigitalTwinProperty> {
 
-   
+    /**
+     * 查询属性列表
+     * @param arrangeDigitalTwinProperty 孪生体属性
+     * @return 孪生体属性列表
+     */
+    APIResponse<List<ArrangeDigitalTwinProperty>> getArrangeDigitalTwinPropertyList(ArrangeDigitalTwinProperty arrangeDigitalTwinProperty);
 }

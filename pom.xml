@@ -24,6 +24,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.zb.kl</groupId>
+            <artifactId>kl-dt-commons</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+        <dependency>
             <groupId>com.plumelog</groupId>
             <artifactId>plumelog-logback</artifactId>
             <version>3.4.2</version>

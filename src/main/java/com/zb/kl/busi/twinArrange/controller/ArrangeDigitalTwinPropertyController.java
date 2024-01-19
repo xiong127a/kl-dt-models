@@ -2,23 +2,18 @@ package com.zb.kl.busi.twinArrange.controller;
 
 
 import com.alibaba.fastjson.JSONObject;
-import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
-import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
+import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
 import com.zb.kl.common.APIResponse;
 import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.io.File;
 import java.util.List;
 
 /**
@@ -35,5 +30,17 @@ import java.util.List;
 @RequestMapping("/arrangeDigitalTwinProperty")
 public class ArrangeDigitalTwinPropertyController {
 
+    @Autowired
+    private IArrangeDigitalTwinPropertyService arrangeDigitalTwinPropertyService;
+
+    @ApiOperation(value = "查询孪生体属性列表",notes = "查询孪生体属性列表")
+    @GetMapping(value = "/getArrangeDigitalTwinPropertyList")
+    public APIResponse<List<ArrangeDigitalTwinProperty>> getArrangeDigitalTwinPropertyList(ArrangeDigitalTwinPropertyVo arrangeDigitalTwinProperty){
+        log.info("ArrangeDigitalTwinPropertyController.getArrangeDigitalTwinPropertyList:孪生体编排属性表的分页查询列表请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinProperty));
+        APIResponse<List<ArrangeDigitalTwinProperty>> response=new APIResponse<>();
+        response=arrangeDigitalTwinPropertyService.getArrangeDigitalTwinPropertyList(arrangeDigitalTwinProperty);
+        log.info("ArrangeDigitalTwinManageMenuController.getArrangeDigitalTwinManageMenuPageList:孪生体编排表的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
 
 }
