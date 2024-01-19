@@ -1,0 +1,176 @@
+package com.zb.kl.busi.twinArrange.entity;
+
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import java.util.*;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * <p>
+ * 孪生体编排表对象
+ * </p>
+ *
+ * @author gxc
+ * @since 2024-01-18 14:44:19
+ */
+@Data
+@TableName("arrange_digital_twin_manage_menu")
+@ApiModel(value = "孪生体编排表对象", description = "孪生体编排表对象")
+public class ArrangeDigitalTwinManageMenu implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 菜单id
+    */
+    
+    @ApiModelProperty("菜单id")
+    @TableId("id")
+    private String id;
+
+    /**
+     * 孪生体的父菜单ID，一级菜单为-1
+    */
+    
+    @ApiModelProperty("孪生体的父菜单ID，一级菜单为-1")
+    @TableField("parent_id")
+    private String parentId;
+
+    /**
+     * 菜单名称
+    */
+    
+    @ApiModelProperty("菜单名称")
+    @TableField("name")
+    private String name;
+
+    /**
+     * 显示名称
+    */
+    
+    @ApiModelProperty("显示名称")
+    @TableField("show_name")
+    private String showName;
+
+    /**
+     * 菜单URL
+    */
+    
+    @ApiModelProperty("菜单URL")
+    @TableField("url")
+    private String url;
+
+    /**
+     * 孪生体编排状态 1:已保存 2:已发布
+    */
+    
+    @ApiModelProperty("孪生体编排状态  1:已保存 2:已发布")
+    @TableField("arrange_state")
+    private String arrangeState;
+
+    /**
+     * 菜单图标
+    */
+    
+    @ApiModelProperty("菜单图标")
+    @TableField("icon")
+    private String icon;
+
+    /**
+     * 顺序
+    */
+    
+    @ApiModelProperty("顺序")
+    @TableField("order_num")
+    private Integer orderNum;
+
+    /**
+     * 备注(孪生体描述)
+    */
+    
+    @ApiModelProperty("备注(孪生体描述)")
+    @TableField("description")
+    private String description;
+
+    /**
+     * 模型类型：AspectModel(数字模型) DigitalTwin(孪生体模型)
+    */
+    
+    @ApiModelProperty("模型类型：AspectModel(数字模型) DigitalTwin(孪生体模型)")
+    @TableField("model_type")
+    private String modelType;
+
+    /**
+     * 来源类型:UserDef
+    */
+    
+    @ApiModelProperty("来源类型:UserDef")
+    @TableField("origin_type")
+    private String originType;
+
+    /**
+     * 版本号，后期需要更新到该字段
+    */
+    
+    @ApiModelProperty("版本号，后期需要更新到该字段")
+    @TableField("version")
+    private String version;
+
+    /**
+     * 最后修改时间
+    */
+    
+    @ApiModelProperty("最后修改时间")
+    @TableField("last_modified_timestamp")
+    private String lastModifiedTimestamp;
+
+    /**
+     * 创建时间
+    */
+    
+    @ApiModelProperty("创建时间")
+    @TableField("create_time")
+    private LocalDateTime createTime;
+
+    /**
+     * 修改时间
+    */
+    
+    @ApiModelProperty("修改时间")
+    @TableField("update_time")
+    private LocalDateTime updateTime;
+
+    /**
+     * 创建者的id
+    */
+    
+    @ApiModelProperty("创建者的id")
+    @TableField("create_user_id")
+    private String createUserId;
+
+    /**
+     * 更新者的id
+    */
+    
+    @ApiModelProperty("更新者的id")
+    @TableField("update_user_id")
+    private String updateUserId;
+
+    /**
+     * 逻辑删除状态 1：未删除；2：已删除
+    */
+    
+    @ApiModelProperty("逻辑删除状态 1：未删除；2：已删除")
+    @TableField("delete_flag")
+    private String deleteFlag;
+
+
+}
