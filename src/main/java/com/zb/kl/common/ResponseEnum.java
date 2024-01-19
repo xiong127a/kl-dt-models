@@ -40,6 +40,11 @@ public enum ResponseEnum {
     TASK_HAS_DOWNSTREAM_NODE(50051, "The task {0} has downstream node!", "当前任务[{0}]存在下游任务节点！"),
     NOT_SUPPORT_UPDATE_TASK_DEFINITION(50056, "The task {0} state does not support modification!", "当前任务[{0}]状态不支持修改！"),
 
+    /**
+     * 孪生能力中心
+     */
+    TWIN_CALCULATE_CENTER_NAME_EXIST(2000, "The twin-calculate-center name {0} exist!", "孪生计算中心{[0]}名称已存在！"),
+
     ;
 
     private final Integer code;

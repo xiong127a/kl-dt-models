@@ -1,8 +1,12 @@
 package com.zb.kl.busi.digital_thread.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+
+import java.util.Set;
 
 /**
  * @author: guo hao
@@ -23,16 +27,32 @@ public class TwinCalculateCenterEntity extends BaseEntity {
     /**
      * 名称
      */
+    @ApiModelProperty("名称")
     private String name;
 
     /**
      * 所属用户 id
      */
+    @ApiModelProperty("创建人 id")
     private Long userId;
+
+    /**
+     * 所属用户名
+     */
+    @ApiModelProperty("创建人姓名")
+    private String username;
 
     /**
      * 描述
      */
+    @ApiModelProperty("描述")
     private String description;
+
+    /**
+     * 孪生能力中心 ids
+     */
+    @ApiModelProperty("服务对象 ids")
+    @TableField(exist = false)
+    private Set<Long> twinAbilityIds;
 
 }

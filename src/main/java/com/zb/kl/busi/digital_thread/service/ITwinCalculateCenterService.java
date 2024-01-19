@@ -4,8 +4,6 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
 import com.zb.kl.common.PageInfo;
 
-import java.util.Set;
-
 /**
  * @author: guo hao
  * @date: 2024/1/18 17:41
@@ -31,12 +29,9 @@ public interface ITwinCalculateCenterService extends IService<TwinCalculateCente
 
     /**
      * 新增孪生计算中心
-     * @param name
-     * @param userId
-     * @param description
-     * @param twinAbilityIds
+     * @param entity
      */
-    void addTwinCalculateCenter(String name, Long  userId, String description, Set<Long> twinAbilityIds);
+    void addTwinCalculateCenter(TwinCalculateCenterEntity entity);
 
     /**
      * 删除孪生计算中心
@@ -46,12 +41,8 @@ public interface ITwinCalculateCenterService extends IService<TwinCalculateCente
 
     /**
      * 更新孪生计算中心
-     * @param id
-     * @param name
-     * @param userId
-     * @param description
-     * @param twinAbilityIds
+     * @param entity
      */
-    void updateTwinCalculateCenter(Long id, String name, Long  userId, String description, Set<Long> twinAbilityIds);
+    void updateTwinCalculateCenter(TwinCalculateCenterEntity entity);
 
 }

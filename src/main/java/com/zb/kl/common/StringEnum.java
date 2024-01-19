@@ -9,6 +9,7 @@ public enum StringEnum {
 
     SIGN_0(",", "逗号"),
     SIGN_1("{}", "空对象"),
+    SIGN_2(" ", "空格")
     ;
 
     private final String code;
