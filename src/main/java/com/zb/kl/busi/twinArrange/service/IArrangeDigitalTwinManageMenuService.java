@@ -39,7 +39,7 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
     void publishArrangeTwin(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu);
 
     /**
-     * 添加可编排孪生体-撤销发布调用
+     * 修改可编排孪生体状态-撤销发布调用
      * @param twinId 孪生体id
      */
     void updateTwinState(String twinId, String state);
