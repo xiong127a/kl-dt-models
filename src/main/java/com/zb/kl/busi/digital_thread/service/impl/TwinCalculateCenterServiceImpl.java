@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -73,8 +74,8 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
                     StringUtils.collectionToDelimitedString(twinAbilityIds, StringEnum.SIGN_0.getCode()));
         }
 
-        TwinCalculateCenterEntity twinCalculateCenter = this.twinCalculateCenterMapper.selectOne(new QueryWrapper<TwinCalculateCenterEntity>()
-                .eq("name", name));
+        TwinCalculateCenterEntity twinCalculateCenter = this.twinCalculateCenterMapper.selectOne(new LambdaQueryWrapper<TwinCalculateCenterEntity>()
+                .eq(TwinCalculateCenterEntity::getName, name));
         if (!ObjectUtils.isEmpty(twinCalculateCenter)) {
             throw new GlobalException(ResponseEnum.TWIN_CALCULATE_CENTER_NAME_EXIST, name);
         }
@@ -93,8 +94,8 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
 
         this.twinCalculateCenterMapper.deleteById(id);
 
-        this.twinCalculateAbilityRelationService.remove(new QueryWrapper<TwinCalculateAbilityRelationEntity>()
-                .eq("calculate_center_id", id));
+        this.twinCalculateAbilityRelationService.remove(new LambdaQueryWrapper<TwinCalculateAbilityRelationEntity>()
+                .eq(TwinCalculateAbilityRelationEntity::getCalculateCenterId, id));
     }
 
     @Override
@@ -108,8 +109,8 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
 
         Set<Long> twinAbilityIds;
         if (CollectionUtils.isEmpty(twinAbilityIds = entity.getTwinAbilityIds())) {
-            this.twinCalculateAbilityRelationService.remove(new QueryWrapper<TwinCalculateAbilityRelationEntity>()
-                    .eq("calculate_center_id", entity.getId()));
+            this.twinCalculateAbilityRelationService.remove(new LambdaQueryWrapper<TwinCalculateAbilityRelationEntity>()
+                    .eq(TwinCalculateAbilityRelationEntity::getCalculateCenterId, entity.getId()));
             return;
         }
 

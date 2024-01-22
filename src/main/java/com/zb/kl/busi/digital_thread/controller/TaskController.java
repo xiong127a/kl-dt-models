@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @Api(tags = "任务")
 @RestController
-@RequestMapping("/task/{projectCode}")
+@RequestMapping("/task")
 @RequiredArgsConstructor
 public class TaskController {
 
@@ -28,14 +28,14 @@ public class TaskController {
 
     @ApiOperation(value = "任务编排")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "pageNo", value = "当前页", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "pageSize", value = "页面大小", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "searchTaskName", value = "任务名称", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "taskType", value = "任务类型", paramType = "query", dataType = "String")
     })
-    @GetMapping("/listTaskPage")
-    public APIResponse<PageInfo<TaskEntity>> listTaskPage(@PathVariable Long projectCode,
+    @PostMapping("/listTaskPage")
+    public APIResponse<PageInfo<TaskEntity>> listTaskPage(@RequestParam("projectCode") Long projectCode,
                                                           @RequestParam("pageNo") Long currentPage,
                                                           @RequestParam("pageSize") Long pageSize,
                                                           @RequestParam(value = "searchTaskName", required = false) String taskName,
@@ -47,12 +47,12 @@ public class TaskController {
 
     @ApiOperation(value = "任务详情")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),
-            @ApiImplicitParam(name = "code", value = "任务 code", paramType = "path", dataType = "Long")
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "code", value = "任务 code", paramType = "query", dataType = "Long")
     })
-    @GetMapping("/getTask/{code}")
-    public APIResponse<Object> getTask(@PathVariable Long projectCode,
-                                       @PathVariable Long code) {
+    @PostMapping("/getTask")
+    public APIResponse<Object> getTask(@RequestParam("projectCode") Long projectCode,
+                                       @RequestParam("code") Long code) {
         log.info("enter TaskController.getTask()");
 
         return APIResponse.success(this.taskService.getTask(projectCode, code));
@@ -60,13 +60,13 @@ public class TaskController {
 
     @ApiOperation(value = "新增任务")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "processDefinitionCode", value = "数字线程 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "upstreamCodes", value = "上游任务 codes", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "taskDefinitionJsonObj", value = "任务定义 json", paramType = "query", dataType = "String")
     })
     @PostMapping("/addTask")
-    public APIResponse<Object> addTask(@PathVariable Long projectCode,
+    public APIResponse<Object> addTask(@RequestParam("projectCode") Long projectCode,
                                        @RequestParam("processDefinitionCode") Long digitalThreadCode,
                                        @RequestParam("upstreamCodes") String upstreamTaskCodes,
                                        @RequestParam("taskDefinitionJsonObj") String taskDefinitionJson) {
@@ -79,12 +79,12 @@ public class TaskController {
 
     @ApiOperation(value = "删除任务")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),
-            @ApiImplicitParam(name = "code", value = "任务 code", paramType = "path", dataType = "Long")
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "code", value = "任务 code", paramType = "query", dataType = "Long")
     })
-    @DeleteMapping("/deleteTask/{code}")
-    public APIResponse<Object> deleteTask(@PathVariable Long projectCode,
-                                          @PathVariable Long code) {
+    @PostMapping("/deleteTask")
+    public APIResponse<Object> deleteTask(@RequestParam("projectCode") Long projectCode,
+                                          @RequestParam("code") Long code) {
         log.info("enter TaskController.deleteTask()");
 
         this.taskService.deleteTask(projectCode, code);
@@ -94,14 +94,14 @@ public class TaskController {
 
     @ApiOperation(value = "更新任务")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "path", dataType = "Long"),
-            @ApiImplicitParam(name = "code", value = "任务 code", paramType = "path", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "code", value = "任务 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "taskDefinitionJsonObj", value = "任务定义 json", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "upstreamCodes", value = "上游任务 codes（逗号分隔）", paramType = "query", dataType = "String")
     })
-    @PutMapping("/updateTask/{code}")
-    public APIResponse<Object> updateTask(@PathVariable Long projectCode,
-                                          @PathVariable Long code,
+    @PostMapping("/updateTask")
+    public APIResponse<Object> updateTask(@RequestParam("projectCode") Long projectCode,
+                                          @RequestParam("code") Long code,
                                           @RequestParam("taskDefinitionJsonObj") String taskDefinitionJson,
                                           @RequestParam(value = "upstreamCodes", required = false) String upstreamTaskCodes) {
         log.info("enter TaskController.updateTask()");

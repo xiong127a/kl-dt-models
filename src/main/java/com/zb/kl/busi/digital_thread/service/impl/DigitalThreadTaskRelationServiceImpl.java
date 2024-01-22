@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
@@ -9,6 +10,9 @@ import com.zb.kl.busi.digital_thread.entity.TaskEntity;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadTaskRelationMapper;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadTaskRelationLogService;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadTaskRelationService;
+import com.zb.kl.common.IntegerEnum;
+import com.zb.kl.common.ResponseEnum;
+import com.zb.kl.exception.GlobalException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,27 +40,39 @@ public class DigitalThreadTaskRelationServiceImpl extends ServiceImpl<DigitalThr
     private final IDigitalThreadTaskRelationLogService digitalThreadTaskRelationLogService;
 
     @Override
-    public List<DigitalThreadTaskRelationEntity> listDigitalThreadTaskRelationByTaskCodes(Set<Long> taskCodes) {
-        log.info("enter DigitalThreadTaskRelationServiceImpl.listDigitalThreadTaskRelationByTaskCodes() taskCodes = {}", taskCodes);
+    public List<DigitalThreadTaskRelationEntity> listRelationByDigitalThreadCodes(Set<Long> digitalThreadCodes) {
+        log.info("enter DigitalThreadTaskRelationServiceImpl.listRelationByDigitalThreadCodes() digitalThreadCodes = {}", digitalThreadCodes);
+
+        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationMapper.selectList(new LambdaQueryWrapper<DigitalThreadTaskRelationEntity>()
+                .in(DigitalThreadTaskRelationEntity::getDigitalThreadCode, digitalThreadCodes));
+        if (CollectionUtils.isEmpty(relations)) {
+            throw new GlobalException(ResponseEnum.TASK_DEFINITION_NOT_EXIST, digitalThreadCodes);
+        }
+
+        return relations;
+    }
+
+    @Override
+    public List<DigitalThreadTaskRelationEntity> listRelationByTaskCodes(Set<Long> taskCodes) {
+        log.info("enter DigitalThreadTaskRelationServiceImpl.listRelationByTaskCodes() taskCodes = {}", taskCodes);
 
         if (CollectionUtils.isEmpty(taskCodes)) {
             return Collections.emptyList();
         }
 
-        return this.digitalThreadTaskRelationMapper.selectList(new QueryWrapper<DigitalThreadTaskRelationEntity>()
+        return this.digitalThreadTaskRelationMapper.selectList(new LambdaQueryWrapper<DigitalThreadTaskRelationEntity>()
                 .and(condition -> {
-                    condition.in("pre_task_code", taskCodes)
+                    condition.in(DigitalThreadTaskRelationEntity::getPreTaskCode, taskCodes)
                             .or()
-                            .in("post_task_code", taskCodes);
+                            .in(DigitalThreadTaskRelationEntity::getPostTaskCode, taskCodes);
                 }));
     }
 
     @Override
     @Transactional
-    public void saveDigitalThreadTaskRelation(Long userId, String username, DigitalThreadEntity entity, List<TaskEntity> tasks,
+    public void saveRelation(Long userId, String username, DigitalThreadEntity entity, List<TaskEntity> tasks,
                                               List<DigitalThreadTaskRelationEntity> relations) {
-        log.info("enter DigitalThreadTaskRelationServiceImpl.saveDigitalThreadTaskRelation() userId = {} username = {} " +
-                "entity = {} tasks = {} relations = {}",
+        log.info("enter DigitalThreadTaskRelationServiceImpl.saveRelation() userId = {} username = {} entity = {} tasks = {} relations = {}",
                 userId, username, entity, tasks, relations);
 
         if (CollectionUtils.isEmpty(relations)) {
@@ -93,10 +109,10 @@ public class DigitalThreadTaskRelationServiceImpl extends ServiceImpl<DigitalThr
             relationLogs.add(relationLog);
         }
 
-        if (entity.getOldVersion() > 0) {
-            this.digitalThreadTaskRelationMapper.delete(new QueryWrapper<DigitalThreadTaskRelationEntity>()
-                    .eq("digital_thread_code", entity.getCode())
-                    .eq("digital_thread_version", entity.getOldVersion()));
+        if (entity.getOldVersion() > IntegerEnum.SIGN_0.getCode()) {
+            this.digitalThreadTaskRelationMapper.delete(new LambdaQueryWrapper<DigitalThreadTaskRelationEntity>()
+                    .eq(DigitalThreadTaskRelationEntity::getDigitalThreadCode, entity.getCode())
+                    .eq(DigitalThreadTaskRelationEntity::getDigitalThreadVersion, entity.getOldVersion()));
         }
 
         this.saveBatch(relations);
@@ -106,13 +122,13 @@ public class DigitalThreadTaskRelationServiceImpl extends ServiceImpl<DigitalThr
 
     @Override
     @Transactional
-    public Set<Long> deleteDigitalThreadTaskRelationByCodeAndVersion(Long digitalThreadCode, Integer digitalThreadVersion) {
-        log.info("enter DigitalThreadTaskRelationServiceImpl.deleteDigitalThreadTaskRelationByCodeAndVersion() digitalThreadCode = {} " +
+    public Set<Long> deleteRelationByCodeAndVersion(Long digitalThreadCode, Integer digitalThreadVersion) {
+        log.info("enter DigitalThreadTaskRelationServiceImpl.deleteRelationByCodeAndVersion() digitalThreadCode = {} " +
                 "digitalThreadVersion = {}", digitalThreadCode, digitalThreadVersion);
 
-        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationMapper.selectList(new QueryWrapper<DigitalThreadTaskRelationEntity>()
-                .eq("digital_thread_code", digitalThreadCode)
-                .eq("digital_thread_version", digitalThreadVersion));
+        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationMapper.selectList(new LambdaQueryWrapper<DigitalThreadTaskRelationEntity>()
+                .eq(DigitalThreadTaskRelationEntity::getDigitalThreadCode, digitalThreadCode)
+                .eq(DigitalThreadTaskRelationEntity::getDigitalThreadVersion, digitalThreadVersion));
         if (CollectionUtils.isEmpty(relations)) {
             return Collections.emptySet();
         }
@@ -121,31 +137,65 @@ public class DigitalThreadTaskRelationServiceImpl extends ServiceImpl<DigitalThr
         Set<Long> taskCodes = new HashSet<>();
         for (DigitalThreadTaskRelationEntity relation : relations) {
             ids.add(relation.getId());
-            taskCodes.add(relation.getPreTaskCode());
+            if (relation.getPreTaskCode() > 0 ) {
+                taskCodes.add(relation.getPreTaskCode());
+            }
             taskCodes.add(relation.getPreTaskCode());
         }
 
         this.digitalThreadTaskRelationMapper.deleteBatchIds(ids);
 
-        this.deleteDigitalThreadTaskRelationLog(digitalThreadCode, digitalThreadVersion);
+        this.digitalThreadTaskRelationLogService.remove(new LambdaQueryWrapper<DigitalThreadTaskRelationLogEntity>()
+                .eq(DigitalThreadTaskRelationEntity::getDigitalThreadCode, digitalThreadCode)
+                .eq(DigitalThreadTaskRelationEntity::getDigitalThreadVersion, digitalThreadVersion));
 
         return taskCodes;
     }
 
-    /**
-     * 删除数字线程任务关系日志
-     * @param digitalThreadCode
-     * @param digitalThreadVersion
-     */
-    private void deleteDigitalThreadTaskRelationLog(Long digitalThreadCode, Integer digitalThreadVersion) {
-        List<DigitalThreadTaskRelationLogEntity> relations = this.digitalThreadTaskRelationLogService.list(new QueryWrapper<DigitalThreadTaskRelationLogEntity>()
-                .eq("digital_thread_code", digitalThreadCode)
-                .eq("digital_thread_version", digitalThreadVersion));
-        if (CollectionUtils.isEmpty(relations)) {
-            return;
+    @Override
+    public Set<Long> deleteBatchRelationByDigitalThreadCodeAndVersion(Map<Long, Integer> codeVersions) {
+        log.info("enter DigitalThreadTaskRelationServiceImpl.deleteBatchRelationByDigitalThreadCodeAndVersion() codeVersions = {}",
+                codeVersions);
+
+        if (CollectionUtils.isEmpty(codeVersions)) {
+            return Collections.emptySet();
         }
 
-        List<Long> ids = relations.stream().map(DigitalThreadTaskRelationLogEntity::getId).collect(Collectors.toList());
-        this.digitalThreadTaskRelationLogService.removeBatchByIds(ids);
+        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationMapper.selectList(new LambdaQueryWrapper<DigitalThreadTaskRelationEntity>()
+                .eq(DigitalThreadTaskRelationEntity::getDigitalThreadCode, codeVersions.keySet()));
+        if (CollectionUtils.isEmpty(relations)) {
+            return Collections.emptySet();
+        }
+
+        List<Long> ids = new ArrayList<>();
+        Set<Long> taskCodes = new HashSet<>();
+        for (DigitalThreadTaskRelationEntity relation : relations) {
+            ids.add(relation.getId());
+            if (relation.getPreTaskCode() > 0 ) {
+                taskCodes.add(relation.getPreTaskCode());
+            }
+            taskCodes.add(relation.getPreTaskCode());
+        }
+
+        this.digitalThreadTaskRelationMapper.deleteBatchIds(ids);
+
+        this.digitalThreadTaskRelationLogService.remove(new LambdaQueryWrapper<DigitalThreadTaskRelationLogEntity>()
+                .in(DigitalThreadTaskRelationLogEntity::getDigitalThreadCode, codeVersions.keySet())
+                .in(DigitalThreadTaskRelationLogEntity::getDigitalThreadVersion, codeVersions.values()));
+
+        return taskCodes;
+    }
+
+    @Override
+    public void saveBatch(List<DigitalThreadTaskRelationEntity> relations, List<DigitalThreadTaskRelationLogEntity> relationLogs) {
+        log.info("enter DigitalThreadTaskRelationServiceImpl.saveBatch() relations = {} relationLogs = {}", relations, relationLogs);
+
+        if (!CollectionUtils.isEmpty(relations)) {
+            this.saveBatch(relations);
+        }
+
+        if (!CollectionUtils.isEmpty(relationLogs)) {
+            this.digitalThreadTaskRelationLogService.saveBatch(relationLogs);
+        }
     }
 }

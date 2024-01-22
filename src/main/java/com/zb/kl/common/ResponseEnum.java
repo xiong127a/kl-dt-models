@@ -18,6 +18,7 @@ public enum ResponseEnum {
     DELETE(5, "Exception in deleting data!", "删除数据异常！"),
     UPDATE(6, "Exception in updating data!", "更新数据异常！"),
     PARSE_ERROR(7, "Exception in parsing data!", "解析解析数据异常！"),
+    DOWNLOAD_ERROR(8, "Exception in downloading file!", "文件下载异常！"),
 
     DATA_DOES_NOT_EXIST(1000, "The data {0} does not exist!", "数据[{0}]不存在！"),
 

@@ -9,7 +9,10 @@ public enum StringEnum {
 
     SIGN_0(",", "逗号"),
     SIGN_1("{}", "空对象"),
-    SIGN_2(" ", "空格")
+    SIGN_2(" ", "空格"),
+    SIGN_3("_", "下划线"),
+
+    COPY("copy", "复制")
     ;
 
     private final String code;

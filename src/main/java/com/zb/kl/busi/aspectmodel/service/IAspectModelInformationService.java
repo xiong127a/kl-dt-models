@@ -6,9 +6,6 @@ import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
-import com.zb.kl.kldtcommons.metadata.AspectDefinition;
-
-import java.util.List;
 
 
 /**

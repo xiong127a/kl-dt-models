@@ -23,7 +23,6 @@ import com.zb.kl.busi.aspectmodel.mapper.AspectModelInformationMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.util.DateUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.RequiredArgsConstructor;

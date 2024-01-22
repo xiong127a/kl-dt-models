@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -19,6 +20,7 @@ import com.zb.kl.busi.digital_thread.service.IDigitalThreadLogService;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadTaskRelationService;
 import com.zb.kl.busi.digital_thread.service.ITaskLogService;
 import com.zb.kl.busi.digital_thread.service.ITaskService;
+import com.zb.kl.common.IntegerEnum;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.common.StringEnum;
@@ -79,7 +81,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
         IPage<TaskEntity> result = this.taskMapper.selectPage(page, queryWrapper);
 
         Set<Long> taskCodes = result.getRecords().stream().map(TaskEntity::getCode).collect(Collectors.toSet());
-        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.listDigitalThreadTaskRelationByTaskCodes(taskCodes);
+        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.listRelationByTaskCodes(taskCodes);
 
         Map<Long, DigitalThreadEntity> digitalThreadMap = this.getDigitalThreadByRelations(relations);
 
@@ -114,7 +116,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
         TaskEntity entity = this.checkTask(code);
 
         List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService
-                .listDigitalThreadTaskRelationByTaskCodes(new HashSet<>(Collections.singletonList(code)));
+                .listRelationByTaskCodes(new HashSet<>(Collections.singletonList(code)));
         if (CollectionUtils.isEmpty(relations)) {
             return entity;
         }
@@ -161,9 +163,9 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
 
         this.obtainDigitalThreadVersion(digitalThread);
 
-        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.list(new QueryWrapper<DigitalThreadTaskRelationEntity>()
-                .eq("digital_thread_code", digitalThread.getCode())
-                .eq("digital_thread_version", digitalThread.getOldVersion()));
+        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.list(new LambdaQueryWrapper<DigitalThreadTaskRelationEntity>()
+                .eq(DigitalThreadTaskRelationEntity::getDigitalThreadCode, digitalThread.getCode())
+                .eq(DigitalThreadTaskRelationEntity::getDigitalThreadVersion, digitalThread.getOldVersion()));
 
         DigitalThreadTaskRelationEntity relation;
         String[] codes = upstreamTaskCodes.split(StringEnum.SIGN_0.getCode());
@@ -177,8 +179,8 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
             relations.add(relation);
         } else {
             Set<Long> currentUpstreamCodes = Arrays.stream(codes).map(Long::parseLong).collect(Collectors.toSet());
-            List<TaskEntity> upstreamTasks = this.taskMapper.selectList(new QueryWrapper<TaskEntity>()
-                    .in("code", currentUpstreamCodes));
+            List<TaskEntity> upstreamTasks = this.taskMapper.selectList(new LambdaQueryWrapper<TaskEntity>()
+                    .in(TaskEntity::getCode, currentUpstreamCodes));
             Set<Long> upstreamCodes = upstreamTasks.stream().map(TaskEntity::getCode).collect(Collectors.toSet());
             Set<Long> absentCodes = currentUpstreamCodes.stream().filter(code -> !upstreamCodes.contains(code)).collect(Collectors.toSet());
             if (!CollectionUtils.isEmpty(absentCodes)) {
@@ -214,7 +216,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
         TaskEntity entity = this.checkTask(code);
 
         List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService
-                .listDigitalThreadTaskRelationByTaskCodes(new HashSet<>(Collections.singletonList(code)));
+                .listRelationByTaskCodes(new HashSet<>(Collections.singletonList(code)));
 
         DigitalThreadEntity digitalThread = this.checkDigitalThread(relations.get(0).getDigitalThreadCode(), true);
 
@@ -224,8 +226,8 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
 
         this.taskMapper.deleteById(entity.getId());
 
-        this.taskLogService.remove(new QueryWrapper<TaskLogEntity>()
-                .eq("code", code));
+        this.taskLogService.remove(new LambdaQueryWrapper<TaskLogEntity>()
+                .eq(TaskLogEntity::getCode, code));
 
         this.obtainDigitalThreadVersion(digitalThread);
 
@@ -237,8 +239,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
 
         List<DigitalThreadTaskRelationEntity> allRelations = this.removeDigitalThreadTaskRelation(digitalThread, code);
 
-        this.digitalThreadTaskRelationService.saveDigitalThreadTaskRelation(user.getUserId(), user.getUsername(),
-                digitalThread, null, allRelations);
+        this.digitalThreadTaskRelationService.saveRelation(user.getUserId(), user.getUsername(), digitalThread, null, allRelations);
     }
 
     @Override
@@ -254,7 +255,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
         TaskEntity entity = this.checkTask(code);
 
         List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService
-                .listDigitalThreadTaskRelationByTaskCodes(new HashSet<>(Collections.singletonList(code)));
+                .listRelationByTaskCodes(new HashSet<>(Collections.singletonList(code)));
 
         DigitalThreadEntity digitalThread = this.checkDigitalThread(relations.get(0).getDigitalThreadCode(), false);
         if (LineStateEnum.ON_LINE.equals(digitalThread.getReleaseState()) && FlagEnum.YES.equals(entity.getFlag())) {
@@ -278,7 +279,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
         task.setProjectCode(entity.getProjectCode());
         task.setUserId(entity.getUserId());
         task.setUsername(entity.getUsername());
-        task.setVersion(taskLogMap.get(code).getVersion() + 1);
+        task.setVersion(taskLogMap.get(code).getVersion() + IntegerEnum.SIGN_1.getCode());
 
         this.obtainDigitalThreadVersion(digitalThread);
 
@@ -289,8 +290,8 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
                 .map(Long::parseLong).collect(Collectors.toSet());
         if (!ObjectUtils.isEmpty(codes)) {
 
-            upstreamTasks = this.taskMapper.selectList(new QueryWrapper<TaskEntity>()
-                    .in("code", codes));
+            upstreamTasks = this.taskMapper.selectList(new LambdaQueryWrapper<TaskEntity>()
+                    .in(TaskEntity::getCode, codes));
             if (CollectionUtils.isEmpty(upstreamTasks)) {
                 throw new GlobalException(ResponseEnum.TASK_DEFINITION_NOT_EXIST,
                         StringUtils.collectionToDelimitedString(codes, StringEnum.SIGN_0.getCode()));
@@ -341,9 +342,9 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
         List<TaskLogEntity> taskLogs = new ArrayList<>(tasks.size());
         for (TaskEntity task : tasks) {
             if (ObjectUtils.isEmpty(taskLastLog = taskLastLogMap.get(task.getCode()))) {
-                task.setVersion(1);
+                task.setVersion(IntegerEnum.SIGN_1.getCode());
             } else {
-                task.setVersion(taskLastLog.getVersion() + 1);
+                task.setVersion(taskLastLog.getVersion() + IntegerEnum.SIGN_1.getCode());
             }
 
             task.setProjectCode(projectCode);
@@ -372,11 +373,24 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
             return;
         }
 
-        this.taskMapper.delete(new QueryWrapper<TaskEntity>()
-                .in("code", codes));
+        this.taskMapper.delete(new LambdaQueryWrapper<TaskEntity>()
+                .in(TaskEntity::getCode, codes));
 
-        this.taskLogService.remove(new QueryWrapper<TaskLogEntity>()
-                .in("code", codes));
+        this.taskLogService.remove(new LambdaQueryWrapper<TaskLogEntity>()
+                .in(TaskLogEntity::getCode, codes));
+    }
+
+    @Override
+    public void saveBatch(List<TaskEntity> tasks, List<TaskLogEntity> taskLogs) {
+        log.info("enter TaskServiceImpl.saveBatch() tasks = {} taskLogs = {}", tasks, taskLogs);
+
+        if (!CollectionUtils.isEmpty(tasks)) {
+            this.saveBatch(tasks);
+        }
+
+        if (!CollectionUtils.isEmpty(taskLogs)) {
+            this.taskLogService.saveBatch(taskLogs);
+        }
     }
 
     /**
@@ -421,8 +435,8 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
             return Collections.emptyMap();
         }
 
-        List<TaskEntity> tasks = this.taskMapper.selectList(new QueryWrapper<TaskEntity>()
-                .in("code", codes));
+        List<TaskEntity> tasks = this.taskMapper.selectList(new LambdaQueryWrapper<TaskEntity>()
+                .in(TaskEntity::getCode, codes));
         if (CollectionUtils.isEmpty(tasks)) {
             return Collections.emptyMap();
         }
@@ -466,8 +480,8 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
         Map<Long, Long> relationMap = relations.stream()
                 .collect(Collectors.toMap(DigitalThreadTaskRelationEntity::getPostTaskCode, DigitalThreadTaskRelationEntity::getDigitalThreadCode));
 
-        List<DigitalThreadEntity> digitalThreads = this.digitalThreadMapper.selectList(new QueryWrapper<DigitalThreadEntity>()
-                .in("code", relationMap.values()));
+        List<DigitalThreadEntity> digitalThreads = this.digitalThreadMapper.selectList(new LambdaQueryWrapper<DigitalThreadEntity>()
+                .in(DigitalThreadEntity::getCode, relationMap.values()));
         if (CollectionUtils.isEmpty(digitalThreads)) {
             return Collections.emptyMap();
         }
@@ -500,9 +514,9 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
      * @return
      */
     private List<DigitalThreadTaskRelationEntity> removeDigitalThreadTaskRelation(DigitalThreadEntity digitalThread, Long taskCode) {
-        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.list(new QueryWrapper<DigitalThreadTaskRelationEntity>()
-                .eq("digital_thread_code", digitalThread.getCode())
-                .eq("digital_thread_version", digitalThread.getOldVersion()));
+        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.list(new LambdaQueryWrapper<DigitalThreadTaskRelationEntity>()
+                .eq(DigitalThreadTaskRelationEntity::getDigitalThreadCode, digitalThread.getCode())
+                .eq(DigitalThreadTaskRelationEntity::getDigitalThreadVersion, digitalThread.getOldVersion()));
 
         relations.removeIf(item -> taskCode.equals(item.getPostTaskCode()));
 
@@ -515,9 +529,9 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
      */
     private void obtainDigitalThreadVersion(DigitalThreadEntity entity) {
         DigitalThreadLogEntity lastLog = this.digitalThreadLogService.getDigitalThreadLastLogByCode(entity.getCode());
-        int oldVersion = ObjectUtils.isEmpty(lastLog) ? 0 : lastLog.getVersion();
+        int oldVersion = ObjectUtils.isEmpty(lastLog) ? IntegerEnum.SIGN_0.getCode() : lastLog.getVersion();
         entity.setOldVersion(oldVersion);
-        entity.setVersion(oldVersion + 1);
+        entity.setVersion(oldVersion + IntegerEnum.SIGN_1.getCode());
     }
 
     /**
@@ -567,8 +581,8 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
      * @return
      */
     private DigitalThreadEntity checkDigitalThread(Long digitalThreadCode, boolean isOnline) {
-        DigitalThreadEntity entity = this.digitalThreadMapper.selectOne(new QueryWrapper<DigitalThreadEntity>()
-                .eq("code", digitalThreadCode));
+        DigitalThreadEntity entity = this.digitalThreadMapper.selectOne(new LambdaQueryWrapper<DigitalThreadEntity>()
+                .eq(DigitalThreadEntity::getCode, digitalThreadCode));
         if (ObjectUtils.isEmpty(entity)) {
             throw new GlobalException(ResponseEnum.DIGITAL_THREAD_DEFINITION_NOT_EXIST, digitalThreadCode);
         }
@@ -588,8 +602,8 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
      * @return
      */
     private TaskEntity checkTask(Long code) {
-        TaskEntity entity = this.taskMapper.selectOne(new QueryWrapper<TaskEntity>()
-                .eq("code", code));
+        TaskEntity entity = this.taskMapper.selectOne(new LambdaQueryWrapper<TaskEntity>()
+                .eq(TaskEntity::getCode, code));
         if (ObjectUtils.isEmpty(entity)) {
             throw new GlobalException(ResponseEnum.TASK_DEFINITION_NOT_EXIST, code);
         }
@@ -617,8 +631,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
             tasks.add(task);
         }
 
-        this.digitalThreadTaskRelationService.saveDigitalThreadTaskRelation(userId, username, digitalThread,
-                tasks, relations);
+        this.digitalThreadTaskRelationService.saveRelation(userId, username, digitalThread, tasks, relations);
     }
 
     /**
@@ -633,8 +646,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
 
         this.saveOrUpdateTask(task);
 
-        this.digitalThreadTaskRelationService.saveDigitalThreadTaskRelation(task.getUserId(), task.getUsername(),
-                digitalThread, null, relations);
+        this.digitalThreadTaskRelationService.saveRelation(task.getUserId(), task.getUsername(), digitalThread, null, relations);
     }
 
     /**

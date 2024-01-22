@@ -2,6 +2,7 @@ package com.zb.kl.busi.digital_thread.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.digital_thread.entity.TaskEntity;
+import com.zb.kl.busi.digital_thread.entity.TaskLogEntity;
 import com.zb.kl.common.PageInfo;
 
 import java.util.List;
@@ -72,5 +73,12 @@ public interface ITaskService extends IService<TaskEntity> {
      * @param codes
      */
     void deleteTaskByCodes(Set<Long> codes);
+
+    /**
+     * 批量保存
+     * @param tasks
+     * @param taskLogs
+     */
+    void saveBatch(List<TaskEntity> tasks, List<TaskLogEntity> taskLogs);
 
 }

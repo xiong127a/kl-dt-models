@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.vo;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadTaskRelationEntity;
 import com.zb.kl.busi.digital_thread.entity.TaskEntity;
@@ -22,10 +23,13 @@ public class DigitalThreadInfoVo implements Serializable {
 
     private static final long serialVersionUID = -2418014304503883679L;
 
-    private DigitalThreadEntity processDefinition;
+    @JsonProperty("processDefinition")
+    private DigitalThreadEntity digitalThread;
 
-    private List<TaskEntity> taskDefinitionList;
+    @JsonProperty("taskDefinitionList")
+    private List<TaskEntity> tasks;
 
-    private List<DigitalThreadTaskRelationEntity> processTaskRelationList;
+    @JsonProperty("processTaskRelationList")
+    private List<DigitalThreadTaskRelationEntity> relations;
 
 }

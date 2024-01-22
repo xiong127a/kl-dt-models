@@ -7,6 +7,7 @@ import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadVo;
 import com.zb.kl.common.PageInfo;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -65,6 +66,13 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
     void deleteDigitalThread(Long projectCode, Long code);
 
     /**
+     * 批量删除数字线程
+     * @param projectCode
+     * @param codes
+     */
+    void batchDeleteDigitalThread(Long projectCode, String codes);
+
+    /**
      * 更新数字线程
      * @param projectCode
      * @param code
@@ -108,5 +116,21 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * @param code
      */
     void offlineDigitalThread(Long projectCode, Long code);
+
+    /**
+     * 批量复制数字线程定义
+     * @param projectCode
+     * @param codes
+     * @param targetProjectCode
+     */
+    void batchCopyDigitalThread(Long projectCode, String codes, Long targetProjectCode);
+
+    /**
+     * 导出数字线程
+     * @param projectCode
+     * @param codes
+     * @param response
+     */
+    void exportDigitalThread(Long projectCode, String codes, HttpServletResponse response);
 
 }
