@@ -34,9 +34,17 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     private String id;
 
     /**
-     * 孪生体的父菜单ID，一级菜单为-1
+     * 孪生体定义id
     */
     
+    @ApiModelProperty("孪生体定义id")
+    @TableField("twin_id")
+    private String twinId;
+
+    /**
+     * 孪生体的父菜单ID，一级菜单为-1
+    */
+
     @ApiModelProperty("孪生体的父菜单ID，一级菜单为-1")
     @TableField("parent_id")
     private String parentId;

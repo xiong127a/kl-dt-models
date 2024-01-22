@@ -9,8 +9,10 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinRelationMapper;
+import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinRelationService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinRelationVo;
 import com.zb.kl.common.APIResponse;
@@ -21,7 +23,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -39,116 +40,120 @@ import java.util.stream.Collectors;
 public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDigitalTwinRelationMapper, ArrangeDigitalTwinRelation> implements IArrangeDigitalTwinRelationService {
 
     @Autowired
-    private  ObjectMapper objectMapper;
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private IArrangeDigitalTwinManageMenuService arrangeDigitalTwinManageMenuService;
 
     @Override
-    public APIResponse<List<ArrangeDigitalTwinRelation>> getArrangeDigitalTwinRelationList(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation){
-        APIResponse<List<ArrangeDigitalTwinRelation>> response=new APIResponse<>();
-        try{
-            log.info("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationList,孪生体编排表查询列表的请求参数为:{}",JSONObject.toJSONString(arrangeDigitalTwinRelation));
-            List<ArrangeDigitalTwinRelation> list=new ArrayList<>();
-            if(ObjectUtil.isNotEmpty(arrangeDigitalTwinRelation)){
+    public APIResponse<List<ArrangeDigitalTwinManageMenu>> getArrangeDigitalTwinRelationList(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation) {
+        APIResponse<List<ArrangeDigitalTwinManageMenu>> response = new APIResponse<>();
+        try {
+            log.info("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationList,孪生体编排关系表查询列表的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinRelation));
+            if (ObjectUtil.isNotEmpty(arrangeDigitalTwinRelation)) {
                 Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinRelation, new TypeReference<Map<String, Object>>() {
                 });
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
-                list = this.listByMap(columnMap);
-                response=APIResponse.success(list);
+                List<ArrangeDigitalTwinRelation> arrangeDigitalTwinRelations = this.listByMap(columnMap);
+                List<String> twinIdList = arrangeDigitalTwinRelations.stream().map(ArrangeDigitalTwinRelation::getTwinRelationId).collect(Collectors.toList());
+
+                response = APIResponse.success(arrangeDigitalTwinManageMenuService.findArrangeTwinList(twinIdList));
             }
-            log.info("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationList,孪生体编排表查询列表的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
+            log.info("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationList,孪生体编排关系表查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
             e.printStackTrace();
-            log.error("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationList,孪生体编排表查询列表异常:",e);
+            log.error("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationList,孪生体编排表查询列表异常:", e);
         }
         return response;
     }
 
     @Override
-    public APIResponse<PageInfo<ArrangeDigitalTwinRelation>> getArrangeDigitalTwinRelationPageList(ArrangeDigitalTwinRelationVo arrangeDigitalTwinRelation){
-        APIResponse<PageInfo<ArrangeDigitalTwinRelation>> response=new APIResponse<>();
-        try{
-            log.info("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationPageList,孪生体编排表分页查询列表的请求参数为:{}",JSONObject.toJSONString(arrangeDigitalTwinRelation));
-            if(ObjectUtil.isNotEmpty(arrangeDigitalTwinRelation)){
-                QueryWrapper<ArrangeDigitalTwinRelation> qw=new QueryWrapper<>();
+    public APIResponse<PageInfo<ArrangeDigitalTwinRelation>> getArrangeDigitalTwinRelationPageList(ArrangeDigitalTwinRelationVo arrangeDigitalTwinRelation) {
+        APIResponse<PageInfo<ArrangeDigitalTwinRelation>> response = new APIResponse<>();
+        try {
+            log.info("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationPageList,孪生体编排表分页查询列表的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinRelation));
+            if (ObjectUtil.isNotEmpty(arrangeDigitalTwinRelation)) {
+                QueryWrapper<ArrangeDigitalTwinRelation> qw = new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinRelation, new TypeReference<Map<String, Object>>() {
                 });
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
-                String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
-                size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
+                current = StrUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
+                String size = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_SIZE_KEY);
+                size = StrUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
                 Long pageNo = Long.parseLong(current); //开始页
                 Long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
-                for(Map.Entry<String,Object> mp:columnMap.entrySet()){
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                for (Map.Entry<String, Object> mp : columnMap.entrySet()) {
                     String key = mp.getKey();
-                    Object value= mp.getValue();
-                    if(ObjectUtil.isNotEmpty(value)){
-                        qw.eq(key,value);
+                    Object value = mp.getValue();
+                    if (ObjectUtil.isNotEmpty(value)) {
+                        qw.eq(key, value);
                     }
                 }
 
                 IPage<ArrangeDigitalTwinRelation> page = new Page<>(pageNo, pageSize);
                 IPage<ArrangeDigitalTwinRelation> pageInfo = this.page(page, qw);
                 PageInfo<ArrangeDigitalTwinRelation> result = PageInfo.page(pageInfo);
-                response=APIResponse.success(result);
+                response = APIResponse.success(result);
             }
-            log.info("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationPageList,孪生体编排表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
+            log.info("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationPageList,孪生体编排表分页查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
             e.printStackTrace();
-            log.error("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationPageList,孪生体编排表分页查询列表的异常:",e);
+            log.error("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationPageList,孪生体编排表分页查询列表的异常:", e);
         }
         return response;
     }
 
     @Override
-    public APIResponse saveOrUpdateArrangeDigitalTwinRelation(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation){
-        APIResponse response=new APIResponse();
-        try{
-            log.info("ArrangeDigitalTwinRelationServiceImpl.saveOrUpdateArrangeDigitalTwinRelation,孪生体编排表新增或者修改的请求参数为:{}",JSONObject.toJSONString(arrangeDigitalTwinRelation));
-            if(StrUtil.isNotBlank(arrangeDigitalTwinRelation.getId())){
+    public APIResponse saveOrUpdateArrangeDigitalTwinRelation(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation) {
+        APIResponse response = new APIResponse();
+        try {
+            log.info("ArrangeDigitalTwinRelationServiceImpl.saveOrUpdateArrangeDigitalTwinRelation,孪生体编排表新增或者修改的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinRelation));
+            if (StrUtil.isNotBlank(arrangeDigitalTwinRelation.getId())) {
                 boolean flag = this.saveOrUpdate(arrangeDigitalTwinRelation);
-                if(flag){
-                    response= APIResponse.success(0,"更新成功!");
-                }else {
-                    response=APIResponse.failure(1,"更新失败!");
+                if (flag) {
+                    response = APIResponse.success(0, "更新成功!");
+                } else {
+                    response = APIResponse.failure(1, "更新失败!");
                 }
-            }else {
+            } else {
                 boolean flag = this.saveOrUpdate(arrangeDigitalTwinRelation);
-                if(flag){
-                    response=APIResponse.success(0,"新增成功!");
-                }else {
-                    response=APIResponse.failure(1,"新增失败!");
+                if (flag) {
+                    response = APIResponse.success(0, "新增成功!");
+                } else {
+                    response = APIResponse.failure(1, "新增失败!");
                 }
             }
-            log.info("ArrangeDigitalTwinRelationServiceImpl.saveOrUpdateArrangeDigitalTwinRelation,孪生体编排表新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
+            log.info("ArrangeDigitalTwinRelationServiceImpl.saveOrUpdateArrangeDigitalTwinRelation,孪生体编排表新增或者修改的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
             e.printStackTrace();
-            log.error("ArrangeDigitalTwinRelationServiceImpl.saveOrUpdateArrangeDigitalTwinRelation,孪生体编排表新增或者修改的异常:",e);
+            log.error("ArrangeDigitalTwinRelationServiceImpl.saveOrUpdateArrangeDigitalTwinRelation,孪生体编排表新增或者修改的异常:", e);
         }
         return response;
     }
 
     @Override
     public APIResponse deleteArrangeDigitalTwinRelation(String ids) {
-        APIResponse response=new APIResponse();
-        try{
-            log.info("ArrangeDigitalTwinRelationServiceImpl.deleteArrangeDigitalTwinRelation,孪生体编排表删除的请求参数为:{}",ids);
-            if(StrUtil.isNotBlank(ids)){
+        APIResponse response = new APIResponse();
+        try {
+            log.info("ArrangeDigitalTwinRelationServiceImpl.deleteArrangeDigitalTwinRelation,孪生体编排表删除的请求参数为:{}", ids);
+            if (StrUtil.isNotBlank(ids)) {
                 List<String> idList = StrUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
-                if(flag){
-                    response=APIResponse.success(0,"删除成功!");
-                }else {
-                    response=APIResponse.failure(1,"删除失败!");
+                if (flag) {
+                    response = APIResponse.success(0, "删除成功!");
+                } else {
+                    response = APIResponse.failure(1, "删除失败!");
 
                 }
             }
-            log.info("ArrangeDigitalTwinRelationServiceImpl.deleteArrangeDigitalTwinRelation,孪生体编排表删除的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
+            log.info("ArrangeDigitalTwinRelationServiceImpl.deleteArrangeDigitalTwinRelation,孪生体编排表删除的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
             e.printStackTrace();
-            log.error("ArrangeDigitalTwinRelationServiceImpl.deleteArrangeDigitalTwinRelation,孪生体编排表删除异常:",e);
+            log.error("ArrangeDigitalTwinRelationServiceImpl.deleteArrangeDigitalTwinRelation,孪生体编排表删除异常:", e);
         }
         return response;
     }
 
-  
+
 }

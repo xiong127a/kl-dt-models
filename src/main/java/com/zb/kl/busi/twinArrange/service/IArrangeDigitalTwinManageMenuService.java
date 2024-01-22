@@ -6,6 +6,8 @@ import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 
+import java.util.List;
+
 
 /**
  * <p>
@@ -25,6 +27,11 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
     APIResponse<PageInfo<ArrangeDigitalTwinManageMenu>> getArrangeDigitalTwinManageMenuPageList(ArrangeDigitalTwinManageMenuVo arrangeDigitalTwinManageMenu);
 
     /**
+     * 查询编排孪生体
+     * @param idList 孪生体id
+     */
+    List<ArrangeDigitalTwinManageMenu> findArrangeTwinList(List<String> idList);
+    /**
      * 添加可编排孪生体
      * @param id 孪生体id
      */
@@ -32,8 +39,8 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
 
     /**
      * 添加可编排孪生体
-     * @param id 孪生体id
+     * @param twinId 孪生体id
      */
-    void updateTwinState(String id, String state);
+    void updateTwinState(String twinId, String state);
    
 }

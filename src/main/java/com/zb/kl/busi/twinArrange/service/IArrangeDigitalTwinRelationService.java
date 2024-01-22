@@ -1,14 +1,12 @@
 package com.zb.kl.busi.twinArrange.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinRelationVo;
-import org.springframework.web.multipart.MultipartFile;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+
 import java.util.List;
 
 
@@ -34,7 +32,7 @@ public interface IArrangeDigitalTwinRelationService extends IService<ArrangeDigi
      * @param arrangeDigitalTwinRelation 查询的数据的字段名和字段值
      * @return
      */
-    APIResponse<List<ArrangeDigitalTwinRelation>> getArrangeDigitalTwinRelationList(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation);
+    APIResponse<List<ArrangeDigitalTwinManageMenu>> getArrangeDigitalTwinRelationList(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation);
 
     /**
      * 新增或者更新
