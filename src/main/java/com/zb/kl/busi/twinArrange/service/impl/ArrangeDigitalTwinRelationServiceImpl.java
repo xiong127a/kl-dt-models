@@ -3,6 +3,7 @@ package com.zb.kl.busi.twinArrange.service.impl;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -22,6 +23,7 @@ import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Map;
@@ -46,8 +48,8 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
     private IArrangeDigitalTwinManageMenuService arrangeDigitalTwinManageMenuService;
 
     @Override
-    public APIResponse<List<ArrangeDigitalTwinManageMenu>> getArrangeDigitalTwinRelationList(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation) {
-        APIResponse<List<ArrangeDigitalTwinManageMenu>> response = new APIResponse<>();
+    public APIResponse<List<ArrangeDigitalTwinRelation>> getArrangeDigitalTwinRelationList(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation) {
+        APIResponse<List<ArrangeDigitalTwinRelation>> response = new APIResponse<>();
         try {
             log.info("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationList,孪生体编排关系表查询列表的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinRelation));
             if (ObjectUtil.isNotEmpty(arrangeDigitalTwinRelation)) {
@@ -56,8 +58,16 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 List<ArrangeDigitalTwinRelation> arrangeDigitalTwinRelations = this.listByMap(columnMap);
                 List<String> twinIdList = arrangeDigitalTwinRelations.stream().map(ArrangeDigitalTwinRelation::getTwinRelationId).collect(Collectors.toList());
-
-                response = APIResponse.success(arrangeDigitalTwinManageMenuService.findArrangeTwinList(twinIdList));
+                twinIdList.addAll(arrangeDigitalTwinRelations.stream().map(ArrangeDigitalTwinRelation::getTwinId).collect(Collectors.toSet()));
+                twinIdList.add(arrangeDigitalTwinRelation.getTwinId());
+                List<ArrangeDigitalTwinManageMenu> arrangeTwinList = arrangeDigitalTwinManageMenuService.findArrangeTwinList(twinIdList);
+                Map<String, String> twinMap = arrangeTwinList.stream()
+                        .collect(Collectors.toMap(ArrangeDigitalTwinManageMenu::getTwinId, ArrangeDigitalTwinManageMenu::getShowName, (name1, name2) -> name2));
+                arrangeDigitalTwinRelations.forEach(relation->{
+                    relation.setTwinName(twinMap.get(relation.getTwinId()));
+                    relation.setTwinRelationName(twinMap.get(relation.getTwinRelationId()));
+                });
+                response = APIResponse.success(arrangeDigitalTwinRelations);
             }
             log.info("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationList,孪生体编排关系表查询列表的响应参数为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
@@ -155,5 +165,16 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
         return response;
     }
 
+    @Override
+    public void saveList(List<ArrangeDigitalTwinRelation> list, String twinId){
+        LambdaQueryWrapper<ArrangeDigitalTwinRelation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinRelation::getTwinId, twinId);
+        this.remove(wrapper);
+
+        if(CollectionUtils.isEmpty(list)){
+            return;
+        }
+        this.saveBatch(list);
+    }
 
 }

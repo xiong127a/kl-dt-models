@@ -9,6 +9,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <p>
@@ -44,7 +45,6 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     /**
      * 孪生体的父菜单ID，一级菜单为-1
     */
-
     @ApiModelProperty("孪生体的父菜单ID，一级菜单为-1")
     @TableField("parent_id")
     private String parentId;
@@ -192,6 +192,18 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     @ApiModelProperty("逻辑删除状态 1：未删除；2：已删除")
     @TableField("delete_flag")
     private String deleteFlag;
+
+    /**
+     * 孪生体属性 list
+     */
+    @TableField(exist = false)
+    private List<ArrangeDigitalTwinProperty> arrangeDigitalTwinPropertyList;
+
+    /**
+     * 孪生体关系 list
+     */
+    @TableField(exist = false)
+    private List<ArrangeDigitalTwinRelation> arrangeDigitalTwinRelationList;
 
 
 }

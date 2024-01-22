@@ -9,9 +9,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinManageMenuMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
+import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
+import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinRelationService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.util.UuidUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -39,6 +42,13 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     @Autowired
     public ArrangeDigitalTwinManageMenuMapper arrangeDigitalTwinManageMenuMapper;
 
+    @Autowired
+    public IArrangeDigitalTwinPropertyService arrangeDigitalTwinPropertyService;
+
+    @Autowired
+    public IArrangeDigitalTwinRelationService arrangeDigitalTwinRelationService;
+
+
     @Override
     public List<ArrangeDigitalTwinManageMenu> findArrangeTwinList(List<String> idList){
 
@@ -62,13 +72,29 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     }
 
+
     @Override
-    public void addArrangeTwin(String id){
-        // todo copy孪生体信息
-        //复制孪生体
-        //复制服务
+    public void publishArrangeTwin(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu){
+        if(Objects.isNull(arrangeDigitalTwinManageMenu)){
+            return;
+        }
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper();
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, arrangeDigitalTwinManageMenu);
+        List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
+        if(CollectionUtils.isEmpty(list)){
+            arrangeDigitalTwinManageMenu.setId(UuidUtil.getUuid());
+            //保存孪生体
+            this.save(arrangeDigitalTwinManageMenu);
+        }else {
+            ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenuDB = list.get(0);
+            arrangeDigitalTwinManageMenu.setId(arrangeDigitalTwinManageMenuDB.getId());
+
+            this.updateById(arrangeDigitalTwinManageMenu);
+        }
         //复制属性
+        arrangeDigitalTwinPropertyService.saveList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinPropertyList(), arrangeDigitalTwinManageMenu.getTwinId());
         //复制关系
+        arrangeDigitalTwinRelationService.saveList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinRelationList(), arrangeDigitalTwinManageMenu.getTwinId());
     }
 
     @Override

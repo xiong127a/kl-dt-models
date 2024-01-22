@@ -38,45 +38,44 @@ public class ArrangeDigitalTwinServiceController {
     @Resource
     private IArrangeDigitalTwinServiceService arrangeDigitalTwinServiceService;
 
-    @ApiOperation(value = "孪生体编排表的分页查询列表", notes = "孪生体编排表的分页查询列表")
+    @ApiOperation(value = "孪生体编排服务表的分页查询列表", notes = "孪生体编排服务表的分页查询列表")
     @GetMapping(value = "/getArrangeDigitalTwinServicePageList")
     public APIResponse<PageInfo<ArrangeDigitalTwinService>> getArrangeDigitalTwinServicePageList(ArrangeDigitalTwinServiceVo arrangeDigitalTwinService) {
-        log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServicePageList:孪生体编排表的分页查询列表请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
+        log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServicePageList:孪生体编排服务表的分页查询列表请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
         APIResponse<PageInfo<ArrangeDigitalTwinService>> response = new APIResponse<>();
         response = arrangeDigitalTwinServiceService.getArrangeDigitalTwinServicePageList(arrangeDigitalTwinService);
-        log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServicePageList:孪生体编排表的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServicePageList:孪生体编排服务表的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "孪生体编排表的查询列表", notes = "孪生体编排表的查询列表")
+    @ApiOperation(value = "孪生体编排服务表的查询列表", notes = "孪生体编排服务表的查询列表")
     @GetMapping(value = "/getArrangeDigitalTwinServiceList")
     public APIResponse<List<ArrangeDigitalTwinService>> getArrangeDigitalTwinServiceList(ArrangeDigitalTwinService arrangeDigitalTwinService) {
-        log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServiceList:孪生体编排表的查询列表请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
+        log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServiceList:孪生体编排服务表的查询列表请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
         APIResponse<List<ArrangeDigitalTwinService>> response = new APIResponse<>();
         response = arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceList(arrangeDigitalTwinService);
-        log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServiceList:孪生体编排表的查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServiceList:孪生体编排服务表的查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "孪生体编排表的新增或者保存接口", notes = "孪生体编排表的新增或者保存接口")
+    @ApiOperation(value = "孪生体编排服务表的新增或者保存接口", notes = "孪生体编排服务表的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateArrangeDigitalTwinService")
     public APIResponse saveOrUpdateArrangeDigitalTwinService(@RequestBody ArrangeDigitalTwinService arrangeDigitalTwinService) {
-        log.info("ArrangeDigitalTwinServiceController.saveOrUpdateArrangeDigitalTwinService:孪生体编排表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
-        APIResponse<List<ArrangeDigitalTwinService>> response = new APIResponse<>();
-        response = arrangeDigitalTwinServiceService.saveOrUpdateArrangeDigitalTwinService(arrangeDigitalTwinService);
-        log.info("ArrangeDigitalTwinServiceController.saveOrUpdateArrangeDigitalTwinService:孪生体编排表的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ArrangeDigitalTwinServiceController.saveOrUpdateArrangeDigitalTwinService:孪生体编排服务表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
+        APIResponse<List<ArrangeDigitalTwinService>> response =  arrangeDigitalTwinServiceService.saveOrUpdateArrangeDigitalTwinService(arrangeDigitalTwinService);
+        log.info("ArrangeDigitalTwinServiceController.saveOrUpdateArrangeDigitalTwinService:孪生体编排服务表的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "孪生体编排表的删除接口", notes = "孪生体编排表的删除接口")
+    @ApiOperation(value = "孪生体编排服务表的删除接口", notes = "孪生体编排服务表的删除接口")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "ids", value = "主键id,多个之间用逗号分隔", dataType = "String", required = true, example = "10,11")
     })
     @GetMapping(value = "/deleteArrangeDigitalTwinService")
     public APIResponse deleteArrangeDigitalTwinService(String ids) {
-        log.info("ArrangeDigitalTwinServiceController.deleteArrangeDigitalTwinService:孪生体编排表的删除接口请求参数为:{}", ids);
+        log.info("ArrangeDigitalTwinServiceController.deleteArrangeDigitalTwinService:孪生体编排服务表的删除接口请求参数为:{}", ids);
         APIResponse<List<ArrangeDigitalTwinService>> response = arrangeDigitalTwinServiceService.deleteArrangeDigitalTwinService(ids);
-        log.info("ArrangeDigitalTwinServiceController.deleteArrangeDigitalTwinService:孪生体编排表的删除接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ArrangeDigitalTwinServiceController.deleteArrangeDigitalTwinService:孪生体编排服务表的删除接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

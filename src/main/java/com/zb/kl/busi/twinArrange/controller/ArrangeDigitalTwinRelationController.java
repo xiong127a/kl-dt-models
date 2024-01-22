@@ -2,7 +2,6 @@ package com.zb.kl.busi.twinArrange.controller;
 
 
 import com.alibaba.fastjson.JSONObject;
-import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinRelationService;
 import com.zb.kl.common.APIResponse;
@@ -34,9 +33,9 @@ public class ArrangeDigitalTwinRelationController {
 
     @ApiOperation(value = "孪生体编排关系表的查询列表",notes = "孪生体编排关系表的查询列表")
     @GetMapping(value = "/getArrangeDigitalTwinRelationList")
-    public APIResponse<List<ArrangeDigitalTwinManageMenu>> getArrangeDigitalTwinRelationList(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation){
+    public APIResponse<List<ArrangeDigitalTwinRelation>> getArrangeDigitalTwinRelationList(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation){
         log.info("ArrangeDigitalTwinRelationController.getArrangeDigitalTwinRelationList:孪生体编排关表的查询列表请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinRelation));
-        APIResponse<List<ArrangeDigitalTwinManageMenu>> response=arrangeDigitalTwinRelationService.getArrangeDigitalTwinRelationList(arrangeDigitalTwinRelation);
+        APIResponse<List<ArrangeDigitalTwinRelation>> response=arrangeDigitalTwinRelationService.getArrangeDigitalTwinRelationList(arrangeDigitalTwinRelation);
         log.info("ArrangeDigitalTwinRelationController.getArrangeDigitalTwinRelationList:孪生体编排关表的查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }

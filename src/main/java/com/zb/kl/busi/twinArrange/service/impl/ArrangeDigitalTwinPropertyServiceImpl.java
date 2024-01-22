@@ -3,6 +3,7 @@ package com.zb.kl.busi.twinArrange.service.impl;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,6 +14,7 @@ import com.zb.kl.common.APIResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +35,18 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Override
+    public void saveList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinPropertyList, String twinId){
+
+        LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinProperty::getDtmmId, twinId);
+        this.remove(wrapper);
+        if(CollectionUtils.isEmpty(arrangeDigitalTwinPropertyList)){
+            return;
+        }
+        this.saveBatch(arrangeDigitalTwinPropertyList);
+    }
 
     @Override
     public APIResponse<List<ArrangeDigitalTwinProperty>> getArrangeDigitalTwinPropertyList(ArrangeDigitalTwinProperty arrangeDigitalTwinProperty){

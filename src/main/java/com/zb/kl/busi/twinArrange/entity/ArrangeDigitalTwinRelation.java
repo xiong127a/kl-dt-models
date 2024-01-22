@@ -1,15 +1,12 @@
 package com.zb.kl.busi.twinArrange.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import java.util.*;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -45,20 +42,33 @@ public class ArrangeDigitalTwinRelation implements Serializable {
     private String name;
 
     /**
-     * 所属孪生体,本身的树节点id(digital_twin_manage_menu表的id)
+     * 所属孪生体,本身的树节点id(arrange_digital_twin_manage_menu表的twin_id)
     */
     
-    @ApiModelProperty("所属孪生体,本身的树节点id(digital_twin_manage_menu表的id)")
+    @ApiModelProperty("所属孪生体,本身的树节点id(arrange_digital_twin_manage_menu表的twin_id)")
     @TableField("twin_id")
     private String twinId;
 
     /**
-     * 所属孪生体，外键关联的树节点id(digital_twin_manage_menu表的id)
+     * 所属孪生体,本身的树节点show_name(digital_twin_manage_menu表的名称)
+     */
+    @ApiModelProperty("所属孪生体,本身的树节点show_name(digital_twin_manage_menu表的name)")
+    @TableField(exist = false)
+    private String twinName;
+
+    /**
+     * 所属孪生体，外键关联的树节点id(arrange_digital_twin_manage_menu表的twin_id)
     */
-    
-    @ApiModelProperty("所属孪生体，外键关联的树节点id(digital_twin_manage_menu表的id)")
+    @ApiModelProperty("所属孪生体，外键关联的树节点id(arrange_digital_twin_manage_menu表的twin_id)")
     @TableField("twin_relation_id")
     private String twinRelationId;
+
+    /**
+     * 所属孪生体，外键关联的树节点show_name(arrange_digital_twin_manage_menu表的show_name)
+     */
+    @ApiModelProperty("所属孪生体，外键关联的树节点show_name(arrange_digital_twin_manage_menu表的show_name)")
+    @TableField(exist = false)
+    private String twinRelationName;
 
     /**
      * 创建时间

@@ -1,15 +1,12 @@
 package com.zb.kl.busi.twinArrange.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import java.util.*;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -45,10 +42,10 @@ public class ArrangeDigitalTwinService implements Serializable {
     private String amiId;
 
     /**
-     * 孪生体的id(digital_twin_manage_menu的id)
+     * 孪生体的id(arrange_digital_twin_manage_menu的twin_id)
     */
     
-    @ApiModelProperty("孪生体的id(digital_twin_manage_menu的id)")
+    @ApiModelProperty("孪生体的id(arrange_digital_twin_manage_menu的twin_id)")
     @TableField("twin_id")
     private String twinId;
 

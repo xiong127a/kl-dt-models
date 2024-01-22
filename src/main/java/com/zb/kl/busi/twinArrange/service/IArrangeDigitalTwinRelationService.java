@@ -1,7 +1,6 @@
 package com.zb.kl.busi.twinArrange.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinRelationVo;
 import com.zb.kl.common.APIResponse;
@@ -32,7 +31,7 @@ public interface IArrangeDigitalTwinRelationService extends IService<ArrangeDigi
      * @param arrangeDigitalTwinRelation 查询的数据的字段名和字段值
      * @return
      */
-    APIResponse<List<ArrangeDigitalTwinManageMenu>> getArrangeDigitalTwinRelationList(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation);
+    APIResponse<List<ArrangeDigitalTwinRelation>> getArrangeDigitalTwinRelationList(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation);
 
     /**
      * 新增或者更新
@@ -47,6 +46,14 @@ public interface IArrangeDigitalTwinRelationService extends IService<ArrangeDigi
      * @return
      */
     APIResponse deleteArrangeDigitalTwinRelation(String ids);
+
+
+    /**
+     * 批量保存关系
+     * @param list 孪生体关系列表
+     * @param twinId 孪生体主键id
+     */
+    void saveList(List<ArrangeDigitalTwinRelation> list, String twinId);
 
    
 }
