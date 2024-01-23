@@ -16,6 +16,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.util.UuidUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -47,6 +48,46 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     @Autowired
     public IArrangeDigitalTwinRelationService arrangeDigitalTwinRelationService;
+
+    @Override
+    public APIResponse<Boolean> twinSave(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu){
+
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, arrangeDigitalTwinManageMenu.getAbilityId());
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, arrangeDigitalTwinManageMenu.getTwinId());
+        List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
+        ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenuDB;
+        if(CollectionUtils.isEmpty(list)){
+            arrangeDigitalTwinManageMenuDB = this.getById(arrangeDigitalTwinManageMenu.getId());
+
+        }else{
+            arrangeDigitalTwinManageMenuDB = list.get(0);
+        }
+
+
+        arrangeDigitalTwinManageMenuDB.setShowName(arrangeDigitalTwinManageMenu.getShowName());
+        arrangeDigitalTwinManageMenuDB.setDescription(arrangeDigitalTwinManageMenu.getDescription());
+        arrangeDigitalTwinManageMenuDB.setCode(arrangeDigitalTwinManageMenu.getCode());
+        arrangeDigitalTwinManageMenuDB.setProcessType(arrangeDigitalTwinManageMenu.getProcessType());
+
+        String oldArrangeTwinId = arrangeDigitalTwinManageMenu.getId();
+        String arrangeTwinId;
+        // todo 更新用户信息和时间信息
+        if(StringUtils.isEmpty(arrangeDigitalTwinManageMenuDB.getAbilityId())){
+            //需要复制一份到新的记录
+            arrangeTwinId = UuidUtil.getUuid();
+            arrangeDigitalTwinManageMenuDB.setId(arrangeTwinId);
+            arrangeDigitalTwinManageMenuDB.setAbilityId(arrangeDigitalTwinManageMenu.getAbilityId());
+            this.save(arrangeDigitalTwinManageMenuDB);
+        }else{
+            //更新当前记录
+            arrangeTwinId = arrangeDigitalTwinManageMenuDB.getId();
+            this.updateById(arrangeDigitalTwinManageMenuDB);
+        }
+        arrangeDigitalTwinPropertyService.updatePropertyList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinPropertyList(), arrangeTwinId, oldArrangeTwinId);
+
+        return APIResponse.success();
+    }
 
 
     @Override

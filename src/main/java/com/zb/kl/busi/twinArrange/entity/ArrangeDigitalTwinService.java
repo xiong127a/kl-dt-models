@@ -9,6 +9,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <p>
@@ -28,23 +29,21 @@ public class ArrangeDigitalTwinService implements Serializable {
     /**
      * 主键id
     */
-    
     @ApiModelProperty("主键id")
     @TableId("id")
     private String id;
 
+
     /**
-     * 基本信息的id(aspect_model_information表的主键id)
-    */
-    
-    @ApiModelProperty("基本信息的id(aspect_model_information表的主键id)")
-    @TableField("ami_id")
-    private String amiId;
+     * 所属孪生体(arrange_digital_twin_manage_menu表的id)
+     */
+    @ApiModelProperty("所属孪生体(arrange_digital_twin_manage_menu)")
+    @TableField("arrange_twin_id")
+    private String arrangeTwinId;
 
     /**
      * 孪生体的id(arrange_digital_twin_manage_menu的twin_id)
     */
-    
     @ApiModelProperty("孪生体的id(arrange_digital_twin_manage_menu的twin_id)")
     @TableField("twin_id")
     private String twinId;
@@ -52,7 +51,6 @@ public class ArrangeDigitalTwinService implements Serializable {
     /**
      * 名称
     */
-    
     @ApiModelProperty("名称")
     @TableField("name")
     private String name;
@@ -60,7 +58,6 @@ public class ArrangeDigitalTwinService implements Serializable {
     /**
      * 请求地址的前缀(例如:http://10.11.3.14/kl-special/specialDisposition/)
     */
-    
     @ApiModelProperty("请求地址的前缀(例如:http://10.11.3.14/kl-special/specialDisposition/)")
     @TableField("url_prefix")
     private String urlPrefix;
@@ -68,7 +65,6 @@ public class ArrangeDigitalTwinService implements Serializable {
     /**
      * 显示名称
     */
-    
     @ApiModelProperty("显示名称")
     @TableField("show_name")
     private String showName;
@@ -76,15 +72,20 @@ public class ArrangeDigitalTwinService implements Serializable {
     /**
      * 服务描述
     */
-    
     @ApiModelProperty("服务描述")
     @TableField("description")
     private String description;
 
     /**
+     * 响应名称
+    */
+    @ApiModelProperty("响应名称")
+    @TableField("response_name")
+    private String responseName;
+
+    /**
      * 响应类型
     */
-    
     @ApiModelProperty("响应类型")
     @TableField("response_type")
     private String responseType;
@@ -92,7 +93,6 @@ public class ArrangeDigitalTwinService implements Serializable {
     /**
      * 响应描述
     */
-    
     @ApiModelProperty("响应描述")
     @TableField("response_describe")
     private String responseDescribe;
@@ -100,7 +100,6 @@ public class ArrangeDigitalTwinService implements Serializable {
     /**
      * 创建时间
     */
-    
     @ApiModelProperty("创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
@@ -108,7 +107,6 @@ public class ArrangeDigitalTwinService implements Serializable {
     /**
      * 修改时间
     */
-    
     @ApiModelProperty("修改时间")
     @TableField("update_time")
     private LocalDateTime updateTime;
@@ -116,7 +114,6 @@ public class ArrangeDigitalTwinService implements Serializable {
     /**
      * 创建者的id
     */
-    
     @ApiModelProperty("创建者的id")
     @TableField("create_user_id")
     private String createUserId;
@@ -124,7 +121,6 @@ public class ArrangeDigitalTwinService implements Serializable {
     /**
      * 更新者的id
     */
-    
     @ApiModelProperty("更新者的id")
     @TableField("update_user_id")
     private String updateUserId;
@@ -132,7 +128,6 @@ public class ArrangeDigitalTwinService implements Serializable {
     /**
      * 接口的请求方法，例如: GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS,TRACE
     */
-    
     @ApiModelProperty("接口的请求方法，例如: GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS,TRACE")
     @TableField("request_method")
     private String requestMethod;
@@ -140,10 +135,29 @@ public class ArrangeDigitalTwinService implements Serializable {
     /**
      * 类型: 1:自定义模型 2:孪生体服务 3:其他
     */
-    
     @ApiModelProperty("类型: 1:自定义模型 2:孪生体服务 3:其他")
     @TableField("model")
     private String model;
 
+    /**
+     * 代码
+     */
+    @ApiModelProperty("代码")
+    @TableField("code")
+    private String code;
 
+    /**
+     * 代码语言类型
+     */
+    @ApiModelProperty("代码语言类型")
+    @TableField("process_type")
+    private String processType;
+
+
+    /**
+     * 孪生体服务请求参数 list
+     */
+    @ApiModelProperty("孪生体服务请求参数 list")
+    @TableField(exist = false)
+    private List<ArrangeDigitalTwinServiceInfo> arrangeDigitalTwinServiceInfoList;
 }

@@ -11,6 +11,8 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -42,5 +44,13 @@ public class ArrangeDigitalTwinManageMenuController {
         return response;
     }
 
+    @ApiOperation(value = "孪生体编排基本信息保存", notes = "孪生体编排基本信息保存")
+    @PostMapping(value = "/twinSave")
+    public APIResponse<Boolean> twinSave(@RequestBody ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
+        log.info("ArrangeDigitalTwinManageMenuController.twinSave:孪生体编排基本信息保存请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinManageMenu));
+        APIResponse<Boolean> response = arrangeDigitalTwinManageMenuService.twinSave(arrangeDigitalTwinManageMenu);
+        log.info("ArrangeDigitalTwinManageMenuController.twinSave:孪生体编排基本信息保存响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
 
 }

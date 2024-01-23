@@ -11,11 +11,13 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinServiceMapper;
+import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceInfoService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinServiceVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +42,9 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
 
     @Autowired
     private  ObjectMapper objectMapper;
+
+    @Autowired
+    private IArrangeDigitalTwinServiceInfoService arrangeDigitalTwinServiceInfoService;
 
     @Override
     public APIResponse<List<ArrangeDigitalTwinService>> getArrangeDigitalTwinServiceList(ArrangeDigitalTwinService arrangeDigitalTwinService){
@@ -101,28 +106,31 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
 
     @Override
     public APIResponse saveOrUpdateArrangeDigitalTwinService(ArrangeDigitalTwinService arrangeDigitalTwinService){
-        APIResponse response=new APIResponse();
+        APIResponse response;
         try{
             log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的请求参数为:{}",JSONObject.toJSONString(arrangeDigitalTwinService));
             if(StrUtil.isNotBlank(arrangeDigitalTwinService.getId())){
-                boolean flag = this.saveOrUpdate(arrangeDigitalTwinService);
+                boolean flag = this.save(arrangeDigitalTwinService);
                 if(flag){
                     response= APIResponse.success(0,"更新成功!");
                 }else {
                     response=APIResponse.failure(1,"更新失败!");
                 }
             }else {
-                boolean flag = this.saveOrUpdate(arrangeDigitalTwinService);
+                arrangeDigitalTwinService.setId(UuidUtil.getUuid());
+                boolean flag = this.updateById(arrangeDigitalTwinService);
                 if(flag){
                     response=APIResponse.success(0,"新增成功!");
                 }else {
                     response=APIResponse.failure(1,"新增失败!");
                 }
             }
+            arrangeDigitalTwinServiceInfoService.saveOrUpdateArrangeDigitalTwinServiceInfoList(arrangeDigitalTwinService.getArrangeDigitalTwinServiceInfoList(), arrangeDigitalTwinService.getId());
             log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的异常:",e);
+            response=APIResponse.failure(1,"孪生体编排服务新增或者修改的异常!");
         }
         return response;
     }

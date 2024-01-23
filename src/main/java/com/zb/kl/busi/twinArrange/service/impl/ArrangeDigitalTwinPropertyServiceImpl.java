@@ -11,12 +11,13 @@ import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinPropertyMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.util.UuidUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -37,6 +38,38 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     private ObjectMapper objectMapper;
 
     @Override
+    public void updatePropertyList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinProperty, String arrangeTwinId, String oldArrangeTwinId){
+        if(CollectionUtils.isEmpty(arrangeDigitalTwinProperty) || StringUtils.isEmpty(arrangeTwinId)){
+            return;
+        }
+        LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinProperty::getArrangeTwinId, arrangeTwinId);
+        List<ArrangeDigitalTwinProperty> list = this.list(wrapper);
+        if(CollectionUtils.isEmpty(list)){
+            LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper2 = new LambdaQueryWrapper<>();
+            wrapper2.eq(ArrangeDigitalTwinProperty::getArrangeTwinId, oldArrangeTwinId);
+            list = this.list(wrapper2);
+            if(CollectionUtils.isEmpty(list)){
+                return;
+            }
+            list.forEach(property ->{
+                property.setId(UuidUtil.getUuid());
+                property.setArrangeTwinId(arrangeTwinId);
+
+                // todo 更新个人用户信息
+            });
+        }
+        Map<String, String> nameMap = arrangeDigitalTwinProperty.stream()
+                .collect(Collectors.toMap(ArrangeDigitalTwinProperty::getName, ArrangeDigitalTwinProperty::getDigitalSystemId, (id1, id2)->id2));
+
+        list.forEach( property -> property.setDigitalSystemId(nameMap.get(property.getName())));
+        this.saveOrUpdateBatch(list);
+
+
+    }
+
+
+    @Override
     public void saveList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinPropertyList, String twinId){
 
         LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
@@ -53,12 +86,16 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
         APIResponse<List<ArrangeDigitalTwinProperty>> response=new APIResponse<>();
         try{
             log.info("ArrangeDigitalTwinPropertyServiceImpl.getArrangeDigitalTwinPropertyList,孪生体编排属性表查询列表的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinProperty));
-            List<ArrangeDigitalTwinProperty> list=new ArrayList<>();
+            List<ArrangeDigitalTwinProperty> list;
             if(ObjectUtil.isNotEmpty(arrangeDigitalTwinProperty)){
                 Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinProperty, new TypeReference<Map<String, Object>>() {
                 });
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
+
+
+                // TODO 将数字模型id修改成数字模型名称
+
                 response=APIResponse.success(list);
             }
             log.info("ArrangeDigitalTwinPropertyServiceImpl.getArrangeDigitalTwinPropertyList,孪生体编排属性表查询列表的响应参数为:{}",JSONObject.toJSONString(response));

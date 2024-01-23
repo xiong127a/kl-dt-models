@@ -180,7 +180,6 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     /**
      * 更新者的id
     */
-    
     @ApiModelProperty("更新者的id")
     @TableField("update_user_id")
     private String updateUserId;
@@ -188,20 +187,35 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     /**
      * 逻辑删除状态 1：未删除；2：已删除
     */
-    
     @ApiModelProperty("逻辑删除状态 1：未删除；2：已删除")
     @TableField("delete_flag")
     private String deleteFlag;
 
     /**
+     * 代码
+    */
+    @ApiModelProperty("代码")
+    @TableField("code")
+    private String code;
+
+    /**
+     * 代码语言类型
+    */
+    @ApiModelProperty("代码语言类型")
+    @TableField("process_type")
+    private String processType;
+
+    /**
      * 孪生体属性 list
      */
+    @ApiModelProperty("孪生体属性 list")
     @TableField(exist = false)
     private List<ArrangeDigitalTwinProperty> arrangeDigitalTwinPropertyList;
 
     /**
      * 孪生体关系 list
      */
+    @ApiModelProperty("孪生体关系 list")
     @TableField(exist = false)
     private List<ArrangeDigitalTwinRelation> arrangeDigitalTwinRelationList;
 

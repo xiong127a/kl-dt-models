@@ -1,15 +1,12 @@
 package com.zb.kl.busi.twinArrange.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import java.util.*;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -40,14 +37,14 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 服务表的主键id(digital_twin_service表的id)
     */
     
-    @ApiModelProperty("服务表的主键id(digital_twin_service表的id)")
-    @TableField("dts_id")
-    private String dtsId;
+    @ApiModelProperty("服务表的主键id(arrange_digital_twin_service表的id)")
+    @TableField("service_id")
+    private String serviceId;
 
     /**
      * 参数名称
     */
-    
+
     @ApiModelProperty("参数名称")
     @TableField("name")
     private String name;
@@ -61,28 +58,13 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
     private String description;
 
     /**
-     * 对应模型字段
+     * 数据类型
     */
     
-    @ApiModelProperty("对应模型字段")
-    @TableField("model_field_name")
-    private String modelFieldName;
+    @ApiModelProperty("数据类型")
+    @TableField("data_type")
+    private String dataType;
 
-    /**
-     * 对应模型字段类型
-    */
-    
-    @ApiModelProperty("对应模型字段类型")
-    @TableField("model_field_typemodel_field_type")
-    private String modelFieldTypemodelFieldType;
-
-    /**
-     * 参数与字段关系
-    */
-    
-    @ApiModelProperty("参数与字段关系")
-    @TableField("param_field_relation")
-    private String paramFieldRelation;
 
     /**
      * 创建时间

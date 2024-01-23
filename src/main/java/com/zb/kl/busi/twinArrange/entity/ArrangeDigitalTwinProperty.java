@@ -1,15 +1,12 @@
 package com.zb.kl.busi.twinArrange.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import java.util.*;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -53,9 +50,17 @@ public class ArrangeDigitalTwinProperty implements Serializable {
     private String showName;
 
     /**
-     * 所属孪生体(digital_twin_manage_menu表的id)
+     * 所属孪生体(arrange_digital_twin_manage_menu表的id)
     */
     
+    @ApiModelProperty("所属孪生体(arrange_digital_twin_manage_menu)")
+    @TableField("arrange_twin_id")
+    private String arrangeTwinId;
+
+    /**
+     * 所属孪生体(digital_twin_manage_menu表的id)
+    */
+
     @ApiModelProperty("所属孪生体(digital_twin_manage_menu表的id)")
     @TableField("dtmm_id")
     private String dtmmId;
@@ -67,6 +72,13 @@ public class ArrangeDigitalTwinProperty implements Serializable {
     @ApiModelProperty("(数字模型的ID)对应模型的基本信息的id(aspect_model_information表的主键id)")
     @TableField("aspect_id")
     private String aspectId;
+
+    /**
+     * 数字系统id
+    */
+    @ApiModelProperty("数字系统id")
+    @TableField("digital_system_id")
+    private String digitalSystemId;
 
     /**
      * 类型: 1:自定义 2:模型引用
@@ -131,6 +143,14 @@ public class ArrangeDigitalTwinProperty implements Serializable {
     @ApiModelProperty("逻辑删除状态 1：未删除；2：已删除")
     @TableField("delete_flag")
     private String deleteFlag;
+
+    /**
+     * (数字模型的ID)对应模型的基本信息的名称(aspect_model_information表的主键名称)
+     */
+
+    @ApiModelProperty("(数字模型的ID)对应模型的基本信息的名称(aspect_model_information表的主键名称)")
+    @TableField(exist = false)
+    private String aspectName;
 
 
 }

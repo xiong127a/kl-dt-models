@@ -3,6 +3,7 @@ package com.zb.kl.busi.twinArrange.service.impl;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -18,6 +19,7 @@ import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -100,8 +102,8 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
     }
 
     @Override
-    public APIResponse saveOrUpdateArrangeDigitalTwinServiceInfo(ArrangeDigitalTwinServiceInfo arrangeDigitalTwinServiceInfo){
-        APIResponse response=new APIResponse();
+    public APIResponse<String> saveOrUpdateArrangeDigitalTwinServiceInfo(ArrangeDigitalTwinServiceInfo arrangeDigitalTwinServiceInfo){
+        APIResponse<String> response=new APIResponse<>();
         try{
             log.info("ArrangeDigitalTwinServiceInfoServiceImpl.saveOrUpdateArrangeDigitalTwinServiceInfo,孪生体编排表新增或者修改的请求参数为:{}",JSONObject.toJSONString(arrangeDigitalTwinServiceInfo));
             if(StrUtil.isNotBlank(arrangeDigitalTwinServiceInfo.getId())){
@@ -128,8 +130,8 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
     }
 
     @Override
-    public APIResponse deleteArrangeDigitalTwinServiceInfo(String ids) {
-        APIResponse response=new APIResponse();
+    public APIResponse<String> deleteArrangeDigitalTwinServiceInfo(String ids) {
+        APIResponse<String> response=new APIResponse<>();
         try{
             log.info("ArrangeDigitalTwinServiceInfoServiceImpl.deleteArrangeDigitalTwinServiceInfo,孪生体编排表删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
@@ -148,6 +150,20 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
             log.error("ArrangeDigitalTwinServiceInfoServiceImpl.deleteArrangeDigitalTwinServiceInfo,孪生体编排表删除异常:",e);
         }
         return response;
+    }
+
+    @Override
+    public void saveOrUpdateArrangeDigitalTwinServiceInfoList(List<ArrangeDigitalTwinServiceInfo> list, String serviceId){
+        LambdaQueryWrapper<ArrangeDigitalTwinServiceInfo> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinServiceInfo::getServiceId, serviceId);
+        this.remove(wrapper);
+        if(CollectionUtils.isNotEmpty(list)){
+            return;
+        }
+        list.forEach(service ->{
+            service.setServiceId(serviceId);
+        });
+        this.saveBatch(list);
     }
 
   
