@@ -11,8 +11,10 @@ public enum StringEnum {
     SIGN_1("{}", "空对象"),
     SIGN_2(" ", "空格"),
     SIGN_3("_", "下划线"),
+    SIGN_4("", "空串"),
 
-    COPY("copy", "复制")
+    COPY("copy", "复制"),
+    IMPORT("import", "导入"),
     ;
 
     private final String code;

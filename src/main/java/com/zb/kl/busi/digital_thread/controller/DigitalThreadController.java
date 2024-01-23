@@ -20,6 +20,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.HashSet;
@@ -260,6 +261,21 @@ public class DigitalThreadController {
         log.info("enter DigitalThreadController.exportDigitalThread()");
 
         this.digitalThreadService.exportDigitalThread(projectCode, codes, response);
+
+        return APIResponse.success();
+    }
+
+    @ApiOperation(value = "导入数字线程")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "file", value = "文件", paramType = "query", dataType = "MultipartFile")
+    })
+    @PostMapping("/importDigitalThread")
+    public APIResponse<Object> importDigitalThread(@RequestParam("projectCode") Long projectCode,
+                                                   @RequestParam("file") MultipartFile file) {
+        log.info("enter DigitalThreadController.importDigitalThread()");
+
+        this.digitalThreadService.importDigitalThread(projectCode, file);
 
         return APIResponse.success();
     }

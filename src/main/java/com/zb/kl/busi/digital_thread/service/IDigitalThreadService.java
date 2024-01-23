@@ -6,6 +6,7 @@ import com.zb.kl.busi.digital_thread.enums.ExecutionTypeEnum;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadVo;
 import com.zb.kl.common.PageInfo;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
@@ -132,5 +133,12 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * @param response
      */
     void exportDigitalThread(Long projectCode, String codes, HttpServletResponse response);
+
+    /**
+     * 导入数字线程
+     * @param projectCode
+     * @param file
+     */
+    void importDigitalThread(Long projectCode, MultipartFile file);
 
 }
