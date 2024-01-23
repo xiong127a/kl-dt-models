@@ -15,6 +15,21 @@ public enum StringEnum {
 
     COPY("copy", "复制"),
     IMPORT("import", "导入"),
+
+    /**
+     * 数字线程关系
+     */
+    DEPENDENCE("dependence", "依赖"),
+    DEPENDENCE_TASK_LIST("dependTaskList", "依赖任务列表"),
+    DEPENDENCE_ITEM_LIST("dependItemList", "任务项列表"),
+    DEFINITION_CODE("definitionCode", "依赖数字线程 code"),
+    DIGITAL_THREAD_LIST("workFlowList", "数字线程列表"),
+    DIGITAL_THREAD_RELATION_LIST("workFlowRelationList", "数字线程关系列表"),
+
+    /**
+     * 任务类型
+     */
+    TYPE_TYPE_DEPENDENT("DEPENDENT", "依赖")
     ;
 
     private final String code;
