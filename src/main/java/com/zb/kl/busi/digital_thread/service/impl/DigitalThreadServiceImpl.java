@@ -649,6 +649,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             taskCodeMap.put(task.getCode(), newTaskCode);
 
             task.setId(null);
+            task.setProjectCode(projectCode);
             task.setCode(newTaskCode);
             task.setVersion(IntegerEnum.SIGN_1.getCode());
             task.setCreateTime(null);
