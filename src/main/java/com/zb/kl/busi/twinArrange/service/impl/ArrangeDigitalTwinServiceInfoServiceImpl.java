@@ -17,9 +17,11 @@ import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinServiceInfoVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -54,6 +56,8 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
                 });
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
+
+                list.forEach(info -> info.setExtraInfoJson(JSONObject.parseObject(info.getExtraInfo())));
                 response=APIResponse.success(list);
             }
             log.info("ArrangeDigitalTwinServiceInfoServiceImpl.getArrangeDigitalTwinServiceInfoList,孪生体编排表查询列表的响应参数为:{}",JSONObject.toJSONString(response));
@@ -157,13 +161,27 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
         LambdaQueryWrapper<ArrangeDigitalTwinServiceInfo> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ArrangeDigitalTwinServiceInfo::getServiceId, serviceId);
         this.remove(wrapper);
-        if(CollectionUtils.isNotEmpty(list)){
+        if(CollectionUtils.isEmpty(list)){
             return;
         }
         list.forEach(service ->{
+            if(StringUtils.isEmpty(service.getId())){
+                service.setId(UuidUtil.getUuid());
+            }
             service.setServiceId(serviceId);
+            service.setExtraInfo(JSONObject.toJSONString(service.getExtraInfoJson()));
         });
         this.saveBatch(list);
+    }
+
+    @Override
+    public void deleteByServiceIds(List<String> serviceIds){
+        if(CollectionUtils.isEmpty(serviceIds)){
+            return;
+        }
+        LambdaQueryWrapper<ArrangeDigitalTwinServiceInfo> wrapper = new LambdaQueryWrapper();
+        wrapper.in(ArrangeDigitalTwinServiceInfo::getServiceId, serviceIds);
+        this.remove(wrapper);
     }
 
   

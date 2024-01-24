@@ -54,5 +54,11 @@ public interface IArrangeDigitalTwinServiceInfoService extends IService<ArrangeD
      */
     void saveOrUpdateArrangeDigitalTwinServiceInfoList(List<ArrangeDigitalTwinServiceInfo> list, String serviceId);
 
+    /**
+     * 通过服务的ids删除服务请求参数
+     * @param serviceIds 服务ids
+     */
+    void deleteByServiceIds(List<String> serviceIds);
+
    
 }

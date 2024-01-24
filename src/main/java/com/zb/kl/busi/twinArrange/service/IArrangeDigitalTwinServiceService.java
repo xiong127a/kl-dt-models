@@ -1,14 +1,11 @@
 package com.zb.kl.busi.twinArrange.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinServiceVo;
-import org.springframework.web.multipart.MultipartFile;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+
 import java.util.List;
 
 
@@ -49,6 +46,13 @@ public interface IArrangeDigitalTwinServiceService extends IService<ArrangeDigit
      * @return
      */
     APIResponse deleteArrangeDigitalTwinService(String ids);
+
+    /**
+     * 通过主键查询详情
+     * @param id 主键id
+     * @return
+     */
+    APIResponse<ArrangeDigitalTwinService> findById(String id);
 
    
 }

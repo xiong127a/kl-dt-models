@@ -65,6 +65,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         }
 
 
+        arrangeDigitalTwinManageMenuDB.setArrangeState("1");
         arrangeDigitalTwinManageMenuDB.setShowName(arrangeDigitalTwinManageMenu.getShowName());
         arrangeDigitalTwinManageMenuDB.setDescription(arrangeDigitalTwinManageMenu.getDescription());
         arrangeDigitalTwinManageMenuDB.setCode(arrangeDigitalTwinManageMenu.getCode());
@@ -100,6 +101,14 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         wrapper.in(ArrangeDigitalTwinManageMenu::getTwinId, idList);
         wrapper.isNull(ArrangeDigitalTwinManageMenu::getAbilityId);
         return this.list(wrapper);
+    }
+
+    @Override
+    public void updateArrangeState(String id, String state){
+        LambdaUpdateWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getId, id);
+        wrapper.set(ArrangeDigitalTwinManageMenu::getArrangeState, state);
+        this.update(wrapper);
     }
 
     @Override

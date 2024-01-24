@@ -10,7 +10,9 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinServiceMapper;
+import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceInfoService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinServiceVo;
@@ -20,12 +22,15 @@ import com.zb.kl.common.PageInfo;
 import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -45,6 +50,9 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
 
     @Autowired
     private IArrangeDigitalTwinServiceInfoService arrangeDigitalTwinServiceInfoService;
+
+    @Autowired
+    private IArrangeDigitalTwinManageMenuService arrangeDigitalTwinManageMenuService;
 
     @Override
     public APIResponse<List<ArrangeDigitalTwinService>> getArrangeDigitalTwinServiceList(ArrangeDigitalTwinService arrangeDigitalTwinService){
@@ -109,8 +117,14 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         APIResponse response;
         try{
             log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的请求参数为:{}",JSONObject.toJSONString(arrangeDigitalTwinService));
+            if(Objects.isNull(arrangeDigitalTwinService.getExtraInfoJson())){
+
+                arrangeDigitalTwinService.setExtraInfo(null);
+            }else {
+                arrangeDigitalTwinService.setExtraInfo(JSONObject.toJSONString(arrangeDigitalTwinService.getExtraInfoJson()));
+            }
             if(StrUtil.isNotBlank(arrangeDigitalTwinService.getId())){
-                boolean flag = this.save(arrangeDigitalTwinService);
+                boolean flag = this.updateById(arrangeDigitalTwinService);
                 if(flag){
                     response= APIResponse.success(0,"更新成功!");
                 }else {
@@ -118,7 +132,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
                 }
             }else {
                 arrangeDigitalTwinService.setId(UuidUtil.getUuid());
-                boolean flag = this.updateById(arrangeDigitalTwinService);
+                boolean flag = this.save(arrangeDigitalTwinService);
                 if(flag){
                     response=APIResponse.success(0,"新增成功!");
                 }else {
@@ -126,6 +140,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
                 }
             }
             arrangeDigitalTwinServiceInfoService.saveOrUpdateArrangeDigitalTwinServiceInfoList(arrangeDigitalTwinService.getArrangeDigitalTwinServiceInfoList(), arrangeDigitalTwinService.getId());
+            arrangeDigitalTwinManageMenuService.updateArrangeState(arrangeDigitalTwinService.getId(), "1");
             log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
@@ -142,6 +157,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
             log.info("ArrangeDigitalTwinServiceServiceImpl.deleteArrangeDigitalTwinService,孪生体编排服务表删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
+                List<ArrangeDigitalTwinService> arrangeDigitalTwinServices = this.listByIds(idList);
                 boolean flag = this.removeByIds(idList);
                 if(flag){
                     response=APIResponse.success(0,"删除成功!");
@@ -149,6 +165,9 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
                     response=APIResponse.failure(1,"删除失败!");
 
                 }
+                arrangeDigitalTwinServiceInfoService.deleteByServiceIds(idList);
+                Set<String> arrangeTwinIds = arrangeDigitalTwinServices.stream().map(ArrangeDigitalTwinService::getArrangeTwinId).collect(Collectors.toSet());
+                arrangeTwinIds.forEach(id -> arrangeDigitalTwinManageMenuService.updateArrangeState(id, "1"));
             }
             log.info("ArrangeDigitalTwinServiceServiceImpl.deleteArrangeDigitalTwinService,孪生体编排服务表删除的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
@@ -156,6 +175,19 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
             log.error("ArrangeDigitalTwinServiceServiceImpl.deleteArrangeDigitalTwinService,孪生体编排服务表删除异常:",e);
         }
         return response;
+    }
+
+    @Override
+    public APIResponse<ArrangeDigitalTwinService> findById(String id){
+        if(StringUtils.isEmpty(id)){
+            return APIResponse.success();
+        }
+        ArrangeDigitalTwinService arrangeDigitalTwinService = this.getById(id);
+        arrangeDigitalTwinService.setExtraInfoJson(JSONObject.parseObject(arrangeDigitalTwinService.getExtraInfo()));
+        ArrangeDigitalTwinServiceInfo arrangeDigitalTwinServiceInfo = new ArrangeDigitalTwinServiceInfo();
+        arrangeDigitalTwinServiceInfo.setServiceId(id);
+        arrangeDigitalTwinService.setArrangeDigitalTwinServiceInfoList(arrangeDigitalTwinServiceInfoService.getArrangeDigitalTwinServiceInfoList(arrangeDigitalTwinServiceInfo).getData());
+        return APIResponse.success(arrangeDigitalTwinService);
     }
 
   

@@ -79,5 +79,16 @@ public class ArrangeDigitalTwinServiceController {
         return response;
     }
 
+    @ApiOperation(value = "服务查询详情", notes = "服务查询详情")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "10")
+    })
+    @GetMapping(value = "/findById")
+    public APIResponse<ArrangeDigitalTwinService> findById(String id) {
+        log.info("ArrangeDigitalTwinServiceController.findById:孪生体编排服务详情接口请求参数为:{}", id);
+        APIResponse<ArrangeDigitalTwinService> response = arrangeDigitalTwinServiceService.findById(id);
+        log.info("ArrangeDigitalTwinServiceController.findById:孪生体编排服务详情接口响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
 
 }
