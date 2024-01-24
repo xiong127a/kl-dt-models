@@ -21,7 +21,7 @@ public class DefinitionEntity extends BaseEntity {
     private static final long serialVersionUID = -9195014684513724252L;
 
     /**
-     * 项目 code
+     * 孪生能力中心 code
      */
     private Long projectCode;
 

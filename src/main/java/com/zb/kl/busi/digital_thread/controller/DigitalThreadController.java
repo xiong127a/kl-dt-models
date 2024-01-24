@@ -33,7 +33,7 @@ import java.util.Set;
  * @description: 数字线程 controller
  */
 @Slf4j
-@Api(tags = "数字线程")
+@Api(tags = "数字线程编排")
 @RestController
 @RequestMapping("/digitalThread")
 @RequiredArgsConstructor
@@ -43,7 +43,7 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "数字线程编排")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "pageNo", value = "当前页", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "pageSize", value = "页面大小", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "searchVal", value = "查询内容", paramType = "query", dataType = "String")
@@ -60,7 +60,7 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "数字线程详情")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "code", value = "code", paramType = "query", dataType = "Long"),
     })
     @PostMapping("/getDigitalThread")
@@ -73,7 +73,7 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "数字线程列表")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "name", value = "数字线程名称", paramType = "query", dataType = "String"),
     })
     @PostMapping("/listDigitalThread")
@@ -86,7 +86,7 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "创建数字线程")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "name", value = "名称", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "taskDefinitionJson", value = "任务定义 json", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "taskRelationJson", value = "任务关系 json", paramType = "query", dataType = "String"),
@@ -118,7 +118,7 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "删除数字线程")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "code", value = "code", paramType = "query", dataType = "Long")
     })
     @PostMapping("/deleteDigitalThread")
@@ -133,7 +133,7 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "批量删除数字线程")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "codes", value = "codes（逗号隔开）", paramType = "query", dataType = "String")
     })
     @PostMapping("/batchDeleteDigitalThread")
@@ -148,7 +148,7 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "更新数字线程")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "code", value = "code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "name", value = "名称", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "taskDefinitionJson", value = "任务定义 json", paramType = "query", dataType = "String"),
@@ -182,7 +182,7 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "发布/撤销数字线程")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "code", value = "code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "releaseState", value = "发布/撤销状态", paramType = "query", dataType = "String")
     })
@@ -208,7 +208,7 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "上线/暂停/下线/重跑/数字线程")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "code", value = "code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "releaseState", value = "发布/撤销状态", paramType = "query", dataType = "String")
     })
@@ -234,9 +234,9 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "批量复制数字线程")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "codes", value = "codes（逗号隔开）", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "targetProjectCode", value = "目标项目 code", paramType = "query", dataType = "Long")
+            @ApiImplicitParam(name = "targetProjectCode", value = "目标孪生能力中心 code", paramType = "query", dataType = "Long")
     })
     @PostMapping("/batchCopyDigitalThread")
     public APIResponse<Object> batchCopyDigitalThread(@RequestParam("projectCode") Long projectCode,
@@ -251,7 +251,7 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "导出数字线程")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "codes", value = "codes（逗号隔开）", paramType = "query", dataType = "String")
     })
     @PostMapping("/exportDigitalThread")
@@ -267,7 +267,7 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "导入数字线程")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "file", value = "文件", paramType = "query", dataType = "MultipartFile")
     })
     @PostMapping("/importDigitalThread")

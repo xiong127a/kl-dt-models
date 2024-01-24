@@ -13,6 +13,7 @@ import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.enums.ExecutionTypeEnum;
 import com.zb.kl.busi.digital_thread.enums.LineStateEnum;
+import com.zb.kl.busi.digital_thread.enums.RunningStateEnum;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadLogService;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
@@ -75,7 +76,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 根据 projectCode 获取项目并鉴权（目前没有项目 故跳过）
+        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
         if (StringUtils.hasText(searchContent)) {
@@ -123,7 +124,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 根据 projectCode 获取项目并鉴权（目前没有项目 故跳过）
+        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         DigitalThreadEntity entity = this.checkDigitalThread(code);
 
@@ -192,7 +193,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 根据 projectCode 获取项目并鉴权（目前没有项目 故跳过）
+        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         DigitalThreadEntity digitalThread = this.getDigitalThreadByProjectCodeAndName(projectCode, name);
         if (!ObjectUtils.isEmpty(digitalThread)) {
@@ -228,7 +229,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         Long userId = UserInfoUtil.getUser().getUserId();
 
-        // todo 根据项目 code 获取项目并鉴权（目前没有项目 故跳过）
+        // todo 根据孪生能力中心 code 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         DigitalThreadEntity entity = this.checkDigitalThread(code);
 
@@ -259,7 +260,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         Long userId = UserInfoUtil.getUser().getUserId();
 
-        // todo 根据项目 code 获取项目并鉴权（目前没有项目 故跳过）
+        // todo 根据孪生能力中心 code 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         String[] strings;
         if (ObjectUtils.isEmpty(strings = codes.split(StringEnum.SIGN_0.getCode()))) {
@@ -309,7 +310,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 根据 projectCode 获取项目并鉴权（目前没有项目 故跳过）
+        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         DigitalThreadEntity entity = this.checkDigitalThread(code);
 
@@ -352,7 +353,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 项目权限校验
+        // todo 孪生能力中心权限校验
 
         DigitalThreadEntity entity = this.checkDigitalThread(code);
 
@@ -373,7 +374,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 项目权限校验
+        // todo 孪生能力中心权限校验
 
         DigitalThreadEntity entity = this.checkDigitalThread(code);
 
@@ -394,13 +395,17 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 项目权限校验
+        // todo 孪生能力中心权限校验
 
         DigitalThreadEntity entity = this.checkDigitalThread(code);
 
         // todo 调用模型构建服务-数字线程上线接口
 
         // todo 更新数字线程运行状态为 运行中 并生成数字线程实例、任务实例
+
+        entity.setRunningState(RunningStateEnum.RUNNING);
+
+        this.digitalThreadMapper.updateById(entity);
     }
 
     @Override
@@ -408,7 +413,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 项目权限校验
+        // todo 孪生能力中心权限校验
 
         DigitalThreadEntity entity = this.checkDigitalThread(code);
 
@@ -425,7 +430,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 校验当前项目、目标项目权限（目前无项目 故跳过）
+        // todo 校验当前孪生能力中心、目标孪生能力中心权限（目前无孪生能力中心 故跳过）
 
         String[] strings;
         if (ObjectUtils.isEmpty(strings = codes.split(StringEnum.SIGN_0.getCode()))) {
@@ -502,7 +507,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 校验当前项目、目标项目权限（目前无项目 故跳过）
+        // todo 校验当前孪生能力中心、目标孪生能力中心权限（目前无孪生能力中心 故跳过）
 
         String[] strings;
         if (ObjectUtils.isEmpty(strings = codes.split(StringEnum.SIGN_0.getCode()))) {
@@ -584,7 +589,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 根据项目 code 校验权限（当前无项目 故跳过）
+        // todo 根据孪生能力中心 code 校验权限（当前无孪生能力中心 故跳过）
 
         String json;
         if (!StringUtils.hasText(json = this.fileToString(file))) {
@@ -895,7 +900,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     }
 
     /**
-     * 根据项目 code 和名称获取数字线程
+     * 根据孪生能力中心 code 和名称获取数字线程
      * @param projectCode
      * @param name
      * @return

@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
  * @description: 任务 controller
  */
 @Slf4j
-@Api(tags = "任务")
+@Api(tags = "任务编排")
 @RestController
 @RequestMapping("/task")
 @RequiredArgsConstructor
@@ -28,7 +28,7 @@ public class TaskController {
 
     @ApiOperation(value = "任务编排")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "pageNo", value = "当前页", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "pageSize", value = "页面大小", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "searchTaskName", value = "任务名称", paramType = "query", dataType = "String"),
@@ -47,7 +47,7 @@ public class TaskController {
 
     @ApiOperation(value = "任务详情")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "code", value = "任务 code", paramType = "query", dataType = "Long")
     })
     @PostMapping("/getTask")
@@ -60,7 +60,7 @@ public class TaskController {
 
     @ApiOperation(value = "新增任务")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "processDefinitionCode", value = "数字线程 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "upstreamCodes", value = "上游任务 codes", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "taskDefinitionJsonObj", value = "任务定义 json", paramType = "query", dataType = "String")
@@ -79,7 +79,7 @@ public class TaskController {
 
     @ApiOperation(value = "删除任务")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "code", value = "任务 code", paramType = "query", dataType = "Long")
     })
     @PostMapping("/deleteTask")
@@ -94,7 +94,7 @@ public class TaskController {
 
     @ApiOperation(value = "更新任务")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "code", value = "任务 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "taskDefinitionJsonObj", value = "任务定义 json", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "upstreamCodes", value = "上游任务 codes（逗号分隔）", paramType = "query", dataType = "String")

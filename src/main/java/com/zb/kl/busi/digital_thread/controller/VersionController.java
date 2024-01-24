@@ -29,7 +29,7 @@ public class VersionController {
 
     @ApiOperation(value = "分页查询数字线程版本")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "code", value = "数字线程 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "pageNo", value = "当前页", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "pageSize", value = "页面大小", paramType = "query", dataType = "Long")
@@ -47,7 +47,7 @@ public class VersionController {
 
     @ApiOperation(value = "分页查询任务版本")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "code", value = "任务 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "pageNo", value = "当前页", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "pageSize", value = "页面大小", paramType = "query", dataType = "Long")
@@ -65,7 +65,7 @@ public class VersionController {
 
     @ApiOperation(value = "删除数字线程版本")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "code", value = "数字线程 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "version", value = "版本号", paramType = "query", dataType = "Integer")
     })
@@ -82,7 +82,7 @@ public class VersionController {
 
     @ApiOperation(value = "删除任务版本")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "code", value = "任务 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "version", value = "版本号", paramType = "query", dataType = "Integer")
     })
