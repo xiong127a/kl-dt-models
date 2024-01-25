@@ -19,7 +19,7 @@ public class RelationEntity extends BaseEntity {
     private static final long serialVersionUID = 1256446664130263171L;
 
     /**
-     * 项目 code
+     * 孪生能力中心 code
      */
     private Long projectCode;
 

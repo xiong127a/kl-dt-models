@@ -66,7 +66,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 根据 projectCode 获取项目并鉴权（目前没有项目 故跳过）
+        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         QueryWrapper<TaskEntity> queryWrapper = new QueryWrapper<>();
         if (StringUtils.hasText(taskName)) {
@@ -111,7 +111,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 根据项目 code 获取项目并鉴权（目前没有项目 故跳过）
+        // todo 根据孪生能力中心 code 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         TaskEntity entity = this.checkTask(code);
 
@@ -143,7 +143,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 根据 projectCode 获取项目并鉴权（目前没有项目 故跳过）
+        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         DigitalThreadEntity digitalThread = this.checkDigitalThread(digitalThreadCode, true);
 
@@ -211,7 +211,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 根据项目 code 获取项目并鉴权（目前没有项目 故跳过）
+        // todo 根据孪生能力中心 code 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         TaskEntity entity = this.checkTask(code);
 
@@ -250,7 +250,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 根据项目 code 获取项目并鉴权（目前没有项目 故跳过）
+        // todo 根据孪生能力中心 code 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         TaskEntity entity = this.checkTask(code);
 

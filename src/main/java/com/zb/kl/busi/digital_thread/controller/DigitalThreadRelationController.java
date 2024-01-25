@@ -33,7 +33,7 @@ public class DigitalThreadRelationController {
 
     @ApiOperation(value = "数字线程列表")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "digitalThreadName", value = "数字线程名称", paramType = "query", dataType = "String")
     })
     @PostMapping("/listDigitalThreadRelation")
@@ -46,7 +46,7 @@ public class DigitalThreadRelationController {
 
     @ApiOperation(value = "数字线程关系")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "项目 code", paramType = "query", dataType = "Long")
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long")
     })
     @PostMapping("/getDigitalThreadRelation")
     public APIResponse<Map<String, Object>> getDigitalThreadRelation(@RequestParam("projectCode") Long projectCode) {
