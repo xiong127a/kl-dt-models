@@ -46,3 +46,9 @@ sso:
     excludedpaths: ${excludedpaths},/user/login  #不需要单点登录拦截的接口地址 请不要删除
     logoutpath: /user/logout
     changepassword: /changepassword
+
+
+out:
+  url:
+    modelDefinetion:                                              #此处需要调用刘成的元数据模型的传输接口
+    modelServerUrl:                                               #此处需要调用刘成的获取服务对应模型的接口

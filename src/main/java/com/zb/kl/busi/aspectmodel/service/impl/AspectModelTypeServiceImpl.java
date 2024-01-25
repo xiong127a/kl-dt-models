@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelTypeMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
@@ -30,6 +31,7 @@ import java.util.stream.Collectors;
 
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.common.Constent;
+import org.springframework.util.CollectionUtils;
 
 /**
  * <p>
@@ -112,28 +114,46 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
         try{
             log.info("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的请求参数为:{}",JSONObject.toJSONString(aspectModelType));
             if(StrUtil.isNotBlank(aspectModelType.getId())){
-                aspectModelType.setUpdateTime(LocalDateTime.now());
-                aspectModelType.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
-                boolean flag = this.saveOrUpdate(aspectModelType);
-                if(flag){
-                    response= APIResponse.success(0,"更新成功!",aspectModelType.getId());
+                String name = aspectModelType.getName();
+                LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
+                qw.eq(AspectModelType::getName,name);
+                List<AspectModelType> list = this.list(qw);
+                List<AspectModelType> result = list.stream().filter(v -> !v.getId().equals(aspectModelType.getId())).collect(Collectors.toList());
+                if(result.size()>0){
+                    response = APIResponse.failure(1, "模型分类名称已经存在,请重新输入!");
                 }else {
-                    response=APIResponse.failure(1,"更新失败!");
+                    aspectModelType.setUpdateTime(LocalDateTime.now());
+                    aspectModelType.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                    boolean flag = this.saveOrUpdate(aspectModelType);
+                    if(flag){
+                        response= APIResponse.success(0,"更新成功!",aspectModelType.getId());
+                    }else {
+                        response=APIResponse.failure(1,"更新失败!");
+                    }
                 }
             }else {
-                String id = IdUtil.simpleUUID();
-                String order = aspectModelType.getOrderNum();
-                int num=StrUtil.isNotBlank(order)?Integer.parseInt(order):orderNum++;
-                aspectModelType.setModel(Constent.ASPECT_MODEL_TYPE);
-                aspectModelType.setOrderNum(String.valueOf(num));
-                aspectModelType.setId(id);
-                aspectModelType.setCreateTime(LocalDateTime.now());
-                aspectModelType.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
-                boolean flag = this.saveOrUpdate(aspectModelType);
-                if(flag){
-                    response=APIResponse.success(0,"新增成功!",id);
+                String name = aspectModelType.getName();
+                LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
+                qw.eq(AspectModelType::getName,name);
+                List<AspectModelType> list = this.list(qw);
+
+                if(!CollectionUtils.isEmpty(list)){
+                    response = APIResponse.failure(1, "模型分类名称已经存在,请重新输入!");
                 }else {
-                    response=APIResponse.failure(1,"新增失败!");
+                    String id = IdUtil.simpleUUID();
+                    String order = aspectModelType.getOrderNum();
+                    int num=StrUtil.isNotBlank(order)?Integer.parseInt(order):orderNum++;
+                    aspectModelType.setModel(Constent.ASPECT_MODEL_TYPE);
+                    aspectModelType.setOrderNum(String.valueOf(num));
+                    aspectModelType.setId(id);
+                    aspectModelType.setCreateTime(LocalDateTime.now());
+                    aspectModelType.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                    boolean flag = this.saveOrUpdate(aspectModelType);
+                    if(flag){
+                        response=APIResponse.success(0,"新增成功!",id);
+                    }else {
+                        response=APIResponse.failure(1,"新增失败!");
+                    }
                 }
             }
             log.info("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
