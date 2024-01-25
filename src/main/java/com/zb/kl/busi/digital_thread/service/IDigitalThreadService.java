@@ -91,34 +91,6 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
                              ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description);
 
     /**
-     * 发布数字线程
-     * @param projectCode
-     * @param code
-     */
-    void releaseDigitalThread(Long projectCode, Long code);
-
-    /**
-     * 撤销数字线程
-     * @param projectCode
-     * @param code
-     */
-    void revokeDigitalThread(Long projectCode, Long code);
-
-    /**
-     * 上线数字线程
-     * @param projectCode
-     * @param code
-     */
-    void onlineDigitalThread(Long projectCode, Long code);
-
-    /**
-     * 下线数字线程
-     * @param projectCode
-     * @param code
-     */
-    void offlineDigitalThread(Long projectCode, Long code);
-
-    /**
      * 批量复制数字线程定义
      * @param projectCode
      * @param codes

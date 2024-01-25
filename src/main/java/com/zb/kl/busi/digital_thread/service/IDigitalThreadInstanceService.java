@@ -32,8 +32,16 @@ public interface IDigitalThreadInstanceService extends IService<DigitalThreadIns
 
     /**
      * 删除数字线程实例
+     * @param projectCode
      * @param id
      */
-    void deleteDigitalThreadInstance(Long id);
+    void deleteDigitalThreadInstance(Long projectCode, Long id);
+
+    /**
+     * 批量删除数字线程实例
+     * @param projectCode
+     * @param ids
+     */
+    void batchDeleteDigitalThreadInstance(Long projectCode, String ids);
 
 }

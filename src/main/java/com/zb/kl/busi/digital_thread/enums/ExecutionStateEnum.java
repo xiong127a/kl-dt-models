@@ -41,4 +41,28 @@ public enum ExecutionStateEnum {
     public String getName() {
         return name;
     }
+
+    public boolean isPause() {
+        return this == PAUSE;
+    }
+
+    public boolean isStop() {
+        return this == STOP;
+    }
+
+    public boolean isFailure() {
+        return this == FAILURE;
+    }
+
+    public boolean isSuccess() {
+        return this == SUCCESS;
+    }
+
+    public boolean isBlock() {
+        return this == BLOCK;
+    }
+
+    public boolean isFinished() {
+        return isPause() || isStop() || isFailure() || isSuccess() || isBlock();
+    }
 }

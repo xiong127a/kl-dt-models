@@ -76,7 +76,7 @@ public class TaskInstanceServiceImpl extends ServiceImpl<TaskInstanceMapper, Tas
 
         if (StringUtils.hasText(startTime) && StringUtils.hasText(endTime)) {
             wrapper.ge(TaskInstanceEntity::getStartTime, startTime)
-                    .le(TaskInstanceEntity::getEndTime, endTime);
+                    .le(TaskInstanceEntity::getStartTime, endTime);
         }
 
         IPage<TaskInstanceEntity> page = new Page<>(currentPage, pageSize);

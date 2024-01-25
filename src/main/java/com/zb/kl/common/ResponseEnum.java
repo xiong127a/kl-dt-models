@@ -46,6 +46,12 @@ public enum ResponseEnum {
      */
     TWIN_CALCULATE_CENTER_NAME_EXIST(2000, "The twin-calculate-center name {0} exist!", "孪生计算中心{[0]}名称已存在！"),
 
+    /**
+     * 数字线程实例
+     */
+    DIGITAL_THREAD_INSTANCE_NOT_EXIST(50001, "The digital-thread-instance {0} does not exist!", "当前数字线程实例[{0}]不存在！"),
+    DIGITAL_THREAD_INSTANCE_INCOMPLETE(50006, "The digital-thread-instance {0} incomplete!", "当前数字线程实例[{0}]未完成！"),
+
     ;
 
     private final Integer code;

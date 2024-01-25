@@ -5,6 +5,7 @@ import com.zb.kl.busi.digital_thread.enums.ExecutionStateEnum;
 import com.zb.kl.busi.digital_thread.service.ITaskInstanceService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.util.DateTimeUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -16,6 +17,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
 /**
  * @author: guo hao
  * @date: 2024/1/24 17:45
@@ -26,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/taskInstance")
 @RequiredArgsConstructor
-public class TaskInstanceController {
+public class TaskInstanceController extends BaseController {
 
     private final ITaskInstanceService taskInstanceService;
 
@@ -59,6 +64,11 @@ public class TaskInstanceController {
                                                                           @RequestParam(value = "startDate", required = false) String startTime,
                                                                           @RequestParam(value = "endDate", required = false) String endTime) {
         log.info("enter TaskInstanceController.listTaskInstancePage()");
+
+        if (!this.checkTimeFrameParams(startTime, endTime)) {
+            startTime = DateTimeUtil.generateTimestamp(LocalDateTime.of(LocalDate.now(), LocalTime.MIN), DateTimeUtil.FORMATTER_0);
+            endTime = DateTimeUtil.generateTimestamp(LocalDateTime.of(LocalDate.now(), LocalTime.MAX), DateTimeUtil.FORMATTER_0);
+        }
 
         return APIResponse.success(this.taskInstanceService.listTaskInstancePage(projectCode, currentPage, pageSize, digitalThreadInstanceId,
                 digitalThreadInstanceName, taskCode, name, executorName, host, state, startTime, endTime));

@@ -47,6 +47,8 @@ public class TaskLogEntity extends TaskEntity {
         this.setFlag(entity.getFlag());
         this.setDescription(entity.getDescription());
         this.setTaskType(entity.getTaskType());
+        this.setTwinBodyId(entity.getTwinBodyId());
+        this.setTwinBodyServiceId(entity.getTwinBodyServiceId());
         this.setTaskExecuteType(entity.getTaskExecuteType());
         this.setTaskPriority(entity.getTaskPriority());
         this.setIsCache(entity.getIsCache());

@@ -7,15 +7,26 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.xxl.sso.core.user.XxlSsoUser;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadInstanceEntity;
+import com.zb.kl.busi.digital_thread.entity.TaskInstanceEntity;
 import com.zb.kl.busi.digital_thread.enums.ExecutionStateEnum;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
+import com.zb.kl.busi.digital_thread.mapper.TaskInstanceMapper;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadInstanceService;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.ResponseEnum;
+import com.zb.kl.common.StringEnum;
+import com.zb.kl.exception.GlobalException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * @author: guo hao
@@ -29,6 +40,8 @@ public class DigitalThreadInstanceServiceImpl extends ServiceImpl<DigitalThreadI
         implements IDigitalThreadInstanceService {
 
     private final DigitalThreadInstanceMapper digitalThreadInstanceMapper;
+
+    private final TaskInstanceMapper taskInstanceMapper;
 
     @Override
     public PageInfo<DigitalThreadInstanceEntity> listDigitalThreadInstancePage(Long projectCode, Long currentPage, Long pageSize,
@@ -67,7 +80,7 @@ public class DigitalThreadInstanceServiceImpl extends ServiceImpl<DigitalThreadI
 
         if (StringUtils.hasText(startTime) && StringUtils.hasText(endTime)) {
             wrapper.ge(DigitalThreadInstanceEntity::getStartTime, startTime)
-                    .le(DigitalThreadInstanceEntity::getEndTime, endTime);
+                    .le(DigitalThreadInstanceEntity::getStartTime, endTime);
         }
 
         IPage<DigitalThreadInstanceEntity> page = new Page<>(currentPage, pageSize);
@@ -77,15 +90,65 @@ public class DigitalThreadInstanceServiceImpl extends ServiceImpl<DigitalThreadI
     }
 
     @Override
-    public void deleteDigitalThreadInstance(Long id) {
-        log.info("enter DigitalThreadInstance.deleteDigitalThreadInstance() id = {}", id);
+    @Transactional
+    public void deleteDigitalThreadInstance(Long projectCode, Long id) {
+        log.info("enter DigitalThreadInstance.deleteDigitalThreadInstance() projectCode = {} id = {}", projectCode, id);
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
         // todo 校验孪生中心权限（...）
 
-        // todo 校验状态 成功、失败、停止、暂停、锁定？
+        DigitalThreadInstanceEntity entity = this.checkDigitalThreadInstance(id);
 
-        // todo 删除实例、删除任务实例、删除实例关系
+        if (!entity.getState().isFinished()) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_INSTANCE_INCOMPLETE, entity.getName());
+        }
+
+        this.digitalThreadInstanceMapper.deleteById(id);
+
+        this.taskInstanceMapper.delete(new LambdaQueryWrapper<TaskInstanceEntity>()
+                .eq(TaskInstanceEntity::getDigitalThreadInstanceId, id));
+    }
+
+    @Override
+    @Transactional
+    public void batchDeleteDigitalThreadInstance(Long projectCode, String ids) {
+        log.info("enter DigitalThreadInstance.batchDeleteDigitalThreadInstance() projectCode = {} ids = {}", projectCode, ids);
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        // todo 校验孪生中心权限（...）
+
+        String[] strings;
+        if (!StringUtils.hasText(ids) || ObjectUtils.isEmpty(strings = ids.split(StringEnum.SIGN_0.getCode()))) {
+            throw new GlobalException(ResponseEnum.DATA_INVALID, ids);
+        }
+
+        Set<Long> digitalThreadInstanceIds = Arrays.stream(strings).map(Long::parseLong).collect(Collectors.toSet());
+        List<DigitalThreadInstanceEntity> instances = this.digitalThreadInstanceMapper.selectBatchIds(digitalThreadInstanceIds);
+        for (DigitalThreadInstanceEntity instance : instances) {
+            if (!instance.getState().isFinished()) {
+                throw new GlobalException(ResponseEnum.DIGITAL_THREAD_INSTANCE_INCOMPLETE, instance.getName());
+            }
+        }
+
+        this.digitalThreadInstanceMapper.deleteBatchIds(digitalThreadInstanceIds);
+
+        this.taskInstanceMapper.delete(new LambdaQueryWrapper<TaskInstanceEntity>()
+                .in(TaskInstanceEntity::getDigitalThreadInstanceId, digitalThreadInstanceIds));
+    }
+
+    /**
+     * 校验数字线程实例
+     * @param id
+     * @return
+     */
+    private DigitalThreadInstanceEntity checkDigitalThreadInstance(Long id) {
+        DigitalThreadInstanceEntity entity = this.digitalThreadInstanceMapper.selectById(id);
+        if (ObjectUtils.isEmpty(entity)) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_INSTANCE_NOT_EXIST, id);
+        }
+
+        return entity;
     }
 }

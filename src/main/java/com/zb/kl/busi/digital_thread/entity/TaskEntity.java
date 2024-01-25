@@ -35,6 +35,16 @@ public class TaskEntity extends DefinitionEntity {
     private String taskType;
 
     /**
+     * 孪生体 id
+     */
+    private String twinBodyId;
+
+    /**
+     * 孪生体服务 id
+     */
+    private String twinBodyServiceId;
+
+    /**
      * 任务执行类型 0: 批量; 1: 流
      */
     private TaskExecuteTypeEnum taskExecuteType;
