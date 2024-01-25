@@ -179,9 +179,19 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
         if(CollectionUtils.isEmpty(serviceIds)){
             return;
         }
-        LambdaQueryWrapper<ArrangeDigitalTwinServiceInfo> wrapper = new LambdaQueryWrapper();
+        LambdaQueryWrapper<ArrangeDigitalTwinServiceInfo> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(ArrangeDigitalTwinServiceInfo::getServiceId, serviceIds);
         this.remove(wrapper);
+    }
+
+    @Override
+    public Map<String,List<ArrangeDigitalTwinServiceInfo>> getServiceInfoByServiceIds(List<String> serviceIds){
+        if(CollectionUtils.isEmpty(serviceIds)){
+            return null;
+        }
+        LambdaQueryWrapper<ArrangeDigitalTwinServiceInfo> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(ArrangeDigitalTwinServiceInfo::getServiceId, serviceIds);
+        return this.list(wrapper).stream().collect(Collectors.groupingBy(ArrangeDigitalTwinServiceInfo::getServiceId));
     }
 
   

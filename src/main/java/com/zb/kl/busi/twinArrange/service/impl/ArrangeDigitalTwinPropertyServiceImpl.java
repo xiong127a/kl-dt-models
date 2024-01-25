@@ -115,4 +115,14 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
         }
         return response;
     }
+
+    @Override
+    public List<ArrangeDigitalTwinProperty> getArrangeDigitalTwinPropertyList(String arrangeTwinId){
+        if(StringUtils.isNotEmpty(arrangeTwinId)){
+            return null;
+        }
+        LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinProperty::getArrangeTwinId, arrangeTwinId);
+        return this.list(wrapper);
+    }
 }

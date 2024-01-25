@@ -1,29 +1,43 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinManageMenuMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinRelationService;
+import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceInfoService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.metadata.FieldDefinition;
+import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
+import com.zb.kl.kldtcommons.metadata.PropertyDefinition;
+import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
+import com.zb.kl.kldtcommons.metadata.ServiceImplementationDefinition;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.util.UuidUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -48,6 +62,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     @Autowired
     private IArrangeDigitalTwinServiceService arrangeDigitalTwinServiceService;
+
+    @Autowired
+    private IArrangeDigitalTwinServiceInfoService arrangeDigitalTwinServiceInfoService;
 
     @Override
     public APIResponse deleteArrangeTwinByTwinId(String twinId,String abilityId){
@@ -79,8 +96,13 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     @Override
     public APIResponse<ArrangeDigitalTwinManageMenu> findArrangeTwinById(String twinId,String abilityId){
+
+        return APIResponse.success(findArrangeTwinByTwinId(twinId, abilityId));
+    }
+
+    private ArrangeDigitalTwinManageMenu findArrangeTwinByTwinId(String twinId,String abilityId){
         if(StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)){
-            return APIResponse.success();
+            return null;
         }
         LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, abilityId);
@@ -88,9 +110,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
         List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenuList = this.list(wrapper);
         if(CollectionUtils.isEmpty(arrangeDigitalTwinManageMenuList)){
-            return APIResponse.success();
+            return null;
         }
-        return APIResponse.success(arrangeDigitalTwinManageMenuList.get(0));
+        return arrangeDigitalTwinManageMenuList.get(0);
     }
 
     @Override
@@ -218,6 +240,101 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             log.error("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList,孪生体编排表分页查询列表的异常:", e);
         }
         return response;
+    }
+
+    @Override
+    public APIResponse publishArrangeTwin(String twinId,String abilityId){
+
+        ArrangeDigitalTwinManageMenu arrangeTwin = this.findArrangeTwinByTwinId(twinId, abilityId);
+
+        if(Objects.isNull(arrangeTwin)){
+            return APIResponse.failure(1, "查找孪生体失败");
+        }
+
+
+        TwinningDefinition twin = TwinningDefinition.from(JSONObject.toJSONString(arrangeTwin));
+
+        List<ArrangeDigitalTwinProperty> list = arrangeDigitalTwinPropertyService.getArrangeDigitalTwinPropertyList(arrangeTwin.getId());
+        twin.setProperties(getProperties(list));
+        twin.setPropertyBindings(getPropertyBindingDefinition(list));
+
+
+        ArrangeDigitalTwinService service = new ArrangeDigitalTwinService();
+        service.setArrangeTwinId(arrangeTwin.getId());
+        APIResponse<List<ArrangeDigitalTwinService>> serviceList = arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceList(service);
+        if(CollectionUtils.isNotEmpty(serviceList.getData())){
+            twin.setServiceImplementations(getServiceImplementationDefinition(serviceList.getData()));
+            twin.setServices(getServiceDefinition(serviceList.getData()));
+
+        }
+
+        //todo 调用模型构建,孪生体缺少关系相关
+        log.info("发布的孪生体[{}]", JSONObject.toJSONString(twin));
+
+        //更新孪生体状态
+        arrangeTwin.setArrangeState("2");
+        this.updateById(arrangeTwin);
+        return APIResponse.success();
+    }
+
+    private List<ServiceImplementationDefinition> getServiceImplementationDefinition(List<ArrangeDigitalTwinService> list){
+        return list.stream().map((this::buildServiceImplementationDefinition)).collect(Collectors.toList());
+    }
+
+    private ServiceImplementationDefinition buildServiceImplementationDefinition(ArrangeDigitalTwinService service){
+        ServiceImplementationDefinition definition = new ServiceImplementationDefinition();
+        definition.setName(service.getName());
+        definition.setProcessType(service.getProcessType());
+        Map<String, Object> map = new HashMap<>();
+        map.put("code", service.getCode());
+        definition.setExtraInfos(map);
+        return definition;
+    }
+
+    private List<ServiceDefinition> getServiceDefinition(List<ArrangeDigitalTwinService> list){
+        List<String> serviceIds = list.stream().map(ArrangeDigitalTwinService::getId).collect(Collectors.toList());
+        Map<String, List<ArrangeDigitalTwinServiceInfo>> serviceInfoMap = arrangeDigitalTwinServiceInfoService.getServiceInfoByServiceIds(serviceIds);
+        return list.stream().map(service -> buildServiceDefinition(service, serviceInfoMap)).collect(Collectors.toList());
+    }
+
+    private ServiceDefinition buildServiceDefinition(ArrangeDigitalTwinService service, Map<String, List<ArrangeDigitalTwinServiceInfo>> serviceInfoMap){
+        ServiceDefinition definition = BeanUtil.copyProperties(service, ServiceDefinition.class);
+        List<ArrangeDigitalTwinServiceInfo> arrangeDigitalTwinServiceInfos = serviceInfoMap.get(service.getId());
+        if(CollectionUtils.isNotEmpty(arrangeDigitalTwinServiceInfos)){
+            List<FieldDefinition> fieldDefinitionList = arrangeDigitalTwinServiceInfos.stream().map(this::buildFieldDefinition).collect(Collectors.toList());
+            definition.setParameters(fieldDefinitionList);
+        }
+        return definition;
+    }
+
+    private FieldDefinition buildFieldDefinition(ArrangeDigitalTwinServiceInfo info){
+        FieldDefinition field = new FieldDefinition();
+        field.setName(info.getName());
+        field.setDescription(info.getDescription());
+        field.setDataType(info.getDataType());
+        field.setExtraInfos(JSONObject.parseObject(info.getExtraInfo(), Map.class));
+        return field;
+    }
+
+    private List<PropertyBindingDefinition> getPropertyBindingDefinition( List<ArrangeDigitalTwinProperty> list){
+        if(CollectionUtils.isEmpty(list)){
+            return new ArrayList<>();
+        }
+        return list.stream().map(property-> BeanUtil.copyProperties(property, PropertyBindingDefinition.class)).collect(Collectors.toList());
+    }
+
+    private List<PropertyDefinition> getProperties( List<ArrangeDigitalTwinProperty> list){
+
+        if(CollectionUtils.isEmpty(list)){
+            return new ArrayList<>();
+        }
+        return list.stream().map(this::buildPropertyDefinition).collect(Collectors.toList());
+    }
+
+    private PropertyDefinition buildPropertyDefinition(ArrangeDigitalTwinProperty property){
+        PropertyDefinition propertyDefinition = BeanUtil.copyProperties(property, PropertyDefinition.class);
+        propertyDefinition.setDataType("ASPECT");
+        return propertyDefinition;
     }
 
 }

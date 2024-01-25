@@ -32,6 +32,14 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      */
     List<ArrangeDigitalTwinManageMenu> findArrangeTwinList(List<String> idList);
 
+
+    /**
+     * 发布编排完孪生体-页面调用
+     * @param twinId 孪生体主键id
+     * @param abilityId 能力中心id
+     */
+    APIResponse publishArrangeTwin(String twinId,String abilityId);
+
     /**
      * 发布可编排孪生体-发布调用
      * @param arrangeDigitalTwinManageMenu 孪生体

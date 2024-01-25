@@ -81,5 +81,18 @@ public class ArrangeDigitalTwinManageMenuController {
         return response;
     }
 
+    @ApiOperation(value = "发布编排孪生体", notes = "发布编排孪生体")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
+            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
+    })
+    @GetMapping(value = "/publishArrangeTwin")
+    public APIResponse publishArrangeTwin(String twinId, String abilityId) {
+        log.info("ArrangeDigitalTwinManageMenuController.publishArrangeTwin:孪生体编排删除请求参数为:twinId{}， abilityId{}", twinId, abilityId);
+        APIResponse response = arrangeDigitalTwinManageMenuService.publishArrangeTwin(twinId, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.publishArrangeTwin:孪生体编排删除响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
 
 }

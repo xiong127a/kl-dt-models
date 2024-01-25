@@ -7,6 +7,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 
 import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -59,6 +60,12 @@ public interface IArrangeDigitalTwinServiceInfoService extends IService<ArrangeD
      * @param serviceIds 服务ids
      */
     void deleteByServiceIds(List<String> serviceIds);
+
+    /**
+     * 通过服务的ids删除服务请求参数
+     * @param serviceIds 服务ids
+     */
+    Map<String,List<ArrangeDigitalTwinServiceInfo>> getServiceInfoByServiceIds(List<String> serviceIds);
 
    
 }
