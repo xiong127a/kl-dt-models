@@ -48,11 +48,26 @@ public interface IArrangeDigitalTwinServiceService extends IService<ArrangeDigit
     APIResponse deleteArrangeDigitalTwinService(String ids);
 
     /**
+     * 按条件进行删除
+     * @param arrangeTwinId 孪生体编排主键id
+     * @return
+     */
+    void deleteByArrangeTwinId(String arrangeTwinId);
+
+    /**
      * 通过主键查询详情
      * @param id 主键id
      * @return
      */
     APIResponse<ArrangeDigitalTwinService> findById(String id);
+
+    /**
+     * 对外服务保存
+     * @param ids 主键id，对外服务列表
+     * @param arrangeTwinId 孪生体编排主键id
+     * @return
+     */
+    APIResponse updateExternalService(String ids, String arrangeTwinId);
 
    
 }

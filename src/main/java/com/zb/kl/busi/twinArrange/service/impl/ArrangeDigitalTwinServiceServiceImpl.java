@@ -3,6 +3,7 @@ package com.zb.kl.busi.twinArrange.service.impl;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -25,8 +26,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -117,12 +120,10 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         APIResponse response;
         try{
             log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的请求参数为:{}",JSONObject.toJSONString(arrangeDigitalTwinService));
-            if(Objects.isNull(arrangeDigitalTwinService.getExtraInfoJson())){
 
-                arrangeDigitalTwinService.setExtraInfo(null);
-            }else {
-                arrangeDigitalTwinService.setExtraInfo(JSONObject.toJSONString(arrangeDigitalTwinService.getExtraInfoJson()));
-            }
+            arrangeDigitalTwinService.setExtraInfo(getExtraInfo(arrangeDigitalTwinService.getExtraInfoJson()));
+            arrangeDigitalTwinService.setExternalService("2");
+
             if(StrUtil.isNotBlank(arrangeDigitalTwinService.getId())){
                 boolean flag = this.updateById(arrangeDigitalTwinService);
                 if(flag){
@@ -149,6 +150,15 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         }
         return response;
     }
+
+    private String getExtraInfo(JSONObject extraInfoJson){
+        if(Objects.isNull(extraInfoJson)){
+            return null;
+        }else {
+            return JSONObject.toJSONString(extraInfoJson);
+        }
+    }
+
 
     @Override
     public APIResponse deleteArrangeDigitalTwinService(String ids) {
@@ -190,5 +200,41 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         return APIResponse.success(arrangeDigitalTwinService);
     }
 
+
+    @Override
+    public void deleteByArrangeTwinId(String arrangeTwinId){
+        if(StringUtils.isEmpty(arrangeTwinId)){
+            return;
+        }
+        LambdaQueryWrapper<ArrangeDigitalTwinService> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinService::getArrangeTwinId, arrangeTwinId);
+        List<ArrangeDigitalTwinService> list = this.list(wrapper);
+        List<String> serviceIds = list.stream().map(ArrangeDigitalTwinService::getId).collect(Collectors.toList());
+        this.remove(wrapper);
+        arrangeDigitalTwinServiceInfoService.deleteByServiceIds(serviceIds);
+    }
+
+    @Override
+    public APIResponse updateExternalService(String ids, String arrangeTwinId){
+        if(StringUtils.isEmpty(ids)){
+            return APIResponse.success(0, "更新成功!");
+        }
+        Set<String> idSet = Arrays.stream(ids.split(",")).collect(Collectors.toSet());
+        LambdaQueryWrapper<ArrangeDigitalTwinService> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinService::getArrangeTwinId, arrangeTwinId);
+        List<ArrangeDigitalTwinService> list = this.list(wrapper);
+        if(CollectionUtils.isEmpty(list)){
+            return APIResponse.success(0, "更新成功!");
+        }
+        list.forEach(service ->{
+            if(idSet.contains(service.getArrangeTwinId())){
+                service.setExternalService("1");
+            }else {
+                service.setExternalService("2");
+            }
+        });
+        this.updateBatchById(list);
+        return APIResponse.success(0, "更新成功!");
+    }
   
 }

@@ -55,6 +55,21 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * 基本信息保存
      * @param arrangeDigitalTwinManageMenu 孪生体id
      */
-    APIResponse<Boolean> twinSave(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu);
+    APIResponse<Boolean> twinSaveOrUpdate(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu);
+
+    /**
+     * 编排孪生体查询详情
+     * @param id 主键id
+     * @return 编排孪生体
+     */
+    APIResponse<ArrangeDigitalTwinManageMenu> findArrangeTwinById(String id);
+
+    /**
+     * 删除孪生体编排
+     * @param twinId 孪生体主键id
+     * @param abilityId 能力中心id
+     * @return
+     */
+    APIResponse deleteArrangeTwinByTwinId(String twinId,String abilityId);
    
 }

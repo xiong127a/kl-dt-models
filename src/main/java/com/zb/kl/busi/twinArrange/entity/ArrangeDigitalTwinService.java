@@ -160,6 +160,12 @@ public class ArrangeDigitalTwinService implements Serializable {
     @ApiModelProperty("额外信息")
     @TableField("extra_info")
     private String extraInfo;
+    /**
+     * 对外服务，1：是，2不是
+     */
+    @ApiModelProperty("对外服务，1：是，2不是")
+    @TableField("external_service")
+    private String externalService;
 
     /**
      * 额外信息JSON

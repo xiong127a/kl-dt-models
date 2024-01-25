@@ -16,8 +16,8 @@ import java.util.List;
  */
 public interface ArrangeDigitalTwinManageMenuMapper extends BaseMapper<ArrangeDigitalTwinManageMenu>{
 
-    int selectTwinCount(String name);
+    int selectTwinCount(String name, String abilityId);
 
-    List<ArrangeDigitalTwinManageMenu> selectTwinList(String name, Long start, Long pageSize);
+    List<ArrangeDigitalTwinManageMenu> selectTwinList(String name, Long start, Long pageSize, String abilityId);
 
 }

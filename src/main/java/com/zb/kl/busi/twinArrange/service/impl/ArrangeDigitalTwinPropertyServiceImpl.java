@@ -38,6 +38,16 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     private ObjectMapper objectMapper;
 
     @Override
+    public void deleteByArrangeTwinId(String arrangeTwinId){
+        if(StringUtils.isEmpty(arrangeTwinId)){
+            return;
+        }
+        LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinProperty::getArrangeTwinId, arrangeTwinId);
+        this.remove(wrapper);
+    }
+
+    @Override
     public void updatePropertyList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinProperty, String arrangeTwinId, String oldArrangeTwinId){
         if(CollectionUtils.isEmpty(arrangeDigitalTwinProperty) || StringUtils.isEmpty(arrangeTwinId)){
             return;

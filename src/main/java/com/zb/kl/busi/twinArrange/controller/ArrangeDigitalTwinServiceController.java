@@ -83,7 +83,7 @@ public class ArrangeDigitalTwinServiceController {
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "10")
     })
-    @GetMapping(value = "/findById")
+    @GetMapping(value = "/findArrangeDigitalTwinServiceById")
     public APIResponse<ArrangeDigitalTwinService> findById(String id) {
         log.info("ArrangeDigitalTwinServiceController.findById:孪生体编排服务详情接口请求参数为:{}", id);
         APIResponse<ArrangeDigitalTwinService> response = arrangeDigitalTwinServiceService.findById(id);
@@ -91,4 +91,17 @@ public class ArrangeDigitalTwinServiceController {
         return response;
     }
 
+
+    @ApiOperation(value = "对外服务保存", notes = "对外服务保存")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "ids", value = "主键id, 多个用，号拼接", dataType = "String", required = true, example = "10,11"),
+            @ApiImplicitParam(paramType = "query", name = "arrangeTwinId", value = "主键id, 多个用，号拼接", dataType = "String", required = true, example = "10")
+    })
+    @GetMapping(value = "/updateExternalService")
+    public APIResponse<ArrangeDigitalTwinService> updateExternalService(String ids, String arrangeTwinId) {
+        log.info("ArrangeDigitalTwinServiceController.updateExternalService:孪生体编排服务对外服务保存请求参数为:ids{}, arrangeTwinId:{}", ids, arrangeTwinId);
+        APIResponse<ArrangeDigitalTwinService> response = arrangeDigitalTwinServiceService.updateExternalService(ids, arrangeTwinId);
+        log.info("ArrangeDigitalTwinServiceController.updateExternalService:孪生体编排服务对外服务保存接口响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
 }

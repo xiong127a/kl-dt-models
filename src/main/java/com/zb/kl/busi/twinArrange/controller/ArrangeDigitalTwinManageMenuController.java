@@ -8,6 +8,8 @@ import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,12 +47,38 @@ public class ArrangeDigitalTwinManageMenuController {
     }
 
     @ApiOperation(value = "孪生体编排基本信息保存", notes = "孪生体编排基本信息保存")
-    @PostMapping(value = "/twinSave")
-    public APIResponse<Boolean> twinSave(@RequestBody ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
-        log.info("ArrangeDigitalTwinManageMenuController.twinSave:孪生体编排基本信息保存请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinManageMenu));
-        APIResponse<Boolean> response = arrangeDigitalTwinManageMenuService.twinSave(arrangeDigitalTwinManageMenu);
-        log.info("ArrangeDigitalTwinManageMenuController.twinSave:孪生体编排基本信息保存响应参数为:{}", JSONObject.toJSONString(response));
+    @PostMapping(value = "/twinSaveOrUpdate")
+    public APIResponse<Boolean> twinSaveOrUpdate(@RequestBody ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
+        log.info("ArrangeDigitalTwinManageMenuController.twinSaveOrUpdate:孪生体编排基本信息保存请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinManageMenu));
+        APIResponse<Boolean> response = arrangeDigitalTwinManageMenuService.twinSaveOrUpdate(arrangeDigitalTwinManageMenu);
+        log.info("ArrangeDigitalTwinManageMenuController.twinSaveOrUpdate:孪生体编排基本信息保存响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
+
+    @ApiOperation(value = "孪生体编排查询详情", notes = "孪生体编排查询详情")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "10")
+    })
+    @GetMapping(value = "/findArrangeTwinById")
+    public APIResponse<ArrangeDigitalTwinManageMenu> findArrangeTwinById(String id) {
+        log.info("ArrangeDigitalTwinManageMenuController.findArrangeTwinById:孪生体编排查询详情请求参数为:{}", id);
+        APIResponse<ArrangeDigitalTwinManageMenu> response = arrangeDigitalTwinManageMenuService.findArrangeTwinById(id);
+        log.info("ArrangeDigitalTwinManageMenuController.findArrangeTwinById:孪生体编排查询详情响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "孪生体删除", notes = "孪生体删除")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
+            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11"),
+    })
+    @GetMapping(value = "/deleteArrangeTwinByTwinId")
+    public APIResponse<ArrangeDigitalTwinManageMenu> deleteArrangeTwinByTwinId(String twinId, String abilityId) {
+        log.info("ArrangeDigitalTwinManageMenuController.deleteArrangeTwinByTwinId:孪生体编排删除请求参数为:twinId{}， abilityId{}", twinId, abilityId);
+        APIResponse<ArrangeDigitalTwinManageMenu> response = arrangeDigitalTwinManageMenuService.deleteArrangeTwinByTwinId(twinId, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.deleteArrangeTwinByTwinId:孪生体编排删除响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
 
 }
