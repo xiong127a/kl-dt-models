@@ -1,7 +1,9 @@
 package com.zb.kl.busi.aspectmodel.request;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
+import com.zb.kl.util.StringSerializer;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;

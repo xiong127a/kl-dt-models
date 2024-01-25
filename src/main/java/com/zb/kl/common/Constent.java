@@ -13,6 +13,25 @@ public class Constent {
     public static final String ASPECT_MODEL_VERSION="V1"; //自定义模型的版本号
 
     public static final String PUBLISH = "publish";   //发布操作
-
     public static final String REVOCATION="revocation";  //撤回操作
+    public static final String RENEWAL="renewal";  //更新操作
+
+    public static final String PUBLISH_MSG = "发布";   //发布操作
+    public static final String REVOCATION_MSG="撤回";  //撤回操作
+    public static final String RENEWAL_MSG="更新";  //更新操作
+
+    public static final String NO_PUBLISH_STATE = "1";  //未发布   1:未发布 2:已撤回 3:已发布 4:待更新
+    public static final String REVOCATION_STATE = "2";  //已撤回
+    public static final String PUBLISH_FINISH_STATE = "3";  //已发布
+    public static final String UPDATE_STATE = "4";  //待更新
+
+
+    public static final String EQUALS_CONTENT = "等于";  //服务中的等于内容
+    public static final String PARAMS = "params";  //params:请求参数 headers:请求头 body:请求体
+    public static final String HEADERS = "headers"; //headers:请求头
+    public static final String BODY = "body";  // body:请求体
+    public static final String XXL_SSO_SESSIONID ="xxl_sso_sessionid";  //sso的key
+    public static final String SSO_NAME = "单点登录的sessionId";  //sso的名称说明
+    public static final String ALL = "all";  //全部
+    public static final String OTHER = "other";  //其他
 }

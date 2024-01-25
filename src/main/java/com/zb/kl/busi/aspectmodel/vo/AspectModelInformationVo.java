@@ -21,13 +21,7 @@ import java.io.Serializable;
  */
 @ApiModel(value = "自定义模型列表请求对象",description = "自定义模型列表请求对象")
 @Data
-public class AspectModelInformationVo implements Serializable {
-
-    @ApiModelProperty("当前页数")
-    private Long pageNo;
-
-    @ApiModelProperty("每页显示条数")
-    private Long pageSize;
+public class AspectModelInformationVo extends BasePageInfo {
 
     @ApiModelProperty("模型类型的主键id")
     private String id;
@@ -38,6 +32,20 @@ public class AspectModelInformationVo implements Serializable {
     @ApiModelProperty("显示名称")
     private String showName;
 
+    @ApiModelProperty("发布撤回状态: 1:发布 2:撤回 3:已发布 4:待更新")
+    private String modelState;
+
+    @ApiModelProperty("操作类型: all:全部 other:其它")
+    private String operateType;
+
+    @ApiModelProperty("模型分类(来源于aspect_model_type表的id字段)")
+    private String modelTypeId;
+
+    @ApiModelProperty("操作类型: 1:创建时间 2:修改时间")
+    private String createOrUpdateTime;
+
+    @ApiModelProperty("操作类型: desc:降序 asc:升序")
+    private String orderOperate;
    
 
 }

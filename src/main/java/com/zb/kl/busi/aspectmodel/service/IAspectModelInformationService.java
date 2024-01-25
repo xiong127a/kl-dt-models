@@ -3,9 +3,13 @@ package com.zb.kl.busi.aspectmodel.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
+import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
+import com.zb.kl.busi.aspectmodel.vo.ServerInfoVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+
+import java.util.List;
 
 
 /**
@@ -33,6 +37,12 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
      */
     APIResponse<PageInfo<AspectModelInformation>> getAspectModelInformationPageList(AspectModelInformationVo aspectModelInformation);
 
+    /**
+     * 查询服务列表
+     * @param request
+     * @return
+     */
+    APIResponse<PageInfo<ServerInfoVo>> getAllServersPageList(AspectModelServersRequest request);
 
     /**
      * 新增或者更新
@@ -55,6 +65,14 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
      * @return
      */
     APIResponse deleteAspectModelInformation(String ids);
+
+
+    /**
+     * 根据模型的id集合查询模型信息
+     * @param ids 主键id，多个之间以逗号分隔
+     * @return
+     */
+    List<AspectModelInformation> queryModelsByIds(String ids);
 
    
 }
