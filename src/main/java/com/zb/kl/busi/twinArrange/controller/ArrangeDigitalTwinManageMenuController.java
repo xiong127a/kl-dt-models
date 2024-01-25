@@ -57,12 +57,13 @@ public class ArrangeDigitalTwinManageMenuController {
 
     @ApiOperation(value = "孪生体编排查询详情", notes = "孪生体编排查询详情")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "10")
+            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
+            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
     })
     @GetMapping(value = "/findArrangeTwinById")
-    public APIResponse<ArrangeDigitalTwinManageMenu> findArrangeTwinById(String id) {
-        log.info("ArrangeDigitalTwinManageMenuController.findArrangeTwinById:孪生体编排查询详情请求参数为:{}", id);
-        APIResponse<ArrangeDigitalTwinManageMenu> response = arrangeDigitalTwinManageMenuService.findArrangeTwinById(id);
+    public APIResponse<ArrangeDigitalTwinManageMenu> findArrangeTwinById(String twinId, String abilityId) {
+        log.info("ArrangeDigitalTwinManageMenuController.findArrangeTwinById:孪生体编排查询详情请求参数为:twinId{}， abilityId{}", twinId, abilityId);
+        APIResponse<ArrangeDigitalTwinManageMenu> response = arrangeDigitalTwinManageMenuService.findArrangeTwinById(twinId, abilityId);
         log.info("ArrangeDigitalTwinManageMenuController.findArrangeTwinById:孪生体编排查询详情响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -70,7 +71,7 @@ public class ArrangeDigitalTwinManageMenuController {
     @ApiOperation(value = "孪生体删除", notes = "孪生体删除")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11"),
+            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
     })
     @GetMapping(value = "/deleteArrangeTwinByTwinId")
     public APIResponse<ArrangeDigitalTwinManageMenu> deleteArrangeTwinByTwinId(String twinId, String abilityId) {

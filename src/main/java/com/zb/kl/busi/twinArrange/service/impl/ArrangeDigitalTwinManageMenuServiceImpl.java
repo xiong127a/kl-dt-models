@@ -78,6 +78,22 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
     @Override
+    public APIResponse<ArrangeDigitalTwinManageMenu> findArrangeTwinById(String twinId,String abilityId){
+        if(StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)){
+            return APIResponse.success();
+        }
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, abilityId);
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
+
+        List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenuList = this.list(wrapper);
+        if(CollectionUtils.isEmpty(arrangeDigitalTwinManageMenuList)){
+            return APIResponse.success();
+        }
+        return APIResponse.success(arrangeDigitalTwinManageMenuList.get(0));
+    }
+
+    @Override
     public APIResponse<Boolean> twinSaveOrUpdate(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
 
         LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();

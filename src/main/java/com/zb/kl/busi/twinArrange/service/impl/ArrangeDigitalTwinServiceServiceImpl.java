@@ -227,7 +227,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
             return APIResponse.success(0, "更新成功!");
         }
         list.forEach(service ->{
-            if(idSet.contains(service.getArrangeTwinId())){
+            if(idSet.contains(service.getId())){
                 service.setExternalService("1");
             }else {
                 service.setExternalService("2");
