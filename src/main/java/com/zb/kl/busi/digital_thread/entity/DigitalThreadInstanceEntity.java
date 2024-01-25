@@ -36,7 +36,7 @@ public class DigitalThreadInstanceEntity extends InstanceEntity {
     /**
      * 运行类型
      */
-    @JsonProperty("commandType")
+    @JsonProperty("execType")
     private RunningTypeEnum runningType;
 
     /**

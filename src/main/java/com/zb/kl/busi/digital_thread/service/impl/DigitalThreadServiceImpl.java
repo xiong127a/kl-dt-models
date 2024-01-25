@@ -348,81 +348,6 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     }
 
     @Override
-    public void releaseDigitalThread(Long projectCode, Long code) {
-        log.info("enter DigitalThreadServiceImpl.releaseDigitalThread() projectCode = {} code = {}", projectCode, code);
-
-        XxlSsoUser user = UserInfoUtil.getUser();
-
-        // todo 孪生能力中心权限校验
-
-        DigitalThreadEntity entity = this.checkDigitalThread(code);
-
-        if (LineStateEnum.ON_LINE.equals(entity.getReleaseState())) {
-            return;
-        }
-
-        // todo 数字线程和任务节点定义存在性、状态、配置校验 数字线程构建 调用多芬工作流保存接口 即模型构建服务-数字线程构建接口
-
-        entity.setReleaseState(LineStateEnum.ON_LINE);
-
-        this.digitalThreadMapper.updateById(entity);
-    }
-
-    @Override
-    public void revokeDigitalThread(Long projectCode, Long code) {
-        log.info("enter DigitalThreadServiceImpl.revokeDigitalThread() projectCode = {} code = {}", projectCode, code);
-
-        XxlSsoUser user = UserInfoUtil.getUser();
-
-        // todo 孪生能力中心权限校验
-
-        DigitalThreadEntity entity = this.checkDigitalThread(code);
-
-        if (LineStateEnum.OFF_LINE.equals(entity.getReleaseState())) {
-            return;
-        }
-
-        entity.setReleaseState(LineStateEnum.OFF_LINE);
-
-        this.digitalThreadMapper.updateById(entity);
-
-        // todo 撤销数字线程相关定时任务（第一版无定时任务 故跳过）
-    }
-
-    @Override
-    public void onlineDigitalThread(Long projectCode, Long code) {
-        log.info("enter DigitalThreadServiceImpl.onlineDigitalThread() projectCode = {} code = {}", projectCode, code);
-
-        XxlSsoUser user = UserInfoUtil.getUser();
-
-        // todo 孪生能力中心权限校验
-
-        DigitalThreadEntity entity = this.checkDigitalThread(code);
-
-        // todo 调用模型构建服务-数字线程上线接口
-
-        // todo 更新数字线程运行状态为 运行中 并生成数字线程实例、任务实例
-
-        entity.setRunningState(RunningStateEnum.RUNNING);
-
-        this.digitalThreadMapper.updateById(entity);
-    }
-
-    @Override
-    public void offlineDigitalThread(Long projectCode, Long code) {
-
-        XxlSsoUser user = UserInfoUtil.getUser();
-
-        // todo 孪生能力中心权限校验
-
-        DigitalThreadEntity entity = this.checkDigitalThread(code);
-
-        // todo 调用模型构建服务-数字线程下线接口（模型构建服务调用多芬自定义下线接口）
-
-        // todo 更新数字线程运行状态为 下线 并删除数字线程实例和任务实例
-    }
-
-    @Override
     @Transactional
     public void batchCopyDigitalThread(Long projectCode, String codes, Long targetProjectCode) {
         log.info("enter DigitalThreadServiceImpl.batchCopyDigitalThread() projectCode = {} codes = {} targetProjectCode = {}",
@@ -928,7 +853,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         return name.append(StringEnum.SIGN_3.getCode())
                 .append(suffix)
                 .append(StringEnum.SIGN_3.getCode())
-                .append(DateTimeUtil.generateTimestamp(null)).toString();
+                .append(DateTimeUtil.generateTimestamp(null, DateTimeUtil.FORMATTER_1)).toString();
     }
 
     /**

@@ -180,58 +180,6 @@ public class DigitalThreadController {
         return APIResponse.success();
     }
 
-    @ApiOperation(value = "发布/撤销数字线程")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "code", value = "code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "releaseState", value = "发布/撤销状态", paramType = "query", dataType = "String")
-    })
-    @PostMapping("/releaseDigitalThread")
-    public APIResponse<Object> releaseDigitalThread(@RequestParam("projectCode") Long projectCode,
-                                                    @RequestParam("code") Long code,
-                                                    @RequestParam("releaseState") LineStateEnum releaseState) {
-        log.info("enter DigitalThreadController.releaseDigitalThread()");
-
-        switch (releaseState) {
-            case ON_LINE:
-                this.digitalThreadService.releaseDigitalThread(projectCode, code);
-                break;
-            case OFF_LINE:
-                this.digitalThreadService.revokeDigitalThread(projectCode, code);
-                break;
-            default:
-                throw new GlobalException(ResponseEnum.DATA_INVALID, releaseState);
-        }
-
-        return APIResponse.success();
-    }
-
-    @ApiOperation(value = "上线/暂停/下线/重跑/数字线程")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "code", value = "code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "releaseState", value = "发布/撤销状态", paramType = "query", dataType = "String")
-    })
-    @PostMapping("/runningDigitalThread")
-    public APIResponse<Object> runningDigitalThread(@RequestParam("projectCode") Long projectCode,
-                                                    @RequestParam("code") Long code,
-                                                    @RequestParam("runningState") RunningStateEnum runningState) {
-        log.info("enter DigitalThreadController.runningDigitalThread()");
-
-        switch (runningState) {
-            case OFFLINE:
-                this.digitalThreadService.offlineDigitalThread(projectCode, code);
-                break;
-            case RUNNING:
-                this.digitalThreadService.onlineDigitalThread(projectCode, code);
-                break;
-            default:
-                throw new GlobalException(ResponseEnum.DATA_INVALID, runningState);
-        }
-
-        return APIResponse.success();
-    }
-
     @ApiOperation(value = "批量复制数字线程")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),

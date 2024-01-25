@@ -21,12 +21,22 @@ public class DateTimeUtil {
      * @param localDateTime
      * @return
      */
-    public static String generateTimestamp(LocalDateTime localDateTime) {
+    public static String generateTimestamp(LocalDateTime localDateTime, DateTimeFormatter formatter) {
         if (ObjectUtils.isEmpty(localDateTime)) {
-            return LocalDateTime.now().format(FORMATTER_1);
+            return LocalDateTime.now().format(formatter);
         }
 
-        return localDateTime.format(FORMATTER_1);
+        return localDateTime.format(formatter);
+    }
+
+    /**
+     * 日期解析
+     * @param dateTime
+     * @param formatter
+     * @return
+     */
+    public static LocalDateTime parse(String dateTime, DateTimeFormatter formatter) {
+        return LocalDateTime.parse(dateTime, formatter);
     }
 
 }

@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.zb.kl.busi.digital_thread.enums.ExecutionStateEnum;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -80,5 +81,11 @@ public class InstanceEntity extends BaseEntity {
      * 空跑标识 0: 否; 1: 是
      */
     private Integer dryRun;
+
+    /**
+     * 实例数量
+     */
+    @TableField(exist = false)
+    private Integer instanceNumber;
 
 }

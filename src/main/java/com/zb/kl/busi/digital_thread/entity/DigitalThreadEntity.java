@@ -75,4 +75,10 @@ public class DigitalThreadEntity extends DefinitionEntity {
     @TableField(exist = false)
     private Map<String, String> globalParamMap;
 
+    /**
+     * 数字线程数量
+     */
+    @TableField(exist = false)
+    private Integer digitalThreadNumber;
+
 }
