@@ -243,7 +243,22 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
     @Override
-    public APIResponse publishArrangeTwin(String twinId,String abilityId){
+    public APIResponse<Void> unpublishArrangeTwin(String twinId,String abilityId){
+        ArrangeDigitalTwinManageMenu arrangeTwin = this.findArrangeTwinByTwinId(twinId, abilityId);
+
+        if(Objects.isNull(arrangeTwin)){
+            return APIResponse.failure(1, "查找孪生体失败");
+        }
+
+        // TODO 调用构建模块撤销发布
+
+        arrangeTwin.setArrangeState("1");
+        this.updateById(arrangeTwin);
+        return APIResponse.success();
+    }
+
+    @Override
+    public APIResponse<Void> publishArrangeTwin(String twinId,String abilityId){
 
         ArrangeDigitalTwinManageMenu arrangeTwin = this.findArrangeTwinByTwinId(twinId, abilityId);
 
@@ -278,7 +293,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
     private List<ServiceImplementationDefinition> getServiceImplementationDefinition(List<ArrangeDigitalTwinService> list){
-        return list.stream().map((this::buildServiceImplementationDefinition)).collect(Collectors.toList());
+        return list.stream()
+                .filter(service ->Objects.equals(service.getExternalService(),"1"))
+                .map((this::buildServiceImplementationDefinition)).collect(Collectors.toList());
     }
 
     private ServiceImplementationDefinition buildServiceImplementationDefinition(ArrangeDigitalTwinService service){
@@ -294,7 +311,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     private List<ServiceDefinition> getServiceDefinition(List<ArrangeDigitalTwinService> list){
         List<String> serviceIds = list.stream().map(ArrangeDigitalTwinService::getId).collect(Collectors.toList());
         Map<String, List<ArrangeDigitalTwinServiceInfo>> serviceInfoMap = arrangeDigitalTwinServiceInfoService.getServiceInfoByServiceIds(serviceIds);
-        return list.stream().map(service -> buildServiceDefinition(service, serviceInfoMap)).collect(Collectors.toList());
+        return list.stream()
+                .filter(service ->Objects.equals(service.getExternalService(),"1"))
+                .map(service -> buildServiceDefinition(service, serviceInfoMap)).collect(Collectors.toList());
     }
 
     private ServiceDefinition buildServiceDefinition(ArrangeDigitalTwinService service, Map<String, List<ArrangeDigitalTwinServiceInfo>> serviceInfoMap){

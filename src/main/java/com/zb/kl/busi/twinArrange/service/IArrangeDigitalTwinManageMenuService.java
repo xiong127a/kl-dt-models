@@ -22,7 +22,7 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
     /**
      * 分页查询列表
      * @param arrangeDigitalTwinManageMenu 查询条件,包括当前页数的key: page,以及每页显示的条数的key: size
-     * @return
+     * @return 孪生体编排列表
      */
     APIResponse<PageInfo<ArrangeDigitalTwinManageMenu>> getArrangeDigitalTwinManageMenuPageList(ArrangeDigitalTwinManageMenuVo arrangeDigitalTwinManageMenu);
 
@@ -34,11 +34,18 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
 
 
     /**
+     * 撤销发布编排完孪生体-页面调用
+     * @param twinId 孪生体主键id
+     * @param abilityId 能力中心id
+     */
+    APIResponse<Void> unpublishArrangeTwin(String twinId,String abilityId);
+
+    /**
      * 发布编排完孪生体-页面调用
      * @param twinId 孪生体主键id
      * @param abilityId 能力中心id
      */
-    APIResponse publishArrangeTwin(String twinId,String abilityId);
+    APIResponse<Void> publishArrangeTwin(String twinId,String abilityId);
 
     /**
      * 发布可编排孪生体-发布调用
@@ -83,8 +90,7 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * 删除孪生体编排
      * @param twinId 孪生体主键id
      * @param abilityId 能力中心id
-     * @return
      */
-    APIResponse deleteArrangeTwinByTwinId(String twinId,String abilityId);
+    APIResponse<Void> deleteArrangeTwinByTwinId(String twinId,String abilityId);
    
 }

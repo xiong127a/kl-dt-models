@@ -74,9 +74,9 @@ public class ArrangeDigitalTwinManageMenuController {
             @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
     })
     @GetMapping(value = "/deleteArrangeTwinByTwinId")
-    public APIResponse<ArrangeDigitalTwinManageMenu> deleteArrangeTwinByTwinId(String twinId, String abilityId) {
+    public APIResponse<Void> deleteArrangeTwinByTwinId(String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.deleteArrangeTwinByTwinId:孪生体编排删除请求参数为:twinId{}， abilityId{}", twinId, abilityId);
-        APIResponse<ArrangeDigitalTwinManageMenu> response = arrangeDigitalTwinManageMenuService.deleteArrangeTwinByTwinId(twinId, abilityId);
+        APIResponse<Void> response = arrangeDigitalTwinManageMenuService.deleteArrangeTwinByTwinId(twinId, abilityId);
         log.info("ArrangeDigitalTwinManageMenuController.deleteArrangeTwinByTwinId:孪生体编排删除响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -87,12 +87,24 @@ public class ArrangeDigitalTwinManageMenuController {
             @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
     })
     @GetMapping(value = "/publishArrangeTwin")
-    public APIResponse publishArrangeTwin(String twinId, String abilityId) {
-        log.info("ArrangeDigitalTwinManageMenuController.publishArrangeTwin:孪生体编排删除请求参数为:twinId{}， abilityId{}", twinId, abilityId);
-        APIResponse response = arrangeDigitalTwinManageMenuService.publishArrangeTwin(twinId, abilityId);
-        log.info("ArrangeDigitalTwinManageMenuController.publishArrangeTwin:孪生体编排删除响应参数为:{}", JSONObject.toJSONString(response));
+    public APIResponse<Void> publishArrangeTwin(String twinId, String abilityId) {
+        log.info("ArrangeDigitalTwinManageMenuController.publishArrangeTwin:发布编排孪生体删除请求参数为:twinId{}， abilityId{}", twinId, abilityId);
+        APIResponse<Void> response = arrangeDigitalTwinManageMenuService.publishArrangeTwin(twinId, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.publishArrangeTwin:发布编排孪生体删除响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
+    @ApiOperation(value = "撤销发布编排孪生体", notes = "撤销发布编排孪生体")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
+            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
+    })
+    @GetMapping(value = "/unpublishArrangeTwin")
+    public APIResponse<Void> unpublishArrangeTwin(String twinId, String abilityId) {
+        log.info("ArrangeDigitalTwinManageMenuController.unpublishArrangeTwin:撤销发布编排孪生体请求参数为:twinId{}， abilityId{}", twinId, abilityId);
+        APIResponse<Void> response = arrangeDigitalTwinManageMenuService.unpublishArrangeTwin(twinId, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.unpublishArrangeTwin:撤销发布编排孪生体响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
 
 }
