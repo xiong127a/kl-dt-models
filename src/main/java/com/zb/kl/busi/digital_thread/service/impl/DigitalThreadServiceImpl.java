@@ -1,7 +1,6 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -13,17 +12,14 @@ import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.enums.ExecutionTypeEnum;
 import com.zb.kl.busi.digital_thread.enums.LineStateEnum;
-import com.zb.kl.busi.digital_thread.enums.RunningStateEnum;
+import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadLogService;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadTaskRelationService;
 import com.zb.kl.busi.digital_thread.service.ITaskService;
 import com.zb.kl.busi.digital_thread.vo.*;
-import com.zb.kl.common.IntegerEnum;
-import com.zb.kl.common.PageInfo;
-import com.zb.kl.common.ResponseEnum;
-import com.zb.kl.common.StringEnum;
+import com.zb.kl.common.*;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.util.CodeGenerateUtil;
 import com.zb.kl.util.DateTimeUtil;
@@ -56,10 +52,11 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, DigitalThreadEntity>
-        implements IDigitalThreadService {
+public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, DigitalThreadEntity> implements IDigitalThreadService {
 
     private final DigitalThreadMapper digitalThreadMapper;
+
+    private final DigitalThreadInstanceMapper digitalThreadInstanceMapper;
 
     private final IDigitalThreadLogService digitalThreadLogService;
 
@@ -748,7 +745,13 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             }
         }
 
-        // todo 校验是否有对应实例在运行 momo
+        List<DigitalThreadInstanceEntity> digitalThreadInstances = this.digitalThreadInstanceMapper
+                .selectList(new LambdaQueryWrapper<DigitalThreadInstanceEntity>()
+                .eq(DigitalThreadInstanceEntity::getDigitalThreadCode, entity.getCode())
+                .in(DigitalThreadInstanceEntity::getState, Constent.INCOMPLETE_STATE));
+        if (!CollectionUtils.isEmpty(digitalThreadInstances) && isThrowException) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_IS_RUNNING, entity.getName());
+        }
 
         // todo 校验是否有其它数字线程在引用 momo
 
@@ -769,13 +772,38 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 throw new GlobalException(ResponseEnum.DATA_INVALID);
             }
 
-            // todo 构建任务节点关系 即节点先后顺序关系 momo
+            boolean hasHeadNode = false;
+            Long preTaskCode, postTaskCode;
+            Set<Long> headRelation;
+            Set<Long> relationTaskCodes = new HashSet<>();
+            for (DigitalThreadTaskRelationEntity relation : digitalThreadTaskRelations) {
+                if (ObjectUtils.isEmpty(postTaskCode = relation.getPostTaskCode()) || postTaskCode <= 0) {
+                    throw new GlobalException(ResponseEnum.DATA_INVALID, digitalThreadTaskRelationJson);
+                }
 
-            // todo 校验任务节点是否存在 momo
+                relationTaskCodes.add(postTaskCode);
 
-            // todo 校验任务节点间是否存在环（有向无环图） momo
+                if (!ObjectUtils.isEmpty(preTaskCode = relation.getPreTaskCode()) && preTaskCode > 0) {
+                    relationTaskCodes.add(preTaskCode);
+                    continue;
+                }
 
-            // todo 校验任务节点关系是否正常 即图中必须有一个头节点 momo
+                hasHeadNode = true;
+
+                headRelation = new HashSet<>();
+
+                this.checkAcyclic(postTaskCode, headRelation, digitalThreadTaskRelations);
+            }
+
+            Set<Long> taskCodes = tasks.stream().map(TaskEntity::getCode).collect(Collectors.toSet());
+
+            if (!hasHeadNode) {
+                throw new GlobalException(ResponseEnum.DATA_INVALID, digitalThreadTaskRelationJson);
+            }
+
+            if (taskCodes.size() != relationTaskCodes.size() || taskCodes.containsAll(relationTaskCodes)) {
+                throw new GlobalException(ResponseEnum.DATA_INVALID, digitalThreadTaskRelationJson);
+            }
 
             return digitalThreadTaskRelations;
         } catch (GlobalException e) {
@@ -810,7 +838,38 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     }
 
     /**
-     * 根据数字贤臣 codes 获取数字线程
+     * 校验 DAG
+     * @param preTaskCode
+     * @param currentPath
+     * @param relations
+     */
+    private void checkAcyclic(Long preTaskCode, Set<Long> currentPath, List<DigitalThreadTaskRelationEntity> relations) {
+        if (CollectionUtils.isEmpty(relations)) {
+            return;
+        }
+
+        Long postTaskCode;
+        for (DigitalThreadTaskRelationEntity relation : relations) {
+            if (ObjectUtils.isEmpty(postTaskCode = relation.getPostTaskCode()) || postTaskCode <= 0) {
+                continue;
+            }
+
+            if (!preTaskCode.equals(relation.getPreTaskCode())) {
+                continue;
+            }
+
+            if (currentPath.contains(postTaskCode)) {
+                throw new GlobalException(ResponseEnum.DIGITAL_THREAD_NODE_HAS_LOOP);
+            }
+
+            currentPath.add(postTaskCode);
+
+            this.checkAcyclic(postTaskCode, currentPath, relations);
+        }
+    }
+
+    /**
+     * 根据数字线程 codes 获取数字线程
      * @param digitalThreadCodes
      * @return
      */
