@@ -27,10 +27,10 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 菜单id
+     * 主键id
     */
     
-    @ApiModelProperty("菜单id")
+    @ApiModelProperty("主键id")
     @TableId("id")
     private String id;
 
