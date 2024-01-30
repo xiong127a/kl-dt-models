@@ -23,11 +23,9 @@ import java.io.Serializable;
 @Data
 public class ArrangeDigitalTwinPropertyVo extends ArrangeDigitalTwinProperty implements Serializable {
 
-    @TableField(exist = false)
     @ApiModelProperty("当前页数")
     private Long pageNo;
 
-    @TableField(exist = false)
     @ApiModelProperty("每页显示条数")
     private Long pageSize;
 

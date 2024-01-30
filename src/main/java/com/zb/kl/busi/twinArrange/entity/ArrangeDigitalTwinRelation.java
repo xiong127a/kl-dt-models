@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Data;
+import lombok.*;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -18,6 +18,10 @@ import java.time.LocalDateTime;
  * @author gxc
  * @since 2024-01-18 14:40:27
  */
+@ToString
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Data
 @TableName("arrange_digital_twin_relation")
 @ApiModel(value = "孪生体编排关系表对象", description = "孪生体编排关系表对象")

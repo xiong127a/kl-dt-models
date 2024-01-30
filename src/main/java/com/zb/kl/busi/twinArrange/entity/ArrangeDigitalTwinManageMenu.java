@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Data;
+import lombok.*;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -19,6 +19,10 @@ import java.util.List;
  * @author gxc
  * @since 2024-01-18 14:44:19
  */
+@ToString
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Data
 @TableName("arrange_digital_twin_manage_menu")
 @ApiModel(value = "孪生体编排表对象", description = "孪生体编排表对象")
@@ -77,7 +81,7 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
      * 发布撤回状态 1:发布 2:撤回
     */
     
-    @ApiModelProperty("发布撤回状态 1:发布 2:撤回")
+    @ApiModelProperty("发布撤回状态 1:未发布 2:已撤回 3:已发布 4:待更新")
     @TableField("twin_state")
     private String twinState;
 

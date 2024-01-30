@@ -39,7 +39,7 @@
     </select>
     <select id="getModelInformationList" resultType="com.zb.kl.busi.aspectmodel.entity.AspectModelInformation"
             parameterType="java.lang.String">
-        select t1.*,t2.name as modelName from aspect_model_information t1 inner join aspect_model_type t2 on t1.model_type_id=t2.id
+        select t1.*,t2.name as modelName from aspect_model_information t1 left outer join aspect_model_type t2 on t1.model_type_id=t2.id
         <where>
             1=1
             <if test="id!=null and id!=''">
