@@ -50,10 +50,9 @@ public class ArrangeDigitalTwinServiceController {
 
     @ApiOperation(value = "孪生体编排服务表的查询列表", notes = "孪生体编排服务表的查询列表")
     @GetMapping(value = "/getArrangeDigitalTwinServiceList")
-    public APIResponse<List<ArrangeDigitalTwinService>> getArrangeDigitalTwinServiceList(ArrangeDigitalTwinService arrangeDigitalTwinService) {
-        log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServiceList:孪生体编排服务表的查询列表请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
-        APIResponse<List<ArrangeDigitalTwinService>> response = new APIResponse<>();
-        response = arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceList(arrangeDigitalTwinService);
+    public APIResponse<List<ArrangeDigitalTwinService>> getArrangeDigitalTwinServiceList(String twinId, String abilityId) {
+        log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServiceList:孪生体编排服务表的查询列表请求参数为:twinId：{}, abilityId{}：", twinId, abilityId);
+        APIResponse<List<ArrangeDigitalTwinService>> response = APIResponse.success(arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceList(twinId, abilityId));
         log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServiceList:孪生体编排服务表的查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -62,7 +61,7 @@ public class ArrangeDigitalTwinServiceController {
     @PostMapping(value = "/saveOrUpdateArrangeDigitalTwinService")
     public APIResponse saveOrUpdateArrangeDigitalTwinService(@RequestBody ArrangeDigitalTwinService arrangeDigitalTwinService) {
         log.info("ArrangeDigitalTwinServiceController.saveOrUpdateArrangeDigitalTwinService:孪生体编排服务表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
-        APIResponse<List<ArrangeDigitalTwinService>> response =  arrangeDigitalTwinServiceService.saveOrUpdateArrangeDigitalTwinService(arrangeDigitalTwinService);
+        APIResponse<List<ArrangeDigitalTwinService>> response = arrangeDigitalTwinServiceService.saveOrUpdateArrangeDigitalTwinService(arrangeDigitalTwinService);
         log.info("ArrangeDigitalTwinServiceController.saveOrUpdateArrangeDigitalTwinService:孪生体编排服务表的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -94,13 +93,12 @@ public class ArrangeDigitalTwinServiceController {
 
     @ApiOperation(value = "对外服务保存", notes = "对外服务保存")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "ids", value = "主键id, 多个用，号拼接", dataType = "String", required = true, example = "10,11"),
-            @ApiImplicitParam(paramType = "query", name = "arrangeTwinId", value = "主键id, 多个用，号拼接", dataType = "String", required = true, example = "10")
+            @ApiImplicitParam(paramType = "query", name = "ids", value = "主键id, 多个用，号拼接", dataType = "String", required = true, example = "10,11")
     })
     @GetMapping(value = "/updateExternalService")
-    public APIResponse<ArrangeDigitalTwinService> updateExternalService(String ids, String arrangeTwinId) {
-        log.info("ArrangeDigitalTwinServiceController.updateExternalService:孪生体编排服务对外服务保存请求参数为:ids{}, arrangeTwinId:{}", ids, arrangeTwinId);
-        APIResponse<ArrangeDigitalTwinService> response = arrangeDigitalTwinServiceService.updateExternalService(ids, arrangeTwinId);
+    public APIResponse<ArrangeDigitalTwinService> updateExternalService(String ids) {
+        log.info("ArrangeDigitalTwinServiceController.updateExternalService:孪生体编排服务对外服务保存请求参数为:ids{}", ids);
+        APIResponse<ArrangeDigitalTwinService> response = arrangeDigitalTwinServiceService.updateExternalService(ids);
         log.info("ArrangeDigitalTwinServiceController.updateExternalService:孪生体编排服务对外服务保存接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }

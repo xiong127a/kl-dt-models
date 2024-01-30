@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinServiceMapper;
@@ -58,24 +59,29 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
     private IArrangeDigitalTwinManageMenuService arrangeDigitalTwinManageMenuService;
 
     @Override
-    public APIResponse<List<ArrangeDigitalTwinService>> getArrangeDigitalTwinServiceList(ArrangeDigitalTwinService arrangeDigitalTwinService){
-        APIResponse<List<ArrangeDigitalTwinService>> response=new APIResponse<>();
+    public List<ArrangeDigitalTwinService> getArrangeDigitalTwinServiceList(String twinId, String abilityId){
+        List<ArrangeDigitalTwinService> list = new ArrayList<>();
         try{
-            log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServiceList,孪生体编排服务表查询列表的请求参数为:{}",JSONObject.toJSONString(arrangeDigitalTwinService));
-            List<ArrangeDigitalTwinService> list=new ArrayList<>();
-            if(ObjectUtil.isNotEmpty(arrangeDigitalTwinService)){
-                Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinService, new TypeReference<Map<String, Object>>() {
-                });
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
-                list = this.listByMap(columnMap);
-                response=APIResponse.success(list);
+            log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServiceList,孪生体编排服务表查询列表的请求参数为:twinId：{}，abilityId：{}", twinId ,abilityId);
+            if(StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)){
+                return list;
             }
-            log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServiceList,孪生体编排服务表查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+
+            ArrangeDigitalTwinManageMenu arrangeTwin = arrangeDigitalTwinManageMenuService.findArrangeTwinByTwinId(twinId, abilityId);
+            if(Objects.isNull(arrangeTwin)){
+                return list;
+            }
+            LambdaQueryWrapper<ArrangeDigitalTwinService> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ArrangeDigitalTwinService::getArrangeTwinId, arrangeTwin.getId());
+            list = this.list(wrapper);
+
+
+            log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServiceList,孪生体编排服务表查询列表的响应参数为:{}",JSONObject.toJSONString(list));
         }catch (Exception e){
             e.printStackTrace();
             log.error("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServiceList,孪生体编排服务表查询列表异常:",e);
         }
-        return response;
+        return list;
     }
 
     @Override
@@ -215,13 +221,13 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
     }
 
     @Override
-    public APIResponse updateExternalService(String ids, String arrangeTwinId){
+    public APIResponse updateExternalService(String ids){
         if(StringUtils.isEmpty(ids)){
             return APIResponse.success(0, "更新成功!");
         }
         Set<String> idSet = Arrays.stream(ids.split(",")).collect(Collectors.toSet());
         LambdaQueryWrapper<ArrangeDigitalTwinService> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ArrangeDigitalTwinService::getArrangeTwinId, arrangeTwinId);
+        wrapper.in(ArrangeDigitalTwinService::getId, idSet);
         List<ArrangeDigitalTwinService> list = this.list(wrapper);
         if(CollectionUtils.isEmpty(list)){
             return APIResponse.success(0, "更新成功!");

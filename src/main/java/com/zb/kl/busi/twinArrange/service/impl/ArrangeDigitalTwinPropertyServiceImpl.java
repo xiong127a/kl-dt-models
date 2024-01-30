@@ -7,6 +7,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xxl.sso.core.util.UserInfoUtil;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinPropertyMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
@@ -16,8 +19,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -36,6 +40,9 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private IAspectModelInformationService aspectModelInformationService;
 
     @Override
     public void deleteByArrangeTwinId(String arrangeTwinId){
@@ -66,7 +73,9 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
                 property.setId(UuidUtil.getUuid());
                 property.setArrangeTwinId(arrangeTwinId);
 
-                // todo 更新个人用户信息
+                //更新个人用户信息
+                property.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                property.setUpdateTime(LocalDateTime.now());
             });
         }
         Map<String, String> nameMap = arrangeDigitalTwinProperty.stream()
@@ -80,14 +89,20 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
 
 
     @Override
-    public void saveList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinPropertyList, String twinId){
+    public void saveList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinPropertyList, String arrangeTwinId){
 
         LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ArrangeDigitalTwinProperty::getDtmmId, twinId);
+        wrapper.eq(ArrangeDigitalTwinProperty::getArrangeTwinId, arrangeTwinId);
         this.remove(wrapper);
         if(CollectionUtils.isEmpty(arrangeDigitalTwinPropertyList)){
             return;
         }
+        arrangeDigitalTwinPropertyList.forEach(property ->{
+            property.setArrangeTwinId(arrangeTwinId);
+            property.setId(UuidUtil.getUuid());
+            property.setUpdateTime(LocalDateTime.now());
+            property.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+        });
         this.saveBatch(arrangeDigitalTwinPropertyList);
     }
 
@@ -103,8 +118,7 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
 
-
-                // TODO 将数字模型id修改成数字模型名称
+                fillAspectName(list);
 
                 response=APIResponse.success(list);
             }
@@ -116,9 +130,20 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
         return response;
     }
 
+    private void fillAspectName(List<ArrangeDigitalTwinProperty> list){
+        List<String> aspectIdList = list.stream().map(ArrangeDigitalTwinProperty::getAspectId).collect(Collectors.toList());
+        List<AspectModelInformation> aspectModelInformations = aspectModelInformationService.queryModelsByIds(String.join(",", aspectIdList));
+        if(CollectionUtils.isNotEmpty(aspectModelInformations)){
+            Map<String, String> aspectNameMap = aspectModelInformations.stream().collect(Collectors.toMap(AspectModelInformation::getId, AspectModelInformation::getName, (bean1, bean2) -> bean1));
+            list.forEach(property ->{
+                property.setAspectName(aspectNameMap.get(property.getAspectId()));
+            });
+        }
+    }
+
     @Override
     public List<ArrangeDigitalTwinProperty> getArrangeDigitalTwinPropertyList(String arrangeTwinId){
-        if(StringUtils.isNotEmpty(arrangeTwinId)){
+        if(StringUtils.isEmpty(arrangeTwinId)){
             return null;
         }
         LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();

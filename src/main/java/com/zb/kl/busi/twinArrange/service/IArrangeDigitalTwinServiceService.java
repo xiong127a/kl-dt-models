@@ -28,10 +28,11 @@ public interface IArrangeDigitalTwinServiceService extends IService<ArrangeDigit
 
     /**
      * 按条件查询列表
-     * @param arrangeDigitalTwinService 查询的数据的字段名和字段值
+     * @param twinId 孪生体id
+     * @param abilityId 能力id
      * @return
      */
-    APIResponse<List<ArrangeDigitalTwinService>> getArrangeDigitalTwinServiceList(ArrangeDigitalTwinService arrangeDigitalTwinService);
+    List<ArrangeDigitalTwinService> getArrangeDigitalTwinServiceList(String twinId, String abilityId);
 
     /**
      * 新增或者更新
@@ -64,10 +65,9 @@ public interface IArrangeDigitalTwinServiceService extends IService<ArrangeDigit
     /**
      * 对外服务保存
      * @param ids 主键id，对外服务列表
-     * @param arrangeTwinId 孪生体编排主键id
      * @return
      */
-    APIResponse updateExternalService(String ids, String arrangeTwinId);
+    APIResponse updateExternalService(String ids);
 
    
 }
