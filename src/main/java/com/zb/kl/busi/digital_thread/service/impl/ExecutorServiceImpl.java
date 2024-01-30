@@ -3,12 +3,13 @@ package com.zb.kl.busi.digital_thread.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.xxl.sso.core.user.XxlSsoUser;
 import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
-import com.zb.kl.busi.digital_thread.entity.DigitalThreadInstanceEntity;
+import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.enums.*;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
+import com.zb.kl.busi.digital_thread.mapper.TaskMapper;
 import com.zb.kl.busi.digital_thread.service.IExecutorService;
+import com.zb.kl.busi.digital_thread.service.ITaskInstanceService;
 import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.common.StringEnum;
 import com.zb.kl.exception.GlobalException;
@@ -19,7 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 
-import java.util.Date;
+import java.util.*;
 
 /**
  * @author: guo hao
@@ -34,6 +35,10 @@ public class ExecutorServiceImpl implements IExecutorService {
     private final DigitalThreadMapper digitalThreadMapper;
 
     private final DigitalThreadInstanceMapper digitalThreadInstanceMapper;
+
+    private final TaskMapper taskMapper;
+
+    private final ITaskInstanceService taskInstanceService;
 
     @Override
     public void releaseDigitalThread(Long projectCode, Long digitalThreadCode) {
@@ -93,11 +98,17 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         DigitalThreadEntity digitalThread = this.checkDigitalThread(digitalThreadCode);
 
+        DigitalThreadInstanceEntity digitalThreadInstance;
+        if (!ObjectUtils.isEmpty(digitalThreadInstance = this.checkDigitalThreadInstance(digitalThreadCode, digitalThread.getVersion(),
+                false))) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_INSTANCE_IS_ALREADY_EXIST, digitalThreadInstance.getName());
+        }
+
         // todo 调用模型构建服务-数字线程上线接口
 
         digitalThread.setRunningState(RunningStateEnum.RUNNING);
 
-        DigitalThreadInstanceEntity digitalThreadInstance = DigitalThreadInstanceEntity.builder()
+        digitalThreadInstance = DigitalThreadInstanceEntity.builder()
                 .projectCode(digitalThread.getProjectCode())
                 .name(this.generateName(digitalThread.getName(), digitalThread.getVersion()))
                 .executorId(user.getUserId())
@@ -124,9 +135,43 @@ public class ExecutorServiceImpl implements IExecutorService {
         this.digitalThreadMapper.updateById(digitalThread);
 
         this.digitalThreadInstanceMapper.insert(digitalThreadInstance);
+
+        // todo 从数字孪生网关配置表获取任务 taskCodes 及其 host、state、执行路径、日志路径 等信息
+
+        Set<Long> taskCodes = new HashSet<>();
+
+        List<TaskEntity> tasks = this.taskMapper.selectList(new LambdaQueryWrapper<TaskEntity>()
+                .in(TaskEntity::getCode, taskCodes));
+
+        TaskInstanceEntity taskInstance;
+        List<TaskInstanceEntity> taskInstances = new ArrayList<>();
+        for (TaskEntity task : tasks) {
+            taskInstance = TaskInstanceEntity.builder()
+                    .projectCode(projectCode)
+                    .executorId(user.getUserId())
+                    .executorName(user.getUsername())
+                    .name(task.getName())
+                    .workerGroup(workerGroup)
+                    .environmentCode(environmentCode)
+                    .testFlag(testFlag)
+                    .dryRun(dryRun)
+                    .digitalThreadInstanceId(digitalThreadInstance.getId())
+                    .digitalThreadInstanceName(digitalThreadInstance.getName())
+                    .taskCode(task.getCode())
+                    .taskVersion(task.getVersion())
+                    .taskType(task.getTaskType())
+                    .taskExecuteType(task.getTaskExecuteType())
+                    .retryTimes(task.getFailRetryTimes())
+                    .build();
+
+            taskInstances.add(taskInstance);
+        }
+
+        this.taskInstanceService.saveBatch(taskInstances);
     }
 
     @Override
+    @Transactional
     public void offlineDigitalThread(Long projectCode, Long digitalThreadCode) {
         log.info("enter DigitalThreadServiceImpl.onlineDigitalThread() projectCode = {} digitalThreadCode = {}", projectCode, digitalThreadCode);
 
@@ -134,11 +179,44 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         // todo 孪生能力中心权限校验
 
-        DigitalThreadEntity entity = this.checkDigitalThread(digitalThreadCode);
+        DigitalThreadEntity digitalThread = this.checkDigitalThread(digitalThreadCode);
+
+        DigitalThreadInstanceEntity digitalThreadInstance = this.checkDigitalThreadInstance(digitalThread.getCode(),
+                digitalThread.getVersion(), true);
 
         // todo 调用模型构建服务-数字线程下线接口（模型构建服务调用多芬自定义下线接口）
 
         // todo 更新数字线程运行状态为 下线 并删除数字线程实例和任务实例
+
+        digitalThread.setReleaseState(LineStateEnum.OFF_LINE);
+
+        this.digitalThreadMapper.updateById(digitalThread);
+
+        this.digitalThreadInstanceMapper.deleteById(digitalThreadInstance);
+
+        this.taskInstanceService.remove(new LambdaQueryWrapper<TaskInstanceEntity>()
+                .eq(TaskInstanceEntity::getDigitalThreadInstanceId, digitalThreadInstance.getId()));
+    }
+
+    /**
+     * 校验数字线程实例
+     * @param digitalThreadCode
+     * @param digitalThreadVersion
+     * @param isThrowException
+     * @return
+     */
+    private DigitalThreadInstanceEntity checkDigitalThreadInstance(Long digitalThreadCode, Integer digitalThreadVersion,
+                                                                   boolean isThrowException) {
+        DigitalThreadInstanceEntity entity = this.digitalThreadInstanceMapper.selectOne(new LambdaQueryWrapper<DigitalThreadInstanceEntity>()
+                .eq(DigitalThreadInstanceEntity::getDigitalThreadCode, digitalThreadCode)
+                .eq(DigitalThreadInstanceEntity::getDigitalThreadVersion, digitalThreadVersion));
+
+        if (ObjectUtils.isEmpty(entity) && isThrowException) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_INSTANCE_NOT_EXIST, digitalThreadCode +
+                    StringEnum.SIGN_2.getCode() + digitalThreadVersion);
+        }
+
+        return entity;
     }
 
     /**
