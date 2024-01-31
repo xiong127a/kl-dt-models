@@ -117,6 +117,27 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     }
 
     @Override
+    public APIResponse<List<AspectModelProperty>> getPropertyByModelId(String id) {
+        APIResponse<List<AspectModelProperty>> response=new APIResponse<>();
+        try{
+            log.info("AspectModelInformationServiceImpl.getPropertyByModelId,根据模型id查询属性列表的请求参数为:{}", id);
+            List<AspectModelProperty> list=new ArrayList<>();
+            if(StrUtil.isNotBlank(id)){
+                LambdaQueryWrapper<AspectModelProperty> qw=new LambdaQueryWrapper<>();
+                qw.eq(AspectModelProperty::getAmiId,id);
+                list = propertyService.list(qw);
+            }
+            response=APIResponse.success(list);
+            log.info("AspectModelInformationServiceImpl.getPropertyByModelId,根据模型id查询属性列表的响应参数为:{}", JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            response=APIResponse.failure(1,e.getMessage());
+            log.error("AspectModelInformationServiceImpl.getPropertyByModelId,根据模型id查询属性列表的异常:{}", e);
+        }
+        return response;
+    }
+
+    @Override
     public APIResponse<PageInfo<AspectModelInformation>> getAspectModelInformationPageList(AspectModelInformationVo aspectModelInformation) {
         APIResponse<PageInfo<AspectModelInformation>> response = new APIResponse<>();
         try {
@@ -301,35 +322,46 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     }
 
     @Override
-    public APIResponse modelInformationPublishOrRevocation(String id, String operateType) {
+    public APIResponse modelInformationPublishOrRevocation(String ids, String operateType) {
         APIResponse response = new APIResponse();
         try {
-            log.info("AspectModelInformationServiceImpl.saveOrUpdateAspectModelInformation,自定义模型列表发布或者撤回的请求参数id为:{},操作类型:{}", id, operateType);
-            if (StrUtil.isNotBlank(id)) {
-                AspectDefinition aspectDefinition = null;
+            log.info("AspectModelInformationServiceImpl.saveOrUpdateAspectModelInformation,自定义模型列表发布或者撤回的请求参数id为:{},操作类型:{}", ids, operateType);
+            if (StrUtil.isNotBlank(ids)) {
+                List<String> idList = StrUtil.split(ids, ",");
                 LambdaUpdateWrapper<AspectModelInformation> qw = new LambdaUpdateWrapper<>();
-                qw.eq(AspectModelInformation::getId, id);
+                qw.in(AspectModelInformation::getId, idList);
+
+
+                List<AspectDefinition> definitionList=new ArrayList<>();
                 String msg = "";
-                if (Constent.PUBLISH.equals(operateType)) {   //模型定义发布
-                    qw.set(AspectModelInformation::getModelState, Constent.PUBLISH_FINISH_STATE); //已发布
-                    msg = Constent.PUBLISH_MSG;
-                    aspectDefinition = modelCombination(id);   //此处需要给刘成组合成元数据的模型定义对象
-                } else if (Constent.REVOCATION.equals(operateType)) {    //模型定义撤回
-                    qw.set(AspectModelInformation::getModelState, Constent.REVOCATION_STATE); //已撤回
-                    msg = Constent.REVOCATION_MSG;
-                } else if (Constent.RENEWAL.equals(operateType)) {  //更新
-                    qw.set(AspectModelInformation::getModelState, Constent.PUBLISH_FINISH_STATE); //已发布
-                    msg = Constent.RENEWAL_MSG;
-                    aspectDefinition = modelCombination(id);   //此处需要给刘成组合成元数据的模型定义对象
+                for(String id:idList){
+                    AspectDefinition aspectDefinition = new AspectDefinition();
+                    if (Constent.PUBLISH.equals(operateType)) {   //模型定义发布
+                        qw.set(AspectModelInformation::getModelState, Constent.PUBLISH_FINISH_STATE); //已发布
+                        msg = Constent.PUBLISH_MSG;
+                        aspectDefinition = modelCombination(id);   //此处需要给刘成组合成元数据的模型定义对象
+                    } else if (Constent.REVOCATION.equals(operateType)) {    //模型定义撤回
+                        qw.set(AspectModelInformation::getModelState, Constent.REVOCATION_STATE); //已撤回
+                        msg = Constent.REVOCATION_MSG;
+                    } else if (Constent.RENEWAL.equals(operateType)) {  //更新
+                        qw.set(AspectModelInformation::getModelState, Constent.PUBLISH_FINISH_STATE); //已发布
+                        msg = Constent.RENEWAL_MSG;
+                        aspectDefinition = modelCombination(id);   //此处需要给刘成组合成元数据的模型定义对象
+                    }
+                    if(ObjectUtil.isNotEmpty(aspectDefinition)){
+                        definitionList.add(aspectDefinition);
+                    }
+
                 }
                 boolean flag = this.update(qw);
                 if (flag) {
                     boolean modelFlag = false;
-                    APIResponse res = APIResponse.success(aspectDefinition);
-                    System.out.println("&&&&&&&&&&&&&&&&&&&&&&&&&&&&:" + objectMapper.writeValueAsString(res));
                     //此处需要调用刘成的模型定义的接口
-                    invokeModelInterface(aspectDefinition,modelFlag);
-                    log.info("最终提供给模型定义的json:{}", objectMapper.writeValueAsString(aspectDefinition));
+                    if(!CollectionUtils.isEmpty(definitionList)){
+                        definitionList.forEach(v->{
+                            invokeModelInterface(v,modelFlag);
+                        });
+                    }
                     response = APIResponse.success(0, msg + "成功!");
                 } else {
                     response = APIResponse.success(1, msg + "失败!");
@@ -351,6 +383,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      */
     private void invokeModelInterface(AspectDefinition aspectDefinition, boolean modelFlag) {
         try {
+            log.info("最终提供给模型定义的json:{}", objectMapper.writeValueAsString(aspectDefinition));
             Map<String,Object> param = this.objectMapper.convertValue(aspectDefinition, Map.class);
             String result = httpclient().postJSON(modelDefinetionUrl, param);
             if(StrUtil.isNotBlank(result)){
@@ -455,7 +488,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 BeanUtils.copyProperties(aspectModelProperty, amp);
                 return amp;
             }).collect(Collectors.toList());
-            propertyService.saveOrUpdateBatch(list);
+            if(!CollectionUtils.isEmpty(list)){
+                propertyService.saveOrUpdateBatch(list);
+            }
         }
     }
 

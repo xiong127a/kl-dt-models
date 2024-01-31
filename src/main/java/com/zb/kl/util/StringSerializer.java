@@ -19,8 +19,8 @@ public class StringSerializer {
     public static final Map<String,String> PUBLISH_OPERATION=new HashMap<String, String>(){
         private static final long serialVersionUID = -2385975523111302416L;
         {
-            put("1","发布");
-            put("2","撤回");
+            put("1","未发布");
+            put("2","已撤回");
             put("3","已发布");
             put("4","待更新");
         }
