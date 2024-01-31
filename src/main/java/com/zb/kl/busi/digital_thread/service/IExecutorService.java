@@ -1,6 +1,6 @@
 package com.zb.kl.busi.digital_thread.service;
 
-import com.zb.kl.busi.digital_thread.enums.*;
+import com.zb.kl.kldtcommons.enums.*;
 
 /**
  * @author: guo hao
@@ -38,9 +38,12 @@ public interface IExecutorService {
      * @param testFlag
      * @param dryRun
      */
-    void onlineDigitalThread(Long projectCode, Long digitalThreadCode, FailureStrategyEnum failureStrategy, NoticeStrategyEnum noticeStrategy,
-                             RunningTypeEnum runningType, DependentTypeEnum dependentType, PriorityEnum instancePriority, String workerGroup,
-                             String tenantCode, Long environmentCode, Integer testFlag, Integer dryRun);
+    void onlineDigitalThread(Long projectCode, Long digitalThreadCode, Integer digitalThreadVersion, FailureStrategyEnum failureStrategy,
+                             String scheduleTime, Integer testFlag, NoticeStrategyEnum noticeStrategy, String startNodeList,
+                             Integer expectedParallelismNumber, String startParams, Integer timeout,  RunningTypeEnum runningType,
+                             DependentTypeEnum dependentType, PriorityEnum instancePriority, String workerGroup, Integer warningGroupId,
+                             String tenantCode, Long environmentCode, Integer dryRun, ExecutionOrder executionOrder, RunModeEnum runModeEnum,
+                             ComplementDependentMode complementDependentMode, boolean allLevelDependent);
 
     /**
      * 下线数字线程

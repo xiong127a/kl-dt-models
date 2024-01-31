@@ -8,7 +8,7 @@ import com.xxl.sso.core.user.XxlSsoUser;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadInstanceEntity;
 import com.zb.kl.busi.digital_thread.entity.TaskInstanceEntity;
-import com.zb.kl.busi.digital_thread.enums.ExecutionStateEnum;
+import com.zb.kl.kldtcommons.enums.ExecutionStateEnum;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
 import com.zb.kl.busi.digital_thread.mapper.TaskInstanceMapper;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadInstanceService;

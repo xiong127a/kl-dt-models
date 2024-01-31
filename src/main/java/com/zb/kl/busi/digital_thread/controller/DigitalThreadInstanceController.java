@@ -1,7 +1,7 @@
 package com.zb.kl.busi.digital_thread.controller;
 
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadInstanceEntity;
-import com.zb.kl.busi.digital_thread.enums.ExecutionStateEnum;
+import com.zb.kl.kldtcommons.enums.ExecutionStateEnum;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadInstanceService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;

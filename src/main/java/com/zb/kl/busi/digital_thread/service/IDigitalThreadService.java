@@ -2,7 +2,7 @@ package com.zb.kl.busi.digital_thread.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
-import com.zb.kl.busi.digital_thread.enums.ExecutionTypeEnum;
+import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadVo;
 import com.zb.kl.common.PageInfo;

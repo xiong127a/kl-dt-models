@@ -1,7 +1,7 @@
 package com.zb.kl.busi.digital_thread.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.zb.kl.busi.digital_thread.enums.FlagEnum;
+import com.zb.kl.kldtcommons.enums.FlagEnum;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 

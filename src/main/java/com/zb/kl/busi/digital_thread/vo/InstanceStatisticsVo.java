@@ -1,7 +1,7 @@
 package com.zb.kl.busi.digital_thread.vo;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.zb.kl.busi.digital_thread.enums.ExecutionStateEnum;
+import com.zb.kl.kldtcommons.enums.ExecutionStateEnum;
 import lombok.*;
 
 import java.io.Serializable;

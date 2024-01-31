@@ -1,8 +1,8 @@
 package com.zb.kl.busi.digital_thread.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.zb.kl.busi.digital_thread.enums.ExecutionTypeEnum;
-import com.zb.kl.busi.digital_thread.enums.LineStateEnum;
+import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
+import com.zb.kl.kldtcommons.enums.LineStateEnum;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 

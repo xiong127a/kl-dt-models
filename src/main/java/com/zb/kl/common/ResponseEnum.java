@@ -34,6 +34,8 @@ public enum ResponseEnum {
     DIGITAL_THREAD_IS_ALREADY_ONLINE(50021, "Digital-thread {0} is already online!", "数字线程已上线！"),
     DIGITAL_THREAD_IS_RUNNING(10163, "The digital-thread {0} is running!", "当前数字线程[{0}]正在运行！"),
     DIGITAL_THREAD_NODE_HAS_LOOP(50019, "The digital-thread {0} has loop!", "当前数字线程[{0}]任务节点存在环！"),
+    DIGITAL_THREAD_RELEASE_FAILURE(51000, "Failed to release digital-thread {0}!", "发布数字线程[{0}]失败！"),
+    DIGITAL_THREAD_ONLINE_FAILURE(51001, "Failed to online digital-thread {0}!", "上线数字线程[{0}]失败！"),
 
     /**
      * 任务

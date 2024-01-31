@@ -1,10 +1,16 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xxl.sso.core.user.XxlSsoUser;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.*;
-import com.zb.kl.busi.digital_thread.enums.*;
+import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
+import com.zb.kl.busi.digital_thread.vo.DigitalThreadDefinitionRequest;
+import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
+import com.zb.kl.busi.digital_thread.vo.DigitalThreadOnlineRequest;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.enums.*;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
 import com.zb.kl.busi.digital_thread.mapper.TaskMapper;
@@ -16,9 +22,12 @@ import com.zb.kl.exception.GlobalException;
 import com.zb.kl.util.DateTimeUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
 
@@ -38,7 +47,19 @@ public class ExecutorServiceImpl implements IExecutorService {
 
     private final TaskMapper taskMapper;
 
+    private final IDigitalThreadService digitalThreadService;
+
     private final ITaskInstanceService taskInstanceService;
+
+    private final RestTemplateBuilder restTemplateBuilder;
+
+    private final ObjectMapper objectMapper;
+
+    @Value("${app.http.builder-release-digital-thread-url}")
+    private String releaseDigitalThreadUrl;
+
+    @Value("${app.http.builder-online-digital-thread-url}")
+    private String onlineDigitalThreadUrl;
 
     @Override
     public void releaseDigitalThread(Long projectCode, Long digitalThreadCode) {
@@ -48,13 +69,53 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         // todo 孪生能力中心权限校验
 
-        DigitalThreadEntity entity = this.checkDigitalThread(digitalThreadCode);
+        DigitalThreadInfoVo digitalThread = this.digitalThreadService.getDigitalThread(projectCode, digitalThreadCode);
+
+        DigitalThreadEntity entity = digitalThread.getDigitalThread();
 
         if (LineStateEnum.ON_LINE.equals(entity.getReleaseState())) {
             return;
         }
 
         // todo 数字线程和任务节点定义存在性、状态、配置校验 数字线程构建 调用多芬工作流保存接口 即模型构建服务-数字线程构建接口
+
+        RestTemplate restTemplate;
+        try {
+            restTemplate = this.restTemplateBuilder.build();
+
+            String relationJson;
+            String taskDefinitionJson;
+            try {
+                relationJson = this.objectMapper.writeValueAsString(digitalThread.getRelations());
+                taskDefinitionJson = this.objectMapper.writeValueAsString(digitalThread.getTasks());
+            } catch (Exception e) {
+                log.error("Failed to serialize digital-thread-task-relation or tasks!", e);
+                throw new GlobalException(ResponseEnum.DATA_INVALID, e, entity.getName());
+            }
+
+            DigitalThreadDefinitionRequest request = DigitalThreadDefinitionRequest.builder()
+                    .userId(user.getUserId())
+                    .username(user.getUsername())
+                    .projectCode(entity.getProjectCode())
+                    .digitalThreadCode(entity.getCode())
+                    .digitalThreadVersion(entity.getVersion())
+                    .timeout(entity.getTimeout())
+                    .name(entity.getName())
+                    .taskDefinitionJson(taskDefinitionJson)
+                    .relationJson(relationJson)
+                    .locations(entity.getLocations())
+                    .executionType(entity.getExecutionType())
+                    .globalParams(entity.getGlobalParams())
+                    .description(entity.getDescription())
+                    .build();
+
+            APIResponse response = restTemplate.postForObject(this.releaseDigitalThreadUrl, request, APIResponse.class);
+            if (ObjectUtils.isEmpty(response) || response.getFailed()) {
+                throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, entity.getName());
+            }
+        } catch (Exception e) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, entity.getName(), e);
+        }
 
         entity.setReleaseState(LineStateEnum.ON_LINE);
 
@@ -84,9 +145,12 @@ public class ExecutorServiceImpl implements IExecutorService {
 
     @Override
     @Transactional
-    public void onlineDigitalThread(Long projectCode, Long digitalThreadCode, FailureStrategyEnum failureStrategy, NoticeStrategyEnum noticeStrategy,
-                                    RunningTypeEnum runningType, DependentTypeEnum dependentType, PriorityEnum instancePriority, String workerGroup,
-                                    String tenantCode, Long environmentCode, Integer testFlag, Integer dryRun) {
+    public void onlineDigitalThread(Long projectCode, Long digitalThreadCode, Integer digitalThreadVersion, FailureStrategyEnum failureStrategy,
+                                    String scheduleTime, Integer testFlag, NoticeStrategyEnum noticeStrategy, String startNodeList,
+                                    Integer expectedParallelismNumber, String startParams, Integer timeout,  RunningTypeEnum runningType,
+                                    DependentTypeEnum dependentType, PriorityEnum instancePriority, String workerGroup, Integer warningGroupId,
+                                    String tenantCode, Long environmentCode, Integer dryRun, ExecutionOrder executionOrder, RunModeEnum runModeEnum,
+                                    ComplementDependentMode complementDependentMode, boolean allLevelDependent) {
         log.info("enter DigitalThreadServiceImpl.onlineDigitalThread() projectCode = {} digitalThreadCode = {} failureStrategy = {} " +
                         "noticeStrategy = {} runningType = {} dependentType = {} instancePriority = {} workerGroup = {} tenantCode = {} " +
                         "environmentCode = {} testFlag = {} dryRun = {}", projectCode, digitalThreadCode, failureStrategy, noticeStrategy,
@@ -105,10 +169,51 @@ public class ExecutorServiceImpl implements IExecutorService {
         }
 
         // todo 调用模型构建服务-数字线程上线接口
+        RestTemplate restTemplate;
+        try {
+            restTemplate = this.restTemplateBuilder.build();
+
+            DigitalThreadOnlineRequest request = DigitalThreadOnlineRequest.builder()
+                    .userId(user.getUserId())
+                    .username(user.getUsername())
+                    .projectCode(projectCode)
+                    .digitalThreadCode(digitalThreadCode)
+                    .digitalThreadVersion(digitalThreadVersion)
+                    .timeout(timeout)
+                    .failureStrategy(failureStrategy)
+                    .scheduleTime(scheduleTime)
+                    .testFlag(testFlag)
+                    .noticeStrategy(noticeStrategy)
+                    .startNodeList(startNodeList)
+                    .expectedParallelismNumber(expectedParallelismNumber)
+                    .startParams(startParams)
+                    .runningType(runningType)
+                    .dependentType(dependentType)
+                    .instancePriority(instancePriority)
+                    .workerGroup(workerGroup)
+                    .warningGroupId(warningGroupId)
+                    .tenantCode(tenantCode)
+                    .environmentCode(environmentCode)
+                    .dryRun(dryRun)
+                    .executionOrder(executionOrder)
+                    .runModeEnum(runModeEnum)
+                    .complementDependentMode(complementDependentMode)
+                    .allLevelDependent(allLevelDependent)
+                    .build();
+
+            APIResponse response = restTemplate.postForObject(this.onlineDigitalThreadUrl, request, APIResponse.class);
+            if (ObjectUtils.isEmpty(response) || response.getFailed()) {
+                throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, digitalThread.getName());
+            }
+        } catch (Exception e) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, digitalThread.getName(), e);
+        }
 
         digitalThread.setRunningState(RunningStateEnum.RUNNING);
 
-        digitalThreadInstance = DigitalThreadInstanceEntity.builder()
+        this.digitalThreadMapper.updateById(digitalThread);
+
+       /* digitalThreadInstance = DigitalThreadInstanceEntity.builder()
                 .projectCode(digitalThread.getProjectCode())
                 .name(this.generateName(digitalThread.getName(), digitalThread.getVersion()))
                 .executorId(user.getUserId())
@@ -167,7 +272,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             taskInstances.add(taskInstance);
         }
 
-        this.taskInstanceService.saveBatch(taskInstances);
+        this.taskInstanceService.saveBatch(taskInstances);*/
     }
 
     @Override

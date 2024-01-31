@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.zb.kl.busi.digital_thread.enums.*;
+import com.zb.kl.kldtcommons.enums.*;
 import com.zb.kl.util.StringDeserializer;
 import com.zb.kl.util.StringSerializer;
 import lombok.*;

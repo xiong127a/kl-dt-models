@@ -47,6 +47,11 @@ sso:
     logoutpath: /user/logout
     changepassword: /changepassword
 
+# app config
+app:
+  http:
+    builder-release-digital-thread-url: http://localhost:8889/builder/executor/releaseDigitalThread
+    builder-online-digital-thread-url: http://localhost:8889/builder/executor/onlineDigitalThread
 
 out:
   url:
