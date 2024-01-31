@@ -86,7 +86,7 @@ public class AspectModelInformationController {
 
     @ApiOperation(value = "根据id查询自定义模型列表的接口",notes = "根据id查询自定义模型列表的接口")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60")
+            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔(当id为空值时查询的全量的模型列表)",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60")
     })
     @GetMapping(value = "/queryModelsByIds")
     public APIResponse<List<AspectModelInformation>> queryModelsByIds(String ids){

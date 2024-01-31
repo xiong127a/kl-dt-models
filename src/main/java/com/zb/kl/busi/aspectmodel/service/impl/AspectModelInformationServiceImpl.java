@@ -535,10 +535,13 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         List<AspectModelInformation> list=new ArrayList<>();
         try{
             log.info("AspectModelInformationServiceImpl.queryModelsByIds,自定义模型列表查询的请求参数为:{}", ids);
+            List<String> idList=new ArrayList<>();
+            LambdaQueryWrapper<AspectModelInformation> qw=new LambdaQueryWrapper<>();
             if (StrUtil.isNotBlank(ids)){
-                List<String> idList = StrUtil.split(ids, ",");
-                list = this.listByIds(idList);
+                idList = StrUtil.split(ids, ",");
+                qw.in(AspectModelInformation::getId,idList);
             }
+            list=this.list(qw);
             log.info("AspectModelInformationServiceImpl.queryModelsByIds,自定义模型列表查询的响应参数为:{}", JSONObject.toJSONString(list));
         }catch (Exception e){
             e.printStackTrace();
