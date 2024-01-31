@@ -152,5 +152,10 @@ public class ArrangeDigitalTwinProperty implements Serializable {
     @TableField(exist = false)
     private String aspectName;
 
-
+    /**
+     * 能力中心id
+     */
+    @ApiModelProperty("能力中心id")
+    @TableField("ability_id")
+    private String abilityId;
 }

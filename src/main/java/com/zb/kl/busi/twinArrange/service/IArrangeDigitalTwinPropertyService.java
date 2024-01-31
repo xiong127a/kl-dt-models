@@ -42,8 +42,9 @@ public interface IArrangeDigitalTwinPropertyService extends IService<ArrangeDigi
      * @param arrangeDigitalTwinProperty 属性列表
      * @param arrangeTwinId 编排孪生id
      * @param oldArrangeTwinId 原始的编排孪生id
+     * @param abilityId 能力中心id
      */
-    void updatePropertyList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinProperty, String arrangeTwinId, String oldArrangeTwinId);
+    void updatePropertyList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinProperty, String arrangeTwinId, String oldArrangeTwinId, String abilityId);
 
     /**
      * 通过编排孪生体id删除属性

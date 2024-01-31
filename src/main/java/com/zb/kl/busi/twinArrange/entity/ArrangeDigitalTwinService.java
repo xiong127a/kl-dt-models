@@ -50,6 +50,13 @@ public class ArrangeDigitalTwinService implements Serializable {
     private String twinId;
 
     /**
+     * 能力中心id
+    */
+    @ApiModelProperty("能力中心id")
+    @TableField("ability_id")
+    private String abilityId;
+
+    /**
      * 名称
     */
     @ApiModelProperty("名称")

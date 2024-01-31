@@ -146,7 +146,9 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
                     response=APIResponse.failure(1,"新增失败!");
                 }
             }
-            arrangeDigitalTwinServiceInfoService.saveOrUpdateArrangeDigitalTwinServiceInfoList(arrangeDigitalTwinService.getArrangeDigitalTwinServiceInfoList(), arrangeDigitalTwinService.getId());
+            List<ArrangeDigitalTwinServiceInfo> arrangeDigitalTwinServiceInfoList = arrangeDigitalTwinService.getArrangeDigitalTwinServiceInfoList();
+            arrangeDigitalTwinServiceInfoList.forEach(info -> info.setAbilityId(arrangeDigitalTwinService.getAbilityId()));
+            arrangeDigitalTwinServiceInfoService.saveOrUpdateArrangeDigitalTwinServiceInfoList(arrangeDigitalTwinServiceInfoList, arrangeDigitalTwinService.getId());
             arrangeDigitalTwinManageMenuService.updateArrangeState(arrangeDigitalTwinService.getId(), "1");
             log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){

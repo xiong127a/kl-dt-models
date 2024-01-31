@@ -205,7 +205,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             arrangeTwinId = arrangeDigitalTwinManageMenuDb.getId();
             this.updateById(arrangeDigitalTwinManageMenuDb);
         }
-        arrangeDigitalTwinPropertyService.updatePropertyList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinPropertyList(), arrangeTwinId, oldArrangeTwinId);
+        arrangeDigitalTwinPropertyService.updatePropertyList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinPropertyList(), arrangeTwinId, oldArrangeTwinId, arrangeDigitalTwinManageMenu.getAbilityId());
 
         return APIResponse.success();
     }

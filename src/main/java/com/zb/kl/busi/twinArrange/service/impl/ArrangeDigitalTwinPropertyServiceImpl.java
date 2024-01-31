@@ -55,7 +55,7 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     }
 
     @Override
-    public void updatePropertyList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinProperty, String arrangeTwinId, String oldArrangeTwinId){
+    public void updatePropertyList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinProperty, String arrangeTwinId, String oldArrangeTwinId, String abilityId){
         if(CollectionUtils.isEmpty(arrangeDigitalTwinProperty) || StringUtils.isEmpty(arrangeTwinId)){
             return;
         }
@@ -81,9 +81,11 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
         Map<String, String> nameMap = arrangeDigitalTwinProperty.stream()
                 .collect(Collectors.toMap(ArrangeDigitalTwinProperty::getName, ArrangeDigitalTwinProperty::getDigitalSystemId, (id1, id2)->id2));
 
-        list.forEach( property -> property.setDigitalSystemId(nameMap.get(property.getName())));
+        list.forEach( property ->{
+            property.setDigitalSystemId(nameMap.get(property.getName()));
+            property.setAbilityId(abilityId);
+        });
         this.saveOrUpdateBatch(list);
-
 
     }
 
