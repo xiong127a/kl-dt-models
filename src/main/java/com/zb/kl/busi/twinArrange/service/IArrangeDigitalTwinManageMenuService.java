@@ -65,7 +65,7 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * @param id 编排孪生体id
      * @param state 状态
      */
-    void updateArrangeState(String id, String state);
+    void updateArrangeState(String id, Integer state);
     /**
      * 基本信息保存
      * @param arrangeDigitalTwinManageMenu 孪生体id

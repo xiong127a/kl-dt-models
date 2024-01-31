@@ -13,6 +13,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
+import com.zb.kl.busi.twinArrange.enums.ArrangeTwinState;
+import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinServiceMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceInfoService;
@@ -128,7 +130,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
             log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的请求参数为:{}",JSONObject.toJSONString(arrangeDigitalTwinService));
 
             arrangeDigitalTwinService.setExtraInfo(getExtraInfo(arrangeDigitalTwinService.getExtraInfoJson()));
-            arrangeDigitalTwinService.setExternalService("2");
+            arrangeDigitalTwinService.setExternalService(ExternalServiceState.UNOUTSIDE.getCode());
 
             if(StrUtil.isNotBlank(arrangeDigitalTwinService.getId())){
                 boolean flag = this.updateById(arrangeDigitalTwinService);
@@ -149,7 +151,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
             List<ArrangeDigitalTwinServiceInfo> arrangeDigitalTwinServiceInfoList = arrangeDigitalTwinService.getArrangeDigitalTwinServiceInfoList();
             arrangeDigitalTwinServiceInfoList.forEach(info -> info.setAbilityId(arrangeDigitalTwinService.getAbilityId()));
             arrangeDigitalTwinServiceInfoService.saveOrUpdateArrangeDigitalTwinServiceInfoList(arrangeDigitalTwinServiceInfoList, arrangeDigitalTwinService.getId());
-            arrangeDigitalTwinManageMenuService.updateArrangeState(arrangeDigitalTwinService.getId(), "1");
+            arrangeDigitalTwinManageMenuService.updateArrangeState(arrangeDigitalTwinService.getId(), ArrangeTwinState.SAVE.getCode());
             log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
@@ -185,7 +187,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
                 }
                 arrangeDigitalTwinServiceInfoService.deleteByServiceIds(idList);
                 Set<String> arrangeTwinIds = arrangeDigitalTwinServices.stream().map(ArrangeDigitalTwinService::getArrangeTwinId).collect(Collectors.toSet());
-                arrangeTwinIds.forEach(id -> arrangeDigitalTwinManageMenuService.updateArrangeState(id, "1"));
+                arrangeTwinIds.forEach(id -> arrangeDigitalTwinManageMenuService.updateArrangeState(id, ArrangeTwinState.SAVE.getCode()));
             }
             log.info("ArrangeDigitalTwinServiceServiceImpl.deleteArrangeDigitalTwinService,孪生体编排服务表删除的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
@@ -236,9 +238,9 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         }
         list.forEach(service ->{
             if(idSet.contains(service.getId())){
-                service.setExternalService("1");
+                service.setExternalService(ExternalServiceState.OUTSIDE.getCode());
             }else {
-                service.setExternalService("2");
+                service.setExternalService(ExternalServiceState.UNOUTSIDE.getCode());
             }
         });
         this.updateBatchById(list);

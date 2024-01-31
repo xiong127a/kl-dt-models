@@ -13,6 +13,8 @@ import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
+import com.zb.kl.busi.twinArrange.enums.ArrangeTwinState;
+import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinManageMenuMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
@@ -43,6 +45,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -183,7 +186,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         }
 
 
-        arrangeDigitalTwinManageMenuDb.setArrangeState("1");
+        arrangeDigitalTwinManageMenuDb.setArrangeState(ArrangeTwinState.SAVE.getCode());
         arrangeDigitalTwinManageMenuDb.setShowName(arrangeDigitalTwinManageMenu.getShowName());
         arrangeDigitalTwinManageMenuDb.setDescription(arrangeDigitalTwinManageMenu.getDescription());
         arrangeDigitalTwinManageMenuDb.setCode(arrangeDigitalTwinManageMenu.getCode());
@@ -224,7 +227,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
     @Override
-    public void updateArrangeState(String id, String state) {
+    public void updateArrangeState(String id, Integer state) {
         LambdaUpdateWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(ArrangeDigitalTwinManageMenu::getId, id);
         wrapper.set(ArrangeDigitalTwinManageMenu::getArrangeState, state);
@@ -252,6 +255,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, arrangeDigitalTwinManageMenu.getTwinId());
         List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
 
+        arrangeDigitalTwinManageMenu.setArrangeState(ArrangeTwinState.INIT.getCode());
         arrangeDigitalTwinManageMenu.setUpdateTime(LocalDateTime.now());
         arrangeDigitalTwinManageMenu.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
         arrangeDigitalTwinManageMenu.setLastModifiedTimestamp(String.valueOf(DateUtil.dateToTimestamp(new Date())));
@@ -284,6 +288,8 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
                 log.error("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList, 能力id不能为空");
                 return APIResponse.success(PageInfo.page(new Page<>(pageNo, pageSize, 0)));
             }
+
+
             int i = arrangeDigitalTwinManageMenuMapper.selectTwinCount(arrangeDigitalTwinManageMenu.getName(), arrangeDigitalTwinManageMenu.getAbilityId());
 
             if (i <= (pageNo - 1) * pageSize) {
@@ -291,6 +297,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             }
             List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenus =
                     arrangeDigitalTwinManageMenuMapper.selectTwinList(arrangeDigitalTwinManageMenu.getName(), (pageNo - 1) * pageSize, pageSize, arrangeDigitalTwinManageMenu.getAbilityId());
+
+            fillInfo(arrangeDigitalTwinManageMenus, arrangeDigitalTwinManageMenu.getAbilityId());
+
             Page<ArrangeDigitalTwinManageMenu> page = new Page<>(pageNo, pageSize, i);
             page.setRecords(arrangeDigitalTwinManageMenus);
             response = APIResponse.success(PageInfo.page(page));
@@ -300,6 +309,27 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             log.error("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList,孪生体编排表分页查询列表的异常:", e);
         }
         return response;
+    }
+
+    private void fillInfo(List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenus, String abilityId){
+        if(CollectionUtils.isEmpty(arrangeDigitalTwinManageMenus)){
+            return;
+        }
+        List<String> twinIdList = arrangeDigitalTwinManageMenus.stream().map(ArrangeDigitalTwinManageMenu::getTwinId).collect(Collectors.toList());
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(ArrangeDigitalTwinManageMenu::getTwinId, twinIdList);
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, abilityId);
+        List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
+        if(CollectionUtils.isNotEmpty(list)){
+            Map<String, ArrangeDigitalTwinManageMenu> twinMap = list.stream().collect(Collectors.toMap(ArrangeDigitalTwinManageMenu::getTwinId, Function.identity(), (bean1, bean2) -> bean2));
+            arrangeDigitalTwinManageMenus.forEach(twin -> {
+                ArrangeDigitalTwinManageMenu twinManageMenu = twinMap.get(twin.getTwinId());
+                if(Objects.nonNull(twinManageMenu)){
+                    twin.setArrangeState(twinManageMenu.getArrangeState());
+                    twin.setArrangeTwinId(twinManageMenu.getId());
+                }
+            });
+        }
     }
 
     @Override
@@ -312,7 +342,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
         // TODO 调用构建模块撤销发布
 
-        arrangeTwin.setArrangeState("1");
+        arrangeTwin.setArrangeState(ArrangeTwinState.SAVE.getCode());
         this.updateById(arrangeTwin);
         return APIResponse.success();
     }
@@ -353,7 +383,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         log.info("发布的孪生体[{}]", JSONObject.toJSONString(twin));
 
         //更新孪生体状态
-        arrangeTwin.setArrangeState("2");
+        arrangeTwin.setArrangeState(ArrangeTwinState.PUBLISH.getCode());
         this.updateById(arrangeTwin);
         return APIResponse.success();
     }
@@ -365,7 +395,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     private List<ServiceImplementationDefinition> getServiceImplementationDefinition(List<ArrangeDigitalTwinService> list) {
         return list.stream()
-                .filter(service -> Objects.equals(service.getExternalService(), "1"))
+                .filter(service -> Objects.equals(service.getExternalService(), ExternalServiceState.OUTSIDE.getCode()))
                 .map((this::buildServiceImplementationDefinition)).collect(Collectors.toList());
     }
 
@@ -384,7 +414,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         List<String> serviceIds = list.stream().map(ArrangeDigitalTwinService::getId).collect(Collectors.toList());
         Map<String, List<ArrangeDigitalTwinServiceInfo>> serviceInfoMap = arrangeDigitalTwinServiceInfoService.getServiceInfoByServiceIds(serviceIds);
         return list.stream()
-                .filter(service -> Objects.equals(service.getExternalService(), "1"))
+                .filter(service -> Objects.equals(service.getExternalService(), ExternalServiceState.OUTSIDE.getCode()))
                 .map(service -> buildServiceDefinition(service, serviceInfoMap)).collect(Collectors.toList());
     }
 

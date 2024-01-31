@@ -78,7 +78,7 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     private String url;
 
     /**
-     * 发布撤回状态 1:发布 2:撤回
+     * 发布撤回状态 1:未发布 2:已撤回 3:已发布 4:待更新
     */
     
     @ApiModelProperty("发布撤回状态 1:未发布 2:已撤回 3:已发布 4:待更新")
@@ -91,7 +91,7 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
 
     @ApiModelProperty("孪生体编排状态  1:已保存 2:已发布")
     @TableField("arrange_state")
-    private String arrangeState;
+    private Integer arrangeState;
 
     /**
      * 能力中心id
@@ -208,6 +208,14 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     @ApiModelProperty("代码语言类型")
     @TableField("process_type")
     private String processType;
+
+    /**
+     * 孪生体定义id
+     */
+
+    @ApiModelProperty("孪生体定义id")
+    @TableField(exist = false)
+    private String ArrangeTwinId;
 
     /**
      * 孪生体属性 list
