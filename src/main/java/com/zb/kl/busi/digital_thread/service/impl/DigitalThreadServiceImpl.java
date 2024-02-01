@@ -124,7 +124,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         DigitalThreadEntity entity = this.checkDigitalThread(code);
-
+        //任务节点之间关系
         List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.list(new LambdaQueryWrapper<DigitalThreadTaskRelationEntity>()
                 .eq(DigitalThreadTaskRelationEntity::getDigitalThreadCode, entity.getCode())
                 .eq(DigitalThreadTaskRelationEntity::getDigitalThreadVersion, entity.getVersion()));
@@ -137,6 +137,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             taskCodes.add(relation.getPostTaskCode());
         }
 
+        //任务节点
         List<TaskEntity> tasks = this.taskService.list(new LambdaQueryWrapper<TaskEntity>()
                 .in(TaskEntity::getCode, taskCodes));
 

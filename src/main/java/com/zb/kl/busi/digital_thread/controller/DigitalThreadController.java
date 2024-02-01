@@ -149,7 +149,7 @@ public class DigitalThreadController {
     @ApiOperation(value = "更新数字线程")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "code", value = "code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "code", value = "数字线程 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "name", value = "名称", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "taskDefinitionJson", value = "任务定义 json", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "taskRelationJson", value = "任务关系 json", paramType = "query", dataType = "String"),
