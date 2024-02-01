@@ -13,6 +13,7 @@ import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinPropertyMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
+import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.util.UuidUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -109,7 +110,7 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     }
 
     @Override
-    public APIResponse<List<ArrangeDigitalTwinProperty>> getArrangeDigitalTwinPropertyList(ArrangeDigitalTwinProperty arrangeDigitalTwinProperty){
+    public APIResponse<List<ArrangeDigitalTwinProperty>> getArrangeDigitalTwinPropertyList(ArrangeDigitalTwinPropertyVo arrangeDigitalTwinProperty){
         APIResponse<List<ArrangeDigitalTwinProperty>> response=new APIResponse<>();
         try{
             log.info("ArrangeDigitalTwinPropertyServiceImpl.getArrangeDigitalTwinPropertyList,孪生体编排属性表查询列表的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinProperty));
@@ -117,7 +118,7 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
             if(ObjectUtil.isNotEmpty(arrangeDigitalTwinProperty)){
                 Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinProperty, new TypeReference<Map<String, Object>>() {
                 });
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
                 list = this.listByMap(columnMap);
 
                 fillAspectName(list);
@@ -137,9 +138,7 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
         List<AspectModelInformation> aspectModelInformations = aspectModelInformationService.queryModelsByIds(String.join(",", aspectIdList));
         if(CollectionUtils.isNotEmpty(aspectModelInformations)){
             Map<String, String> aspectNameMap = aspectModelInformations.stream().collect(Collectors.toMap(AspectModelInformation::getId, AspectModelInformation::getName, (bean1, bean2) -> bean1));
-            list.forEach(property ->{
-                property.setAspectName(aspectNameMap.get(property.getAspectId()));
-            });
+            list.forEach(property -> property.setAspectName(aspectNameMap.get(property.getAspectId())));
         }
     }
 

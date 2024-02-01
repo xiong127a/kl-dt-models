@@ -10,7 +10,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
 import com.zb.kl.busi.twinArrange.enums.ArrangeTwinState;
@@ -69,12 +68,9 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
                 return list;
             }
 
-            ArrangeDigitalTwinManageMenu arrangeTwin = arrangeDigitalTwinManageMenuService.findArrangeTwinByTwinId(twinId, abilityId);
-            if(Objects.isNull(arrangeTwin)){
-                return list;
-            }
             LambdaQueryWrapper<ArrangeDigitalTwinService> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(ArrangeDigitalTwinService::getArrangeTwinId, arrangeTwin.getId());
+            wrapper.eq(ArrangeDigitalTwinService::getTwinId, twinId);
+            wrapper.eq(ArrangeDigitalTwinService::getAbilityId, abilityId);
             list = this.list(wrapper);
 
 
@@ -99,9 +95,9 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
                 current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
                 String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
                 size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
-                Long pageNo = Long.parseLong(current); //开始页
-                Long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                long pageNo = Long.parseLong(current); //开始页
+                long pageSize = Long.parseLong(size);  //每页显示多少条
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
                 for(Map.Entry<String,Object> mp:columnMap.entrySet()){
                     String key = mp.getKey();
                     Object value= mp.getValue();
@@ -124,8 +120,8 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
     }
 
     @Override
-    public APIResponse saveOrUpdateArrangeDigitalTwinService(ArrangeDigitalTwinService arrangeDigitalTwinService){
-        APIResponse response;
+    public APIResponse<Void> saveOrUpdateArrangeDigitalTwinService(ArrangeDigitalTwinService arrangeDigitalTwinService){
+        APIResponse<Void> response;
         try{
             log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的请求参数为:{}",JSONObject.toJSONString(arrangeDigitalTwinService));
 
@@ -171,8 +167,8 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
 
 
     @Override
-    public APIResponse deleteArrangeDigitalTwinService(String ids) {
-        APIResponse response=new APIResponse();
+    public APIResponse<Void> deleteArrangeDigitalTwinService(String ids) {
+        APIResponse<Void> response=new APIResponse<>();
         try{
             log.info("ArrangeDigitalTwinServiceServiceImpl.deleteArrangeDigitalTwinService,孪生体编排服务表删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
@@ -225,7 +221,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
     }
 
     @Override
-    public APIResponse updateExternalService(String ids){
+    public APIResponse<Void> updateExternalService(String ids){
         if(StringUtils.isEmpty(ids)){
             return APIResponse.success(0, "更新成功!");
         }

@@ -7,7 +7,6 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
@@ -22,6 +21,7 @@ import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinRelationService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceInfoService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
+import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtcommons.metadata.FieldDefinition;
@@ -75,11 +75,8 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     @Autowired
     private IArrangeDigitalTwinServiceInfoService arrangeDigitalTwinServiceInfoService;
 
-    @Autowired
-    private IAspectModelInformationService aspectModelInformationService;
-
     @Override
-    public APIResponse deleteArrangeTwinByTwinId(String twinId, String abilityId) {
+    public APIResponse<Void> deleteArrangeTwinByTwinId(String twinId, String abilityId) {
         if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
             return APIResponse.success(0, "删除成功!");
         }
@@ -109,10 +106,13 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     @Override
     public APIResponse<ArrangeDigitalTwinManageMenu> findArrangeTwinById(String twinId, String abilityId) {
         ArrangeDigitalTwinManageMenu twin = findArrangeTwinByTwinId2(twinId, abilityId);
+        if (Objects.isNull(twin)) {
+            return APIResponse.success();
+        }
 
         //孪生体编辑（如果能力为空代表能力未被编排）
         if (StringUtils.isNotEmpty(twin.getAbilityId())) {
-            ArrangeDigitalTwinProperty property = new ArrangeDigitalTwinProperty();
+            ArrangeDigitalTwinPropertyVo property = new ArrangeDigitalTwinPropertyVo();
             property.setArrangeTwinId(twin.getId());
             APIResponse<List<ArrangeDigitalTwinProperty>> arrangeDigitalTwinPropertyList = arrangeDigitalTwinPropertyService.getArrangeDigitalTwinPropertyList(property);
             twin.setArrangeDigitalTwinPropertyList(arrangeDigitalTwinPropertyList.getData());
@@ -130,13 +130,13 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     private ArrangeDigitalTwinManageMenu findArrangeTwinByTwinId2(String twinId, String abilityId) {
         ArrangeDigitalTwinManageMenu twinManageMenu = null;
         if (StringUtils.isEmpty(twinId)) {
-            return twinManageMenu;
+            return null;
         }
         LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
         List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenuList = this.list(wrapper);
         if (CollectionUtils.isEmpty(arrangeDigitalTwinManageMenuList)) {
-            return twinManageMenu;
+            return null;
         }
         for (ArrangeDigitalTwinManageMenu twin : arrangeDigitalTwinManageMenuList) {
             if (Objects.equals(twin.getAbilityId(), abilityId)) {
@@ -311,8 +311,8 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         return response;
     }
 
-    private void fillInfo(List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenus, String abilityId){
-        if(CollectionUtils.isEmpty(arrangeDigitalTwinManageMenus)){
+    private void fillInfo(List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenus, String abilityId) {
+        if (CollectionUtils.isEmpty(arrangeDigitalTwinManageMenus)) {
             return;
         }
         List<String> twinIdList = arrangeDigitalTwinManageMenus.stream().map(ArrangeDigitalTwinManageMenu::getTwinId).collect(Collectors.toList());
@@ -320,11 +320,11 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         wrapper.in(ArrangeDigitalTwinManageMenu::getTwinId, twinIdList);
         wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, abilityId);
         List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
-        if(CollectionUtils.isNotEmpty(list)){
+        if (CollectionUtils.isNotEmpty(list)) {
             Map<String, ArrangeDigitalTwinManageMenu> twinMap = list.stream().collect(Collectors.toMap(ArrangeDigitalTwinManageMenu::getTwinId, Function.identity(), (bean1, bean2) -> bean2));
             arrangeDigitalTwinManageMenus.forEach(twin -> {
                 ArrangeDigitalTwinManageMenu twinManageMenu = twinMap.get(twin.getTwinId());
-                if(Objects.nonNull(twinManageMenu)){
+                if (Objects.nonNull(twinManageMenu)) {
                     twin.setArrangeState(twinManageMenu.getArrangeState());
                     twin.setArrangeTwinId(twinManageMenu.getId());
                 }
@@ -350,7 +350,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     @Override
     public APIResponse<Void> publishArrangeTwin(String twinId, String abilityId) {
 
-        if(StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)){
+        if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
             return APIResponse.failure(1, "请求参数不能为空");
         }
 
@@ -388,7 +388,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         return APIResponse.success();
     }
 
-    private void publishCheck(ArrangeDigitalTwinManageMenu arrangeTwin){
+    private void publishCheck(ArrangeDigitalTwinManageMenu arrangeTwin) {
         // TODO 判断父节点是否已经发布
         // TODO 判断所有数字模型是否已经发布
     }

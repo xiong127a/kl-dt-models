@@ -2,6 +2,7 @@ package com.zb.kl.busi.twinArrange.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
+import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
 import com.zb.kl.common.APIResponse;
 
 import java.util.List;
@@ -28,7 +29,7 @@ public interface IArrangeDigitalTwinPropertyService extends IService<ArrangeDigi
      * @param arrangeDigitalTwinProperty 孪生体属性
      * @return 孪生体属性列表
      */
-    APIResponse<List<ArrangeDigitalTwinProperty>> getArrangeDigitalTwinPropertyList(ArrangeDigitalTwinProperty arrangeDigitalTwinProperty);
+    APIResponse<List<ArrangeDigitalTwinProperty>> getArrangeDigitalTwinPropertyList(ArrangeDigitalTwinPropertyVo arrangeDigitalTwinProperty);
 
     /**
      * 批量添加属性列表

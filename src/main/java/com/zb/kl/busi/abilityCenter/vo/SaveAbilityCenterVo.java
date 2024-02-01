@@ -21,7 +21,4 @@ public class SaveAbilityCenterVo {
 
     @ApiModelProperty("项目描述")
     private String description;
-
-    @ApiModelProperty("所属用户")
-    private String userName;
 }

@@ -39,14 +39,14 @@ public interface IArrangeDigitalTwinServiceService extends IService<ArrangeDigit
      * @param arrangeDigitalTwinService 需要处理的对象
      * @return
      */
-    APIResponse saveOrUpdateArrangeDigitalTwinService(ArrangeDigitalTwinService arrangeDigitalTwinService);
+    APIResponse<Void> saveOrUpdateArrangeDigitalTwinService(ArrangeDigitalTwinService arrangeDigitalTwinService);
 
     /**
      * 按条件进行删除
      * @param ids 主键id,多个之间用逗号分隔
      * @return
      */
-    APIResponse deleteArrangeDigitalTwinService(String ids);
+    APIResponse<Void> deleteArrangeDigitalTwinService(String ids);
 
     /**
      * 按条件进行删除
@@ -67,7 +67,7 @@ public interface IArrangeDigitalTwinServiceService extends IService<ArrangeDigit
      * @param ids 主键id，对外服务列表
      * @return
      */
-    APIResponse updateExternalService(String ids);
+    APIResponse<Void> updateExternalService(String ids);
 
    
 }
