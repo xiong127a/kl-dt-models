@@ -22,7 +22,7 @@ import java.io.Serializable;
 @Data
 public class AspectModelTypeVo extends BasePageInfo implements Serializable {
 
-    @ApiModelProperty("菜单名称")
+    @ApiModelProperty(value = "菜单名称",required = false)
     private String name;
 
     @ApiModelProperty("描述")

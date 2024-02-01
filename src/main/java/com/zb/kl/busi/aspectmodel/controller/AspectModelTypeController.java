@@ -23,7 +23,7 @@ import java.util.List;
  * @since 2024-01-17 14:34:00
  */
 @Slf4j
-@Api(value = "自定义模型的树形菜单控制器",tags = "自定义模型的树形菜单控制器")
+@Api(value = "自定义模型分类的树形菜单控制器",tags = "自定义模型分类的树形菜单控制器")
 @RestController
 @RequestMapping("/aspectModelType")
 public class AspectModelTypeController {
@@ -47,11 +47,24 @@ public class AspectModelTypeController {
             @ApiImplicitParam(paramType = "query",name = "name", value = "菜单名称", required = false, dataType = "String")
     })
     @GetMapping(value = "/getAspectModelTypeList")
-    public APIResponse<List<AspectModelType>> getAspectModelTypeList(@RequestParam("name") String name){
+    public APIResponse<List<AspectModelType>> getAspectModelTypeList(String name){
         log.info("AspectModelTypeController.getAspectModelTypeList:自定义模型的树形菜单的查询列表请求参数为:{}", name);
         APIResponse<List<AspectModelType>> response=new APIResponse<>();
         response=aspectModelTypeService.getAspectModelTypeList(name);
         log.info("AspectModelTypeController.getAspectModelTypeList:自定义模型的树形菜单的查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "自定义模型分类的查看接口",notes = "自定义模型分类的查看接口")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query",name = "id", value = "主键id", required = true, dataType = "String")
+    })
+    @GetMapping(value = "/getAspectModelTypeDetailsById")
+    public APIResponse<AspectModelType> getAspectModelTypeDetailsById(String id){
+        log.info("AspectModelTypeController.getAspectModelTypeDetailsById:自定义模型分类的查看接口的请求参数id为:{}", id);
+        APIResponse<AspectModelType> response=new APIResponse<>();
+        response=aspectModelTypeService.getAspectModelTypeDetailsById(id);
+        log.info("AspectModelTypeController.getAspectModelTypeDetailsById:自定义模型分类的查看接口的响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
