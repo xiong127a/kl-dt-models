@@ -42,11 +42,18 @@ sso:
     redirect: '--'
     mypublishurl:
     serverurl4-local:
-    active: true #单点登录开关
+    active: false #单点登录开关
     excludedpaths: ${excludedpaths},/user/login  #不需要单点登录拦截的接口地址 请不要删除
     logoutpath: /user/logout
     changepassword: /changepassword
 
+# app config
+app:
+  http:
+    builder-release-digital-thread-url: http://localhost:8889/builder/executor/releaseDigitalThread
+    builder-online-digital-thread-url: http://localhost:8889/builder/executor/onlineDigitalThread
+    builder-save-project-url: http://localhost:8889/builder/project/saveProject
+    builder-find-project-page-url: http://localhost:8889/builder/project/findProjectPage
 
 out:
   url:

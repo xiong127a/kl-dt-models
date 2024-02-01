@@ -33,6 +33,14 @@ public interface IAspectModelTypeService extends IService<AspectModelType> {
     APIResponse<List<AspectModelType>> getAspectModelTypeList(String name);
 
     /**
+     * 模型分类的查看
+     * @param id
+     * @return
+     */
+    APIResponse<AspectModelType> getAspectModelTypeDetailsById(String id);
+
+
+    /**
      * 新增或者更新
      * @param aspectModelType 需要处理的对象
      * @return

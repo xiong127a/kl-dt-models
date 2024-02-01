@@ -107,4 +107,13 @@ public class ArrangeDigitalTwinManageMenuController {
         return response;
     }
 
+
+    @ApiOperation(value = "发布可编排孪生体-测试使用", notes = "发布可编排孪生体-测试使用")
+    @PostMapping(value = "/unpublishArrangeTwin")
+    public APIResponse<Void> unpublishArrangeTwin(@RequestBody ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
+        log.info("ArrangeDigitalTwinManageMenuController.unpublishArrangeTwin:撤销发布编排孪生体请求参数为:{}", arrangeDigitalTwinManageMenu);
+        arrangeDigitalTwinManageMenuService.publishArrangeTwin(arrangeDigitalTwinManageMenu);
+        return APIResponse.success();
+    }
+
 }

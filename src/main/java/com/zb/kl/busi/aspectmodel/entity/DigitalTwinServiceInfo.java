@@ -5,6 +5,7 @@ import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -93,6 +94,7 @@ public class DigitalTwinServiceInfo implements Serializable {
      * 创建时间
     */
     @JsonIgnore
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
@@ -101,6 +103,7 @@ public class DigitalTwinServiceInfo implements Serializable {
      * 修改时间
     */
     @JsonIgnore
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("修改时间")
     @TableField("update_time")
     private LocalDateTime updateTime;

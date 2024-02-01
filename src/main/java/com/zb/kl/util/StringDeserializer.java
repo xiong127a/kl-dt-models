@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.TextNode;
-import com.zb.kl.busi.digital_thread.enums.TimeoutNotifyStrategyEnum;
+import com.zb.kl.kldtcommons.enums.TimeoutNotifyStrategyEnum;
 import org.springframework.util.StringUtils;
 
 import java.io.IOException;

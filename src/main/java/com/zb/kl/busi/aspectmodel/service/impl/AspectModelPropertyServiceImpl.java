@@ -110,7 +110,9 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
             String id=aspectModelProperty.getId();
             if(StrUtil.isNotBlank(id)){
                 aspectModelProperty.setUpdateTime(LocalDateTime.now());
-                aspectModelProperty.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                    aspectModelProperty.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                }
                 boolean flag = this.saveOrUpdate(aspectModelProperty);
                 if(flag){
                     response= APIResponse.success(0,"更新成功!");
@@ -121,7 +123,9 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
                 id= IdUtil.simpleUUID();
                 aspectModelProperty.setId(id);
                 aspectModelProperty.setCreateTime(LocalDateTime.now());
-                aspectModelProperty.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                    aspectModelProperty.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                }
                 boolean flag = this.saveOrUpdate(aspectModelProperty);
                 if(flag){
                     response=APIResponse.success(0,"新增成功!");

@@ -1,7 +1,7 @@
 package com.zb.kl.busi.digital_thread.vo;
 
-import com.zb.kl.busi.digital_thread.enums.DataTypeEnum;
-import com.zb.kl.busi.digital_thread.enums.DirectEnum;
+import com.zb.kl.kldtcommons.enums.DataTypeEnum;
+import com.zb.kl.kldtcommons.enums.DirectEnum;
 import lombok.*;
 
 import java.io.Serializable;

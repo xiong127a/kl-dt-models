@@ -5,6 +5,7 @@ import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.zb.kl.util.StringSerializer;
@@ -70,8 +71,8 @@ public class AspectModelInformation implements Serializable {
     @TableField("description")
     private String description;
 
-    @JsonSerialize(using = StringSerializer.PublishOrRevocationSerializer.class)
-    @ApiModelProperty("发布撤回状态: 1:发布 2:撤回 3:已发布 4:待更新")
+//    @JsonSerialize(using = StringSerializer.PublishOrRevocationSerializer.class)
+    @ApiModelProperty("发布撤回状态: 1:未发布 2:已撤回 3:已发布 4:待更新")
     @TableField("model_state")
     private String modelState;
 
@@ -110,6 +111,7 @@ public class AspectModelInformation implements Serializable {
     /**
      * 创建时间
     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
@@ -117,6 +119,7 @@ public class AspectModelInformation implements Serializable {
     /**
      * 修改时间
     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("修改时间")
     @TableField("update_time")
     private LocalDateTime updateTime;

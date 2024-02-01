@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Data;
+import lombok.*;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -18,6 +18,10 @@ import java.time.LocalDateTime;
  * @author gxc
  * @since 2024-01-18 14:40:46
  */
+@ToString
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Data
 @TableName("arrange_digital_twin_property")
 @ApiModel(value = "孪生体编排属性表对象", description = "孪生体编排属性表对象")
@@ -32,6 +36,10 @@ public class ArrangeDigitalTwinProperty implements Serializable {
     @ApiModelProperty("菜单id")
     @TableId("id")
     private String id;
+
+    @ApiModelProperty("孪生体的属性的id")
+    @TableField("twin_property_id")
+    private String twinPropertyId;
 
     /**
      * 名称、关系名称
@@ -152,5 +160,10 @@ public class ArrangeDigitalTwinProperty implements Serializable {
     @TableField(exist = false)
     private String aspectName;
 
-
+    /**
+     * 能力中心id
+     */
+    @ApiModelProperty("能力中心id")
+    @TableField("ability_id")
+    private String abilityId;
 }

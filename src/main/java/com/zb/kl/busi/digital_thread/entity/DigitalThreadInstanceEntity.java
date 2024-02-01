@@ -2,7 +2,7 @@ package com.zb.kl.busi.digital_thread.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.zb.kl.busi.digital_thread.enums.*;
+import com.zb.kl.kldtcommons.enums.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 

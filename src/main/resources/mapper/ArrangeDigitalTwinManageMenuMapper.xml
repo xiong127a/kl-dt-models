@@ -6,8 +6,7 @@
         SELECT count(*)
         from arrange_digital_twin_manage_menu
         WHERE
-        (twin_state = 1 or twin_id in (SELECT twin_id FROM arrange_digital_twin_manage_menu a where a.ability_id = #{abilityId}))
-        and arrange_state = 1
+        (twin_state = 3 or twin_id in (SELECT twin_id FROM arrange_digital_twin_manage_menu a where a.ability_id = #{abilityId}))
         and ability_id is null
         <if test="name != null and name != ''">
         and name like CONCAT('%',#{name},'%')
@@ -17,8 +16,7 @@
         SELECT *
         from arrange_digital_twin_manage_menu
         WHERE
-        (twin_state = 1 or twin_id in (SELECT twin_id FROM arrange_digital_twin_manage_menu a where a.ability_id = #{abilityId}))
-        and arrange_state = 1
+        (twin_state = 3 or twin_id in (SELECT twin_id FROM arrange_digital_twin_manage_menu a where a.ability_id = #{abilityId}))
         and ability_id is null
         <if test="name != null and name != ''">
             and name like CONCAT('%',#{name},'%')

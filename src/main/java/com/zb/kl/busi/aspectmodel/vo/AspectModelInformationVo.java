@@ -23,9 +23,6 @@ import java.io.Serializable;
 @Data
 public class AspectModelInformationVo extends BasePageInfo {
 
-    @ApiModelProperty("模型类型的主键id")
-    private String id;
-
     @ApiModelProperty("名称")
     private String name;
 

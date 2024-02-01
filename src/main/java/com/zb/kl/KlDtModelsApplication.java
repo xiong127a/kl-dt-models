@@ -6,7 +6,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
-@MapperScan(basePackages = {"com.zb.kl.busi.*.mapper"})
+@MapperScan(basePackages = {"com.zb.kl.busi.**.mapper","com.zb.kl.**.mapper"})
 @EnableSsoClient
 @SpringBootApplication
 @EnableSwagger2

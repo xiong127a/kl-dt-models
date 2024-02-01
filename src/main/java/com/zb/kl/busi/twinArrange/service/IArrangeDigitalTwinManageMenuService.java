@@ -65,7 +65,7 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * @param id 编排孪生体id
      * @param state 状态
      */
-    void updateArrangeState(String id, String state);
+    void updateArrangeState(String id, Integer state);
     /**
      * 基本信息保存
      * @param arrangeDigitalTwinManageMenu 孪生体id
@@ -82,9 +82,17 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * 编排孪生体查询详情
      * @param twinId 孪生体主键id
      * @param abilityId 能力中心id
-     * @return 编排孪生体
+     * @return 编排孪生体（如果查询不到返回能力中心为空的编排孪生体）
      */
     APIResponse<ArrangeDigitalTwinManageMenu> findArrangeTwinById(String twinId,String abilityId);
+
+    /**
+     * 编排孪生体查询详情
+     * @param twinId 孪生体主键id
+     * @param abilityId 能力中心id
+     * @return 编排孪生体
+     */
+    ArrangeDigitalTwinManageMenu findArrangeTwinByTwinId(String twinId, String abilityId);
 
     /**
      * 删除孪生体编排

@@ -2,6 +2,7 @@ package com.zb.kl.busi.aspectmodel.controller;
 
 
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
 import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
 import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
@@ -85,7 +86,7 @@ public class AspectModelInformationController {
 
     @ApiOperation(value = "根据id查询自定义模型列表的接口",notes = "根据id查询自定义模型列表的接口")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60")
+            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔(当id为空值时查询的全量的模型列表)",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60")
     })
     @GetMapping(value = "/queryModelsByIds")
     public APIResponse<List<AspectModelInformation>> queryModelsByIds(String ids){
@@ -100,14 +101,14 @@ public class AspectModelInformationController {
 
     @ApiOperation(value = "自定义模型列表的发布接口",notes = "自定义模型列表的发布接口")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60"),
+            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60"),
             @ApiImplicitParam(paramType = "query",name = "operateType",value = "操作类型: 发布:publish 、撤回:revocation 、更新:renewal ",dataType = "String",required = true,example = "publish")
     })
     @GetMapping(value = "/modelPublishOperate")
-    public APIResponse modelPublishOperate(String id,String operateType){
-        log.info("AspectModelInformationController.modelPublishOperate:自定义模型列表的发布接口请求参数的id为:{},操作类型为:{}", id,operateType);
+    public APIResponse modelPublishOperate(String ids,String operateType){
+        log.info("AspectModelInformationController.modelPublishOperate:自定义模型列表的发布接口请求参数的id为:{},操作类型为:{}", ids,operateType);
         APIResponse response=new APIResponse<>();
-        response=aspectModelInformationService.modelInformationPublishOrRevocation(id,operateType);
+        response=aspectModelInformationService.modelInformationPublishOrRevocation(ids,operateType);
         log.info("AspectModelInformationController.modelPublishOperate:自定义模型列表的发布接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -124,5 +125,17 @@ public class AspectModelInformationController {
         return response;
     }
 
+    @ApiOperation(value = "根据模型id查询属性列表接口",notes = "根据模型id查询属性列表接口")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "id",value = "模型的id",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60"),
+    })
+    @GetMapping(value = "/getPropertyByModelId")
+    public APIResponse<List<AspectModelProperty>> getPropertyByModelId(String id){
+        log.info("AspectModelInformationController.getPropertyByModelId:根据模型id查询属性列表接口请求参数的id为:{}", id);
+        APIResponse response=new APIResponse<>();
+        response=aspectModelInformationService.getPropertyByModelId(id);
+        log.info("AspectModelInformationController.getPropertyByModelId:根据模型id查询属性列表接口响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
 
 }

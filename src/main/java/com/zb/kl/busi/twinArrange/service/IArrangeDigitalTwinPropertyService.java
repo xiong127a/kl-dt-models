@@ -2,6 +2,7 @@ package com.zb.kl.busi.twinArrange.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
+import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
 import com.zb.kl.common.APIResponse;
 
 import java.util.List;
@@ -28,22 +29,23 @@ public interface IArrangeDigitalTwinPropertyService extends IService<ArrangeDigi
      * @param arrangeDigitalTwinProperty 孪生体属性
      * @return 孪生体属性列表
      */
-    APIResponse<List<ArrangeDigitalTwinProperty>> getArrangeDigitalTwinPropertyList(ArrangeDigitalTwinProperty arrangeDigitalTwinProperty);
+    APIResponse<List<ArrangeDigitalTwinProperty>> getArrangeDigitalTwinPropertyList(ArrangeDigitalTwinPropertyVo arrangeDigitalTwinProperty);
 
     /**
      * 批量添加属性列表
      * @param arrangeDigitalTwinPropertyList 属性列表
-     * @param twinId 孪生体id
+     * @param arrangeTwinId 编排孪生体id
      */
-    void saveList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinPropertyList, String twinId);
+    void saveList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinPropertyList, String arrangeTwinId);
 
     /**
      * 更新属性列表
      * @param arrangeDigitalTwinProperty 属性列表
      * @param arrangeTwinId 编排孪生id
      * @param oldArrangeTwinId 原始的编排孪生id
+     * @param abilityId 能力中心id
      */
-    void updatePropertyList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinProperty, String arrangeTwinId, String oldArrangeTwinId);
+    void updatePropertyList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinProperty, String arrangeTwinId, String oldArrangeTwinId, String abilityId);
 
     /**
      * 通过编排孪生体id删除属性

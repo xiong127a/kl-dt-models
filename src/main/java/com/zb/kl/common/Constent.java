@@ -1,5 +1,10 @@
 package com.zb.kl.common;
 
+import com.zb.kl.kldtcommons.enums.ExecutionStateEnum;
+
+import java.util.HashSet;
+import java.util.Set;
+
 public class Constent {
     public static final String PAGE_NO ="1";  //当前页数
     public static final String PAGE_SIZE = "20"; //每页显示多少条
@@ -34,4 +39,30 @@ public class Constent {
     public static final String SSO_NAME = "单点登录的sessionId";  //sso的名称说明
     public static final String ALL = "all";  //全部
     public static final String OTHER = "other";  //其他
+    public static final String DELETE_NO_FLAG = "1"; //逻辑删除状态 1：未删除；2：已删除
+    public static final String DELETE_FLAG = "2"; //2：已删除
+    public static final String CREATE_TIME_FLAG = "1";  //创建时间标识
+    public static final String UPDATE_TIME_FLAG = "2";  //更新时间标识
+    public static final String DESC = "desc";  //降序
+    public static final String ASC = "asc";  //升序
+    public static final String PART = "part"; //all:全部节点 part:部分节点（只加载已发布和待更新的）
+
+
+
+    /**
+     * 实例未完成状态集合
+     */
+    public static final Set<Integer> INCOMPLETE_STATE = new HashSet<>();
+
+    static {
+        INCOMPLETE_STATE.add(ExecutionStateEnum.SUBMITTED_SUCCESS.getCode());
+        INCOMPLETE_STATE.add(ExecutionStateEnum.RUNNING_EXECUTION.getCode());
+        INCOMPLETE_STATE.add(ExecutionStateEnum.READY_PAUSE.getCode());
+        INCOMPLETE_STATE.add(ExecutionStateEnum.READY_STOP.getCode());
+        INCOMPLETE_STATE.add(ExecutionStateEnum.DELAY_EXECUTION.getCode());
+        INCOMPLETE_STATE.add(ExecutionStateEnum.SERIAL_WAIT.getCode());
+        INCOMPLETE_STATE.add(ExecutionStateEnum.READY_BLOCK.getCode());
+        INCOMPLETE_STATE.add(ExecutionStateEnum.WAIT_TO_RUN.getCode());
+    }
+
 }

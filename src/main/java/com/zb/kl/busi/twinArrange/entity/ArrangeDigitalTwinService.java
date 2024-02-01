@@ -50,6 +50,13 @@ public class ArrangeDigitalTwinService implements Serializable {
     private String twinId;
 
     /**
+     * 能力中心id
+    */
+    @ApiModelProperty("能力中心id")
+    @TableField("ability_id")
+    private String abilityId;
+
+    /**
      * 名称
     */
     @ApiModelProperty("名称")
@@ -165,7 +172,7 @@ public class ArrangeDigitalTwinService implements Serializable {
      */
     @ApiModelProperty("对外服务，1：是，2不是")
     @TableField("external_service")
-    private String externalService;
+    private Integer externalService;
 
     /**
      * 额外信息JSON

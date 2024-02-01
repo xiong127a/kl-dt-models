@@ -1,0 +1,33 @@
+package com.zb.kl.busi.abilityCenter.service;
+
+
+import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
+import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
+import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
+import com.zb.kl.common.PageInfo;
+
+/**
+ * <p>
+ * 能力中心 服务类
+ * </p>
+ *
+ * @author gxc
+ * @since 2024-01-31 11:24:08
+ */
+public interface IAbilityCenterService {
+
+    /**
+     * 能力中心分页查询
+     * @param queryAbilityCenterVo 查询条件
+     * @return 能力中心列表
+     */
+    PageInfo<AbilityCenterVo> findAbilityCenterPage(QueryAbilityCenterVo queryAbilityCenterVo);
+
+    /**
+     * 能力中心保存
+     * @param abilityCenterVo 保存能力中心对象
+     */
+    void saveAbilityCenter(SaveAbilityCenterVo abilityCenterVo);
+
+
+}
