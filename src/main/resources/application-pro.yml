@@ -45,6 +45,8 @@ app:
   http:
     builder-release-digital-thread-url: http://localhost:8889/builder/executor/releaseDigitalThread
     builder-online-digital-thread-url: http://localhost:8889/builder/executor/onlineDigitalThread
+    builder-save-project-url: http://localhost:8889/builder/project/saveProject
+    builder-find-project-page-url: http://localhost:8889/builder/project/findProjectPage
 
 out:
   url:

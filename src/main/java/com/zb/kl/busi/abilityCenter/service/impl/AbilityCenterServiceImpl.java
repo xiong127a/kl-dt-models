@@ -1,0 +1,105 @@
+package com.zb.kl.busi.abilityCenter.service.impl;
+
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xxl.sso.core.util.UserInfoUtil;
+import com.zb.kl.busi.abilityCenter.service.IAbilityCenterService;
+import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
+import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
+import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
+import com.zb.kl.common.PageInfo;
+import com.zb.kl.exception.GlobalException;
+import com.zb.util.ObjectValue.GetDataByObjectUtill;
+import com.zb.util.http.Httpclient;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * <p>
+ * 能力中心 服务实现类
+ * </p>
+ *
+ * @author gxc
+ * @since 2024-01-31 11:24:08
+ */
+@Slf4j
+@Service
+public class AbilityCenterServiceImpl implements IAbilityCenterService {
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+
+    @Value("${app.http.builder-find-project-page-url}")
+    private String projectListUrl;
+    @Value("${app.http.builder-save-project-url}")
+    private String projectSaveUrl;
+
+
+    /**
+     * 调用外部接口
+     *
+     * @return Httpclient
+     */
+    private Httpclient httpclient() {
+        Map<String, String> token = new HashMap<>();
+        token.put("Cookie", "xxl_sso_sessionid=" + UserInfoUtil.getSessionId());
+        return new Httpclient(token);
+    }
+
+    @Override
+    public PageInfo<AbilityCenterVo> findAbilityCenterPage(QueryAbilityCenterVo query) {
+        log.info("AbilityCenterServiceImpl.AbilityCenterPage,分页查询能力中心列表接口请求参数:{}", JSONObject.toJSONString(query));
+        String url = projectListUrl;
+        if(StringUtils.isEmpty(query.getProjectName())){
+            url = url +"?pageSize="+query.getPageSize()+"&pageNo="+query.getPageNo();
+        }else{
+            url = url +"?pageSize="+query.getPageSize()+"&pageNo="+query.getPageNo()+"&searchVal="+query.getProjectName();
+
+        }
+        String result = httpclient().get(url);
+        log.info("abilityCenterPage.result:{}", result);
+        if (StrUtil.isNotBlank(result)) {
+            JSONObject responseJson = JSONObject.parseObject(result);
+
+            String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
+            String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
+            if (ObjectUtil.isEmpty(responseJson) || !"0".equals(invokeResCode)) {
+                log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
+                throw new GlobalException("分页查询能力中心列表失败"+result);
+            }
+            return responseJson.getObject("data", PageInfo.class);
+        }
+
+        return null;
+    }
+
+
+    @Override
+    public void saveAbilityCenter(SaveAbilityCenterVo abilityCenterVo) {
+
+        log.info("AbilityCenterServiceImpl.saveAbilityCenter,保存能力中心接口请求参数:{}", JSONObject.toJSONString(abilityCenterVo));
+        Map<String, Object> param = JSONObject.parseObject(JSONObject.toJSONString(abilityCenterVo), Map.class);
+        String result = httpclient().postJSON(projectSaveUrl, param);
+        log.info("saveAbilityCenter.result:{}", result);
+        if (StrUtil.isNotBlank(result)) {
+            JSONObject responseJson = JSONObject.parseObject(result);
+
+            String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
+            String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
+            if (ObjectUtil.isEmpty(responseJson) || !"0".equals(invokeResCode)) {
+                log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
+                throw new GlobalException("保存失败");
+            }
+        }
+
+    }
+}
