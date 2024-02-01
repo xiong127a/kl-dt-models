@@ -103,7 +103,9 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
             property.setArrangeTwinId(arrangeTwinId);
             property.setId(UuidUtil.getUuid());
             property.setUpdateTime(LocalDateTime.now());
-            property.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+            if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                property.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+            }
         });
         this.saveBatch(arrangeDigitalTwinPropertyList);
     }

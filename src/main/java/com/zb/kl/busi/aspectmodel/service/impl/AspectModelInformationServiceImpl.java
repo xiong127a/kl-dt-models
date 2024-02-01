@@ -53,6 +53,8 @@ import com.zb.kl.common.Constent;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
 
+import javax.annotation.Resource;
+
 /**
  * <p>
  * 自定义模型列表 服务实现类
@@ -61,15 +63,15 @@ import org.springframework.web.client.RestTemplate;
  * @author hhw
  * @since 2024-01-17 17:24:08
  */
-@RequiredArgsConstructor
 @Slf4j
 @Service
 public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelInformationMapper, AspectModelInformation> implements IAspectModelInformationService {
 
+    @Resource
+    private IAspectModelPropertyService propertyService;
 
-    private final IAspectModelPropertyService propertyService;
-
-    private final ObjectMapper objectMapper;
+    @Resource
+    private  ObjectMapper objectMapper;
 
     @Value("${out.url.modelDefinetion}")
     private String modelDefinetionUrl;
@@ -269,7 +271,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                                 modelInformation.setModelState(Constent.UPDATE_STATE); //待更新(更新)
                                 modelInformation.setLastModifiedTimestamp(DateUtil.dateToTimestamp(new Date()));
                                 modelInformation.setUpdateTime(LocalDateTime.now());
-                                modelInformation.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                                if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                                    modelInformation.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                                }
                                 boolean flag = this.saveOrUpdate(modelInformation);
                                 if (flag) {
                                     operateProperty(propertyList, modelId); //更新属性信息
@@ -297,7 +301,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                                 modelInformation.setModelType(Constent.ASPECT_MODEL);
                                 modelInformation.setId(modelId);
                                 modelInformation.setCreateTime(LocalDateTime.now());
-                                modelInformation.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                                if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                                    modelInformation.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                                }
                                 boolean flag = this.saveOrUpdate(modelInformation);
                                 if (flag) {
                                     operateProperty(propertyList, modelId); //新增属性信息

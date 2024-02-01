@@ -1,6 +1,7 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -257,7 +258,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
         arrangeDigitalTwinManageMenu.setArrangeState(ArrangeTwinState.INIT.getCode());
         arrangeDigitalTwinManageMenu.setUpdateTime(LocalDateTime.now());
-        arrangeDigitalTwinManageMenu.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+        if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+            arrangeDigitalTwinManageMenu.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+        }
         arrangeDigitalTwinManageMenu.setLastModifiedTimestamp(String.valueOf(DateUtil.dateToTimestamp(new Date())));
 
         if (CollectionUtils.isEmpty(list)) {

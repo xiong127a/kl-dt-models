@@ -29,7 +29,7 @@ public interface IDigitalTwinManageMenuService extends IService<DigitalTwinManag
      * @param operationType 操作类型: all:全部节点 part:部分节点（只加载已发布和待更新的）
      * @return
      */
-    APIResponse<Node> getTreeNode(String id,String operationType);
+    APIResponse<List<Node>> getTreeNode(String id,String operationType);
 
     /**
      * 分页查询列表

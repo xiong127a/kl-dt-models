@@ -2,6 +2,7 @@ package com.zb.kl.busi.digitaltwin.vo;
 
 import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.zb.kl.busi.aspectmodel.vo.BasePageInfo;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -21,16 +22,27 @@ import java.io.Serializable;
  */
 @ApiModel(value = "孪生体属性和孪生体关系的表请求对象",description = "孪生体属性和孪生体关系的表请求对象")
 @Data
-public class DigitalTwinPropertyVo extends DigitalTwinProperty2 implements Serializable {
+public class DigitalTwinPropertyVo extends BasePageInfo{
 
-    @TableField(exist = false)
-    @ApiModelProperty("当前页数")
-    private Long pageNo;
+    @ApiModelProperty("孪生体属性的id")
+    private String id;
 
-    @TableField(exist = false)
-    @ApiModelProperty("每页显示条数")
-    private Long pageSize;
+    @ApiModelProperty("所属孪生体树形菜单id")
+    private String dtmmId;
 
-   
+    @ApiModelProperty("(数字模型的ID)对应模型的基本信息的id")
+    private String aspectId;
+
+    @ApiModelProperty("菜单名称")
+    private String name;
+
+    @ApiModelProperty("显示名称")
+    private String showName;
+
+    @ApiModelProperty("操作类型: 1:创建时间 2:修改时间")
+    private String createOrUpdateTime;
+
+    @ApiModelProperty("操作类型: desc:降序 asc:升序")
+    private String orderOperate;
 
 }

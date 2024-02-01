@@ -28,7 +28,6 @@ import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.tree.MenuUtils;
 import com.zb.kl.util.tree.Node;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -42,6 +41,8 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 
+import javax.annotation.Resource;
+
 /**
  * <p>
  * 孪生体管理的树形菜单 服务实现类
@@ -50,20 +51,24 @@ import com.zb.kl.common.PageInfo;
  * @author hhw
  * @since 2024-01-25 14:44:23
  */
-@RequiredArgsConstructor
 @Slf4j
 @Service
 public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinManageMenuMapper, DigitalTwinManageMenu> implements IDigitalTwinManageMenuService {
 
-    private final IArrangeDigitalTwinManageMenuService twinModelService;
+    @Resource
+    private  IArrangeDigitalTwinManageMenuService twinModelService;
 
-    private final IDigitalTwinServiceService  twinServiceService;
+    @Resource
+    private  IDigitalTwinServiceService  twinServiceService;
 
-    private final IDigitalTwinRelationService relationService;
+    @Resource
+    private  IDigitalTwinRelationService relationService;
 
-    private final IDigitalTwinPropertyService propertyService;
+    @Resource
+    private  IDigitalTwinPropertyService propertyService;
 
-    private final   ObjectMapper objectMapper;
+    @Resource
+    private  ObjectMapper objectMapper;
 
     @Override
     public APIResponse<List<DigitalTwinManageMenu>> getDigitalTwinManageMenuList(DigitalTwinManageMenu digitalTwinManageMenu){
@@ -88,8 +93,8 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
     }
 
     @Override
-    public APIResponse<Node> getTreeNode(String id, String operationType) {
-        APIResponse<Node> response=new APIResponse<>();
+    public APIResponse<List<Node>> getTreeNode(String id, String operationType) {
+        APIResponse<List<Node>> response=new APIResponse<>();
         try{
             log.info("DigitalTwinManageMenuServiceImpl.getTreeNode,孪生体管理的树形菜单加载的请求参数id为:{},operationType为:{}",id,operationType);
               String pid=StrUtil.isNotBlank(id)?id:"0";
@@ -114,7 +119,9 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
 
                 MenuUtils menuTree=new MenuUtils(nodeList);
                 Node node = menuTree.getAllTreeNode(pid);
-                response=APIResponse.success(node);
+                List<Node> list=new ArrayList<>();
+                list.add(node);
+                response=APIResponse.success(list);
 
             log.info("DigitalTwinManageMenuServiceImpl.getTreeNode,孪生体管理的树形菜单加载的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
@@ -230,12 +237,14 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                         List<DigitalTwinManageMenu> list = this.list(qw);
                         List<DigitalTwinManageMenu> result = list.stream().filter(v -> !v.getId().equals(digitalTwinManageMenu.getId())).collect(Collectors.toList());
                         if(result.size()>0){
-                            response = APIResponse.failure(1, "模型名称已经存在,请重新输入!");
+                            response = APIResponse.failure(1, "孪生体名称已经存在,请重新输入!");
                         }else {
                             digitalTwinManageMenu.setTwinState(Constent.UPDATE_STATE); //待更新(更新)
                             digitalTwinManageMenu.setLastModifiedTimestamp(DateUtil.dateToTimestamp(new Date()));
                             digitalTwinManageMenu.setUpdateTime(LocalDateTime.now());
-                            digitalTwinManageMenu.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                            if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                                digitalTwinManageMenu.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                            }
                             boolean flag = this.saveOrUpdate(digitalTwinManageMenu);
                             if (flag) {
                                 response = APIResponse.success(0, "更新成功!", twinId);
@@ -250,7 +259,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                         List<DigitalTwinManageMenu> list = this.list(qw);
 
                         if(!CollectionUtils.isEmpty(list)){
-                            response = APIResponse.failure(1, "模型名称已经存在,请重新输入!");
+                            response = APIResponse.failure(1, "孪生体名称已经存在,请重新输入!");
                         }else {
                             twinId = IdUtil.simpleUUID();
                             //此处后期需要调用刘成的接口获取版本号
@@ -261,7 +270,9 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                             digitalTwinManageMenu.setModelType(Constent.DIGITAL_TWIN);
                             digitalTwinManageMenu.setId(twinId);
                             digitalTwinManageMenu.setCreateTime(LocalDateTime.now());
-                            digitalTwinManageMenu.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                            if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                                digitalTwinManageMenu.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                            }
                             digitalTwinManageMenu.setDeleteFlag(Constent.DELETE_NO_FLAG);
                             boolean flag = this.saveOrUpdate(digitalTwinManageMenu);
                             if (flag) {
@@ -304,7 +315,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                     }else {
                         //若该孪生体有属性/关系/服务数据，提示信息为“该孪生体有属性/关系/服务数据，请先删除或者移出该孪生体的属性/关系/服务数据。”
                         LambdaQueryWrapper<DigitalTwinProperty2> propertyQw=new LambdaQueryWrapper<>();
-                        propertyQw.in(DigitalTwinProperty2::getDtmmId);
+                        propertyQw.in(DigitalTwinProperty2::getDtmmId,idList);
                         List<DigitalTwinProperty2> property2List = propertyService.list(propertyQw);
                         if(!CollectionUtils.isEmpty(property2List)){
                            response = APIResponse.failure(1, "该孪生体有属性数据，请先删除或者移出该孪生体的属性。");
@@ -435,7 +446,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                         //查询孪生体绑定的关系的信息
                         List<ArrangeDigitalTwinRelation> relationList=new ArrayList<>();
                         LambdaQueryWrapper<DigitalTwinRelation> wrapper=new LambdaQueryWrapper<>();
-                        wrapper.eq(DigitalTwinRelation::getTwinId,wrapper);
+                        wrapper.eq(DigitalTwinRelation::getTwinId,id);
                         List<DigitalTwinRelation> relations = relationService.list(wrapper);
                         if(!CollectionUtils.isEmpty(relations)){
                             relationList=relations.stream().filter(v->ObjectUtil.isNotEmpty(v)).map(r->{
