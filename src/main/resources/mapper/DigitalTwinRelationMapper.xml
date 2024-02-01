@@ -1,5 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zb.kl.busi.digitaltwin.mapper.DigitalTwinRelationMapper">
+    <select id="getRelationPageList" resultType="com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation" parameterType="com.zb.kl.busi.digitaltwin.vo.DigitalTwinRelationVo">
+        select t1.*,concat(t2.name,'-',t2.show_name) as twinName,concat(t3.name,'-',t3.show_name) as twinRelation from digital_twin_relation t1 inner join digital_twin_manage_menu t2
+        on t1.twin_id=t2.id left outer join digital_twin_manage_menu t3 on t1.twin_relation_id=t3.id
+        <where>
+            1=1
+            <if test="relation.twinId!=null and relation.twinId!=''">
+                and t1.twin_id=#{relation.twinId}
+            </if>
+            <if test="relation.name!=null and relation.name!=''">
+                and t1.name like concat('%',concat(#{relation.name},'%'))
+            </if>
+            <if test="relation.twinRelationId!=null and relation.twinRelationId!=''">
+                and t1.twin_relation_id=#{relation.twinRelationId}
+            </if>
 
+            <choose>
+                <when test="relation.createOrUpdateTime==1">
+                    order by t1.create_time ${relation.orderOperate}
+                </when>
+                <when test="relation.createOrUpdateTime==2">
+                    order by t1.update_time ${relation.orderOperate}
+                </when>
+                <otherwise>
+                    order by t1.update_time desc
+                </otherwise>
+            </choose>
+        </where>
+
+    </select>
+
+    <select id="getRelationDetailById" resultType="com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation" parameterType="java.lang.String">
+        select t1.*,concat(t2.name,'-',t2.show_name) as twinName,concat(t3.name,'-',t3.show_name) as twinRelation from digital_twin_relation t1 inner join digital_twin_manage_menu t2
+        on t1.twin_id=t2.id left outer join digital_twin_manage_menu t3 on t1.twin_relation_id=t3.id
+        <where>
+            1=1
+            <if test="id!=null and id!=''">
+                and t1.id=#{id}
+            </if>
+        </where>
+
+    </select>
+    <select id="getRelationalGraphList" resultType="com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation"
+            parameterType="java.lang.String">
+        select t1.*,concat(t2.name,'-',t2.show_name) as twinName,concat(t3.name,'-',t3.show_name) as twinRelation from digital_twin_relation t1 inner join digital_twin_manage_menu t2
+        on t1.twin_id=t2.id left outer join digital_twin_manage_menu t3 on t1.twin_relation_id=t3.id
+        <where>
+            1=1
+            <if test="twinId!=null and twinId!=''">
+                and t1.twin_id=#{twinId}
+            </if>
+            order by t1.update_time desc
+        </where>
+    </select>
 </mapper>

@@ -13,6 +13,7 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -36,7 +37,7 @@ import java.util.List;
 @RequestMapping("/digitalTwinManageMenu")
 public class DigitalTwinManageMenuController {
 
-    @Resource
+    @Autowired
     private IDigitalTwinManageMenuService digitalTwinManageMenuService;
 
     @ApiOperation(value = "孪生体管理的树形菜单的加载",notes = "孪生体管理的树形菜单的加载")
@@ -44,9 +45,9 @@ public class DigitalTwinManageMenuController {
             @ApiImplicitParam(paramType = "query",name = "operationType",value = "操作类型: all:全部节点 part:部分节点（只加载已发布和待更新的）",dataType = "String",required = true,example = "all"),
     })
     @GetMapping(value = "/getTreeNode")
-    public APIResponse<Node> getTreeNode(@RequestParam("operationType") String operationType){
+    public APIResponse<List<Node>> getTreeNode(@RequestParam("operationType") String operationType){
         log.info("DigitalTwinManageMenuController.getTreeNode:孪生体管理的树形菜单的加载请求参数,operationType为:{}", operationType);
-        APIResponse<Node> response=new APIResponse<>();
+        APIResponse<List<Node>> response=new APIResponse<>();
         response=digitalTwinManageMenuService.getTreeNode("635d5aee09424c5eb0959c71e7a1ca25",operationType);
         log.info("DigitalTwinManageMenuController.getTreeNode:孪生体管理的树形菜单的加载响应参数为:{}", JSONObject.toJSONString(response));
         return response;
@@ -114,7 +115,7 @@ public class DigitalTwinManageMenuController {
 
     @ApiOperation(value = "孪生体管理的树形菜单的发布接口",notes = "孪生体管理的树形菜单的发布接口")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间以逗号分隔",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60"),
+            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间以逗号分隔",dataType = "String",required = true,example = "31efe86e734a412e9ee204f820e1fad1"),
             @ApiImplicitParam(paramType = "query",name = "operateType",value = "操作类型: 发布:publish 、撤回:revocation 、更新:renewal ",dataType = "String",required = true,example = "publish")
     })
     @GetMapping(value = "/twinPublishOperate")

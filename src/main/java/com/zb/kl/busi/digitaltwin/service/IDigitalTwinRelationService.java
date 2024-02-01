@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation;
 import com.zb.kl.busi.digitaltwin.vo.DigitalTwinRelationVo;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.web.multipart.MultipartFile;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -31,10 +32,17 @@ public interface IDigitalTwinRelationService extends IService<DigitalTwinRelatio
 
     /**
      * 按条件查询列表
-     * @param digitalTwinRelation 查询的数据的字段名和字段值
+     * @param twinId 左侧孪生体树的id
      * @return
      */
-    APIResponse<List<DigitalTwinRelation>> getDigitalTwinRelationList(DigitalTwinRelation digitalTwinRelation);
+    APIResponse<List<DigitalTwinRelation>> getDigitalTwinRelationList(String twinId);
+
+    /**
+     * 孪生体关系详情
+     * @param id
+     * @return
+     */
+    APIResponse<DigitalTwinRelation> getRelationDetailById(String id);
 
     /**
      * 新增或者更新

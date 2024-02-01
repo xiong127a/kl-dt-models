@@ -24,6 +24,8 @@ import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
 import com.zb.kl.busi.aspectmodel.vo.ExtraInfo;
 import com.zb.kl.busi.aspectmodel.vo.ServerInfoVo;
 import com.zb.kl.busi.aspectmodel.vo.ServiceDefinitionsVo;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
+import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtcommons.metadata.*;
@@ -53,6 +55,8 @@ import com.zb.kl.common.Constent;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
 
+import javax.annotation.Resource;
+
 /**
  * <p>
  * 自定义模型列表 服务实现类
@@ -61,15 +65,18 @@ import org.springframework.web.client.RestTemplate;
  * @author hhw
  * @since 2024-01-17 17:24:08
  */
-@RequiredArgsConstructor
 @Slf4j
 @Service
 public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelInformationMapper, AspectModelInformation> implements IAspectModelInformationService {
 
+    @Resource
+    private IAspectModelPropertyService propertyService;
 
-    private final IAspectModelPropertyService propertyService;
+    @Resource
+    private IDigitalTwinPropertyService twinPropertyService;
 
-    private final ObjectMapper objectMapper;
+    @Resource
+    private  ObjectMapper objectMapper;
 
     @Value("${out.url.modelDefinetion}")
     private String modelDefinetionUrl;
@@ -269,7 +276,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                                 modelInformation.setModelState(Constent.UPDATE_STATE); //待更新(更新)
                                 modelInformation.setLastModifiedTimestamp(DateUtil.dateToTimestamp(new Date()));
                                 modelInformation.setUpdateTime(LocalDateTime.now());
-                                modelInformation.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                                if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                                    modelInformation.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                                }
                                 boolean flag = this.saveOrUpdate(modelInformation);
                                 if (flag) {
                                     operateProperty(propertyList, modelId); //更新属性信息
@@ -297,7 +306,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                                 modelInformation.setModelType(Constent.ASPECT_MODEL);
                                 modelInformation.setId(modelId);
                                 modelInformation.setCreateTime(LocalDateTime.now());
-                                modelInformation.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                                if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                                    modelInformation.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                                }
                                 boolean flag = this.saveOrUpdate(modelInformation);
                                 if (flag) {
                                     operateProperty(propertyList, modelId); //新增属性信息
@@ -508,16 +519,23 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 if(!CollectionUtils.isEmpty(list)){
                     response = APIResponse.failure(1, "该记录的状态为“已发布”或“待更新”，不可删除!");
                 }else {
-                    boolean flag = this.removeByIds(idList);
-                    if (flag) {
-                        List<String> pIds = StrUtil.split(ids, ",");
-                        LambdaUpdateWrapper<AspectModelProperty> qw = new LambdaUpdateWrapper<>();
-                        qw.in(AspectModelProperty::getAmiId, pIds);
-                        propertyService.remove(qw); //批量删除属性信息
-                        response = APIResponse.success(0, "删除成功!");
-                    } else {
-                        response = APIResponse.failure(1, "删除失败!");
+                    LambdaQueryWrapper<DigitalTwinProperty2> twinProQw=new LambdaQueryWrapper<>();
+                    twinProQw.in(DigitalTwinProperty2::getAspectId,idList);
+                    List<DigitalTwinProperty2> twinProperty2List = twinPropertyService.list(twinProQw);
+                    if(!CollectionUtils.isEmpty(twinProperty2List)){
+                        response = APIResponse.failure(1, "该模型已经和孪生体属性绑定，不可删除!");
+                    }else {
+                        boolean flag = this.removeByIds(idList);
+                        if (flag) {
+                            List<String> pIds = StrUtil.split(ids, ",");
+                            LambdaUpdateWrapper<AspectModelProperty> qw = new LambdaUpdateWrapper<>();
+                            qw.in(AspectModelProperty::getAmiId, pIds);
+                            propertyService.remove(qw); //批量删除属性信息
+                            response = APIResponse.success(0, "删除成功!");
+                        } else {
+                            response = APIResponse.failure(1, "删除失败!");
 
+                        }
                     }
                 }
             }

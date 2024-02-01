@@ -3,6 +3,7 @@ package com.zb.kl.busi.digitaltwin.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
+import com.zb.kl.busi.digitaltwin.vo.DigitalTwinPropertyDetailsVo;
 import com.zb.kl.busi.digitaltwin.vo.DigitalTwinPropertyVo;
 import org.springframework.web.multipart.MultipartFile;
 import javax.servlet.http.HttpServletRequest;
@@ -35,6 +36,13 @@ public interface IDigitalTwinPropertyService extends IService<DigitalTwinPropert
      * @return
      */
     APIResponse<List<DigitalTwinProperty2>> getDigitalTwinPropertyList(DigitalTwinProperty2 digitalTwinProperty);
+
+    /**
+     * 获取孪生体详情信息
+     * @param id  孪生体属性的id
+     * @return
+     */
+    APIResponse<DigitalTwinPropertyDetailsVo> getTwinPropertyDetailsById(String id);
 
     /**
      * 新增或者更新

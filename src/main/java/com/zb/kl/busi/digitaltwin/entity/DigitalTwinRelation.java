@@ -5,6 +5,7 @@ import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -52,18 +53,27 @@ public class DigitalTwinRelation implements Serializable {
     @TableField("twin_id")
     private String twinId;
 
+
+    @ApiModelProperty("孪生体")
+    @TableField(exist = false)
+    private String twinName;
+
     /**
      * 所属孪生体，外键关联的树节点id(digital_twin_manage_menu表的id)
     */
     
-    @ApiModelProperty("所属孪生体，外键关联的树节点id(digital_twin_manage_menu表的id)")
+    @ApiModelProperty("所属孪生体(相关孪生体的id)，外键关联的树节点id(digital_twin_manage_menu表的id)")
     @TableField("twin_relation_id")
     private String twinRelationId;
+
+    @ApiModelProperty("相关孪生体")
+    @TableField(exist = false)
+    private String twinRelation;
 
     /**
      * 创建时间
     */
-    
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
@@ -71,7 +81,7 @@ public class DigitalTwinRelation implements Serializable {
     /**
      * 修改时间
     */
-    
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("修改时间")
     @TableField("update_time")
     private LocalDateTime updateTime;
@@ -79,7 +89,7 @@ public class DigitalTwinRelation implements Serializable {
     /**
      * 创建者的id
     */
-    
+    @JsonIgnore
     @ApiModelProperty("创建者的id")
     @TableField("create_user_id")
     private String createUserId;
@@ -87,7 +97,7 @@ public class DigitalTwinRelation implements Serializable {
     /**
      * 更新者的id
     */
-    
+    @JsonIgnore
     @ApiModelProperty("更新者的id")
     @TableField("update_user_id")
     private String updateUserId;

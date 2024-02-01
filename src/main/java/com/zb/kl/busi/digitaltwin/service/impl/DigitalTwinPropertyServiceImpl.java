@@ -1,23 +1,35 @@
 package com.zb.kl.busi.digitaltwin.service.impl;
 
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xxl.sso.core.util.UserInfoUtil;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
+import com.zb.kl.busi.digitaltwin.vo.DigitalTwinPropertyDetailsVo;
 import com.zb.kl.busi.digitaltwin.vo.DigitalTwinPropertyVo;
 import com.zb.kl.busi.digitaltwin.mapper.DigitalTwinProperty2Mapper;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
+import com.zb.kl.util.DateUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -25,6 +37,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import org.springframework.util.CollectionUtils;
+
+import javax.annotation.Resource;
 
 /**
  * <p>
@@ -38,7 +53,10 @@ import com.zb.kl.common.PageInfo;
 @Service
 public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinProperty2Mapper, DigitalTwinProperty2> implements IDigitalTwinPropertyService {
 
-    @Autowired
+    @Resource
+    private  IAspectModelPropertyService propertyService;
+
+    @Resource
     private  ObjectMapper objectMapper;
 
     @Override
@@ -63,33 +81,48 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
     }
 
     @Override
+    public APIResponse<DigitalTwinPropertyDetailsVo> getTwinPropertyDetailsById(String id) {
+        APIResponse<DigitalTwinPropertyDetailsVo> response=new APIResponse<>();
+        try{
+            log.info("DigitalTwinPropertyServiceImpl.getTwinPropertyDetailsById,孪生体属性详情的请求参数id为:{}",id);
+            DigitalTwinPropertyDetailsVo detailsVo=new DigitalTwinPropertyDetailsVo();
+            if(StrUtil.isNotBlank(id)){
+                DigitalTwinProperty2 property = this.baseMapper.getPropertyById(id);
+                if(ObjectUtil.isNotEmpty(property)){
+                    String aspectId = property.getAspectId();
+                    if(StrUtil.isNotBlank(aspectId)){
+                        LambdaQueryWrapper<AspectModelProperty> qw=new LambdaQueryWrapper<>();
+                        qw.eq(AspectModelProperty::getAmiId,aspectId);
+                        qw.orderByAsc(AspectModelProperty::getOrdinal);
+                        List<AspectModelProperty> list = propertyService.list(qw);
+                        detailsVo.setPropertyDefinitionList(list);
+                        detailsVo.setProperty2(property);
+                    }
+                }
+            }
+            response=APIResponse.success(detailsVo);
+            log.info("DigitalTwinPropertyServiceImpl.getTwinPropertyDetailsById,孪生体属性详情的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            response=APIResponse.failure(1,e.getMessage());
+            log.error("DigitalTwinPropertyServiceImpl.getTwinPropertyDetailsById,孪生体属性详情的异常信息为:{}",e);
+
+        }
+        return response;
+    }
+
+    @Override
     public APIResponse<PageInfo<DigitalTwinProperty2>> getDigitalTwinPropertyPageList(DigitalTwinPropertyVo digitalTwinProperty){
         APIResponse<PageInfo<DigitalTwinProperty2>> response=new APIResponse<>();
         try{
             log.info("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyPageList,孪生体属性和孪生体关系的表分页查询列表的请求参数为:{}",JSONObject.toJSONString(digitalTwinProperty));
             if(ObjectUtil.isNotEmpty(digitalTwinProperty)){
-                QueryWrapper<DigitalTwinProperty2> qw=new QueryWrapper<>();
-                Map<String, Object> map = objectMapper.convertValue(digitalTwinProperty, new TypeReference<Map<String, Object>>() {
-                });
-                String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
-                String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
-                size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
-                Long pageNo = Long.parseLong(current); //开始页
-                Long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
-                for(Map.Entry<String,Object> mp:columnMap.entrySet()){
-                    String key = mp.getKey();
-                    Object value= mp.getValue();
-                    if(ObjectUtil.isNotEmpty(value)){
-                        qw.eq(key,value);
-                    }
-                }
-
+                Long pageNo = digitalTwinProperty.getPageNo(); //开始页
+                Long pageSize = digitalTwinProperty.getPageSize();  //每页显示多少条
                 IPage<DigitalTwinProperty2> page = new Page<>(pageNo, pageSize);
-                IPage<DigitalTwinProperty2> pageInfo = this.page(page, qw);
-                PageInfo<DigitalTwinProperty2> result = PageInfo.page(pageInfo);
-                response=APIResponse.success(result);
+                IPage<DigitalTwinProperty2> list = this.baseMapper.getPropertyPageList(page, digitalTwinProperty);
+                PageInfo<DigitalTwinProperty2> result = PageInfo.page(list);
+                response = APIResponse.success(result);
             }
             log.info("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyPageList,孪生体属性和孪生体关系的表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
@@ -104,19 +137,55 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
         APIResponse response=new APIResponse();
         try{
             log.info("DigitalTwinPropertyServiceImpl.saveOrUpdateDigitalTwinProperty,孪生体属性和孪生体关系的表新增或者修改的请求参数为:{}",JSONObject.toJSONString(digitalTwinProperty));
-            if(StrUtil.isNotBlank(digitalTwinProperty.getId())){
-                boolean flag = this.saveOrUpdate(digitalTwinProperty);
-                if(flag){
-                    response= APIResponse.success(0,"更新成功!");
-                }else {
-                    response=APIResponse.failure(1,"更新失败!");
-                }
-            }else {
-                boolean flag = this.saveOrUpdate(digitalTwinProperty);
-                if(flag){
-                    response=APIResponse.success(0,"新增成功!");
-                }else {
-                    response=APIResponse.failure(1,"新增失败!");
+            if(ObjectUtil.isNotEmpty(digitalTwinProperty)){
+                String twinId = digitalTwinProperty.getId();
+                if (StrUtil.isNotBlank(twinId)) {
+                    String name = digitalTwinProperty.getName();
+                    LambdaQueryWrapper<DigitalTwinProperty2> qw=new LambdaQueryWrapper<>();
+                    qw.eq(DigitalTwinProperty2::getName,name);
+                    qw.eq(DigitalTwinProperty2::getDtmmId,twinId);
+                    List<DigitalTwinProperty2> list = this.list(qw);
+                    List<DigitalTwinProperty2> result = list.stream().filter(v -> !v.getId().equals(digitalTwinProperty.getId())).collect(Collectors.toList());
+                    if(result.size()>0){
+                        response = APIResponse.failure(1, "孪生体属性名称已经存在,请重新输入!");
+                    }else {
+                        digitalTwinProperty.setUpdateTime(LocalDateTime.now());
+                        if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                            digitalTwinProperty.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                        }
+                        boolean flag = this.saveOrUpdate(digitalTwinProperty);
+                        if (flag) {
+                            response = APIResponse.success(0, "更新成功!", twinId);
+                        } else {
+                            response = APIResponse.failure(1, "更新失败!");
+                        }
+                    }
+                } else {
+                    twinId = IdUtil.simpleUUID();
+                    String name = digitalTwinProperty.getName();
+                    LambdaQueryWrapper<DigitalTwinProperty2> qw=new LambdaQueryWrapper<>();
+                    qw.eq(DigitalTwinProperty2::getName,name);
+                    qw.eq(DigitalTwinProperty2::getDtmmId,twinId);
+                    List<DigitalTwinProperty2> list = this.list(qw);
+
+                    if(!CollectionUtils.isEmpty(list)){
+                        response = APIResponse.failure(1, "孪生体属性名称已经存在,请重新输入!");
+                    }else {
+                        //此处后期需要调用刘成的接口获取版本号
+                        digitalTwinProperty.setModel("2");
+                        digitalTwinProperty.setId(twinId);
+                        digitalTwinProperty.setCreateTime(LocalDateTime.now());
+                        if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                            digitalTwinProperty.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                        }
+                        digitalTwinProperty.setDeleteFlag(Constent.DELETE_NO_FLAG);
+                        boolean flag = this.saveOrUpdate(digitalTwinProperty);
+                        if (flag) {
+                            response = APIResponse.success(0, "新增成功!", twinId);
+                        } else {
+                            response = APIResponse.failure(1, "新增失败!");
+                        }
+                    }
                 }
             }
             log.info("DigitalTwinPropertyServiceImpl.saveOrUpdateDigitalTwinProperty,孪生体属性和孪生体关系的表新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));

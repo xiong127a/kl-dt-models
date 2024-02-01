@@ -5,6 +5,7 @@ import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -52,6 +53,10 @@ public class DigitalTwinProperty2 implements Serializable {
     @TableField("show_name")
     private String showName;
 
+    @ApiModelProperty("显示名称")
+    @TableField(exist = false)
+    private String modelName;
+
     /**
      * 所属孪生体(digital_twin_manage_menu表的id)
     */
@@ -71,7 +76,7 @@ public class DigitalTwinProperty2 implements Serializable {
     /**
      * 类型: 1:自定义 2:模型引用
     */
-    
+    @JsonIgnore
     @ApiModelProperty("类型: 1:自定义 2:模型引用")
     @TableField("model")
     private String model;
@@ -79,7 +84,7 @@ public class DigitalTwinProperty2 implements Serializable {
     /**
      * 创建时间
     */
-    
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
@@ -87,7 +92,7 @@ public class DigitalTwinProperty2 implements Serializable {
     /**
      * 修改时间
     */
-    
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("修改时间")
     @TableField("update_time")
     private LocalDateTime updateTime;
@@ -95,7 +100,7 @@ public class DigitalTwinProperty2 implements Serializable {
     /**
      * 创建者的id
     */
-    
+    @JsonIgnore
     @ApiModelProperty("创建者的id")
     @TableField("create_user_id")
     private String createUserId;
@@ -103,7 +108,7 @@ public class DigitalTwinProperty2 implements Serializable {
     /**
      * 更新者的id
     */
-    
+    @JsonIgnore
     @ApiModelProperty("更新者的id")
     @TableField("update_user_id")
     private String updateUserId;
@@ -111,7 +116,7 @@ public class DigitalTwinProperty2 implements Serializable {
     /**
      * 其它附加信息，暂时不用
     */
-    
+    @JsonIgnore
     @ApiModelProperty("其它附加信息，暂时不用")
     @TableField("extraInfo")
     private String extraInfo;
@@ -127,7 +132,7 @@ public class DigitalTwinProperty2 implements Serializable {
     /**
      * 逻辑删除状态 1：未删除；2：已删除
     */
-    
+    @JsonIgnore
     @ApiModelProperty("逻辑删除状态 1：未删除；2：已删除")
     @TableField("delete_flag")
     private String deleteFlag;
