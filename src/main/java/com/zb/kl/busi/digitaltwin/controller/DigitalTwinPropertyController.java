@@ -49,15 +49,15 @@ public class DigitalTwinPropertyController {
         return response;
     }
 
-    @ApiOperation(value = "孪生体属性和孪生体关系的表的查询列表",notes = "孪生体属性和孪生体关系的表的查询列表")
-    @GetMapping(value = "/getDigitalTwinPropertyList")
-    public APIResponse<List<DigitalTwinProperty2>> getDigitalTwinPropertyList(DigitalTwinProperty2 digitalTwinProperty){
-        log.info("DigitalTwinPropertyController.getDigitalTwinPropertyList:孪生体属性和孪生体关系的表的查询列表请求参数为:{}", JSONObject.toJSONString(digitalTwinProperty));
-        APIResponse<List<DigitalTwinProperty2>> response=new APIResponse<>();
-        response=digitalTwinPropertyService.getDigitalTwinPropertyList(digitalTwinProperty);
-        log.info("DigitalTwinPropertyController.getDigitalTwinPropertyList:孪生体属性和孪生体关系的表的查询列表响应参数为:{}", JSONObject.toJSONString(response));
-        return response;
-    }
+//    @ApiOperation(value = "孪生体属性的查询列表",notes = "孪生体属性的查询列表")
+//    @GetMapping(value = "/getDigitalTwinPropertyList")
+//    public APIResponse<List<DigitalTwinProperty2>> getDigitalTwinPropertyList(DigitalTwinProperty2 digitalTwinProperty){
+//        log.info("DigitalTwinPropertyController.getDigitalTwinPropertyList:孪生体属性和孪生体关系的表的查询列表请求参数为:{}", JSONObject.toJSONString(digitalTwinProperty));
+//        APIResponse<List<DigitalTwinProperty2>> response=new APIResponse<>();
+//        response=digitalTwinPropertyService.getDigitalTwinPropertyList(digitalTwinProperty);
+//        log.info("DigitalTwinPropertyController.getDigitalTwinPropertyList:孪生体属性和孪生体关系的表的查询列表响应参数为:{}", JSONObject.toJSONString(response));
+//        return response;
+//    }
 
     @ApiOperation(value = "孪生体属性的查看接口",notes = "孪生体属性的查看接口")
     @ApiImplicitParams({
