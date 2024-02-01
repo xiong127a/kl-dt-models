@@ -71,7 +71,7 @@ public class AspectModelInformation implements Serializable {
     @TableField("description")
     private String description;
 
-    @JsonSerialize(using = StringSerializer.PublishOrRevocationSerializer.class)
+//    @JsonSerialize(using = StringSerializer.PublishOrRevocationSerializer.class)
     @ApiModelProperty("发布撤回状态: 1:未发布 2:已撤回 3:已发布 4:待更新")
     @TableField("model_state")
     private String modelState;

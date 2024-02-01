@@ -15,6 +15,10 @@
                 and t1.model_state=#{model.modelState}
             </if>
 
+            <if test="model.modelTypeId!=null and model.modelTypeId!=''">
+                and t1.model_type_id=#{model.modelTypeId}
+            </if>
+
             <choose>
                 <when test="model.operateType=='other'">
                     <if test="model.modelTypeId!=null and model.modelTypeId!=''">
