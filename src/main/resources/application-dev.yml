@@ -54,6 +54,12 @@ app:
     builder-online-digital-thread-url: http://localhost:8889/builder/executor/onlineDigitalThread
     builder-save-project-url: http://localhost:8889/builder/project/saveProject
     builder-find-project-page-url: http://localhost:8889/builder/project/findProjectPage
+    #网关服务IP地址
+    gatewayURL: http://192.168.6.104:8081
+  # 各服务端口
+  port:
+    # 执行引擎服务
+    kl-dt-engine: 7667
 
 out:
   url:
