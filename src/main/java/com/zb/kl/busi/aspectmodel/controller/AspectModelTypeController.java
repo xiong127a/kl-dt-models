@@ -57,7 +57,7 @@ public class AspectModelTypeController {
 
     @ApiOperation(value = "自定义模型分类的查看接口",notes = "自定义模型分类的查看接口")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(paramType = "query",name = "id", value = "主键id", required = true, dataType = "String")
+            @ApiImplicitParam(paramType = "query",name = "id", value = "主键id", required = true, dataType = "String",example = "a6ab22f7edd44c0d9acbe3e9e5374240")
     })
     @GetMapping(value = "/getAspectModelTypeDetailsById")
     public APIResponse<AspectModelType> getAspectModelTypeDetailsById(String id){
