@@ -123,7 +123,9 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                     response = APIResponse.failure(1, "模型分类名称已经存在,请重新输入!");
                 }else {
                     aspectModelType.setUpdateTime(LocalDateTime.now());
-                    aspectModelType.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                    if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                        aspectModelType.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                    }
                     boolean flag = this.saveOrUpdate(aspectModelType);
                     if(flag){
                         response= APIResponse.success(0,"更新成功!",aspectModelType.getId());
@@ -147,7 +149,9 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                     aspectModelType.setOrderNum(String.valueOf(num));
                     aspectModelType.setId(id);
                     aspectModelType.setCreateTime(LocalDateTime.now());
-                    aspectModelType.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                    if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                        aspectModelType.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                    }
                     boolean flag = this.saveOrUpdate(aspectModelType);
                     if(flag){
                         response=APIResponse.success(0,"新增成功!",id);
