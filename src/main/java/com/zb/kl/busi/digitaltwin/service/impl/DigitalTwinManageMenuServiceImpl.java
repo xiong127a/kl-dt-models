@@ -109,7 +109,8 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                 List<Node> nodeList = menuList.stream().map(v -> {
                     Node nd = Node.builder()
                             .id(v.getId())
-                            .label(v.getName())
+                            .label(v.getShowName())
+                            .name(v.getName())
                             .parentNodeId(v.getParentId())
                             .checked(true)
                             .build();
