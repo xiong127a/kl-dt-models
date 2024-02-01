@@ -65,6 +65,10 @@ public class DigitalTwinProperty2 implements Serializable {
     @TableField("dtmm_id")
     private String dtmmId;
 
+    @TableField(exist = false)
+    @ApiModelProperty("所属孪生体(展示用这个)")
+    private String twinName;
+
     /**
      * (数字模型的ID)对应模型的基本信息的id(aspect_model_information表的主键id)
     */

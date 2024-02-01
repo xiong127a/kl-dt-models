@@ -20,6 +20,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -67,6 +68,22 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
         }catch (Exception e){
             e.printStackTrace();
             log.error("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表异常:",e);
+        }
+        return response;
+    }
+
+    @Override
+    public APIResponse<AspectModelType> getAspectModelTypeDetailsById(String id) {
+        APIResponse<AspectModelType> response=new APIResponse<>();
+        try{
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,自定义模型的查看的请求参数id为:{}",id);
+            AspectModelType modelType = this.getById(id);
+            response=APIResponse.success(modelType);
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,自定义模型的查看的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            response=APIResponse.failure(1,e.getMessage());
+            log.error("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,自定义模型的查看的异常信息为:{}",e);
         }
         return response;
     }
