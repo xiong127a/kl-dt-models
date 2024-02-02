@@ -63,7 +63,11 @@ app:
     # 执行引擎服务
     kl-dt-engine: 7667
 
+twin:
+   builder-server-prefix: http://192.168.6.87:7887
+   link-info-prefix: http://192.168.6.104:7667/kunlun/dt/api/entity/
 out:
   url:
-    modelDefinetion:                                              #此处需要调用刘成的元数据模型的传输接口
-    modelServerUrl:                                               #此处需要调用刘成的获取服务对应模型的接口
+    modelDefinetion: ${twin.builder-server-prefix}/builder/aspect/release  #此处需要调用刘成的元数据模型的传输接口
+    modelServerUrl:  ${twin.builder-server-prefix}/builder/twinning/getBuiltinModelById   #此处需要调用刘成的获取服务对应模型的接口
+    twinServerUrl:   ${twin.builder-server-prefix}/builder/twinning/getBuiltinModelById   #Todo此处需要调用刘成的获取服务对应的孪生体的接口(此处需要刘成提供接口)
