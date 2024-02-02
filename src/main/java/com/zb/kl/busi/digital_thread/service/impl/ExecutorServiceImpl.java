@@ -2,7 +2,7 @@ package com.zb.kl.busi.digital_thread.service.impl;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
-import cn.hutool.json.JSON;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -163,7 +163,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
                 //String url = "http://" + hostIP + ":" + klDtEnginePort + "/demo/digitalTwin/create";
                 try {
-                    String url = "http://192.168.6.104:7667/demo/digitalTwin/create";
+                    String url = "http://192.168.6.104:7667/kunlun/digitalTwin/create";
 
                     Map requestMap = new HashMap();
                     requestMap.put("flowId", digitalThreadEntity.getId());
@@ -171,16 +171,11 @@ public class ExecutorServiceImpl implements IExecutorService {
                         Map taskParamsMap = JSONObject.parseObject(taskParams, Map.class);
                         requestMap.putAll(taskParamsMap);
                     }
-                    String resultStr = HttpUtil.post(url, requestMap);
-                    log.info("接口出参={}", resultStr);
+                    String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
+                    log.info("创建孪生体服务出参={}", resultStr);
                 } catch (Exception e) {
                     log.error("创建孪生体服务异常,e={}", e);
                 }
-
-
-                //本机IP
-                String hostIp = CommonUtil.IP_ADDRESS;
-
             }
         }
 
