@@ -1,10 +1,11 @@
 package com.zb.kl.busi.twinArrange.controller;
 
-import com.zb.kl.busi.twinArrange.assistance.JSCodeSegment;
-import com.zb.kl.busi.twinArrange.assistance.JSCodeSegmentCollection;
-import com.zb.kl.busi.twinArrange.assistance.JSCodeSegments;
+import com.zb.kl.busi.twinArrange.vo.assistance.JSCodeSegment;
+import com.zb.kl.busi.twinArrange.vo.assistance.JSCodeSegmentCollection;
+import com.zb.kl.busi.twinArrange.vo.assistance.JSCodeSegments;
 import com.zb.kl.common.APIResponse;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +17,7 @@ import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
 
 import java.io.InputStream;
+import java.util.List;
 
 /**
  *
@@ -26,7 +28,7 @@ import java.io.InputStream;
 @Slf4j
 @Api(value = "辅助代码",tags = "辅助代码")
 @RestController
-@RequestMapping("/definition/assistance")
+@RequestMapping("/assistance")
 public class AssistanceController {
 
   private static final Logger LOG = LoggerFactory.getLogger(AssistanceController.class);
@@ -46,8 +48,9 @@ public class AssistanceController {
     return constructor;
   }
 
+  @ApiOperation(value = "辅助代码列表", notes = "辅助代码列表")
   @GetMapping(path = "/jscode/segments")
-  public APIResponse getJScodSegments() {
+  public APIResponse<List<JSCodeSegments>> getJScodSegments() {
 
 //    if (null == jsCodeSegmentCollection) {
 //      return APIResponse.failure(1, "Load javascript code segments failed.", null);
@@ -56,26 +59,26 @@ public class AssistanceController {
     Yaml yaml = new Yaml(getJSCodeSegmentCollectionContructor());
     LOG.info("Load Javascript code segment entity starting...");
 
-    InputStream yaml_conf = null;
+    InputStream yamlStream = null;
     try {
 
-      yaml_conf = AssistanceController.class.getClassLoader().getResourceAsStream("js_code_segments.yaml");
-      if (null == yaml_conf) {
+      yamlStream = AssistanceController.class.getClassLoader().getResourceAsStream("js_code_segments.yaml");
+      if (null == yamlStream) {
 
         LOG.warn("Javascript code segment configuation file not found.");
       } else {
 
-        jsCodeSegmentCollection = yaml.load(yaml_conf);
+        jsCodeSegmentCollection = (JSCodeSegmentCollection)yaml.load(yamlStream);
 
         LOG.info("Load Javascript code segment entity successful.");
       }
     } finally {
 
-      if (null != yaml_conf) {
+      if (null != yamlStream) {
 
         try {
 
-          yaml_conf.close();
+          yamlStream.close();
         } catch (Exception e) {
 
           LOG.error("Close the Javascript code segment configuation file error.", e);

@@ -1,4 +1,4 @@
-package com.zb.kl.busi.twinArrange.assistance;
+package com.zb.kl.busi.twinArrange.vo.assistance;
 
 import lombok.Data;
 
@@ -6,8 +6,8 @@ import java.util.List;
 
 /**
  *
- * @author demo2
- * @since 2020-05-22
+ * @author gxc
+ * @since 2024-02-01
  */
 
 @Data

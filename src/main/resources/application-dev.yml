@@ -52,8 +52,9 @@ app:
   http:
     builder-release-digital-thread-url: http://localhost:8889/builder/executor/releaseDigitalThread
     builder-online-digital-thread-url: http://localhost:8889/builder/executor/onlineDigitalThread
-    builder-save-project-url: http://localhost:8889/builder/project/saveProject
-    builder-find-project-page-url: http://localhost:8889/builder/project/findProjectPage
+    builder-save-project-url: http://localhost:8889/builder/project/saveProject                           #保存项目
+    builder-find-project-page-url: http://localhost:8889/builder/project/findProjectPage                  #查询项目列表
+    builder-twinning-release-url: http://localhost:8889/builder/twinning/release                         #发布孪生体
     #网关服务IP地址
     gatewayURL: http://192.168.6.104:8081
   # 各服务端口
