@@ -1,0 +1,458 @@
+version: 1.6.1
+segments:
+
+# Control Flow
+- category: Control Flow
+  segments:
+  - name: if
+    segment: |
+      if () {
+
+      }
+  - name: if/else
+    segment: |
+      if () {
+
+      } else {
+
+      }
+  - name: try/catch
+    segment: |
+      try {
+
+      } catch(err) {
+
+      }
+
+#Logger
+- category: Logger
+  segments:
+  - name: debug
+    segment: |
+      logger.debug("");
+  - name: info
+    segment: |
+      logger.info("");
+  - name: warn
+    segment: |
+      logger.warn("");
+  - name: error
+    segment: |
+      logger.error("");
+
+#String Functions
+- category: String Functions
+  segments:
+  - name: length
+    segment: |
+      var str = "";
+      var len = str.length;
+  - name: charAt
+    segment: |
+      var str = "";
+
+      // charAt(position:NUMBER):STRING
+      var ch = str.charAt(0);
+  - name: charCodeAt
+    segment: |
+      var str = "";
+
+      // charCodeAt(position:NUMBER):NUMBER
+      var code = str.charCodeAt(0);
+  - name: indexOf
+    segment: |
+      var str = "";
+
+      // indexOf(target:STRING):NUMBER
+      var pos = str.indexOf("");
+  - name: lastIndexOf
+    segment: |
+      var str = "";
+
+      // lastIndexOf(target:STRING):NUMBER
+      var pos = str.lastIndexOf("");
+  - name: substring
+    segment: |
+      var str = "";
+
+      // substring(start:NUMBER, end:NUMBER):STRING
+      var res = str.substring(0, 1);
+  - name: substr
+    segment: |
+      var str = "";
+
+      // substr(start:NUMBER, length:NUMBER):STRING
+      var res = str.substr(0, 1);
+  - name: slice
+    segment: |
+      var str = "";
+
+      // slice(start:NUMBER, end:NUMBER):STRING
+      var res = str.slice(0, 1);
+                
+  - name: trim
+    segment: |
+      var str = "";
+
+      // trim():STRING
+      var res = str.trim();
+  - name: toUpperCase
+    segment: |
+      var str = "";
+      var res = str.toUpperCase();
+  - name: toLowerCase
+    segment: |
+      var str = "";
+      var res = str.toLowerCase();
+  - name: split
+    segment: |
+      var str = "";
+
+      // split(separator:STRING):ARRAY
+      var arr = str.split("");
+  - name: concat
+    segment: |
+      var str1 = "", str2 = "";
+
+      // concat(string:STRING):STRING
+      var str3 = str1.concat(str2);
+  - name: match
+    segment: |
+      var str = "", searchStr = "";
+
+      // match(search:STRING):STRING
+      var res = str.match(searchStr);
+  - name: replace
+    segment: |
+      var str = "", searchStr = "", newStr = "";
+
+      // replace(search:STRING, new:STRING):STRING
+      var res = str.replace(searchStr, newStr);
+  - name: search
+    segment: |
+      var str = "";
+
+      // search(target:STRING):NUMBER
+      var pos = str.search("");
+                            
+#Number Functions
+- category: Number Functions
+  segments:
+  - name: toString
+    segment: |
+      var num = 0;
+
+      // toString():STRING
+      var str = num.toString();
+  - name: toFixed
+    segment: |
+      var num = 0.100;
+
+      // toFixed(length:NUMBER):NUMBER
+      var res = num.toFixed(0);
+  - name: toPrecision
+    segment: |
+      var num = 0.100;
+    
+      // toPrecision(length:NUMBER):STRING
+      var str = num.toPrecision(0);
+  - name: Number
+    segment: |
+      var param = "";
+
+      // Number(param:ANY):NUMBER
+      var num = Number(param);
+  - name: parseInt
+    segment: |
+      var str = "", radix = 16;
+
+      // parseInt(string:STRING, radix:NUMBER):NUMBER
+      var num = parseInt(str, radix);
+  - name: parseFloat
+    segment: |
+      var str = "";
+
+      // parseFloat(string:STRING):NUMBER
+      var num = parseFloat(str);
+
+#Array Functions
+- category: Array Functions
+  segments:
+  - name: toString
+    segment: |
+      var arr = [];
+
+      // toString():STRING
+      var str = arr.toString();
+  - name: join
+    segment: |
+      var arr = [], separator = "";
+
+      // join(separator:STRING):STRING
+      var str = arr.join(separator);
+  - name: push
+    segment: |
+      var arr = [], str = "";
+
+      // push(param:ANY):NUMBER
+      var len = arr.push(str);
+  - name: pop
+    segment: |
+      var arr = [];
+      arr.pop();
+  - name: shift
+    segment: |
+      var arr = [];
+      arr.shift();
+  - name: unshift
+    segment: |
+      var arr = [], str = "";
+
+      // unshift(param:ANY):NUMBER
+      var len = arr.unshift(str);
+  - name: splice
+    segment: |
+      var arr1 = [];
+
+      // splice(pos:NUMBER, len:NUMBER):ARRAY
+      var arr2 = arr1.splice(0, 0, "", "");
+  - name: concat
+    segment: |
+      var arr1 = [], arr2 = [];
+
+      // concat(array:ARRAY):ARRAY
+      var arr3 = arr1.concat(arr2);
+  - name: slice
+    segment: |
+      var arr1 = [];
+
+      // slice(start:NUMBER, end:NUMBER):ARRAY
+      var arr2 = arr1.slice(0, 1);
+  - name: reverse
+    segment: |
+      var arr1 = [];
+
+      // reverse():ARRAY
+      var arr2 = arr1.reverse();
+  - name: filter
+    segment: |
+      var arr1 = [];
+      var arr2 = arr1.filter(function(currentValue,index,arr){});
+  - name: forEach
+    segment: |
+      var arr = [];
+      arr.forEach(function(currentValue, index, arr){});
+  - name: map
+    segment: |
+      var arr1 = [];
+      var arr2 = arr1.map(function(currentValue,index,arr){});
+
+#DateTime functions
+- category: DateTime Functions
+  segments:
+  - name: getFullYear
+    segment: |
+      var date = new Date();
+      date.getFullYear();
+  - name: getMonth
+    segment: |
+      var date = new Date();
+      date.getMonth();
+  - name: getDate
+    segment: |
+      var date = new Date();
+      date.getDate();
+  - name: getDay
+    segment: |
+      var date = new Date();
+      date.getDay();
+  - name: getHours
+    segment: |
+      var date = new Date();
+      date.getHours();
+  - name: getMinutes
+    segment: |
+      var date = new Date();
+      date.getMinutes();
+  - name: getSeconds
+    segment: |
+      var date = new Date();
+      date.getSeconds();
+  - name: getTime
+    segment: |
+      var date = new Date();
+      date.getTime();
+  - name: setFullYear
+    segment: |
+      var date = new Date();
+
+      // setFullYear(year:NUMBER, month:NUMBER, day:NUMBER)
+      date.setFullYear(2019, 0, 1);
+  - name: setMonth
+    segment: |
+      var date = new Date();
+
+      // setMonth(month:NUMBER (0-11))
+      date.setMonth(0);
+  - name: setDate
+    segment: |
+      var date = new Date();
+
+      // setDate(day:NUMBER (1-31))
+      date.setDate(1);
+  - name: setHours
+    segment: |
+      var date = new Date();
+
+      // setHours(hour:NUMBER (0-23))
+      date.setHours(0);
+  - name: setMinutes
+    segment: |
+      var date = new Date();
+
+      // setMinutes(min:NUMBER (0-59))
+      date.setMinutes(0);
+  - name: setSeconds
+    segment: |
+      var date = new Date();
+
+      // setSeconds(sec:NUMBER (0-59))
+      date.setSeconds(0);
+  - name: setTime
+    segment: |
+      var date = new Date();
+
+      // setTime(millisec:NUMBER)
+      date.setTime(0);
+
+# Math Functions
+- category: Math Functions
+  segments:
+  - name: ceil
+    segment: |
+      var num1 = 0;
+
+      // ceil(num:NUMBER):NUMBER
+      var num2 = Math.ceil(num1);
+  - name: floor
+    segment: |
+      var num1 = 0;
+
+      // floor(num:NUMBER):NUMBER
+      var num2 = Math.floor(num1);
+  - name: round
+    segment: |
+      var num1 = 0;
+
+      // round(num:NUMBER):NUMBER
+      var num2 = Math.round(num1);
+  - name: random
+    segment: |
+      // random():NUMBER (0-1)
+      var num = Math.random();
+  - name: max
+    segment: |
+      // max(num1:NUMBER, num2:NUMBER, num3:NUMBER ...)
+      var num = Math.max(0, 1);
+  - name: min
+    segment: |
+      // min(num1:NUMBER, num2:NUMBER, num3:NUMBER ...)
+      var num = Math.min(0, 1);
+
+# DataSet
+- category: DataSet
+  segments:
+  - name: Create empty data set 
+    segment: |
+      // result: DATASET
+      var dataset = Resources["DataSetUtils"].createDataSet();
+  - name: Iterate schema
+    segment: |
+      var schemas = yourdatadet.dataSchema.fields;
+      for (var fieldname in schemas) {
+          
+          //logger.info(fieldname);
+      }
+  - name: Iterate data 
+    segment: |
+      var rowCounts = yourdataset.rows.length;
+      for (var idx = 0; idx < rowCounts; idx++) {
+
+        var row = yourdataset.rows[idx];
+        //var value1 = row.yourfieldname;
+        //var value2 = row[yourfieldname2];
+        
+      }
+  - name: Add Field Definition 
+    segment: |
+      var newfield = {
+        name: 'YOURFIELDNAME' /* STRING */,
+        dataType: 'YOURFIELDTYPE' /* STRING */,
+        ordinal: 0 /* INTEGER */
+      };
+
+      yourdataset.addField(newfield);
+  - name: Remove Field Definition 
+    segment: |
+      yourdataset.removeField("YOURFIELDNAME");
+  - name: Add Row
+    segment: |
+      var yourObject = {
+        fieldname1: "value1",
+        fieldname2: "value2",
+        fieldnameN: "valueN"
+      };
+
+      yourDataSet.addRow(yourObject);
+  - name: Get Row
+    segment: |
+      var row = yourDataSet.getRow(rowIndex);
+      //var value1 = row.yourfieldname;
+  - name: Remove Row
+    segment: |
+      yourDataSet.removeRow(rowIndex);
+  - name: Remove All Row
+    segment: |
+      yourDataSet.removeAllRows();
+  - name: Get Row Count
+    segment: |
+      var rowCount = yourDataSet.rowCount();
+  - name: Reverse
+    segment: |
+      yourDataSet.reverse();
+  - name: Sort
+    segment: |
+      var sort = {
+        name: 'yourwantsortfieldname' /* STRING */,
+        ascending: true /* BOOLEAN, default is true */
+      };
+      yourDataSet.sort(sort);
+  - name: Filter
+    segment: |
+      var filter = {
+        fieldname1: "value1",
+        fieldname2: "value2",
+        fieldnameN: "valueN",
+      };
+
+      yourDataSet.filter(filter);
+  - name: Delete
+    segment: |
+      var filter = {
+        fieldname1: "value1",
+        fieldname2: "value2",
+        fieldnameN: "valueN",
+      };
+
+      var deltetCount = yourDataSet.delete(filter);
+  - name: toJSON
+    segment: |
+      yourDataSet.toJSON();
+  - name: fromJSON
+    segment: |
+      var params = {
+        json: undefined /* JSON */
+      };
+
+      // result: DATASET
+      var dataset = Resources["DataSetUtils"].fromJSON(params);

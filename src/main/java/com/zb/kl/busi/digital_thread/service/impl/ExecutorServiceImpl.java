@@ -176,6 +176,11 @@ public class ExecutorServiceImpl implements IExecutorService {
                 } catch (Exception e) {
                     log.error("创建孪生体服务异常,e={}", e);
                 }
+
+
+                //本机IP
+                String hostIp = CommonUtil.IP_ADDRESS;
+
             }
         }
 

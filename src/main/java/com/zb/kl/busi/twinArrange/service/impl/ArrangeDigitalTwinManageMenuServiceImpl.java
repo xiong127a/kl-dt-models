@@ -25,6 +25,7 @@ import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.metadata.FieldDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyDefinition;
@@ -33,10 +34,12 @@ import com.zb.kl.kldtcommons.metadata.ServiceImplementationDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.UuidUtil;
+import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -75,6 +78,22 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     @Autowired
     private IArrangeDigitalTwinServiceInfoService arrangeDigitalTwinServiceInfoService;
+
+    @Value("${app.http.builder-twinning-release-url}")
+    private String twinningReleaseUrl;
+
+
+
+    /**
+     * 调用外部接口
+     *
+     * @return Httpclient
+     */
+    private Httpclient httpclient() {
+        Map<String, String> token = new HashMap<>();
+        token.put("Cookie", "xxl_sso_sessionid=" + UserInfoUtil.getSessionId());
+        return new Httpclient(token);
+    }
 
     @Override
     public APIResponse<Void> deleteArrangeTwinByTwinId(String twinId, String abilityId) {
@@ -367,6 +386,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         publishCheck(arrangeTwin);
 
         TwinningDefinition twin = TwinningDefinition.from(JSONObject.toJSONString(arrangeTwin));
+        twin.setId(arrangeTwin.getTwinId());
 
         List<ArrangeDigitalTwinProperty> list = arrangeDigitalTwinPropertyService.getArrangeDigitalTwinPropertyList(arrangeTwin.getId());
         twin.setProperties(getProperties(list));
@@ -384,11 +404,28 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
         //todo 调用模型构建,孪生体缺少关系相关
         log.info("发布的孪生体[{}]", JSONObject.toJSONString(twin));
+        twinningRelease(JSONObject.toJSONString(twin));
+
 
         //更新孪生体状态
         arrangeTwin.setArrangeState(ArrangeTwinState.PUBLISH.getCode());
         this.updateById(arrangeTwin);
         return APIResponse.success();
+    }
+
+    private void twinningRelease(String twin){
+        Map<String, Object> param = new HashMap<>();
+        param.put("text", twin);
+        String result = httpclient().postJSON(twinningReleaseUrl, param);
+        log.info("ArrangeDigitalTwinManageMenuServiceImpl.twinningRelease.result:{}", result);
+        if(StringUtils.isEmpty(result)){
+            throw new GlobalException("孪生体发布构建失败");
+        }
+        JSONObject jsonObject = JSONObject.parseObject(result);
+        String code = jsonObject.getString("code");
+        if(!Objects.equals(code, "0")){
+            throw new GlobalException("孪生体发布构建失败"+result);
+        }
     }
 
     private void publishCheck(ArrangeDigitalTwinManageMenu arrangeTwin) {
