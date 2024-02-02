@@ -26,6 +26,8 @@ import com.zb.kl.util.DateTimeUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,6 +67,11 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     private final IDigitalThreadTaskRelationService digitalThreadTaskRelationService;
 
     private final ObjectMapper objectMapper;
+
+    private final RestTemplateBuilder restTemplateBuilder;
+
+    @Value("${app.http.builder-twin-body-tree-url}")
+    private String twinBodyTreeUrl;
 
     @Override
     public PageInfo<DigitalThreadEntity> listDigitalThreadPage(Long projectCode, Long currentPage, Long pageSize, String searchContent) {
@@ -533,6 +540,28 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         }
 
         this.saveBatch(data);
+    }
+
+    @Override
+    public Object twinBodyTree() {
+        log.info("enter DigitalThreadServiceImpl.twinBodyTree()");
+
+        APIResponse response;
+
+        try {
+
+            response = this.restTemplateBuilder.build().postForObject(this.twinBodyTreeUrl, null, APIResponse.class);
+
+            if (ObjectUtils.isEmpty(response) || response.getFailed()) {
+                log.error("Failed to post twin-body-tree-url {}!", this.twinBodyTreeUrl);
+                return null;
+            }
+
+            return response.getData();
+        } catch (Exception e) {
+            log.error("Failed to post twin-body-tree-url {}!", this.twinBodyTreeUrl);
+            return null;
+        }
     }
 
     /**
