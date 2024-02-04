@@ -261,7 +261,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     DigitalTwinService serviceInfo = DigitalTwinService.builder()
                             .id(v.getId())
                             .name(v.getName())
-//                                                            .showName(v.getShowName())    //todo 需要刘成添加字段后取消注释
+                            .showName(v.getShowName())
                             .description(v.getDescription())
                             .responseType(v.getResults().getDataType())
                             .responseDescribe(v.getResults().getDescription())
