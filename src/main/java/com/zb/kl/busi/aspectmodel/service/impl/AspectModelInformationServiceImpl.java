@@ -315,7 +315,6 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             .digitalTwinService(serviceInfo)
                             .paramList(paramMap)
                             .linkInfoVo(linkInfoVo)
-                            .linkInfo(JSONObject.toJSONString(linkInfoVo))
                             .build();
                     return serverInfoVo;
                 }).collect(Collectors.toList());
@@ -396,7 +395,6 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             .digitalTwinService(serviceInfo)
                             .paramList(paramMap)
                             .linkInfoVo(linkInfoVo)
-                            .linkInfo(JSONObject.toJSONString(linkInfoVo))
                             .build();
                     return serverInfoVo;
                 }).collect(Collectors.toList());

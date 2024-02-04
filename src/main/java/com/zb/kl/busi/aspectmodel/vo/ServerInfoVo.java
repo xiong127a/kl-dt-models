@@ -29,7 +29,4 @@ public class ServerInfoVo implements Serializable {
     @ApiModelProperty("连接信息")
     private ServerLinkInfoVo linkInfoVo;
 
-    @ApiModelProperty("连接信息(字符串样式)")
-    private String linkInfo;
-
 }
