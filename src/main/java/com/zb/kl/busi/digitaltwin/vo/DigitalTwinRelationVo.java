@@ -2,6 +2,7 @@ package com.zb.kl.busi.digitaltwin.vo;
 
 import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.zb.kl.busi.aspectmodel.vo.BasePageInfo;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation;
 import io.swagger.annotations.ApiModel;
@@ -38,6 +39,17 @@ public class DigitalTwinRelationVo extends BasePageInfo {
 
     @ApiModelProperty("操作类型: desc:降序 asc:升序")
     private String orderOperate;
+
+    @ApiModelProperty("相关孪生体")
+    private String twinRelation;
+
+    @JsonIgnore
+    @ApiModelProperty("相关孪生体的名称")
+    private String twinName;
+
+    @JsonIgnore
+    @ApiModelProperty("相关孪生体的显示名称")
+    private String twinShowName;
 
    
 

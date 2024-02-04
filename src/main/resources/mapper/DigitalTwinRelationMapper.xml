@@ -15,6 +15,15 @@
             <if test="relation.twinRelationId!=null and relation.twinRelationId!=''">
                 and t1.twin_relation_id=#{relation.twinRelationId}
             </if>
+            <if test="relation.twinRelation!=null and relation.twinRelation!=''">
+                <if test="relation.twinName!=null and relation.twinName!=''">
+                    and t3.name like concat('%',#{relation.twinName},'%')
+                </if>
+                <if test="relation.twinShowName!=null and relation.twinShowName!=''">
+                    or t3.show_name like concat('%',#{relation.twinShowName},'%')
+                </if>
+            </if>
+
 
             <choose>
                 <when test="relation.createOrUpdateTime==1">
