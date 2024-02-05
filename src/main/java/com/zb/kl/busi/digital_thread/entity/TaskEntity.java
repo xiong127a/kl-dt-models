@@ -40,9 +40,9 @@ public class TaskEntity extends DefinitionEntity {
     private String twinBodyId;
 
     /**
-     * 孪生体服务 id
+     * 孪生体服务名称
      */
-    private String twinBodyServiceId;
+    private String twinBodyServiceName;
 
     /**
      * 任务执行类型 0: 批量; 1: 流

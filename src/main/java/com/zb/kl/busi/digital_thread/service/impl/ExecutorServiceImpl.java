@@ -176,6 +176,11 @@ public class ExecutorServiceImpl implements IExecutorService {
                 } catch (Exception e) {
                     log.error("创建孪生体服务异常,e={}", e);
                 }
+
+
+                //本机IP
+                String hostIp = CommonUtil.IP_ADDRESS;
+
             }
         }
 
@@ -352,6 +357,9 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         // todo 更新数字线程运行状态为 下线 并删除数字线程实例和任务实例
 
+        //销毁孪生体服务
+        this.destroyTwinService(digitalThread);
+
         digitalThread.setReleaseState(LineStateEnum.OFF_LINE);
 
         this.digitalThreadMapper.updateById(digitalThread);
@@ -360,6 +368,42 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         this.taskInstanceService.remove(new LambdaQueryWrapper<TaskInstanceEntity>()
                 .eq(TaskInstanceEntity::getDigitalThreadInstanceId, digitalThreadInstance.getId()));
+    }
+
+    /**
+     * 查找任务节点是孪生体的，销毁孪生体服务
+     * @param digitalThread
+     */
+    private void destroyTwinService(DigitalThreadEntity digitalThreadEntity) {
+
+        try {
+            //工作流信息：包括工作流定义、任务间关系、各任务节点信息
+            DigitalThreadInfoVo digitalThreadInfoVo = this.digitalThreadService.getDigitalThread(digitalThreadEntity.getProjectCode(), digitalThreadEntity.getCode());
+
+            //任务节点
+            List<TaskEntity> tasksList = digitalThreadInfoVo.getTasks();
+            for (TaskEntity taskEntity : tasksList) {
+                //孪生体类型节点时启动孪生体服务
+                if ("DIGITALTWIN".equalsIgnoreCase(taskEntity.getTaskType())){
+                    String taskParams = taskEntity.getTaskParams();
+
+                    //String url = "http://" + hostIP + ":" + klDtEnginePort + "/demo/digitalTwin/create";
+                    String url = "http://192.168.6.104:7667/kunlun/digitalTwin/destroy";
+                    Map requestMap = new HashMap();
+                    try {
+                        requestMap.put("flowId", digitalThreadEntity.getId());
+                        requestMap.put("twinId", taskEntity.getTwinBodyId());
+                        String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
+                        log.info("销毁孪生体服务出参={}", resultStr);
+                    } catch (Exception e) {
+                        log.error("销毁孪生体服务异常,url={},入参={},e={}", JSON.toJSON(requestMap), e);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error("销毁孪生体服务异常,e={}", e);
+        }
+
     }
 
     /**

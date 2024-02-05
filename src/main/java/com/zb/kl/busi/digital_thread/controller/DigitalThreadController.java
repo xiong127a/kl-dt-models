@@ -228,6 +228,14 @@ public class DigitalThreadController {
         return APIResponse.success();
     }
 
+    @ApiOperation(value = "孪生体树")
+    @PostMapping("/twinBodyTree")
+    public APIResponse<Object> twinBodyTree() {
+        log.info("enter DigitalThreadController.twinBodyTree()");
+
+        return APIResponse.success(this.digitalThreadService.twinBodyTree());
+    }
+
     @PostMapping("/test")
     public APIResponse<Object> test(@RequestParam("json") String json) throws JsonProcessingException {
         Set<Long> codes = new HashSet<>();

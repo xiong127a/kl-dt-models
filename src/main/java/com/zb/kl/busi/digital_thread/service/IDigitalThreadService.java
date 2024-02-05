@@ -113,4 +113,10 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      */
     void importDigitalThread(Long projectCode, MultipartFile file);
 
+    /**
+     * 孪生体树
+     * @return
+     */
+    Object twinBodyTree();
+
 }

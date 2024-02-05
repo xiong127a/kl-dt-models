@@ -3,6 +3,7 @@ package com.zb.kl.busi.aspectmodel.vo;
 
 import com.zb.kl.busi.aspectmodel.entity.DigitalTwinService;
 import com.zb.kl.busi.aspectmodel.entity.DigitalTwinServiceInfo;
+import com.zb.kl.busi.digitaltwin.vo.ServerLinkInfoVo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
@@ -24,5 +25,8 @@ public class ServerInfoVo implements Serializable {
 
     @ApiModelProperty("参数的基本信息，其中的key为requestType的类型，包括:请求参数类型: params:请求参数 headers:请求头 body:请求体")
     private Map<String, List<DigitalTwinServiceInfo>> paramList;
+
+    @ApiModelProperty("连接信息")
+    private ServerLinkInfoVo linkInfoVo;
 
 }

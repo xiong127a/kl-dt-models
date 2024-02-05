@@ -100,6 +100,28 @@ public class DigitalTwinRelationServiceImpl extends ServiceImpl<DigitalTwinRelat
                 Long pageNo = digitalTwinRelation.getPageNo(); //开始页
                 Long pageSize = digitalTwinRelation.getPageSize();  //每页显示多少条
                 IPage<DigitalTwinRelation> page = new Page<>(pageNo, pageSize);
+                String twinRelation = digitalTwinRelation.getTwinRelation();
+                if(StrUtil.isNotBlank(twinRelation)){
+                    String twinName="";
+                    String twinShowName="";
+                    if(twinRelation.contains("-")){
+                        List<String> list = StrUtil.split(twinRelation, "-");
+                        if(list.size()==1){
+                            twinName=list.get(0);
+                            twinShowName=list.get(0);
+
+                        }else if(list.size()==2){
+                            twinName=list.get(0);
+                            twinShowName=list.get(1);
+                        }
+
+                    }else {
+                        twinName=twinRelation;
+                        twinShowName=twinRelation;
+                    }
+                    digitalTwinRelation.setTwinName(twinName);
+                    digitalTwinRelation.setTwinShowName(twinShowName);
+                }
                 IPage<DigitalTwinRelation> list = this.baseMapper.getRelationPageList(page, digitalTwinRelation);
                 PageInfo<DigitalTwinRelation> result = PageInfo.page(list);
                 response = APIResponse.success(result);

@@ -53,9 +53,13 @@ public class DigitalTwinProperty2 implements Serializable {
     @TableField("show_name")
     private String showName;
 
-    @ApiModelProperty("显示名称")
+    @ApiModelProperty("模型名称")
     @TableField(exist = false)
     private String modelName;
+
+    @ApiModelProperty("模型的显示名称，和模型名称拼接的时候用")
+    @TableField(exist = false)
+    private String modelShowName;
 
     /**
      * 所属孪生体(digital_twin_manage_menu表的id)

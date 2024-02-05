@@ -9,7 +9,7 @@ import lombok.Data;
 @Data
 public class AspectModelServersRequest extends BasePageInfo {
 
-    @ApiModelProperty(value = "模型类型的主键id",required = true,dataType = "String",example = "1e5f443fd27e46bc93569155613ffc60")
+    @ApiModelProperty(value = "模型或者孪生体的主键id",required = true,dataType = "String",example = "DigitalTwin")
     private String id;
 
     @ApiModelProperty("名称")
@@ -20,6 +20,9 @@ public class AspectModelServersRequest extends BasePageInfo {
 
     @ApiModelProperty("数据类型")
     private String dataType;
+
+    @ApiModelProperty(value = "服务类型: AspectModel:模型定义对应的服务 DigitalTwin:孪生体对应的服务",required = true,example = "AspectModel")
+    private String serviceType;
 
 
 }
