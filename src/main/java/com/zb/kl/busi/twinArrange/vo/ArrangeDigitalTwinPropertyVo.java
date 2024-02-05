@@ -19,12 +19,6 @@ import java.io.Serializable;
 @Data
 public class ArrangeDigitalTwinPropertyVo implements Serializable {
 
-    @ApiModelProperty("当前页数")
-    private Long pageNo;
-
-    @ApiModelProperty("每页显示条数")
-    private Long pageSize;
-
     @ApiModelProperty("孪生体的属性的id")
     private String twinPropertyId;
 

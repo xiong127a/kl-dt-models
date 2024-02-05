@@ -3,24 +3,24 @@ package com.zb.kl.busi.abilityCenter.service.impl;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.abilityCenter.service.IAbilityCenterService;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
 import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * <p>
@@ -33,9 +33,6 @@ import java.util.Map;
 @Slf4j
 @Service
 public class AbilityCenterServiceImpl implements IAbilityCenterService {
-
-    @Autowired
-    private ObjectMapper objectMapper;
 
 
     @Value("${app.http.builder-find-project-page-url}")
@@ -72,7 +69,7 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
 
             String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
             String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
-            if (ObjectUtil.isEmpty(responseJson) || !"0".equals(invokeResCode)) {
+            if (ObjectUtil.isEmpty(responseJson) || !Objects.equals(ResponseCode.SUCCESS.getCode().toString(),invokeResCode)) {
                 log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
                 throw new GlobalException("分页查询能力中心列表失败"+result);
             }
@@ -95,7 +92,7 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
 
             String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
             String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
-            if (ObjectUtil.isEmpty(responseJson) || !"0".equals(invokeResCode)) {
+            if (ObjectUtil.isEmpty(responseJson) || !Objects.equals(ResponseCode.SUCCESS.getCode().toString(),invokeResCode)) {
                 log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
                 throw new GlobalException("保存失败");
             }

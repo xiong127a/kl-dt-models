@@ -1,6 +1,7 @@
 package com.zb.kl.busi.twinArrange.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinServiceVo;
 import com.zb.kl.common.APIResponse;
@@ -49,11 +50,26 @@ public interface IArrangeDigitalTwinServiceService extends IService<ArrangeDigit
     APIResponse<Void> deleteArrangeDigitalTwinService(String ids);
 
     /**
-     * 按条件进行删除
+     * 按孪生体编排主键id进行删除
      * @param arrangeTwinId 孪生体编排主键id
      * @return
      */
     void deleteByArrangeTwinId(String arrangeTwinId);
+
+    /**
+     * 按孪生体编排主键id列表进行删除
+     * @param arrangeTwinIdList 孪生体编排主键id列表
+     * @return
+     */
+    void deleteByArrangeTwinIdList(List<String> arrangeTwinIdList);
+
+    /**
+     * 批量保存孪生体服务列表
+     * @param arrangeTwinId 孪生体编排主键id
+     * @param arrangeDigitalTwinManageMenuList 孪生体编排列表
+     * @return
+     */
+    void batchSaveTwinService(List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenuList, String arrangeTwinId);
 
     /**
      * 通过主键查询详情

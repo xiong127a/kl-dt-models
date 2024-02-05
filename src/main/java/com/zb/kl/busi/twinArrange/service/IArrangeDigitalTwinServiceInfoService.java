@@ -1,6 +1,7 @@
 package com.zb.kl.busi.twinArrange.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
 import com.zb.kl.common.APIResponse;
 
@@ -43,6 +44,12 @@ public interface IArrangeDigitalTwinServiceInfoService extends IService<ArrangeD
      * @param serviceIds 服务ids
      */
     Map<String,List<ArrangeDigitalTwinServiceInfo>> getServiceInfoByServiceIds(List<String> serviceIds);
+
+ /**
+  * 批量保存服务详细信息
+  * @param newServiceMap 新的服务列表,按照初始的服务id分组
+  */
+ void batchSaveTwinServiceInfo(Map<String, List<ArrangeDigitalTwinService>> newServiceMap);
 
    
 }

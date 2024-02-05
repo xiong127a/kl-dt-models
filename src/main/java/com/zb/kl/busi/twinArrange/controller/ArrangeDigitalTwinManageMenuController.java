@@ -116,4 +116,32 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success();
     }
 
+    @ApiOperation(value = "已发布孪生体查询详情-在构建出查询", notes = "已发布孪生体查询详情-在构建出查询")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
+            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
+    })
+    @GetMapping(value = "/getPublishTwinDetail")
+    public APIResponse<ArrangeDigitalTwinManageMenu> getPublishTwinDetail(String twinId, String abilityId) {
+        log.info("ArrangeDigitalTwinManageMenuController.getPublishTwinDetail:已发布孪生体查询详情请求参数为twinId:{}, abilityId:{}",twinId, abilityId);
+        ArrangeDigitalTwinManageMenu publishTwinDetail = arrangeDigitalTwinManageMenuService.getPublishTwinDetail(twinId, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.getPublishTwinDetail:已发布孪生体查询详情响应参数为:{}", JSONObject.toJSONString(publishTwinDetail));
+        return APIResponse.success(publishTwinDetail);
+    }
+
+
+    @ApiOperation(value = "授权保存", notes = "授权保存")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinIds", value = "孪生体主键id列表", dataType = "String", required = true, example = "10,11"),
+            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "所在能力中心", dataType = "String", required = true, example = "10"),
+            @ApiImplicitParam(paramType = "query", name = "abilityIds", value = "被授权能力中心ids,多个用逗号拼接", dataType = "String", required = true, example = "11,12")
+    })
+    @GetMapping(value = "/authorization")
+    public APIResponse<String> authorization(String twinIds, String abilityIds, String abilityId) {
+        log.info("ArrangeDigitalTwinManageMenuController.authorization:twinIds:{}, abilityIds:{}, abilityId:{}",twinIds, abilityIds, abilityId);
+        String response = arrangeDigitalTwinManageMenuService.authorization(twinIds, abilityIds, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.authorization:孪生体授权响应参数为:{}", JSONObject.toJSONString(response));
+        return APIResponse.success(response);
+    }
+
 }

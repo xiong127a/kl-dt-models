@@ -1,6 +1,7 @@
 package com.zb.kl.busi.twinArrange.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
 import com.zb.kl.common.APIResponse;
@@ -52,4 +53,19 @@ public interface IArrangeDigitalTwinPropertyService extends IService<ArrangeDigi
      * @param arrangeTwinId 编排孪生体id
      */
     void deleteByArrangeTwinId(String arrangeTwinId);
+
+
+    /**
+     * 通过编排孪生体id列表删除属性
+     * @param arrangeTwinIdList 编排孪生体id列表
+     */
+    void deleteByArrangeTwinIdList(List<String> arrangeTwinIdList);
+
+
+    /**
+     * 批量保存孪生体属性
+     * @param twinManageMenuList 编排孪生体列表
+     * @param arrangeTwinId 编排孪生体id
+     */
+    void batchSaveTwinProperty(List<ArrangeDigitalTwinManageMenu> twinManageMenuList, String arrangeTwinId);
 }

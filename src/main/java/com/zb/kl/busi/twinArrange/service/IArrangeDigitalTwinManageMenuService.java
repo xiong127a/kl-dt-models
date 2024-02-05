@@ -100,5 +100,21 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * @param abilityId 能力中心id
      */
     APIResponse<Void> deleteArrangeTwinByTwinId(String twinId,String abilityId);
+
+    /**
+     * 查询构建后的孪生体详情
+     * @param twinId 孪生体id
+     * @param abilityId 能力id
+     * @return
+     */
+    ArrangeDigitalTwinManageMenu getPublishTwinDetail(String twinId, String abilityId);
+
+    /**
+     * 孪生体编排授权
+     * @param twinIds 孪生体id列表
+     * @param abilityIds 被授权能力id列表
+     * @param abilityId 能力中心
+     */
+    String authorization(String twinIds, String abilityIds, String abilityId);
    
 }

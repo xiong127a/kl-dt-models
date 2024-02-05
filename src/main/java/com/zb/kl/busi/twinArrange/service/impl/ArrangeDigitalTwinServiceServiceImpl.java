@@ -1,5 +1,6 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
@@ -10,6 +11,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
 import com.zb.kl.busi.twinArrange.enums.ArrangeTwinState;
@@ -28,10 +30,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -208,6 +211,21 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
 
 
     @Override
+    public void deleteByArrangeTwinIdList(List<String> arrangeTwinIdList){
+        if(CollectionUtils.isEmpty(arrangeTwinIdList)){
+            return;
+        }
+        LambdaQueryWrapper<ArrangeDigitalTwinService> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(ArrangeDigitalTwinService::getArrangeTwinId, arrangeTwinIdList);
+        List<ArrangeDigitalTwinService> list = this.list(wrapper);
+        List<String> serviceIds = list.stream().map(ArrangeDigitalTwinService::getId).collect(Collectors.toList());
+        this.remove(wrapper);
+
+        arrangeDigitalTwinServiceInfoService.deleteByServiceIds(serviceIds);
+    }
+
+
+    @Override
     public void deleteByArrangeTwinId(String arrangeTwinId){
         if(StringUtils.isEmpty(arrangeTwinId)){
             return;
@@ -217,6 +235,8 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         List<ArrangeDigitalTwinService> list = this.list(wrapper);
         List<String> serviceIds = list.stream().map(ArrangeDigitalTwinService::getId).collect(Collectors.toList());
         this.remove(wrapper);
+
+
         arrangeDigitalTwinServiceInfoService.deleteByServiceIds(serviceIds);
     }
 
@@ -241,6 +261,47 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         });
         this.updateBatchById(list);
         return APIResponse.success(0, "更新成功!");
+    }
+
+    @Override
+    public void batchSaveTwinService(List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenuList, String arrangeTwinId){
+        if (CollectionUtils.isEmpty(arrangeDigitalTwinManageMenuList) || StringUtils.isEmpty(arrangeTwinId)){
+            return;
+        }
+
+        LambdaQueryWrapper<ArrangeDigitalTwinService> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinService::getArrangeTwinId, arrangeTwinId);
+        List<ArrangeDigitalTwinService> list = this.list(wrapper);
+        if(CollectionUtils.isEmpty(list)){
+            return;
+        }
+        List<ArrangeDigitalTwinService> serviceList = new ArrayList<>();
+        Map<String, List<ArrangeDigitalTwinService>> serviceMap = new HashMap<>();
+
+        arrangeDigitalTwinManageMenuList.forEach(twin ->{
+            List<ArrangeDigitalTwinService> services = list.stream().map(service -> {
+                ArrangeDigitalTwinService arrangeDigitalTwinService = BeanUtil.copyProperties(service, ArrangeDigitalTwinService.class);
+                arrangeDigitalTwinService.setArrangeTwinId(twin.getId());
+                arrangeDigitalTwinService.setAbilityId(twin.getAbilityId());
+                arrangeDigitalTwinService.setId(UuidUtil.getUuid());
+                List<ArrangeDigitalTwinService> serviceList1 = serviceMap.get(service.getId());
+                if(CollectionUtils.isEmpty(serviceList1)){
+                    serviceList1 = new ArrayList<>();
+                    serviceMap.put(service.getId(), serviceList1);
+                }
+                serviceList1.add(arrangeDigitalTwinService);
+                return arrangeDigitalTwinService;
+            }).collect(Collectors.toList());
+            serviceList.addAll(services);
+        });
+
+        if(CollectionUtils.isNotEmpty(serviceList)){
+            this.saveBatch(serviceList);
+        }
+
+        //批量保存请求参数
+        arrangeDigitalTwinServiceInfoService.batchSaveTwinServiceInfo(serviceMap);
+
     }
   
 }

@@ -231,5 +231,11 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     @TableField(exist = false)
     private List<ArrangeDigitalTwinRelation> arrangeDigitalTwinRelationList;
 
+    /**
+     * 孪生体服务 list
+     */
+    @ApiModelProperty("孪生体服务 list")
+    @TableField(exist = false)
+    private List<ArrangeDigitalTwinService> arrangeDigitalTwinServiceList;
 
 }

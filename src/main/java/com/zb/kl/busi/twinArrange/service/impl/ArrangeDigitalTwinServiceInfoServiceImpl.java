@@ -1,5 +1,6 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
@@ -7,6 +8,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinServiceInfoMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceInfoService;
@@ -18,8 +20,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -96,6 +100,42 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
         LambdaQueryWrapper<ArrangeDigitalTwinServiceInfo> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(ArrangeDigitalTwinServiceInfo::getServiceId, serviceIds);
         return this.list(wrapper).stream().collect(Collectors.groupingBy(ArrangeDigitalTwinServiceInfo::getServiceId));
+    }
+
+    @Override
+    public void batchSaveTwinServiceInfo(Map<String, List<ArrangeDigitalTwinService>> newServiceMap){
+        if(Objects.isNull(newServiceMap) || CollectionUtils.isEmpty(newServiceMap.keySet())){
+            return;
+        }
+        List<String> serviceId = new ArrayList<>(newServiceMap.keySet());
+
+        LambdaQueryWrapper<ArrangeDigitalTwinServiceInfo> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(ArrangeDigitalTwinServiceInfo::getServiceId, serviceId);
+        List<ArrangeDigitalTwinServiceInfo> list = this.list(wrapper);
+        if(CollectionUtils.isEmpty(list)){
+            return;
+        }
+
+        List<ArrangeDigitalTwinServiceInfo> infoList = new ArrayList<>();
+        list.forEach(info -> {
+            List<ArrangeDigitalTwinService> serviceList = newServiceMap.get(info.getServiceId());
+            if(CollectionUtils.isNotEmpty(serviceList)){
+                serviceList.forEach(service -> {
+                    ArrangeDigitalTwinServiceInfo serviceInfo = BeanUtil.copyProperties(info, ArrangeDigitalTwinServiceInfo.class);
+                    serviceInfo.setAbilityId(service.getAbilityId());
+                    serviceInfo.setServiceId(service.getId());
+                    serviceInfo.setId(UuidUtil.getUuid());
+                    infoList.add(serviceInfo);
+                });
+            }
+        });
+
+        if(CollectionUtils.isEmpty(infoList)){
+            return;
+        }
+
+        this.saveBatch(infoList);
+
     }
 
   
