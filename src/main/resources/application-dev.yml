@@ -34,18 +34,54 @@ spring:
 #swagger 开关（生产系统请关闭）
 swagger-show: true
 
+# 单点登录client端配置
+sa-token:
+  sso:
+    # 是否是从单点登录1.0兼容而来，默认false
+    compatible: false
+    #auth-url: http://192.168.1.176:8001/index.html
+    auth-url: http://192.168.1.176/sso/index.html
+    server-url: http://192.168.1.176:9009/sso-server/
+    servicecode: kl_intelligence_platform
+    public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCTvafiUkrl+7qUdVBt7uhUtaO/wjgiySRtqj7gcpqYlBqDelXhOsNdZUCuyzas1/rrdOmQ7jyKgjy04DGZbPhiCJ3CU/DLD3dE9zwwoDsQw+eRVOrlnphkV2SKM5iouMuis3+WVKRdj4vX0vqIPS9ZIAgHM7mr0ig8Hma2rjiBrQIDAQAB
+    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs" ]
+    # 前端不同域 + 后端不同 Redis（server端的redis和业务接入的client端的redis不同）	需要打开此开关，使用Http请求获取会话
+    # 若此处设置为false，下述两处redis的配置同单点登录server不是同一个的话，会报错！！！最常见的就是登陆成功，显示token无效
+    isHttp: true
+  # 是否打印启动成功标志
+  is-print: false
+  #是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录) =-1
+  isConcurrent: true
+  #在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token)
+  isShare: false
+  # 是否使用redis存储信息，默认false使用内存来存储信息，true使用spring redis存储信息（请配置spring redis），
+  # 若配置下述alone-redis，则使用下述alone-redis存储信息（不必再配置spring redis）。
+  redis-enabled: true
+  alone-redis:
+    nodes: 192.168.5.160:6379,192.168.5.161:6379,192.168.5.162:6379
+    password: zb@123
+    port: 6379
+    database: 1
+    connect-timeout: 10s
+    lettuce:
+      pool:
+        max-active: 200
+        max-wait: -1ms
+        max-idle: 10
+        min-idle: 0
+
 # 单点登录配置
-sso:
-  client:
-    serverurl: http://192.168.1.174:8443/dc-sso-server
-    servicecode: KLIL
-    redirect: '--'
-    mypublishurl:
-    serverurl4-local:
-    active: false #单点登录开关
-    excludedpaths: ${excludedpaths},/user/login  #不需要单点登录拦截的接口地址 请不要删除
-    logoutpath: /user/logout
-    changepassword: /changepassword
+#sso:
+#  client:
+#    serverurl: http://192.168.1.174:8443/dc-sso-server
+#    servicecode: KLIL
+#    redirect: '--'
+#    mypublishurl:
+#    serverurl4-local:
+#    active: false #单点登录开关
+#    excludedpaths: ${excludedpaths},/user/login  #不需要单点登录拦截的接口地址 请不要删除
+#    logoutpath: /user/logout
+#    changepassword: /changepassword
 
 # app config
 app:

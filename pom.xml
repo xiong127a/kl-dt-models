@@ -169,16 +169,21 @@
         </dependency>
 
         <!-- xxl 登录 -->
+<!--        <dependency>-->
+<!--            <groupId>com.norinaviation.starter.sso</groupId>-->
+<!--            <artifactId>client</artifactId>-->
+<!--            <version>0.0.7</version>-->
+<!--            <exclusions>-->
+<!--                <exclusion>-->
+<!--                    <artifactId>log4j-api</artifactId>-->
+<!--                    <groupId>org.apache.logging.log4j</groupId>-->
+<!--                </exclusion>-->
+<!--            </exclusions>-->
+<!--        </dependency>-->
         <dependency>
-            <groupId>com.norinaviation.starter.sso</groupId>
-            <artifactId>client</artifactId>
-            <version>0.0.7</version>
-            <exclusions>
-                <exclusion>
-                    <artifactId>log4j-api</artifactId>
-                    <groupId>org.apache.logging.log4j</groupId>
-                </exclusion>
-            </exclusions>
+            <groupId>com.norinrd</groupId>
+            <artifactId>gt-sso-client-starter</artifactId>
+            <version>3.0.0</version>
         </dependency>
 
         <!-- 公共对象 -->
