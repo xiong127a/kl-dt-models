@@ -8,6 +8,9 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.xxl.sso.core.util.UserInfoUtil;
+import com.zb.kl.busi.abilityCenter.service.IAbilityCenterService;
+import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
+import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
@@ -33,6 +36,7 @@ import com.zb.kl.kldtcommons.metadata.PropertyDefinition;
 import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
 import com.zb.kl.kldtcommons.metadata.ServiceImplementationDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtcommons.types.DataType;
 import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.UuidUtil;
 import com.zb.util.http.Httpclient;
@@ -80,6 +84,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     @Autowired
     private IArrangeDigitalTwinServiceInfoService arrangeDigitalTwinServiceInfoService;
+
+    @Autowired
+    private IAbilityCenterService abilityCenterService;
 
     @Value("${app.http.builder-twinning-release-url}")
     private String twinningReleaseUrl;
@@ -321,7 +328,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             //保存孪生体
             this.save(arrangeDigitalTwinManageMenu);
         } else {
-            ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenuDb = list.stream().filter(twin -> Objects.isNull(twin.getAbilityId())).findFirst().get();
+            ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenuDb = list.stream().filter(twin -> Objects.isNull(twin.getAbilityId())).findFirst().orElse(new ArrangeDigitalTwinManageMenu());
             arrangeDigitalTwinManageMenu.setId(arrangeDigitalTwinManageMenuDb.getId());
 
             this.updateById(arrangeDigitalTwinManageMenu);
@@ -530,7 +537,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     private PropertyDefinition buildPropertyDefinition(ArrangeDigitalTwinProperty property) {
         PropertyDefinition propertyDefinition = BeanUtil.copyProperties(property, PropertyDefinition.class);
-        propertyDefinition.setDataType("ASPECT");
+        propertyDefinition.setDataType(DataType.ASPECT.name());
         return propertyDefinition;
     }
 
@@ -633,9 +640,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
                 //复制一份到能力中心
                 authorization(twin, abilityIds);
                 //批量构建
-                Arrays.stream(abilityIds.split(",")).forEach(ability ->{
-                    publishArrangeTwin(twin.getTwinId(), ability);
-                });
+                Arrays.stream(abilityIds.split(",")).forEach(ability -> publishArrangeTwin(twin.getTwinId(), ability));
             } else {
                 message.append(twin.getName()).append(",");
             }
@@ -692,5 +697,52 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         arrangeDigitalTwinPropertyService.batchSaveTwinProperty(twinList, twinManageMenu.getId());
         arrangeDigitalTwinServiceService.batchSaveTwinService(twinList, twinManageMenu.getId());
     }
+
+    @Override
+    public List<AbilityCenterVo> twinAbilityList(String twinId, String abilityId){
+
+        if(StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
+            return null;
+        }
+
+        List<String> abilityIdList = getAbilityIds(twinId, abilityId);
+
+        QueryAbilityCenterVo abilityVo = new QueryAbilityCenterVo();
+        abilityVo.setPageNo(1L);
+        abilityVo.setPageSize(10000L);
+        PageInfo<AbilityCenterVo> abilityCenterPage = abilityCenterService.findAbilityCenterPage(abilityVo);
+        if(Objects.isNull(abilityCenterPage) || Objects.isNull(abilityCenterPage.getTotalList())){
+            return null;
+        }
+        List<AbilityCenterVo> totalList = abilityCenterPage.getTotalList();
+        List<AbilityCenterVo> returnList = new ArrayList<>();
+
+
+        for(AbilityCenterVo ability : totalList){
+            if(abilityIdList.contains(ability.getId())){
+                returnList.add(ability);
+            }
+        }
+        return returnList;
+    }
+
+    private List<String> getAbilityIds(String twinId, String abilityId){
+        ArrangeDigitalTwinManageMenu arrangeTwin= findArrangeTwinByTwinId(twinId, abilityId);
+        List<String> abilityIdList = new ArrayList<>();
+        if(Objects.nonNull(arrangeTwin)){
+            LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
+            wrapper.eq(ArrangeDigitalTwinManageMenu::getVersion, arrangeTwin.getVersion());
+            List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
+            if(CollectionUtils.isNotEmpty(list)){
+                abilityIdList.addAll(list.stream().map(ArrangeDigitalTwinManageMenu::getAbilityId).collect(Collectors.toList()));
+            }
+
+        }else{
+            abilityIdList.add(abilityId);
+        }
+        return abilityIdList;
+    }
+
 
 }

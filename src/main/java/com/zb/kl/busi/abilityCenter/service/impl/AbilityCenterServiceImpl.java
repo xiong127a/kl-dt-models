@@ -3,6 +3,8 @@ package com.zb.kl.busi.abilityCenter.service.impl;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.abilityCenter.service.IAbilityCenterService;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
@@ -15,6 +17,7 @@ import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -40,6 +43,8 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
     @Value("${app.http.builder-save-project-url}")
     private String projectSaveUrl;
 
+    @Autowired
+    private ObjectMapper objectMapper;
 
     /**
      * 调用外部接口
@@ -54,48 +59,61 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
 
     @Override
     public PageInfo<AbilityCenterVo> findAbilityCenterPage(QueryAbilityCenterVo query) {
-        log.info("AbilityCenterServiceImpl.AbilityCenterPage,分页查询能力中心列表接口请求参数:{}", JSONObject.toJSONString(query));
-        String url = projectListUrl;
-        if(StringUtils.isEmpty(query.getProjectName())){
-            url = url +"?pageSize="+query.getPageSize()+"&pageNo="+query.getPageNo();
-        }else{
-            url = url +"?pageSize="+query.getPageSize()+"&pageNo="+query.getPageNo()+"&searchVal="+query.getProjectName();
+        try{
 
-        }
-        String result = httpclient().get(url);
-        log.info("abilityCenterPage.result:{}", result);
-        if (StrUtil.isNotBlank(result)) {
-            JSONObject responseJson = JSONObject.parseObject(result);
+            log.info("AbilityCenterServiceImpl.AbilityCenterPage,分页查询能力中心列表接口请求参数:{}", JSONObject.toJSONString(query));
+            String url = projectListUrl;
+            if(StringUtils.isEmpty(query.getProjectName())){
+                url = url +"?pageSize="+query.getPageSize()+"&pageNo="+query.getPageNo();
+            }else{
+                url = url +"?pageSize="+query.getPageSize()+"&pageNo="+query.getPageNo()+"&searchVal="+query.getProjectName();
 
-            String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
-            String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
-            if (ObjectUtil.isEmpty(responseJson) || !Objects.equals(ResponseCode.SUCCESS.getCode().toString(),invokeResCode)) {
-                log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
-                throw new GlobalException("分页查询能力中心列表失败"+result);
             }
-            return responseJson.getObject("data", PageInfo.class);
-        }
+            String result = httpclient().get(url);
+            log.info("abilityCenterPage.result:{}", result);
+            if (StrUtil.isNotBlank(result)) {
+                JSONObject responseJson = JSONObject.parseObject(result);
 
+                String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
+                String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
+                if (ObjectUtil.isEmpty(responseJson) || !Objects.equals(ResponseCode.SUCCESS.getCode().toString(),invokeResCode)) {
+                    log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
+                    throw new GlobalException("分页查询能力中心列表失败"+result);
+                }
+
+                return this.objectMapper.readValue(responseJson.getString("data"), new TypeReference<PageInfo<AbilityCenterVo>>() {});
+            }
+        }catch (Exception e){
+            log.error("查询能力中心列表失败!", e);
+            throw new GlobalException("查询能力中心列表失败");
+        }
         return null;
+
     }
 
 
     @Override
     public void saveAbilityCenter(SaveAbilityCenterVo abilityCenterVo) {
 
-        log.info("AbilityCenterServiceImpl.saveAbilityCenter,保存能力中心接口请求参数:{}", JSONObject.toJSONString(abilityCenterVo));
-        Map<String, Object> param = JSONObject.parseObject(JSONObject.toJSONString(abilityCenterVo), Map.class);
-        String result = httpclient().postJSON(projectSaveUrl, param);
-        log.info("saveAbilityCenter.result:{}", result);
-        if (StrUtil.isNotBlank(result)) {
-            JSONObject responseJson = JSONObject.parseObject(result);
+        try {
+            log.info("AbilityCenterServiceImpl.saveAbilityCenter,保存能力中心接口请求参数:{}", JSONObject.toJSONString(abilityCenterVo));
+            Map<String, Object> param = this.objectMapper.readValue(JSONObject.toJSONString(abilityCenterVo), new TypeReference<Map<String, Object>>() {});
+            String result = httpclient().postJSON(projectSaveUrl, param);
+            log.info("saveAbilityCenter.result:{}", result);
+            if (StrUtil.isNotBlank(result)) {
+                JSONObject responseJson = JSONObject.parseObject(result);
 
-            String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
-            String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
-            if (ObjectUtil.isEmpty(responseJson) || !Objects.equals(ResponseCode.SUCCESS.getCode().toString(),invokeResCode)) {
-                log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
-                throw new GlobalException("保存失败");
+                String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
+                String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
+                if (ObjectUtil.isEmpty(responseJson) || !Objects.equals(ResponseCode.SUCCESS.getCode().toString(),invokeResCode)) {
+                    log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
+                    throw new GlobalException("保存失败");
+                }
             }
+
+        }catch (Exception e){
+            log.error("保存能力中心失败!", e);
+            throw new GlobalException("保存能力中心失败！");
         }
 
     }

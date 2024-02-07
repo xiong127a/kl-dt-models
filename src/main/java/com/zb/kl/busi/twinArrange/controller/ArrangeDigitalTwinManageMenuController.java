@@ -2,6 +2,7 @@ package com.zb.kl.busi.twinArrange.controller;
 
 
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * <p>
@@ -141,6 +143,19 @@ public class ArrangeDigitalTwinManageMenuController {
         log.info("ArrangeDigitalTwinManageMenuController.authorization:twinIds:{}, abilityIds:{}, abilityId:{}",twinIds, abilityIds, abilityId);
         String response = arrangeDigitalTwinManageMenuService.authorization(twinIds, abilityIds, abilityId);
         log.info("ArrangeDigitalTwinManageMenuController.authorization:孪生体授权响应参数为:{}", JSONObject.toJSONString(response));
+        return APIResponse.success(response);
+    }
+
+    @ApiOperation(value = "能力中心列表", notes = "能力中心列表-孪生体编排基本信息使用")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
+            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "所在能力中心", dataType = "String", required = true, example = "10")
+    })
+    @GetMapping(value = "/twinAbilityList")
+    public APIResponse<List<AbilityCenterVo>> twinAbilityList(String twinId, String abilityId) {
+        log.info("ArrangeDigitalTwinManageMenuController.twinAbilityList:twinId:{}, abilityId:{}",twinId, abilityId);
+        List<AbilityCenterVo> response = arrangeDigitalTwinManageMenuService.twinAbilityList(twinId, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.twinAbilityList:孪生体授权响应参数为:{}", JSONObject.toJSONString(response));
         return APIResponse.success(response);
     }
 
