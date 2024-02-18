@@ -26,6 +26,7 @@ import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceInfoService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
+import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
@@ -50,6 +51,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -675,9 +677,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         Map<String, ArrangeDigitalTwinManageMenu> twinMap = list.stream().collect(Collectors.toMap(ArrangeDigitalTwinManageMenu::getTwinId, Function.identity(), (bean1, bean2) -> bean1));
         List<ArrangeDigitalTwinManageMenu> twinList = Arrays.stream(abilityIdList).map(abilityId -> {
             ArrangeDigitalTwinManageMenu twin = twinMap.get(abilityId);
-            if(Objects.isNull(twin)){
+            if (Objects.isNull(twin)) {
                 twin = BeanUtil.copyProperties(twinManageMenu, ArrangeDigitalTwinManageMenu.class);
-            }else{
+            } else {
                 twin.setCode(twinManageMenu.getCode());
                 twin.setArrangeState(twinManageMenu.getArrangeState());
                 twin.setProcessType(twinManageMenu.getProcessType());
@@ -699,9 +701,30 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
     @Override
-    public List<AbilityCenterVo> twinAbilityList(String twinId, String abilityId){
+    public TwinTreeVo twinTree(String twinId, String abilityId) {
+        return twinTree(twinId, abilityId, null);
+    }
 
-        if(StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
+    private TwinTreeVo twinTree(String twinId, String abilityId, TwinTreeVo twinTreeVo) {
+        ArrangeDigitalTwinManageMenu twin = findArrangeTwinByTwinId(twinId, abilityId);
+        if (Objects.isNull(twin)) {
+            return twinTreeVo;
+        }
+        TwinTreeVo build = TwinTreeVo.builder()
+                .id(twin.getId())
+                .name(twin.getName())
+                .build();
+        if (Objects.nonNull(twinTreeVo)) {
+            build.setChildren(Collections.singletonList(twinTreeVo));
+        }
+
+        return twinTree(twin.getParentId(), abilityId, build);
+    }
+
+    @Override
+    public List<AbilityCenterVo> twinAbilityList(String twinId, String abilityId) {
+
+        if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
             return null;
         }
 
@@ -711,34 +734,34 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         abilityVo.setPageNo(1L);
         abilityVo.setPageSize(10000L);
         PageInfo<AbilityCenterVo> abilityCenterPage = abilityCenterService.findAbilityCenterPage(abilityVo);
-        if(Objects.isNull(abilityCenterPage) || Objects.isNull(abilityCenterPage.getTotalList())){
+        if (Objects.isNull(abilityCenterPage) || Objects.isNull(abilityCenterPage.getTotalList())) {
             return null;
         }
         List<AbilityCenterVo> totalList = abilityCenterPage.getTotalList();
         List<AbilityCenterVo> returnList = new ArrayList<>();
 
 
-        for(AbilityCenterVo ability : totalList){
-            if(abilityIdList.contains(ability.getId())){
+        for (AbilityCenterVo ability : totalList) {
+            if (abilityIdList.contains(ability.getId())) {
                 returnList.add(ability);
             }
         }
         return returnList;
     }
 
-    private List<String> getAbilityIds(String twinId, String abilityId){
-        ArrangeDigitalTwinManageMenu arrangeTwin= findArrangeTwinByTwinId(twinId, abilityId);
+    private List<String> getAbilityIds(String twinId, String abilityId) {
+        ArrangeDigitalTwinManageMenu arrangeTwin = findArrangeTwinByTwinId(twinId, abilityId);
         List<String> abilityIdList = new ArrayList<>();
-        if(Objects.nonNull(arrangeTwin)){
+        if (Objects.nonNull(arrangeTwin)) {
             LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
             wrapper.eq(ArrangeDigitalTwinManageMenu::getVersion, arrangeTwin.getVersion());
             List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
-            if(CollectionUtils.isNotEmpty(list)){
+            if (CollectionUtils.isNotEmpty(list)) {
                 abilityIdList.addAll(list.stream().map(ArrangeDigitalTwinManageMenu::getAbilityId).collect(Collectors.toList()));
             }
 
-        }else{
+        } else {
             abilityIdList.add(abilityId);
         }
         return abilityIdList;

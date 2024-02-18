@@ -6,6 +6,7 @@ import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
+import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import io.swagger.annotations.Api;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -156,6 +158,19 @@ public class ArrangeDigitalTwinManageMenuController {
         log.info("ArrangeDigitalTwinManageMenuController.twinAbilityList:twinId:{}, abilityId:{}",twinId, abilityId);
         List<AbilityCenterVo> response = arrangeDigitalTwinManageMenuService.twinAbilityList(twinId, abilityId);
         log.info("ArrangeDigitalTwinManageMenuController.twinAbilityList:孪生体授权响应参数为:{}", JSONObject.toJSONString(response));
+        return APIResponse.success(response);
+    }
+
+    @ApiOperation(value = "能力中心树形图", notes = "能力中心树形图")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
+            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "所在能力中心", dataType = "String", required = true, example = "10")
+    })
+    @GetMapping(value = "/twinTree")
+    public APIResponse<TwinTreeVo> twinTree(String twinId, String abilityId) {
+        log.info("ArrangeDigitalTwinManageMenuController.twinTree:twinId:{}, abilityId:{}",twinId, abilityId);
+        TwinTreeVo response = arrangeDigitalTwinManageMenuService.twinTree(twinId, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.twinTree:孪生体授权响应参数为:{}", JSONObject.toJSONString(response));
         return APIResponse.success(response);
     }
 
