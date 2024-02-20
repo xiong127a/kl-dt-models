@@ -7,7 +7,10 @@ import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 
@@ -26,7 +29,7 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * @param arrangeDigitalTwinManageMenu 查询条件,包括当前页数的key: page,以及每页显示的条数的key: size
      * @return 孪生体编排列表
      */
-    APIResponse<PageInfo<ArrangeDigitalTwinManageMenu>> getArrangeDigitalTwinManageMenuPageList(ArrangeDigitalTwinManageMenuVo arrangeDigitalTwinManageMenu);
+    PageInfo<ArrangeDigitalTwinManageMenu> getArrangeDigitalTwinManageMenuPageList(ArrangeDigitalTwinManageMenuVo arrangeDigitalTwinManageMenu);
 
     /**
      * 查询编排孪生体
@@ -47,7 +50,7 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * @param twinId 孪生体主键id
      * @param abilityId 能力中心id
      */
-    APIResponse<Void> publishArrangeTwin(String twinId,String abilityId);
+    void publishArrangeTwin(String twinId,String abilityId);
 
     /**
      * 发布可编排孪生体-发布调用
@@ -72,21 +75,15 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * 基本信息保存
      * @param arrangeDigitalTwinManageMenu 孪生体id
      */
-    APIResponse<Boolean> twinSaveOrUpdate(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu);
+    void twinSaveOrUpdate(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu);
 
-    /**
-     * 编排孪生体查询详情
-     * @param id 主键id
-     * @return 编排孪生体
-     */
-    APIResponse<ArrangeDigitalTwinManageMenu> findArrangeTwinById(String id);
     /**
      * 编排孪生体查询详情
      * @param twinId 孪生体主键id
      * @param abilityId 能力中心id
      * @return 编排孪生体（如果查询不到返回能力中心为空的编排孪生体）
      */
-    APIResponse<ArrangeDigitalTwinManageMenu> findArrangeTwinById(String twinId,String abilityId);
+    ArrangeDigitalTwinManageMenu findArrangeTwinById(String twinId,String abilityId);
 
     /**
      * 编排孪生体查询详情
@@ -101,21 +98,28 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * @param twinId 孪生体主键id
      * @param abilityId 能力中心id
      */
-    APIResponse<Void> deleteArrangeTwinByTwinId(String twinId,String abilityId);
+    void deleteArrangeTwinByTwinId(String twinId,String abilityId);
 
     /**
      * 查询构建后的孪生体详情
      * @param twinId 孪生体id
      * @param abilityId 能力id
-     * @return
+     * @return 孪生体详情
      */
     ArrangeDigitalTwinManageMenu getPublishTwinDetail(String twinId, String abilityId);
+    /**
+     * 查询构建后的数字模型详情
+     * @param aspectId 模型id
+     * @return 数字模型详情
+     */
+    AspectDefinition getPublishAspectDetail(String aspectId);
 
     /**
      * 孪生体编排授权
      * @param twinIds 孪生体id列表
      * @param abilityIds 被授权能力id列表
      * @param abilityId 能力中心
+     * @return 异常信息
      */
     String authorization(String twinIds, String abilityIds, String abilityId);
 
@@ -136,5 +140,14 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * @return 孪生体属性结构
      */
     TwinTreeVo twinTree(String twinId, String abilityId);
+
+    /**
+     * 孪生体导出
+     * @param request 请求
+     * @param response 响应
+     * @param twinId  孪生体id
+     * @param abilityId 能力中心id
+     */
+    void twinExport(HttpServletRequest request, HttpServletResponse response, String twinId, String abilityId);
    
 }

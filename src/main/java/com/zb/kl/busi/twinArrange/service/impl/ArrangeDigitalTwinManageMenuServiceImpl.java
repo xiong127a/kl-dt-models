@@ -31,6 +31,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.FieldDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyDefinition;
@@ -39,6 +40,7 @@ import com.zb.kl.kldtcommons.metadata.ServiceImplementationDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.types.DataType;
 import com.zb.kl.util.DateUtil;
+import com.zb.kl.util.FileUtil;
 import com.zb.kl.util.UuidUtil;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
@@ -48,6 +50,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -96,6 +100,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     @Value("${app.http.builder-twinning-detail-url}")
     private String twinningDetailUrl;
 
+    @Value("${app.http.builder-aspect-detail-url}")
+    private String aspectDetailUrl;
+
 
     /**
      * 调用外部接口
@@ -109,38 +116,29 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
     @Override
-    public APIResponse<Void> deleteArrangeTwinByTwinId(String twinId, String abilityId) {
+    public void deleteArrangeTwinByTwinId(String twinId, String abilityId) {
         if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
-            return APIResponse.success(0, "删除成功!");
+            return ;
         }
         LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, abilityId);
         wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
         List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
         if (CollectionUtils.isEmpty(list)) {
-            return APIResponse.success(0, "删除成功!");
+            return ;
         }
         ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu = list.get(0);
         this.removeById(arrangeDigitalTwinManageMenu.getId());
         arrangeDigitalTwinPropertyService.deleteByArrangeTwinId(arrangeDigitalTwinManageMenu.getId());
         arrangeDigitalTwinServiceService.deleteByArrangeTwinId(arrangeDigitalTwinManageMenu.getId());
-        return APIResponse.success(0, "删除成功!");
     }
 
-    @Override
-    public APIResponse<ArrangeDigitalTwinManageMenu> findArrangeTwinById(String id) {
-        if (StringUtils.isEmpty(id)) {
-            return APIResponse.success();
-        }
-        ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu = this.getById(id);
-        return APIResponse.success(arrangeDigitalTwinManageMenu);
-    }
 
     @Override
-    public APIResponse<ArrangeDigitalTwinManageMenu> findArrangeTwinById(String twinId, String abilityId) {
+    public ArrangeDigitalTwinManageMenu findArrangeTwinById(String twinId, String abilityId) {
         ArrangeDigitalTwinManageMenu twin = findArrangeTwinByTwinId2(twinId, abilityId);
         if (Objects.isNull(twin)) {
-            return APIResponse.success();
+            return null;
         }
 
         //孪生体编辑（如果能力为空代表能力未被编排）
@@ -156,7 +154,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         APIResponse<List<ArrangeDigitalTwinRelation>> arrangeDigitalTwinRelationList = arrangeDigitalTwinRelationService.getArrangeDigitalTwinRelationList(relation);
         twin.setArrangeDigitalTwinRelationList(arrangeDigitalTwinRelationList.getData());
 
-        return APIResponse.success(twin);
+        return twin;
     }
 
 
@@ -205,7 +203,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
     @Override
-    public APIResponse<Boolean> twinSaveOrUpdate(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
+    public void twinSaveOrUpdate(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
 
         LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, arrangeDigitalTwinManageMenu.getAbilityId());
@@ -245,8 +243,6 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             this.updateById(arrangeDigitalTwinManageMenuDb);
         }
         arrangeDigitalTwinPropertyService.updatePropertyList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinPropertyList(), arrangeTwinId, oldArrangeTwinId, arrangeDigitalTwinManageMenu.getAbilityId());
-
-        return APIResponse.success();
     }
 
     /**
@@ -342,8 +338,8 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
     @Override
-    public APIResponse<PageInfo<ArrangeDigitalTwinManageMenu>> getArrangeDigitalTwinManageMenuPageList(ArrangeDigitalTwinManageMenuVo arrangeDigitalTwinManageMenu) {
-        APIResponse<PageInfo<ArrangeDigitalTwinManageMenu>> response = new APIResponse<>();
+    public PageInfo<ArrangeDigitalTwinManageMenu> getArrangeDigitalTwinManageMenuPageList(ArrangeDigitalTwinManageMenuVo arrangeDigitalTwinManageMenu) {
+        PageInfo<ArrangeDigitalTwinManageMenu> response = null;
         try {
             log.info("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList,孪生体编排表分页查询列表的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinManageMenu));
             long pageNo = Objects.isNull(arrangeDigitalTwinManageMenu.getPageNo()) ? 1 : arrangeDigitalTwinManageMenu.getPageNo();
@@ -351,14 +347,14 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
             if (StringUtils.isEmpty(arrangeDigitalTwinManageMenu.getAbilityId())) {
                 log.error("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList, 能力id不能为空");
-                return APIResponse.success(PageInfo.page(new Page<>(pageNo, pageSize, 0)));
+                return PageInfo.page(new Page<>(pageNo, pageSize, 0));
             }
 
 
             int i = arrangeDigitalTwinManageMenuMapper.selectTwinCount(arrangeDigitalTwinManageMenu.getName(), arrangeDigitalTwinManageMenu.getAbilityId());
 
             if (i <= (pageNo - 1) * pageSize) {
-                return APIResponse.success(PageInfo.page(new Page<>(pageNo, pageSize, i)));
+                return PageInfo.page(new Page<>(pageNo, pageSize, i));
             }
             List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenus =
                     arrangeDigitalTwinManageMenuMapper.selectTwinList(arrangeDigitalTwinManageMenu.getName(), (pageNo - 1) * pageSize, pageSize, arrangeDigitalTwinManageMenu.getAbilityId());
@@ -367,7 +363,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
             Page<ArrangeDigitalTwinManageMenu> page = new Page<>(pageNo, pageSize, i);
             page.setRecords(arrangeDigitalTwinManageMenus);
-            response = APIResponse.success(PageInfo.page(page));
+            response =PageInfo.page(page);
             log.info("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList,孪生体编排表分页查询列表的响应参数为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
@@ -413,16 +409,16 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
     @Override
-    public APIResponse<Void> publishArrangeTwin(String twinId, String abilityId) {
+    public void publishArrangeTwin(String twinId, String abilityId) {
 
         if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
-            return APIResponse.failure(1, "请求参数不能为空");
+            throw new GlobalException(1, "请求参数不能为空");
         }
 
         ArrangeDigitalTwinManageMenu arrangeTwin = this.findArrangeTwinByTwinId(twinId, abilityId);
 
         if (Objects.isNull(arrangeTwin)) {
-            return APIResponse.failure(1, "查找孪生体失败");
+            throw new GlobalException(1, "查找孪生体失败");
         }
 
         //更新parentId
@@ -457,7 +453,6 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         //更新孪生体状态
         arrangeTwin.setArrangeState(ArrangeTwinState.PUBLISH.getCode());
         this.updateById(arrangeTwin);
-        return APIResponse.success();
     }
 
     private void twinningRelease(String twin) {
@@ -488,7 +483,6 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         ServiceImplementationDefinition definition = new ServiceImplementationDefinition();
         definition.setName(service.getName());
         definition.setProcessType(service.getProcessType());
-        // TODO 需要添加数字系统id
         Map<String, Object> map = new HashMap<>();
         map.put("code", service.getCode());
         definition.setExtraInfos(map);
@@ -556,6 +550,34 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         return twinManageMenu;
     }
 
+    @Override
+    public AspectDefinition getPublishAspectDetail(String aspectId) {
+        if (StringUtils.isEmpty(aspectId)) {
+            return null;
+        }
+        return findBuilderAspect(aspectId);
+    }
+
+    /**
+     * 查询构建后的孪生体详情
+     *
+     * @param twinId 编排孪生体id
+     */
+    private AspectDefinition findBuilderAspect(String twinId) {
+        String result = httpclient().get(aspectDetailUrl + "?id=" + twinId);
+        log.info("ArrangeDigitalTwinManageMenuServiceImpl.findBuilderAspect.result:{}", result);
+        if (StringUtils.isEmpty(result)) {
+            throw new GlobalException("孪生体查询失败");
+        }
+        JSONObject jsonObject = JSONObject.parseObject(result);
+        Integer code = jsonObject.getInteger("code");
+        if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
+            throw new GlobalException("孪生体查询失败" + result);
+        }
+
+        return jsonObject.getObject("data", AspectDefinition.class);
+    }
+
     /**
      * 查询构建后的孪生体详情
      *
@@ -563,7 +585,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
      */
     private TwinningDefinition findBuilderTwin(String twinId) {
         String result = httpclient().get(twinningDetailUrl + "?id=" + twinId);
-        log.info("ArrangeDigitalTwinManageMenuServiceImpl.twinningRelease.result:{}", result);
+        log.info("ArrangeDigitalTwinManageMenuServiceImpl.findBuilderTwin.result:{}", result);
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("孪生体查询失败");
         }
@@ -767,5 +789,18 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         return abilityIdList;
     }
 
+
+    @Override
+    public void twinExport(HttpServletRequest request, HttpServletResponse response, String twinId, String abilityId){
+        ArrangeDigitalTwinManageMenu arrangeTwin = findArrangeTwinById(twinId, abilityId);
+        List<ArrangeDigitalTwinService> serviceList = arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceList(twinId, abilityId);
+        List<String> serviceIdList = serviceList.stream().map(ArrangeDigitalTwinService::getId).collect(Collectors.toList());
+        Map<String, List<ArrangeDigitalTwinServiceInfo>> serviceInfoMap = arrangeDigitalTwinServiceInfoService.getServiceInfoByServiceIds(serviceIdList);
+        serviceList.forEach(service ->{
+            service.setArrangeDigitalTwinServiceInfoList(serviceInfoMap.get(service.getId()));
+        });
+        arrangeTwin.setArrangeDigitalTwinServiceList(serviceList);
+        FileUtil.exportJson(response, arrangeTwin, arrangeTwin.getName()+"孪生体.json");
+    }
 
 }
