@@ -29,7 +29,9 @@ public enum StringEnum {
     /**
      * 任务类型
      */
-    TYPE_TYPE_DEPENDENT("DEPENDENT", "依赖")
+    TYPE_TYPE_DEPENDENT("DEPENDENT", "依赖"),
+
+    DIGITAL_SYSTEM_PARAM("digitalSystemParam", "数字系统参数")
     ;
 
     private final String code;

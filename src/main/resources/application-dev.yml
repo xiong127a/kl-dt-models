@@ -88,6 +88,8 @@ app:
   http:
     builder-release-digital-thread-url: http://localhost:7887/builder/executor/releaseDigitalThread
     builder-online-digital-thread-url: http://localhost:7887/builder/executor/onlineDigitalThread
+    builder-digital-system-check-url: http://localhost:7887/builder/digitalSystem/checkDigitalSystem
+    builder-digital-system-test-connect-url: http://localhost:7887/builder/digitalSystem/testConnect
     builder-twin-body-tree-url: http://localhost:7887/builder/twinning/listModels
     builder-save-project-url: http://localhost:7887/builder/project/saveProject                           #保存项目
     builder-find-project-page-url: http://localhost:7887/builder/project/findProjectPage                  #查询项目列表
