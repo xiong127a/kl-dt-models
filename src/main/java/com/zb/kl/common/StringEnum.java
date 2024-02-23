@@ -12,6 +12,8 @@ public enum StringEnum {
     SIGN_2(" ", "空格"),
     SIGN_3("_", "下划线"),
     SIGN_4("", "空串"),
+    SIGN_5(":", "冒号"),
+    SIGN_6("//", "//"),
 
     COPY("copy", "复制"),
     IMPORT("import", "导入"),

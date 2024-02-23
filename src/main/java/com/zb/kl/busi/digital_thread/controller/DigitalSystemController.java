@@ -13,10 +13,7 @@ import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @author: guo hao
@@ -40,7 +37,7 @@ public class DigitalSystemController {
             @ApiImplicitParam(name = "pageSize", value = "页面大小（默认 10）", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "searchVal", value = "查询内容", paramType = "query", dataType = "String")
     })
-    @GetMapping("/listDigitalSystemPage")
+    @PostMapping("/listDigitalSystemPage")
     public APIResponse<PageInfo<DigitalSystemEntity>> listDigitalSystemPage(@RequestParam("currentPage") Long currentPage,
                                                                             @RequestParam("pageSize") Long pageSize,
                                                                             @RequestParam("searchVal") String searchVal) {
@@ -58,7 +55,7 @@ public class DigitalSystemController {
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "id", value = "数字系统 id", paramType = "query", dataType = "Long")
     })
-    @GetMapping("/getDigitalSystem")
+    @PostMapping("/getDigitalSystem")
     public APIResponse<DigitalSystemEntity> getDigitalSystem(@RequestParam("id") Long id) {
         log.info("enter DigitalSystemController.getDigitalSystem()");
 
@@ -66,19 +63,9 @@ public class DigitalSystemController {
     }
 
     @ApiOperation(value = "新增数字系统")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "dataSourceParam", value = "数字系统定义", paramType = "query", dataType = "String")
-    })
-    @GetMapping("/addDigitalSystem")
-    public APIResponse<DigitalSystemEntity> addDigitalSystem(@RequestParam("dataSourceParam") String dataSourceParam) {
+    @PostMapping("/addDigitalSystem")
+    public APIResponse<DigitalSystemEntity> addDigitalSystem(@RequestBody DigitalSystemEntity entity) {
         log.info("enter DigitalSystemController.addDigitalSystem()");
-
-        DigitalSystemEntity entity;
-        try {
-            entity = this.objectMapper.readValue(dataSourceParam, DigitalSystemEntity.class);
-        } catch (Exception e) {
-            throw new GlobalException(ResponseEnum.DATA_INVALID, dataSourceParam);
-        }
 
         this.digitalSystemService.addDigitalSystem(entity);
 
@@ -89,7 +76,7 @@ public class DigitalSystemController {
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "id", value = "数字系统 id", paramType = "query", dataType = "Long")
     })
-    @GetMapping("/deleteDigitalSystem")
+    @PostMapping("/deleteDigitalSystem")
     public APIResponse<DigitalSystemEntity> deleteDigitalSystem(@RequestParam("id") Long id) {
         log.info("enter DigitalSystemController.deleteDigitalSystem()");
 
@@ -102,7 +89,7 @@ public class DigitalSystemController {
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "dataSourceParam", value = "数字系统定义", paramType = "query", dataType = "String")
     })
-    @GetMapping("/updateDigitalSystem")
+    @PostMapping("/updateDigitalSystem")
     public APIResponse<DigitalSystemEntity> updateDigitalSystem(@RequestParam("dataSourceParam") String dataSourceParam) {
         log.info("enter DigitalSystemController.updateDigitalSystem()");
 
@@ -119,19 +106,9 @@ public class DigitalSystemController {
     }
 
     @ApiOperation(value = "测试连接")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "dataSourceParam", value = "数字系统定义", paramType = "query", dataType = "String")
-    })
-    @GetMapping("/testConnect")
-    public APIResponse<Object> testConnect(@RequestParam("dataSourceParam") String dataSourceParam) {
+    @PostMapping("/testConnect")
+    public APIResponse<Object> testConnect(@RequestBody DigitalSystemEntity entity) {
         log.info("enter DigitalSystemController.testConnect()");
-
-        DigitalSystemEntity entity;
-        try {
-            entity = this.objectMapper.readValue(dataSourceParam, DigitalSystemEntity.class);
-        } catch (Exception e) {
-            throw new GlobalException(ResponseEnum.DATA_INVALID, dataSourceParam);
-        }
 
         return APIResponse.success(this.digitalSystemService.testConnect(entity));
     }

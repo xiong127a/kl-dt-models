@@ -4,12 +4,16 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.norinrd.gttoken.stp.StpUtil;
 import com.xxl.sso.core.user.XxlSsoUser;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.DigitalSystemEntity;
 import com.zb.kl.busi.digital_thread.mapper.DigitalSystemMapper;
 import com.zb.kl.busi.digital_thread.service.IDigitalSystemService;
+import com.zb.kl.busi.plugin.DigitalSystemChecker;
+import com.zb.kl.busi.plugin.DigitalSystemCheckerProvider;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseEnum;
@@ -26,6 +30,8 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.Map;
 
 /**
  * @author: guo hao
@@ -81,20 +87,14 @@ public class DigitalSystemServiceImpl extends ServiceImpl<DigitalSystemMapper, D
     public void addDigitalSystem(DigitalSystemEntity entity) {
         log.info("enter DigitalSystemServiceImpl.addDigitalSystem() params = {}", entity);
 
-        XxlSsoUser user = UserInfoUtil.getUser();
+        // todo get user
 
         this.checkDigitalSystemName(entity.getName());
 
-        String connectionParam;
-        if (DigitalSystemType.DATA_SOURCE.equals(entity.getDigitalSystemType())) {
-            connectionParam = this.checkConnectionParam(entity);
-        } else {
-            // todo ...
-            connectionParam = "";
-        }
+        String connectionParam = this.checkConnectionParam(entity);
 
-        entity.setUserId(user.getUserId());
-        entity.setUsername(user.getUsername());
+        /*entity.setUserId(user.getUserId());
+        entity.setUsername(user.getUsername());*/
         entity.setConnectionParams(connectionParam);
 
         this.digitalSystemMapper.insert(entity);
@@ -117,13 +117,7 @@ public class DigitalSystemServiceImpl extends ServiceImpl<DigitalSystemMapper, D
 
         this.checkDigitalSystemName(entity.getName());
 
-        String connectionParam;
-        if (DigitalSystemType.DATA_SOURCE.equals(entity.getDigitalSystemType())) {
-            connectionParam = this.checkConnectionParam(entity);
-        } else {
-            // todo ...
-            connectionParam = "";
-        }
+        String connectionParam = this.checkConnectionParam(entity);
 
         entity.setConnectionParams(connectionParam);
 
@@ -134,21 +128,27 @@ public class DigitalSystemServiceImpl extends ServiceImpl<DigitalSystemMapper, D
     public Object testConnect(DigitalSystemEntity entity) {
         log.info("enter DigitalSystemServiceImpl.testConnect() params = {}", entity);
 
-        RestTemplate restTemplate;
-        try {
-            MultiValueMap<String, Object> params = new LinkedMultiValueMap<>();
-            params.add(StringEnum.DIGITAL_SYSTEM_PARAM.getCode(), this.objectMapper.writeValueAsString(entity));
+        if (DigitalSystemType.DATA_SOURCE.equals(entity.getDigitalSystemType())) {
+            RestTemplate restTemplate;
+            try {
+                MultiValueMap<String, Object> params = new LinkedMultiValueMap<>();
+                params.add(StringEnum.DIGITAL_SYSTEM_PARAM.getCode(), this.objectMapper.writeValueAsString(entity));
 
-            restTemplate = this.restTemplateBuilder.build();
+                restTemplate = this.restTemplateBuilder.build();
 
-            APIResponse response = restTemplate.postForObject(this.digitalSystemTestConnectUrl, params, APIResponse.class);
-            if (ObjectUtils.isEmpty(response) || !response.getSuccess()) {
-                throw new GlobalException(ResponseEnum.DIGITAL_SYSTEM_PARAM_IS_INVALID, entity);
+                APIResponse response = restTemplate.postForObject(this.digitalSystemTestConnectUrl, params, APIResponse.class);
+                if (ObjectUtils.isEmpty(response) || !response.getSuccess()) {
+                    throw new GlobalException(ResponseEnum.DIGITAL_SYSTEM_PARAM_IS_INVALID, entity);
+                }
+
+                return response.getData();
+            } catch (Exception e) {
+                throw new GlobalException(e);
             }
+        } else {
+            DigitalSystemChecker checker = DigitalSystemCheckerProvider.getDigitalSystemChecker(entity.getType());
 
-            return response.getData();
-        } catch (Exception e) {
-            throw new GlobalException(e);
+            return checker.checkConnect(entity);
         }
     }
 
@@ -159,22 +159,39 @@ public class DigitalSystemServiceImpl extends ServiceImpl<DigitalSystemMapper, D
      */
     private String checkConnectionParam(DigitalSystemEntity entity) {
 
-        RestTemplate restTemplate;
-        try {
-            MultiValueMap<String, Object> params = new LinkedMultiValueMap<>();
-            params.add(StringEnum.DIGITAL_SYSTEM_PARAM.getCode(), this.objectMapper.writeValueAsString(entity));
+        String connectionParam;
+        if (DigitalSystemType.DATA_SOURCE.equals(entity.getDigitalSystemType())) {
+            RestTemplate restTemplate;
+            try {
+                MultiValueMap<String, Object> params = new LinkedMultiValueMap<>();
+                params.add(StringEnum.DIGITAL_SYSTEM_PARAM.getCode(), this.objectMapper.writeValueAsString(entity));
 
-            restTemplate = this.restTemplateBuilder.build();
+                restTemplate = this.restTemplateBuilder.build();
 
-            APIResponse response = restTemplate.postForObject(this.digitalSystemCheckUrl, params, APIResponse.class);
-            if (ObjectUtils.isEmpty(response) || !response.getSuccess()) {
+                APIResponse response = restTemplate.postForObject(this.digitalSystemCheckUrl, params, APIResponse.class);
+                if (ObjectUtils.isEmpty(response) || !response.getSuccess()) {
+                    throw new GlobalException(ResponseEnum.DIGITAL_SYSTEM_PARAM_IS_INVALID, entity);
+                }
+
+                connectionParam = this.objectMapper.writeValueAsString(response.getData());
+            } catch (Exception e) {
+                throw new GlobalException(e);
+            }
+        } else {
+            DigitalSystemChecker checker = DigitalSystemCheckerProvider.getDigitalSystemChecker(entity.getType());
+            if (!checker.checkParam(entity)) {
                 throw new GlobalException(ResponseEnum.DIGITAL_SYSTEM_PARAM_IS_INVALID, entity);
             }
 
-            return this.objectMapper.writeValueAsString(response.getData());
-        } catch (Exception e) {
-            throw new GlobalException(e);
+            Map<String, Object> connectParam = checker.generateConnectParam(entity);
+            try {
+                connectionParam = this.objectMapper.writeValueAsString(connectParam);
+            } catch (JsonProcessingException e) {
+                throw new GlobalException(ResponseEnum.DIGITAL_SYSTEM_PARAM_IS_INVALID, connectParam);
+            }
         }
+
+        return connectionParam;
     }
 
     /**

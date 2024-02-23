@@ -7,6 +7,8 @@ import com.zb.kl.kldtcommons.enums.DigitalSystemType;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.util.Map;
+
 /**
  * @author: guo hao
  * @date: 2024/2/21 17:10
@@ -57,6 +59,24 @@ public class DigitalSystemEntity extends BaseEntity {
      * 连接参数
      */
     private String connectionParams;
+
+    /**
+     * host
+     */
+    @TableField(exist = false)
+    private String host;
+
+    /**
+     * port
+     */
+    @TableField(exist = false)
+    private Integer port;
+
+    /**
+     * 其它参数
+     */
+    @TableField(exist = false)
+    private Map<String, Object> other;
 
     /**
      * 查询内容
