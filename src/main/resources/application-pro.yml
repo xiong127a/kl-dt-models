@@ -46,7 +46,7 @@ app:
     builder-release-digital-thread-url: http://localhost:8889/builder/executor/releaseDigitalThread
     builder-online-digital-thread-url: http://localhost:8889/builder/executor/onlineDigitalThread
     builder-digital-system-check-url: http://localhost:7887/builder/digitalSystem/checkDigitalSystem
-      builder-digital-system-test-connect-url: http://localhost:7887/builder/digitalSystem/testConnect
+    builder-digital-system-test-connect-url: http://localhost:7887/builder/digitalSystem/testConnect
     builder-save-project-url: http://localhost:8889/builder/project/saveProject
     builder-find-project-page-url: http://localhost:8889/builder/project/findProjectPage
     #网关服务IP地址

@@ -97,7 +97,7 @@ app:
     builder-twinning-detail-url: http://localhost:7887/builder/twinning/getModelById                     #孪生体详情
     builder-aspect-detail-url: http://localhost:7887/builder/aspect/getModelById                        #数字模型详情
     #网关服务IP地址
-    gatewayURL: http://192.168.6.104:8081
+    gatewayURL: http://192.168.6.104:8081/kl-dt-gateway
   # 各服务端口
   port:
     # 执行引擎服务
