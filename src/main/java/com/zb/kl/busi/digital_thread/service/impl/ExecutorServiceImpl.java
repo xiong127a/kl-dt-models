@@ -2,8 +2,8 @@ package com.zb.kl.busi.digital_thread.service.impl;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xxl.sso.core.user.XxlSsoUser;
@@ -158,8 +158,6 @@ public class ExecutorServiceImpl implements IExecutorService {
             //孪生体类型节点时启动孪生体服务
             if ("DIGITALTWIN".equalsIgnoreCase(taskEntity.getTaskType())){
                 String taskParams = taskEntity.getTaskParams();
-                //本机IP
-                //String hostIP = CommonUtil.IP_ADDRESS;
 
                 //String url = "http://" + hostIP + ":" + klDtEnginePort + "/demo/digitalTwin/create";
                 try {
@@ -179,10 +177,10 @@ public class ExecutorServiceImpl implements IExecutorService {
                     Map requestMap = new HashMap();
                     requestMap.put("method", "kunlun/digitalTwin/create");
                     requestMap.put("requestType", "POST");
-                    requestMap.put("flowId", 1);
-                    requestMap.put("twinId", "DigitalTwin-2");
+                    requestMap.put("flowId", digitalThreadEntity.getId());
+                    requestMap.put("twinId", taskEntity.getTwinBodyId());
                     String resultStr = HttpUtil.post(url, requestMap);
-                    log.info("初始化孪生体服务完成,出参={}", resultStr);
+                    log.info("初始化孪生体服务完成,入参={},出参={}", JSON.toJSON(requestMap), resultStr);
 
                     //TODO 将初始化后的孪生体服务IP放入redis中,该代码应该放在初始化孪生体服务成功后
                     //redisUtil.hashPut(Const.DT_CLUSTER + String.valueOf(flowId), twinId, serverIP);
@@ -369,9 +367,6 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         // todo 更新数字线程运行状态为 下线 并删除数字线程实例和任务实例
 
-        //销毁孪生体服务
-        this.destroyTwinService(digitalThread);
-
         digitalThread.setReleaseState(LineStateEnum.OFF_LINE);
 
         this.digitalThreadMapper.updateById(digitalThread);
@@ -398,9 +393,9 @@ public class ExecutorServiceImpl implements IExecutorService {
                 //孪生体类型节点时启动孪生体服务
                 if ("DIGITALTWIN".equalsIgnoreCase(taskEntity.getTaskType())){
                     String taskParams = taskEntity.getTaskParams();
-
+                    //http调用
                     //String url = "http://" + hostIP + ":" + klDtEnginePort + "/demo/digitalTwin/create";
-                    String url = "http://192.168.6.104:7667/kunlun/digitalTwin/destroy";
+                    /*String url = "http://192.168.6.104:7667/kunlun/digitalTwin/destroy";
                     Map requestMap = new HashMap();
                     try {
                         requestMap.put("flowId", digitalThreadEntity.getId());
@@ -409,7 +404,17 @@ public class ExecutorServiceImpl implements IExecutorService {
                         log.info("销毁孪生体服务出参={}", resultStr);
                     } catch (Exception e) {
                         log.error("销毁孪生体服务异常,url={},入参={},e={}", JSON.toJSON(requestMap), e);
-                    }
+                    }*/
+
+                    //网关调用
+                    String url = gatewayURL + "/gateway/invoke";
+                    Map requestMap = new HashMap();
+                    requestMap.put("method", "kunlun/digitalTwin/destroy");
+                    requestMap.put("requestType", "POST");
+                    requestMap.put("flowId", digitalThreadEntity.getId());
+                    requestMap.put("twinId", taskEntity.getTwinBodyId());
+                    String resultStr = HttpUtil.post(url, requestMap);
+                    log.info("销毁孪生体服务完成,入参={},出参={}", JSON.toJSON(requestMap), resultStr);
                 }
             }
         } catch (Exception e) {
