@@ -211,8 +211,8 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         DigitalThreadEntity entity = DigitalThreadEntity.builder()
                 .projectCode(projectCode)
-                .userId(user.getUserId())
-                .username(user.getUsername())
+                /*.userId(user.getUserId())
+                .username(user.getUsername())*/
                 .code(CodeGenerateUtil.getInstance().genCode())
                 .name(name)
                 .executionType(executionType)
@@ -831,7 +831,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 throw new GlobalException(ResponseEnum.DATA_INVALID, digitalThreadTaskRelationJson);
             }
 
-            if (taskCodes.size() != relationTaskCodes.size() || taskCodes.containsAll(relationTaskCodes)) {
+            if (taskCodes.size() != relationTaskCodes.size() || !taskCodes.containsAll(relationTaskCodes)) {
                 throw new GlobalException(ResponseEnum.DATA_INVALID, digitalThreadTaskRelationJson);
             }
 

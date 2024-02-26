@@ -250,8 +250,8 @@ public class ExecutorServiceImpl implements IExecutorService {
             restTemplate = this.restTemplateBuilder.build();
 
             DigitalThreadOnlineRequest request = DigitalThreadOnlineRequest.builder()
-                    .userId(user.getUserId())
-                    .username(user.getUsername())
+                    /*.userId(user.getUserId())
+                    .username(user.getUsername())*/
                     .projectCode(projectCode)
                     .digitalThreadCode(digitalThreadCode)
                     .digitalThreadVersion(digitalThreadVersion)
