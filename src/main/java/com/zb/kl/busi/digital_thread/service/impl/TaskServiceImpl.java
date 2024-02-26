@@ -353,8 +353,8 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
 
             taskLogEntity = new TaskLogEntity(task);
             taskLogEntity.setId(null);
-            taskLogEntity.setOperator(user.getUserId());
-            taskLogEntity.setModifyBy(user.getUsername());
+            /*taskLogEntity.setOperator(user.getUserId());
+            taskLogEntity.setModifyBy(user.getUsername());*/
 
             taskLogs.add(taskLogEntity);
         }

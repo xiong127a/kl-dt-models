@@ -44,7 +44,7 @@ sa-token:
     server-url: http://192.168.1.176:9009/sso-server/
     servicecode: kl_intelligence_platform
     public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCTvafiUkrl+7qUdVBt7uhUtaO/wjgiySRtqj7gcpqYlBqDelXhOsNdZUCuyzas1/rrdOmQ7jyKgjy04DGZbPhiCJ3CU/DLD3dE9zwwoDsQw+eRVOrlnphkV2SKM5iouMuis3+WVKRdj4vX0vqIPS9ZIAgHM7mr0ig8Hma2rjiBrQIDAQAB
-    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs" ]
+    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs", "/digitalThread/*", "/executor/*" ]
     # 前端不同域 + 后端不同 Redis（server端的redis和业务接入的client端的redis不同）	需要打开此开关，使用Http请求获取会话
     # 若此处设置为false，下述两处redis的配置同单点登录server不是同一个的话，会报错！！！最常见的就是登陆成功，显示token无效
     isHttp: true
@@ -87,8 +87,8 @@ sa-token:
 app:
   http:
     builder-release-digital-thread-url: ${twin.builder-server-prefix}/builder/executor/releaseDigitalThread
-    builder-online-digital-thread-url: ${twin.builder-server-prefix}/executor/onlineDigitalThread
-    builder-digital-system-check-url: ${twin.builder-server-prefix}/digitalSystem/checkDigitalSystem
+    builder-online-digital-thread-url: ${twin.builder-server-prefix}/builder/executor/onlineDigitalThread
+    builder-digital-system-check-url: ${twin.builder-server-prefix}/builder/digitalSystem/checkDigitalSystem
     builder-digital-system-test-connect-url: ${twin.builder-server-prefix}/builder/digitalSystem/testConnect
     builder-twin-body-tree-url: ${twin.builder-server-prefix}/builder/twinning/listModels
     builder-save-project-url: http://localhost:7887/builder/project/saveProject                           #保存项目
