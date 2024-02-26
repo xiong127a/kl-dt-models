@@ -83,7 +83,9 @@ public class ExecutorServiceImpl implements IExecutorService {
     public void releaseDigitalThread(Long projectCode, Long digitalThreadCode) {
         log.info("enter DigitalThreadServiceImpl.releaseDigitalThread() projectCode = {} digitalThreadCode = {}", projectCode, digitalThreadCode);
 
-        XxlSsoUser user = UserInfoUtil.getUser();
+        XxlSsoUser user = new XxlSsoUser();
+        user.setUserId(573L);
+        user.setUsername("guohao");
 
         // todo 孪生能力中心权限校验
 
@@ -232,7 +234,9 @@ public class ExecutorServiceImpl implements IExecutorService {
                         "environmentCode = {} testFlag = {} dryRun = {}", projectCode, digitalThreadCode, failureStrategy, noticeStrategy,
                 runningType, dependentType, instancePriority, workerGroup, tenantCode, environmentCode, testFlag, dryRun);
 
-        XxlSsoUser user = UserInfoUtil.getUser();
+        XxlSsoUser user = new XxlSsoUser();
+        user.setUserId(573L);
+        user.setUsername("guohao");
 
         // todo 孪生能力中心权限校验
 
@@ -250,8 +254,8 @@ public class ExecutorServiceImpl implements IExecutorService {
             restTemplate = this.restTemplateBuilder.build();
 
             DigitalThreadOnlineRequest request = DigitalThreadOnlineRequest.builder()
-                    /*.userId(user.getUserId())
-                    .username(user.getUsername())*/
+                    .userId(user.getUserId())
+                    .username(user.getUsername())
                     .projectCode(projectCode)
                     .digitalThreadCode(digitalThreadCode)
                     .digitalThreadVersion(digitalThreadVersion)
