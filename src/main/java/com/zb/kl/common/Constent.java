@@ -35,8 +35,8 @@ public class Constent {
     public static final String PARAMS = "params";  //params:请求参数 headers:请求头 body:请求体
     public static final String HEADERS = "headers"; //headers:请求头
     public static final String BODY = "body";  // body:请求体
-    public static final String XXL_SSO_SESSIONID ="xxl_sso_sessionid";  //sso的key
-    public static final String SSO_NAME = "单点登录的sessionId";  //sso的名称说明
+    public static final String XXL_SSO_SESSIONID ="Satoken";  //sso的key
+    public static final String SSO_NAME = "单点登录的token";  //sso的名称说明
     public static final String ALL = "all";  //全部
     public static final String OTHER = "other";  //其他
     public static final String DELETE_NO_FLAG = "1"; //逻辑删除状态 1：未删除；2：已删除
