@@ -108,7 +108,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     private Httpclient httpclient(){
         Map<String,String> token = new HashMap<String, String>();
         String id = UserInfoUtil.getSessionId();
-        token.put("xxl_sso_sessionid",id);
+        token.put("satoken",id);
         Httpclient http = new Httpclient(token);
         return http;
     }
