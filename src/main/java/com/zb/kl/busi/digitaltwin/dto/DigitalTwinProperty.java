@@ -1,6 +1,8 @@
 package com.zb.kl.busi.digitaltwin.dto;
 
 
+import com.zb.kl.kldtcommons.types.DataType;
+
 import java.util.Objects;
 
 /**
