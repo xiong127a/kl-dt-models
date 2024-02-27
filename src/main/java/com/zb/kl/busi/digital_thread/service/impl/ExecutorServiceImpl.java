@@ -163,16 +163,15 @@ public class ExecutorServiceImpl implements IExecutorService {
             //孪生体类型节点时启动孪生体服务
             if ("DIGITALTWIN".equalsIgnoreCase(taskEntity.getTaskType())){
                 String taskParams = taskEntity.getTaskParams();
+                log.info("节点参数taskParams={}", JSON.toJSON(taskParams));
                 //孪生体节点参数
                 DigitalTwinParameters dtParameters = JSON.parseObject(taskParams, DigitalTwinParameters.class);
                 //孪生体节点参数
                 DigitalTwinDefine dtDefine = dtParameters.getDtDefine();
-                log.info("dtDefine={}", JSON.toJSON(dtDefine));
                 //孪生体信息
                 TwinningDefinition twinningDefinition = dtDefine.getTwin();
                 //孪生体id
                 String twinId = twinningDefinition.getId();
-                log.info("twinId={}",twinId);
 
                 //本机IP
                 //String hostIP = CommonUtil.IP_ADDRESS;
@@ -205,18 +204,15 @@ public class ExecutorServiceImpl implements IExecutorService {
                         requestMap.putAll(taskParamsMap);
                     }
                     requestMap.put("params", JSON.toJSONString(requestMap));
-                    String resultStr = HttpUtil.post(url, requestMap);
-                    log.info("初始化孪生体服务完成,出参={}", resultStr);
+                    log.info("初始化孪生体服务开始,url={},入参={}", url, JSON.toJSONString(requestMap));
+                    String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
+                    log.info("初始化孪生体服务完成,出参={}", JSON.toJSONString(resultStr));
 
                     //TODO 将初始化后的孪生体服务IP放入redis中,该代码应该放在初始化孪生体服务成功后
                     //redisUtil.hashPut(Const.DT_CLUSTER + String.valueOf(flowId), twinId, serverIP);
                 } catch (Exception e) {
-                    log.error("创建孪生体服务异常,e={}", e);
+                    log.error("初始化孪生体服务异常,e={}", e);
                 }
-
-                //本机IP
-                String hostIp = CommonUtil.IP_ADDRESS;
-
             }
         }
 
