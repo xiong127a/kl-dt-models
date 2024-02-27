@@ -182,7 +182,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                     requestMap.put("flowId", digitalThreadEntity.getId());
                     requestMap.put("twinId", taskEntity.getTwinBodyId());
                     String resultStr = HttpUtil.post(url, requestMap);
-                    log.info("初始化孪生体服务完成,入参={},出参={}", JSON.toJSON(requestMap), resultStr);
+                    log.info("初始化孪生体服务完成,url={},入参={},出参={}", url, JSON.toJSON(requestMap), resultStr);
 
                     //TODO 将初始化后的孪生体服务IP放入redis中,该代码应该放在初始化孪生体服务成功后
                     //redisUtil.hashPut(Const.DT_CLUSTER + String.valueOf(flowId), twinId, serverIP);
@@ -217,6 +217,7 @@ public class ExecutorServiceImpl implements IExecutorService {
         this.digitalThreadMapper.updateById(entity);
 
         // todo 撤销数字线程相关定时任务（第一版无定时任务 故跳过）
+
     }
 
     @Override
