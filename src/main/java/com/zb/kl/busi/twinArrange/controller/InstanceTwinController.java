@@ -2,6 +2,7 @@ package com.zb.kl.busi.twinArrange.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.twinArrange.service.IInstanceTwinService;
+import com.zb.kl.busi.twinArrange.vo.InstanceTwinQueryVo;
 import com.zb.kl.busi.twinArrange.vo.InstanceTwinVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
@@ -11,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -33,12 +33,9 @@ public class InstanceTwinController {
 
     @ApiOperation(value = "查询列表",notes = "查询列表")
     @GetMapping(value = "/findPage")
-    public APIResponse<PageInfo<InstanceTwinVo>> findPage(@RequestParam(defaultValue = "1") Integer pageNo,
-                                                        @RequestParam(defaultValue = "10") Integer pageSize,
-                                                        @RequestParam(required = false) String name,
-                                                        @RequestParam() String twinId){
-        log.info("InstanceTwinController.findPage:查询孪生体实体列表请求参数:pageNo:{}, pageSize:{}, twinId:{}, name:{}",  pageNo, pageSize, twinId, name);
-        APIResponse<PageInfo<InstanceTwinVo>> response = APIResponse.success(instanceTwinService.findPage(pageNo, pageSize, twinId, name));
+    public APIResponse<PageInfo<InstanceTwinVo>> findPage(InstanceTwinQueryVo instanceTwinQueryVo){
+        log.info("InstanceTwinController.findPage:查询孪生体实体列表请求参数:instanceTwinQueryVo:{}",  JSONObject.toJSONString(instanceTwinQueryVo));
+        APIResponse<PageInfo<InstanceTwinVo>> response = APIResponse.success(instanceTwinService.findPage(instanceTwinQueryVo));
         log.info("InstanceTwinController.findPage:查询孪生体实体列表响应参数:{}", JSONObject.toJSONString(response));
         return response;
     }

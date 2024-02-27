@@ -3,9 +3,13 @@ package com.zb.kl.busi.twinArrange.service.impl;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
+import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IInstanceTwinService;
+import com.zb.kl.busi.twinArrange.vo.InstanceTwinQueryVo;
 import com.zb.kl.busi.twinArrange.vo.InstanceTwinVo;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
@@ -36,19 +40,24 @@ public class InstanceTwinServiceImpl implements IInstanceTwinService {
     @Value("${app.http.builder-instance-twin-url}")
     private String instanceTwinPageUrl;
 
+    @Autowired
+    private IArrangeDigitalTwinManageMenuService menuService;
 
     @Autowired
     private ObjectMapper objectMapper;
 
     @Override
-    public PageInfo<InstanceTwinVo> findPage(Integer pageNo, Integer pageSize, String twinId, String name){
+    public PageInfo<InstanceTwinVo> findPage(InstanceTwinQueryVo vo){
         try{
+            ArrangeDigitalTwinManageMenu arrangeTwin = menuService.findArrangeTwinById(vo.getTwinId(), vo.getAbilityId());
+            if(Objects.isNull(arrangeTwin)){
+                return PageInfo.page(new Page<>(vo.getPageNo(), vo.getPageSize()));
+            }
 
             String url = instanceTwinPageUrl;
-            if(StringUtils.isEmpty(name)){
-                url = url +"?pageSize="+pageSize+"&pageNo="+pageNo+"&twinId="+twinId;
-            }else{
-                url = url +"?pageSize="+pageSize+"&pageNo="+pageNo+"&twinId="+twinId+"&name="+name;
+            url = url +"?pageSize="+vo.getPageSize()+"&pageNo="+vo.getPageNo()+"&twinId="+arrangeTwin.getId();
+            if(StringUtils.isNotEmpty(vo.getName())){
+                url = url + "&name="+vo.getName();
 
             }
             String result = new Httpclient().get(url);

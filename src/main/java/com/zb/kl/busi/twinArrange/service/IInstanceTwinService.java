@@ -1,5 +1,6 @@
 package com.zb.kl.busi.twinArrange.service;
 
+import com.zb.kl.busi.twinArrange.vo.InstanceTwinQueryVo;
 import com.zb.kl.busi.twinArrange.vo.InstanceTwinVo;
 import com.zb.kl.common.PageInfo;
 
@@ -16,12 +17,9 @@ public interface IInstanceTwinService {
     /**
      * 分页查询
      *
-     * @param pageNo 当前页数
-     * @param pageSize 分页大小
-     * @param twinId 孪生体定义id
-     * @param name 孪生体名称
+     * @param instanceTwinQueryVo 孪生体实体查询条件
      * @return 孪生体实例列表
      */
-    PageInfo<InstanceTwinVo> findPage(Integer pageNo, Integer pageSize, String twinId, String name);
+    PageInfo<InstanceTwinVo> findPage(InstanceTwinQueryVo instanceTwinQueryVo);
 
 }

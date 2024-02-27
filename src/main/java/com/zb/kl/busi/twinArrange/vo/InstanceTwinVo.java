@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 /**
  * <p>
- * 孪生体实例-对象
+ * 孪生体实体-对象
  * </p>
  *
  * @author guoxinchao
@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("instance_twin")
-@ApiModel(value = "孪生体实例", description = "孪生体实例")
+@ApiModel(value = "孪生体实体对象", description = "孪生体实体对象")
 public class InstanceTwinVo implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -51,6 +51,13 @@ public class InstanceTwinVo implements Serializable {
     @ApiModelProperty("孪生体实体名称")
     @TableField("name")
     private String name;
+
+    /**
+     * 孪生体id
+     */
+    @ApiModelProperty("孪生体id")
+    @TableField("ability_id")
+    private String abilityId;
 
     /**
      * 孪生体id
