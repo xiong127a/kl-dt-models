@@ -6,19 +6,19 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.norinrd.gttoken.stp.StpUtil;
-import com.xxl.sso.core.user.XxlSsoUser;
-import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.DigitalSystemEntity;
 import com.zb.kl.busi.digital_thread.mapper.DigitalSystemMapper;
 import com.zb.kl.busi.digital_thread.service.IDigitalSystemService;
-import com.zb.kl.busi.plugin.DigitalSystemChecker;
-import com.zb.kl.busi.plugin.DigitalSystemCheckerProvider;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.common.StringEnum;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.digital_system.checker.DigitalSystemChecker;
+import com.zb.kl.kldtcommons.digital_system.checker.DigitalSystemCheckerProvider;
+import com.zb.kl.kldtcommons.digital_system.checker.NoahDigitalSystemChecker;
+import com.zb.kl.kldtcommons.digital_system.definition.ConnectionParam;
+import com.zb.kl.kldtcommons.digital_system.instance.noah.NoahDigitalSystemConnParam;
 import com.zb.kl.kldtcommons.enums.DigitalSystemType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -146,9 +146,12 @@ public class DigitalSystemServiceImpl extends ServiceImpl<DigitalSystemMapper, D
                 throw new GlobalException(e);
             }
         } else {
+
+            DigitalSystemEntity digitalSystem = this.checkDigitalSystem(entity.getId());
+
             DigitalSystemChecker checker = DigitalSystemCheckerProvider.getDigitalSystemChecker(entity.getType());
 
-            return checker.checkConnect(entity);
+            return checker.checkConnect(this.buildConnectionParam(digitalSystem));
         }
     }
 
@@ -179,11 +182,11 @@ public class DigitalSystemServiceImpl extends ServiceImpl<DigitalSystemMapper, D
             }
         } else {
             DigitalSystemChecker checker = DigitalSystemCheckerProvider.getDigitalSystemChecker(entity.getType());
-            if (!checker.checkParam(entity)) {
+            if (!checker.checkParam(this.buildConnectionParam(entity))) {
                 throw new GlobalException(ResponseEnum.DIGITAL_SYSTEM_PARAM_IS_INVALID, entity);
             }
 
-            Map<String, Object> connectParam = checker.generateConnectParam(entity);
+            Map<String, Object> connectParam = checker.generateConnectParam(this.buildConnectionParam(entity));
             try {
                 connectionParam = this.objectMapper.writeValueAsString(connectParam);
             } catch (JsonProcessingException e) {
@@ -218,5 +221,21 @@ public class DigitalSystemServiceImpl extends ServiceImpl<DigitalSystemMapper, D
         if (!ObjectUtils.isEmpty(digitalSystem)) {
             throw new GlobalException(ResponseEnum.DIGITAL_SYSTEM_NAME_IS_ALREADY_EXIST, name);
         }
+    }
+
+    /**
+     * 构建连接参数
+     * @param entity
+     * @return
+     */
+    private ConnectionParam buildConnectionParam(DigitalSystemEntity entity) {
+        return ConnectionParam.builder()
+                .name(entity.getName())
+                .dbType(entity.getType())
+                .host(entity.getHost())
+                .port(entity.getPort())
+                .username(entity.getUsername())
+                .other(entity.getOther())
+                .build();
     }
 }

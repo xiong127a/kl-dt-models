@@ -231,7 +231,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         this.digitalThreadMapper.updateById(entity);
 
-        // todo 撤销数字线程相关定时任务（第一版无定时任务 故跳过）
+        this.destroyTwinService(entity);
     }
 
     @Override

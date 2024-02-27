@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.digital_thread.entity.DigitalSystemEntity;
 import com.zb.kl.busi.digital_thread.service.IDigitalSystemService;
@@ -40,7 +41,7 @@ public class DigitalSystemController {
     @PostMapping("/listDigitalSystemPage")
     public APIResponse<PageInfo<DigitalSystemEntity>> listDigitalSystemPage(@RequestParam("currentPage") Long currentPage,
                                                                             @RequestParam("pageSize") Long pageSize,
-                                                                            @RequestParam("searchVal") String searchVal) {
+                                                                            @RequestParam(value = "searchVal", required = false) String searchVal) {
         log.info("enter DigitalSystemController.listDigitalSystemPage()");
 
         DigitalSystemEntity entity = DigitalSystemEntity.builder()
@@ -64,7 +65,7 @@ public class DigitalSystemController {
 
     @ApiOperation(value = "新增数字系统")
     @PostMapping("/addDigitalSystem")
-    public APIResponse<DigitalSystemEntity> addDigitalSystem(@RequestBody DigitalSystemEntity entity) {
+    public APIResponse<DigitalSystemEntity> addDigitalSystem(@RequestBody DigitalSystemEntity entity) throws JsonProcessingException {
         log.info("enter DigitalSystemController.addDigitalSystem()");
 
         this.digitalSystemService.addDigitalSystem(entity);
