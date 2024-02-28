@@ -93,7 +93,7 @@ public class ArrangeDigitalTwinManageMenuController {
     @GetMapping(value = "/publishArrangeTwin")
     public APIResponse<Void> publishArrangeTwin(String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.publishArrangeTwin:发布编排孪生体删除请求参数为:twinId{}， abilityId{}", twinId, abilityId);
-         arrangeDigitalTwinManageMenuService.publishArrangeTwin(twinId, abilityId);
+        arrangeDigitalTwinManageMenuService.publishArrangeTwin(twinId, abilityId);
         return APIResponse.success();
     }
 
@@ -126,7 +126,7 @@ public class ArrangeDigitalTwinManageMenuController {
     })
     @GetMapping(value = "/getPublishTwinDetail")
     public APIResponse<ArrangeDigitalTwinManageMenu> getPublishTwinDetail(String twinId, String abilityId) {
-        log.info("ArrangeDigitalTwinManageMenuController.getPublishTwinDetail:已发布孪生体查询详情请求参数为twinId:{}, abilityId:{}",twinId, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.getPublishTwinDetail:已发布孪生体查询详情请求参数为twinId:{}, abilityId:{}", twinId, abilityId);
         ArrangeDigitalTwinManageMenu publishTwinDetail = arrangeDigitalTwinManageMenuService.getPublishTwinDetail(twinId, abilityId);
         log.info("ArrangeDigitalTwinManageMenuController.getPublishTwinDetail:已发布孪生体查询详情响应参数为:{}", JSONObject.toJSONString(publishTwinDetail));
         return APIResponse.success(publishTwinDetail);
@@ -153,7 +153,7 @@ public class ArrangeDigitalTwinManageMenuController {
     })
     @GetMapping(value = "/authorization")
     public APIResponse<String> authorization(String twinIds, String abilityIds, String abilityId) {
-        log.info("ArrangeDigitalTwinManageMenuController.authorization:twinIds:{}, abilityIds:{}, abilityId:{}",twinIds, abilityIds, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.authorization:twinIds:{}, abilityIds:{}, abilityId:{}", twinIds, abilityIds, abilityId);
         String response = arrangeDigitalTwinManageMenuService.authorization(twinIds, abilityIds, abilityId);
         log.info("ArrangeDigitalTwinManageMenuController.authorization:孪生体授权响应参数为:{}", JSONObject.toJSONString(response));
         return APIResponse.success(response);
@@ -166,7 +166,7 @@ public class ArrangeDigitalTwinManageMenuController {
     })
     @GetMapping(value = "/twinAbilityList")
     public APIResponse<List<AbilityCenterVo>> twinAbilityList(String twinId, String abilityId) {
-        log.info("ArrangeDigitalTwinManageMenuController.twinAbilityList:twinId:{}, abilityId:{}",twinId, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.twinAbilityList:twinId:{}, abilityId:{}", twinId, abilityId);
         List<AbilityCenterVo> response = arrangeDigitalTwinManageMenuService.twinAbilityList(twinId, abilityId);
         log.info("ArrangeDigitalTwinManageMenuController.twinAbilityList:孪生体授权响应参数为:{}", JSONObject.toJSONString(response));
         return APIResponse.success(response);
@@ -179,7 +179,7 @@ public class ArrangeDigitalTwinManageMenuController {
     })
     @GetMapping(value = "/twinTree")
     public APIResponse<TwinTreeVo> twinTree(String twinId, String abilityId) {
-        log.info("ArrangeDigitalTwinManageMenuController.twinTree:twinId:{}, abilityId:{}",twinId, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.twinTree:twinId:{}, abilityId:{}", twinId, abilityId);
         TwinTreeVo response = arrangeDigitalTwinManageMenuService.twinTree(twinId, abilityId);
         log.info("ArrangeDigitalTwinManageMenuController.twinTree:孪生体授权响应参数为:{}", JSONObject.toJSONString(response));
         return APIResponse.success(response);
@@ -192,7 +192,7 @@ public class ArrangeDigitalTwinManageMenuController {
     })
     @GetMapping(value = "/twinExport")
     public void twinExport(HttpServletRequest request, HttpServletResponse response, String twinId, String abilityId) {
-        log.info("ArrangeDigitalTwinManageMenuController.twinExport:twinId:{}, abilityId:{}",twinId, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.twinExport:twinId:{}, abilityId:{}", twinId, abilityId);
         arrangeDigitalTwinManageMenuService.twinExport(request, response, twinId, abilityId);
     }
 

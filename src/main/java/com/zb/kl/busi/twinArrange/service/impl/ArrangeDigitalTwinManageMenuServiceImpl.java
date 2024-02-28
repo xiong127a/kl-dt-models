@@ -499,6 +499,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     private ServiceDefinition buildServiceDefinition(ArrangeDigitalTwinService service, Map<String, List<ArrangeDigitalTwinServiceInfo>> serviceInfoMap) {
         ServiceDefinition definition = BeanUtil.copyProperties(service, ServiceDefinition.class);
+        definition.setCode(null);
         List<ArrangeDigitalTwinServiceInfo> arrangeDigitalTwinServiceInfos = serviceInfoMap.get(service.getId());
         if (CollectionUtils.isNotEmpty(arrangeDigitalTwinServiceInfos)) {
             List<FieldDefinition> fieldDefinitionList = arrangeDigitalTwinServiceInfos.stream().map(this::buildFieldDefinition).collect(Collectors.toList());
@@ -544,10 +545,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             return null;
         }
         TwinningDefinition twinning = findBuilderTwin(arrangeTwinByTwinId.getId());
-        ArrangeDigitalTwinManageMenu twinManageMenu = BeanUtil.copyProperties(twinning, ArrangeDigitalTwinManageMenu.class);
-        twinManageMenu.setArrangeDigitalTwinPropertyList(getPropertyList(twinning));
-        twinManageMenu.setArrangeDigitalTwinServiceList(getService(twinning));
-        return twinManageMenu;
+        return ArrangeDigitalTwinManageMenu.fromTwinningDefinition(twinning);
     }
 
     @Override
@@ -598,51 +596,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         return jsonObject.getObject("data", TwinningDefinition.class);
     }
 
-    private List<ArrangeDigitalTwinService> getService(TwinningDefinition twinning) {
-        if (Objects.isNull(twinning) || CollectionUtils.isEmpty(twinning.getServices())) {
-            return null;
-        }
-        Map<String, ServiceImplementationDefinition> definitionMap =
-                twinning.getServiceImplementations()
-                        .stream()
-                        .collect(Collectors.toMap(ServiceImplementationDefinition::getName, Function.identity(), (bean1, bean2) -> bean1));
-        return twinning.getServices().stream().map(service -> {
-            ArrangeDigitalTwinService twinService = BeanUtil.copyProperties(service, ArrangeDigitalTwinService.class);
 
-
-            ServiceImplementationDefinition definition = definitionMap.get(service.getName());
-            if (Objects.nonNull(definition)) {
-                if (Objects.nonNull(definition.getExtraInfos())) {
-                    twinService.setCode(definition.getExtraInfos().get("code").toString());
-                }
-                twinService.setProcessType(definition.getProcessType());
-            }
-
-            return twinService;
-        }).collect(Collectors.toList());
-
-
-    }
-
-    private List<ArrangeDigitalTwinProperty> getPropertyList(TwinningDefinition twinning) {
-        if (Objects.isNull(twinning) || CollectionUtils.isEmpty(twinning.getProperties())) {
-            return null;
-        }
-        List<PropertyDefinition> properties = twinning.getProperties();
-        Map<String, PropertyBindingDefinition> bindingDefinitionMap =
-                twinning.getPropertyBindings()
-                        .stream()
-                        .collect(Collectors.toMap(PropertyBindingDefinition::getName, Function.identity(), (bean1, bean2) -> bean2));
-        return properties.stream().map(property -> {
-            ArrangeDigitalTwinProperty twinProperty = BeanUtil.copyProperties(properties, ArrangeDigitalTwinProperty.class);
-            PropertyBindingDefinition definition = bindingDefinitionMap.get(property.getName());
-            if (Objects.nonNull(definition)) {
-                twinProperty.setDigitalSystemId(definition.getDigitalSystemID());
-            }
-            return twinProperty;
-        }).collect(Collectors.toList());
-
-    }
 
     @Override
     public String authorization(String twinIds, String abilityIds, String abilityId) {

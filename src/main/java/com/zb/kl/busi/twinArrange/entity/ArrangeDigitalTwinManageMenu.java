@@ -1,15 +1,29 @@
 package com.zb.kl.busi.twinArrange.entity;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
+import com.zb.kl.kldtcommons.metadata.PropertyDefinition;
+import com.zb.kl.kldtcommons.metadata.ServiceImplementationDefinition;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+import org.apache.commons.collections4.CollectionUtils;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -237,5 +251,59 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     @ApiModelProperty("孪生体服务 list")
     @TableField(exist = false)
     private List<ArrangeDigitalTwinService> arrangeDigitalTwinServiceList;
+
+
+    public static ArrangeDigitalTwinManageMenu fromTwinningDefinition(TwinningDefinition twinning){
+        ArrangeDigitalTwinManageMenu twinManageMenu = BeanUtil.copyProperties(twinning, ArrangeDigitalTwinManageMenu.class);
+        twinManageMenu.setArrangeDigitalTwinPropertyList(getPropertyList(twinning));
+        twinManageMenu.setArrangeDigitalTwinServiceList(getService(twinning));
+        return twinManageMenu;
+    }
+
+    private static List<ArrangeDigitalTwinService> getService(TwinningDefinition twinning) {
+        if (Objects.isNull(twinning) || CollectionUtils.isEmpty(twinning.getServices())) {
+            return null;
+        }
+        Map<String, ServiceImplementationDefinition> definitionMap =
+                twinning.getServiceImplementations()
+                        .stream()
+                        .collect(Collectors.toMap(ServiceImplementationDefinition::getName, Function.identity(), (bean1, bean2) -> bean1));
+        return twinning.getServices().stream().map(service -> {
+            ArrangeDigitalTwinService twinService = BeanUtil.copyProperties(service, ArrangeDigitalTwinService.class);
+
+
+            ServiceImplementationDefinition definition = definitionMap.get(service.getName());
+            if (Objects.nonNull(definition)) {
+                if (Objects.nonNull(definition.getExtraInfos())) {
+                    twinService.setCode(definition.getExtraInfos().get("code").toString());
+                }
+                twinService.setProcessType(definition.getProcessType());
+            }
+
+            return twinService;
+        }).collect(Collectors.toList());
+
+
+    }
+
+    private static List<ArrangeDigitalTwinProperty> getPropertyList(TwinningDefinition twinning) {
+        if (Objects.isNull(twinning) || CollectionUtils.isEmpty(twinning.getProperties())) {
+            return null;
+        }
+        List<PropertyDefinition> properties = twinning.getProperties();
+        Map<String, PropertyBindingDefinition> bindingDefinitionMap =
+                twinning.getPropertyBindings()
+                        .stream()
+                        .collect(Collectors.toMap(PropertyBindingDefinition::getName, Function.identity(), (bean1, bean2) -> bean2));
+        return properties.stream().map(property -> {
+            ArrangeDigitalTwinProperty twinProperty = BeanUtil.copyProperties(properties, ArrangeDigitalTwinProperty.class);
+            PropertyBindingDefinition definition = bindingDefinitionMap.get(property.getName());
+            if (Objects.nonNull(definition)) {
+                twinProperty.setDigitalSystemId(definition.getDigitalSystemID());
+            }
+            return twinProperty;
+        }).collect(Collectors.toList());
+
+    }
 
 }
