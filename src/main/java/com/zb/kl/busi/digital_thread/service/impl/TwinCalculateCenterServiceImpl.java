@@ -4,26 +4,32 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.abilityCenter.service.IAbilityCenterService;
+import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
+import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
 import com.zb.kl.busi.digital_thread.entity.TwinCalculateAbilityRelationEntity;
 import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
 import com.zb.kl.busi.digital_thread.mapper.TwinCalculateCenterMapper;
 import com.zb.kl.busi.digital_thread.service.ITwinCalculateAbilityRelationService;
 import com.zb.kl.busi.digital_thread.service.ITwinCalculateCenterService;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.common.StringEnum;
 import com.zb.kl.exception.GlobalException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
-import org.springframework.util.ObjectUtils;
-import org.springframework.util.StringUtils;
+import org.springframework.util.*;
+import org.springframework.web.client.RestTemplate;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author: guo hao
@@ -40,14 +46,29 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
 
     private final ITwinCalculateAbilityRelationService twinCalculateAbilityRelationService;
 
+    private final IAbilityCenterService abilityCenterService;
+
+    private final RestTemplateBuilder restTemplateBuilder;
+
+    private final ObjectMapper objectMapper;
+
+    @Value("${app.http.builder-list-ability-center-by-ids-url}")
+    private String listAbilityCenterByIds;
+
     @Override
     public PageInfo<TwinCalculateCenterEntity> listTwinCalculateCenterPage(Long currentPage, Long pageSize, String searchContent) {
         log.info("enter TwinCalculateCenterServiceImpl.listTwinCalculateCenterPage() currentPage = {} pageSize = {} searchContent = {}",
                 currentPage, pageSize, searchContent);
 
-        IPage<TwinCalculateCenterEntity> page = new Page<>(currentPage, pageSize);
+        LambdaQueryWrapper<TwinCalculateCenterEntity> wrapper = new LambdaQueryWrapper<>();
+        if (StringUtils.hasText(searchContent)) {
+            wrapper.like(TwinCalculateCenterEntity::getName, searchContent);
+        }
 
-        return PageInfo.page(page);
+        IPage<TwinCalculateCenterEntity> page = new Page<>(currentPage, pageSize);
+        IPage<TwinCalculateCenterEntity> result = this.twinCalculateCenterMapper.selectPage(page, wrapper);
+
+        return PageInfo.page(result);
     }
 
     @Override
@@ -56,9 +77,60 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
 
         TwinCalculateCenterEntity entity = this.checkTwinCalculateCenter(id);
 
-        // todo 填充孪生能力中心列表
+        Set<String> abilityCenterIds = this.listTwinAbilityCenterIdsByCalculateCenterId(id);
+        if (CollectionUtils.isEmpty(abilityCenterIds)) {
+            return entity;
+        }
+
+        RestTemplate restTemplate;
+        List<Map<String, String>> twinAbilityCenters;
+        try {
+
+            restTemplate = this.restTemplateBuilder.build();
+
+            APIResponse response = restTemplate.postForObject(this.listAbilityCenterByIds, abilityCenterIds, APIResponse.class);
+            if (ObjectUtils.isEmpty(response) || !response.getSuccess()) {
+                throw new GlobalException(ResponseEnum.POST_BUILDER_LIST_ABILITY_CENTER_BY_IDS,
+                        this.objectMapper.convertValue(abilityCenterIds, new TypeReference<Set<Integer>>() {}));
+            }
+
+            twinAbilityCenters = this.objectMapper.convertValue(response.getData(),
+                    new TypeReference<List<Map<String, String>>>() {});
+
+        } catch (Exception e) {
+            throw new GlobalException(e);
+        }
+
+        entity.setTwinAbilityCenters(twinAbilityCenters);
 
         return entity;
+    }
+
+    @Override
+    public PageInfo<AbilityCenterVo> listTwinAbilityCenterPage(Long currentPage, Long pageSize, Long id, String searchContent) {
+        log.info("enter TwinCalculateCenterServiceImpl.listTwinAbilityCenterPage() currentPage = {} pageSize = {} id = {} " +
+                        "searchContent = {}", currentPage, pageSize, id, searchContent);
+
+        this.checkTwinCalculateCenter(id);
+
+        Set<String> abilityCenterIds = this.listTwinAbilityCenterIdsByCalculateCenterId(id);
+
+        QueryAbilityCenterVo vo = new QueryAbilityCenterVo();
+        vo.setPageNo(currentPage);
+        vo.setPageSize(pageSize);
+        vo.setProjectName(searchContent);
+
+        return this.abilityCenterService.findAbilityCenterPage(vo);
+    }
+
+    @Override
+    public PageInfo<Object> listTwinServicePage(Long currentPage, Long pageSize, Long id, String searchContent) {
+        log.info("enter TwinCalculateCenterServiceImpl.listTwinServicePage() currentPage = {} pageSize = {} id = {} " +
+                        "searchContent = {}", currentPage, pageSize, id, searchContent);
+
+        // todo post LiuCheng·Wei api
+
+        return null;
     }
 
     @Override
@@ -67,8 +139,8 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
         log.info("enter TwinCalculateCenter.addTwinCalculateCenter() entity = {}", entity);
 
         String name;
-        Set<Long> twinAbilityIds = null;
-        if (!StringUtils.hasText(name = entity.getName()) || CollectionUtils.isEmpty(twinAbilityIds = entity.getTwinAbilityIds())) {
+        Set<String> twinAbilityIds = null;
+        if (!StringUtils.hasText(name = entity.getName()) || CollectionUtils.isEmpty(twinAbilityIds = entity.getTwinAbilityCenterIds())) {
             throw new GlobalException(ResponseEnum.DATA_INVALID, name + StringEnum.SIGN_2.getCode() +
                     StringUtils.collectionToDelimitedString(twinAbilityIds, StringEnum.SIGN_0.getCode()));
         }
@@ -106,8 +178,8 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
 
         this.twinCalculateCenterMapper.updateById(entity);
 
-        Set<Long> twinAbilityIds;
-        if (CollectionUtils.isEmpty(twinAbilityIds = entity.getTwinAbilityIds())) {
+        Set<String> twinAbilityIds;
+        if (CollectionUtils.isEmpty(twinAbilityIds = entity.getTwinAbilityCenterIds())) {
             this.twinCalculateAbilityRelationService.remove(new LambdaQueryWrapper<TwinCalculateAbilityRelationEntity>()
                     .eq(TwinCalculateAbilityRelationEntity::getCalculateCenterId, entity.getId()));
             return;
@@ -117,14 +189,28 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
     }
 
     /**
+     * 获取孪生计算中心对应能力中心 ids
+     * @param twinCalculateCenterId
+     * @return
+     */
+    private Set<String> listTwinAbilityCenterIdsByCalculateCenterId(Long twinCalculateCenterId) {
+        List<TwinCalculateAbilityRelationEntity> relations = this.twinCalculateAbilityRelationService
+                .list(new LambdaQueryWrapper<TwinCalculateAbilityRelationEntity>()
+                        .eq(TwinCalculateAbilityRelationEntity::getCalculateCenterId, twinCalculateCenterId));
+
+        return relations.stream()
+                .map(TwinCalculateAbilityRelationEntity::getAbilityCenterId).collect(Collectors.toSet());
+    }
+
+    /**
      * 保存孪生计算中心能力关系
      * @param twinCalculateCenterId
      * @param twinAbilityIds
      */
-    private void saveTwinCalculateAbilityRelation(Long twinCalculateCenterId, Set<Long> twinAbilityIds) {
+    private void saveTwinCalculateAbilityRelation(Long twinCalculateCenterId, Set<String> twinAbilityIds) {
         TwinCalculateAbilityRelationEntity relation;
         List<TwinCalculateAbilityRelationEntity> relations = new ArrayList<>();
-        for (Long twinAbilityId : twinAbilityIds) {
+        for (String twinAbilityId : twinAbilityIds) {
             if (ObjectUtils.isEmpty(twinAbilityId)) {
                 continue;
             }
@@ -136,6 +222,9 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
 
             relations.add(relation);
         }
+
+        this.twinCalculateAbilityRelationService.remove(new LambdaQueryWrapper<TwinCalculateAbilityRelationEntity>()
+                .eq(TwinCalculateAbilityRelationEntity::getCalculateCenterId, twinCalculateCenterId));
 
         this.twinCalculateAbilityRelationService.saveBatch(relations);
     }

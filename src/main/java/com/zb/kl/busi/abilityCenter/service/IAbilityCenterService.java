@@ -6,6 +6,10 @@ import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
 import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
 import com.zb.kl.common.PageInfo;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 /**
  * <p>
  * 能力中心 服务类
@@ -29,5 +33,11 @@ public interface IAbilityCenterService {
      */
     void saveAbilityCenter(SaveAbilityCenterVo abilityCenterVo);
 
+    /**
+     * 根据 ids 获取能力中心简介列表
+     * @param ids
+     * @return
+     */
+    List<Map<String, String>> listAbilityCenterByIds(Set<String> ids);
 
 }

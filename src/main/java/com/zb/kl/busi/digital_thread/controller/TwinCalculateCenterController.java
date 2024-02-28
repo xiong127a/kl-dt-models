@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.controller;
 
+import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
 import com.zb.kl.busi.digital_thread.service.ITwinCalculateCenterService;
 import com.zb.kl.common.APIResponse;
@@ -50,6 +51,40 @@ public class TwinCalculateCenterController {
         log.info("enter TwinCalculateCenterController.getTwinCalculateCenter()");
 
         return APIResponse.success(this.twinCalculateCenterService.getTwinCalculateCenter(id));
+    }
+
+    @ApiOperation(value = "分页查询孪生能力中心列表")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "currentPage", value = "当前页（默认 1）", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "pageSize", value = "页面大小（默认 10）", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "id", value = "孪生计算中心 id", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "searchContent", value = "查询内容", paramType = "query", dataType = "String")
+    })
+    @PostMapping("/listTwinAbilityCenterPage")
+    public APIResponse<PageInfo<AbilityCenterVo>> listTwinAbilityCenterPage(@RequestParam("currentPage") Long currentPage,
+                                                                            @RequestParam("pageSize") Long pageSize,
+                                                                            @RequestParam("id") Long id,
+                                                                            @RequestParam(value = "searchContent", required = false) String searchContent) {
+        log.info("enter TwinCalculateCenterController.listTwinAbilityCenterPage()");
+
+        return APIResponse.success(this.twinCalculateCenterService.listTwinAbilityCenterPage(currentPage, pageSize, id, searchContent));
+    }
+
+    @ApiOperation(value = "分页查询孪生服务列表")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "currentPage", value = "当前页（默认 1）", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "pageSize", value = "页面大小（默认 10）", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "id", value = "孪生计算中心 id", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "searchContent", value = "查询内容", paramType = "query", dataType = "String")
+    })
+    @PostMapping("/listTwinServicePage")
+    public APIResponse<PageInfo<Object>> listTwinServicePage(@RequestParam("currentPage") Long currentPage,
+                                                             @RequestParam("pageSize") Long pageSize,
+                                                             @RequestParam("id") Long id,
+                                                             @RequestParam(value = "searchContent", required = false) String searchContent) {
+        log.info("enter TwinCalculateCenterController.listTwinServicePage()");
+
+        return APIResponse.success(this.twinCalculateCenterService.listTwinServicePage(currentPage, pageSize, id, searchContent));
     }
 
     @ApiOperation(value = "新增孪生计算中心")
