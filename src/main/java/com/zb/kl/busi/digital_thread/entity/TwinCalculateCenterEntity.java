@@ -6,6 +6,8 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -49,10 +51,59 @@ public class TwinCalculateCenterEntity extends BaseEntity {
     private String description;
 
     /**
+     * 数字线程实例数
+     */
+    @ApiModelProperty("数字线程实例数")
+    @TableField(exist = false)
+    private Integer digitalThreadInstanceTotal;
+
+    /**
+     * 任务实例数
+     */
+    @ApiModelProperty("任务实例数")
+    @TableField(exist = false)
+    private Integer taskInstanceTotal;
+
+    /**
+     * cpu 使用率
+     */
+    @ApiModelProperty("cpu 使用率")
+    @TableField(exist = false)
+    private Integer cpuUsageRate;
+
+    /**
+     * gpu 使用率
+     */
+    @ApiModelProperty("gpu 使用率")
+    @TableField(exist = false)
+    private Integer gpuUsageRate;
+
+    /**
+     * 内存使用率
+     */
+    @ApiModelProperty("内存使用率")
+    @TableField(exist = false)
+    private Integer memoryUsageRate;
+
+    /**
+     * 网络使用率
+     */
+    @ApiModelProperty("网络使用率")
+    @TableField(exist = false)
+    private Integer networkUsageRate;
+
+    /**
      * 孪生能力中心 ids
      */
     @ApiModelProperty("服务对象 ids")
     @TableField(exist = false)
-    private Set<Long> twinAbilityIds;
+    private Set<String> twinAbilityCenterIds;
+
+    /**
+     * 孪生能力中心列表
+     */
+    @ApiModelProperty("孪生能力中心列表")
+    @TableField(exist = false)
+    private List<Map<String, String>> twinAbilityCenters;
 
 }

@@ -33,7 +33,8 @@ public enum StringEnum {
      */
     TYPE_TYPE_DEPENDENT("DEPENDENT", "依赖"),
 
-    DIGITAL_SYSTEM_PARAM("digitalSystemParam", "数字系统参数")
+    DIGITAL_SYSTEM_PARAM("digitalSystemParam", "数字系统参数"),
+    ABILITY_CENTER_IDS_PARAM("ids", "孪生能力中心 ids 参数")
     ;
 
     private final String code;

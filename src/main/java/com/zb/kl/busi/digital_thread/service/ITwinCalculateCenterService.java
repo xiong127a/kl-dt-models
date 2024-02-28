@@ -1,6 +1,7 @@
 package com.zb.kl.busi.digital_thread.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
 import com.zb.kl.common.PageInfo;
 
@@ -26,6 +27,26 @@ public interface ITwinCalculateCenterService extends IService<TwinCalculateCente
      * @return
      */
     TwinCalculateCenterEntity getTwinCalculateCenter(Long id);
+
+    /**
+     * 分页查询孪生能力中心
+     * @param currentPage
+     * @param pageSize
+     * @param id
+     * @param searchContent
+     * @return
+     */
+    PageInfo<AbilityCenterVo> listTwinAbilityCenterPage(Long currentPage, Long pageSize, Long id, String searchContent);
+
+    /**
+     * 分页查询孪生服务
+     * @param currentPage
+     * @param pageSize
+     * @param id
+     * @param searchContent
+     * @return
+     */
+    PageInfo<Object> listTwinServicePage(Long currentPage, Long pageSize, Long id, String searchContent);
 
     /**
      * 新增孪生计算中心

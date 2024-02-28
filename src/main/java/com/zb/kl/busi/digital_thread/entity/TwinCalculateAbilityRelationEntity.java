@@ -28,6 +28,6 @@ public class TwinCalculateAbilityRelationEntity extends BaseEntity {
     /**
      * 孪生能力中心 id
      */
-    private Long abilityCenterId;
+    private String abilityCenterId;
 
 }

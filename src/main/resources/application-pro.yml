@@ -43,12 +43,17 @@ sso:
 # app config
 app:
   http:
-    builder-release-digital-thread-url: http://localhost:8889/builder/executor/releaseDigitalThread
-    builder-online-digital-thread-url: http://localhost:8889/builder/executor/onlineDigitalThread
-    builder-digital-system-check-url: http://localhost:7887/builder/digitalSystem/checkDigitalSystem
-    builder-digital-system-test-connect-url: http://localhost:7887/builder/digitalSystem/testConnect
-    builder-save-project-url: http://localhost:8889/builder/project/saveProject
-    builder-find-project-page-url: http://localhost:8889/builder/project/findProjectPage
+    builder-release-digital-thread-url: ${twin.builder-server-prefix}/executor/releaseDigitalThread
+    builder-online-digital-thread-url: ${twin.builder-server-prefix}/executor/onlineDigitalThread
+    builder-digital-system-check-url: ${twin.builder-server-prefix}/digitalSystem/checkDigitalSystem
+    builder-digital-system-test-connect-url: ${twin.builder-server-prefix}/digitalSystem/testConnect
+    builder-twin-body-tree-url: ${twin.builder-server-prefix}/twinning/listModels
+    builder-list-ability-center-by-ids-url: ${twin.builder-server-prefix}/project/listAbilityCenterByIds
+    builder-save-project-url: ${twin.builder-server-prefix}/project/saveProject                           #保存项目
+    builder-find-project-page-url: ${twin.builder-server-prefix}/project/findProjectPage                  #查询项目列表
+    builder-twinning-release-url: ${twin.builder-server-prefix}/twinning/release                         #发布孪生体
+    builder-twinning-detail-url: ${twin.builder-server-prefix}/twinning/getModelById                     #孪生体详情
+    builder-aspect-detail-url: ${twin.builder-server-prefix}/aspect/getModelById                        #数字模型详情
     #网关服务IP地址
     gatewayURL: http://192.168.6.104:8081
   # 各服务端口
@@ -57,7 +62,7 @@ app:
     kl-dt-engine: 7667
 
 twin:
-  builder-server-prefix: http://192.168.6.87:7887
+  builder-server-prefix: http://192.168.6.87:7887/builder
   link-info-prefix: http://192.168.6.104:7667/kunlun/dt/api/entity/
 out:
   url:

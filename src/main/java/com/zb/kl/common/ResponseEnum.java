@@ -46,9 +46,11 @@ public enum ResponseEnum {
     NOT_SUPPORT_UPDATE_TASK_DEFINITION(50056, "The task {0} state does not support modification!", "当前任务[{0}]状态不支持修改！"),
 
     /**
-     * 孪生能力中心
+     * 孪生计算中心
      */
-    TWIN_CALCULATE_CENTER_NAME_EXIST(2000, "The twin-calculate-center name {0} exist!", "孪生计算中心{[0]}名称已存在！"),
+    TWIN_CALCULATE_CENTER_NAME_EXIST(2000, "The twin-calculate-center name {0} exist!", "孪生计算中心 [{0}] 名称已存在！"),
+    POST_BUILDER_LIST_ABILITY_CENTER_BY_IDS(2001, "Failed to post builder-list-ability-center-by-ids {0}!",
+            "请求 builder 服务-根据能力中心 ids [{0}]获取能力中心简介列表失败！"),
 
     /**
      * 数字线程实例
