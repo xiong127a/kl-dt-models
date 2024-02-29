@@ -3,11 +3,10 @@ package com.zb.kl.busi.abilityCenter.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.abilityCenter.service.IAbilityCenterService;
-import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
-import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
-import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
+import com.zb.kl.busi.abilityCenter.vo.*;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -49,6 +48,16 @@ public class AbilityCenterController {
         log.info("AbilityCenterController.findAbilityCenterPage:查询能力中心列表的请求参数为:{}", JSONObject.toJSONString(abilityCenterVo));
         APIResponse<PageInfo<AbilityCenterVo>> response = APIResponse.success(abilityCenterService.findAbilityCenterPage(abilityCenterVo));
         log.info("AbilityCenterController.findAbilityCenterPage:查询能力中心列表的请求参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "孪生体库的统计",notes = "孪生体库的统计")
+    @GetMapping(value = "/digitalTwinStatistics")
+    public APIResponse<AbilityCenterDigitalTwinDbVo> digitalTwinStatistics(AbilityCenterStatisticsRequestParam request){
+        log.info("AbilityCenterController.digitalTwinStatistics:孪生体库的统计的请求参数为:{}", JSONObject.toJSONString(request));
+        APIResponse<AbilityCenterDigitalTwinDbVo> response =new APIResponse<>();
+        response = abilityCenterService.digitalTwinStatistics(request);
+        log.info("AbilityCenterController.digitalTwinStatistics:孪生体库的统计的响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 }

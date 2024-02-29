@@ -1,10 +1,10 @@
 package com.zb.kl.busi.abilityCenter.service;
 
 
-import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
-import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
-import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
+import com.zb.kl.busi.abilityCenter.vo.*;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 
 import java.util.List;
 import java.util.Map;
@@ -40,4 +40,10 @@ public interface IAbilityCenterService {
      */
     List<Map<String, String>> listAbilityCenterByIds(Set<String> ids);
 
+    /**
+     * 孪生体库的统计信息
+     * @param request 请求参数
+     * @return
+     */
+    APIResponse<AbilityCenterDigitalTwinDbVo> digitalTwinStatistics(AbilityCenterStatisticsRequestParam request);
 }
