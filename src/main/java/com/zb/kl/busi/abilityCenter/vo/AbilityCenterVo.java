@@ -40,4 +40,22 @@ public class AbilityCenterVo {
 
     @ApiModelProperty("创建人名称")
     private String userName;
+
+    @ApiModelProperty("数字线程定义数")
+    private Integer threadDefinition;
+
+    @ApiModelProperty("数字线程运行数")
+    private Integer threadRun;
+
+    @ApiModelProperty("任务定义数")
+    private Integer taskDefinition;
+
+    @ApiModelProperty("任务运行数")
+    private Integer taskRun;
+
+    @ApiModelProperty("孪生体定义数")
+    private Integer twinDefinition;
+
+    @ApiModelProperty("孪生体运行数")
+    private Integer twinRun;
 }
