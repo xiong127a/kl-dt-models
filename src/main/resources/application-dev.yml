@@ -93,13 +93,13 @@ app:
     builder-digital-system-test-connect-url: ${twin.builder-server-prefix}/digitalSystem/testConnect
     builder-twin-body-tree-url: ${twin.builder-server-prefix}/twinning/listModels
     builder-list-ability-center-by-ids-url: ${twin.builder-server-prefix}/project/listAbilityCenterByIds
-    builder-save-project-url: ${twin.builder-server-prefix}/builder/project/saveProject                           #保存项目
-    builder-find-project-page-url: ${twin.builder-server-prefix}/builder/project/findProjectPage                  #查询项目列表
-    builder-twinning-release-url: ${twin.builder-server-prefix}/builder/twinning/release                         #发布孪生体
-    builder-twinning-version-url: ${twin.builder-server-prefix}/builder/builderTwinningVersion/listByTid         #孪生体版本列表
-    builder-twinning-detail-url: ${twin.builder-server-prefix}/builder/twinning/getModelById                     #孪生体详情
-    builder-aspect-detail-url: ${twin.builder-server-prefix}/builder/aspect/getModelById                        #数字模型详情
-    builder-instance-twin-url: ${twin.builder-server-prefix}/builder/instanceTwin/findPage                        #数字模型详情
+    builder-save-project-url: ${twin.builder-server-prefix}/project/saveProject                           #保存项目
+    builder-find-project-page-url: ${twin.builder-server-prefix}/project/findProjectPage                  #查询项目列表
+    builder-twinning-release-url: ${twin.builder-server-prefix}/twinning/release                         #发布孪生体
+    builder-twinning-version-url: ${twin.builder-server-prefix}/builderTwinningVersion/listByTid         #孪生体版本列表
+    builder-twinning-detail-url: ${twin.builder-server-prefix}/twinning/getModelById                     #孪生体详情
+    builder-aspect-detail-url: ${twin.builder-server-prefix}/aspect/getModelById                        #数字模型详情
+    builder-instance-twin-url: ${twin.builder-server-prefix}/instanceTwin/findPage                        #数字模型详情
     #网关服务IP地址
     gatewayURL: http://192.168.6.104:8081/kl-dt-gateway
   # 各服务端口
@@ -108,10 +108,10 @@ app:
     kl-dt-engine: 7667
 
 twin:
-   builder-server-prefix: http://192.168.6.87:7887
+   builder-server-prefix: http://192.168.6.87:7887/builder
    link-info-prefix: http://192.168.6.104:7667/kunlun/dt/api/entity/
 out:
   url:
-    modelDefinetion: ${twin.builder-server-prefix}/builder/aspect/release  #此处需要调用刘成的元数据模型的传输接口
-    modelServerUrl:  ${twin.builder-server-prefix}/builder/aspect/getBuiltinModelById   #此处需要调用刘成的获取服务对应模型的接口
-    twinServerUrl:   ${twin.builder-server-prefix}/builder/twinning/getBuiltinModelById   #Todo此处需要调用刘成的获取服务对应的孪生体的接口(此处需要刘成提供接口)
+    modelDefinetion: ${twin.builder-server-prefix}/aspect/release  #此处需要调用刘成的元数据模型的传输接口
+    modelServerUrl:  ${twin.builder-server-prefix}/aspect/getBuiltinModelById   #此处需要调用刘成的获取服务对应模型的接口
+    twinServerUrl:   ${twin.builder-server-prefix}/twinning/getBuiltinModelById   #Todo此处需要调用刘成的获取服务对应的孪生体的接口(此处需要刘成提供接口)
