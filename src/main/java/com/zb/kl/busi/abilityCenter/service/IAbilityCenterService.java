@@ -20,6 +20,13 @@ import java.util.Set;
  */
 public interface IAbilityCenterService {
 
+
+    /**
+     * 能力中心分页查询包含定义和实例的统计
+     * @param queryAbilityCenterVo 查询条件
+     * @return 能力中心列表
+     */
+    PageInfo<AbilityCenterVo> findAbilityCenterPageCount(QueryAbilityCenterVo queryAbilityCenterVo);
     /**
      * 能力中心分页查询
      * @param queryAbilityCenterVo 查询条件

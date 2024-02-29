@@ -46,7 +46,7 @@ public class AbilityCenterController {
     @GetMapping(value = "/findAbilityCenterPage")
     public APIResponse<PageInfo<AbilityCenterVo>> findAbilityCenterPage(QueryAbilityCenterVo abilityCenterVo){
         log.info("AbilityCenterController.findAbilityCenterPage:查询能力中心列表的请求参数为:{}", JSONObject.toJSONString(abilityCenterVo));
-        APIResponse<PageInfo<AbilityCenterVo>> response = APIResponse.success(abilityCenterService.findAbilityCenterPage(abilityCenterVo));
+        APIResponse<PageInfo<AbilityCenterVo>> response = APIResponse.success(abilityCenterService.findAbilityCenterPageCount(abilityCenterVo));
         log.info("AbilityCenterController.findAbilityCenterPage:查询能力中心列表的请求参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
