@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.abilityCenter.service.IAbilityCenterService;
+import com.zb.kl.busi.abilityCenter.vo.AbilityCenterDigitalTwinDbVo;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
 import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
@@ -16,10 +17,12 @@ import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.service.ITaskService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
@@ -53,6 +56,8 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
     private String projectListUrl;
     @Value("${app.http.builder-save-project-url}")
     private String projectSaveUrl;
+    @Value("${out.url.online-statistics-url}")
+    private String onlineStatisticsUrl;
 
     @Autowired
     private IArrangeDigitalTwinManageMenuService arrangeDigitalTwinManageMenuService;
@@ -206,5 +211,47 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
     @Override
     public List<Map<String, String>> listAbilityCenterByIds(Set<String> ids) {
         return null;
+    }
+
+    @Override
+    public APIResponse<AbilityCenterDigitalTwinDbVo> digitalTwinStatistics(AbilityCenterStatisticsRequestParam request) {
+        APIResponse<AbilityCenterDigitalTwinDbVo> response = new APIResponse<>();
+        try {
+            log.info("AbilityCenterServiceImpl.digitalTwinStatistics,孪生体库统计请求参数为:{}", JSONObject.toJSONString(request));
+            AbilityCenterDigitalTwinDbVo dbVo = new AbilityCenterDigitalTwinDbVo();
+            //TODO 此处需要调用新潮的方法
+//            dbVo=getDigitalTwinDb(request);
+
+            //TODO 此处调用需要调用刘成的接口
+            Long onLineRunCount;  //在线运行统计数量
+            Long onLineServiceCount; //在线服务统计数量
+            Map<String, Object> map = objectMapper.convertValue(request, Map.class);
+            String result = httpclient().postJSON(onlineStatisticsUrl, map);
+            if (StrUtil.isNotBlank(result)) {
+                JSONObject responseJson = JSONObject.parseObject(result);
+
+                String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg"); //调用响应消息
+                String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code"); //调用响应码
+
+                if (ObjectUtil.isEmpty(responseJson) || !invokeResCode.equals("0")) {
+                    log.error("调用接口失败!错误原因为:{}", invokeResMsg);
+                } else {
+                    JSONObject data = responseJson.getJSONObject("data");  //响应内容
+                    if(ObjectUtil.isNotEmpty(data)){
+                        onLineRunCount = data.getLong("onLineRunCount");  //在线运行统计数量
+                        onLineServiceCount = data.getLong("onLineServiceCount"); //在线服务统计数量
+                        dbVo.setOnLineRunCount(onLineRunCount);
+                        dbVo.setOnLineServiceCount(onLineServiceCount);
+                    }
+                }
+            }
+            response = APIResponse.success(dbVo);
+            log.info("AbilityCenterServiceImpl.digitalTwinStatistics,孪生体库统计响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            e.printStackTrace();
+            response = APIResponse.failure(1, e.getMessage());
+            log.error("AbilityCenterServiceImpl.digitalTwinStatistics,孪生体库统计异常,异常信息为:{}", e);
+        }
+        return response;
     }
 }
