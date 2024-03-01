@@ -3,6 +3,7 @@ package com.zb.kl.busi.twinArrange.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
+import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
@@ -172,7 +173,20 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success(response);
     }
 
-    @ApiOperation(value = "能力中心树形图", notes = "能力中心树形图")
+    @ApiOperation(value = "计算中心列表", notes = "计算中心列表-孪生体编排基本信息使用")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
+            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "所在能力中心", dataType = "String", required = true, example = "10")
+    })
+    @GetMapping(value = "/twinCalculateList")
+    public APIResponse<List<TwinCalculateCenterEntity>> twinCalculateList(String twinId, String abilityId) {
+        log.info("ArrangeDigitalTwinManageMenuController.twinCalculateList:twinId:{}, abilityId:{}", twinId, abilityId);
+        List<TwinCalculateCenterEntity> response = arrangeDigitalTwinManageMenuService.twinCalculateList(twinId, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.twinCalculateList:孪生体授权响应参数为:{}", JSONObject.toJSONString(response));
+        return APIResponse.success(response);
+    }
+
+    @ApiOperation(value = "树形图", notes = "树形图")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
             @ApiImplicitParam(paramType = "query", name = "abilityId", value = "所在能力中心", dataType = "String", required = true, example = "10")

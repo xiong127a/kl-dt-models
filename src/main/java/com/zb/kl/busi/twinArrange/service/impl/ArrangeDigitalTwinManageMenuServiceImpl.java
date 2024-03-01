@@ -11,6 +11,13 @@ import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.abilityCenter.service.IAbilityCenterService;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
+import com.zb.kl.busi.digital_thread.entity.TwinCalculateAbilityRelationEntity;
+import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
+import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
+import com.zb.kl.busi.digital_thread.service.IDigitalThreadTaskRelationService;
+import com.zb.kl.busi.digital_thread.service.ITaskService;
+import com.zb.kl.busi.digital_thread.service.ITwinCalculateAbilityRelationService;
+import com.zb.kl.busi.digital_thread.service.ITwinCalculateCenterService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
@@ -93,6 +100,21 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     @Autowired
     private IAbilityCenterService abilityCenterService;
+
+    @Autowired
+    private ITwinCalculateCenterService twinCalculateCenterService;
+
+    @Autowired
+    private ITwinCalculateAbilityRelationService twinCalculateAbilityRelationService;
+
+    @Autowired
+    private ITaskService taskService;
+
+    @Autowired
+    private IDigitalThreadTaskRelationService digitalThreadTaskRelationService;
+
+    @Autowired
+    private IDigitalThreadService digitalThreadService;
 
     @Value("${app.http.builder-twinning-release-url}")
     private String twinningReleaseUrl;
@@ -400,6 +422,8 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         if (Objects.isNull(arrangeTwin)) {
             return APIResponse.failure(1, "查找孪生体失败");
         }
+        //查询孪生体被哪些数字线程引用
+
 
         // TODO 调用构建模块撤销发布
 
@@ -743,6 +767,34 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         return abilityIdList;
     }
 
+    @Override
+    public List<TwinCalculateCenterEntity> twinCalculateList(String twinId, String abilityId){
+        if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
+            return null;
+        }
+
+        List<String> abilityIdList = getAbilityIds(twinId, abilityId);
+
+        return findTwinCalculateCenterEntityByAbilityId(abilityIdList);
+    }
+
+
+    private List<TwinCalculateCenterEntity> findTwinCalculateCenterEntityByAbilityId(List<String> abilityIds){
+        if(CollectionUtils.isEmpty(abilityIds)){
+            return null;
+        }
+        LambdaQueryWrapper<TwinCalculateAbilityRelationEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(TwinCalculateAbilityRelationEntity::getAbilityCenterId, abilityIds);
+
+        List<TwinCalculateAbilityRelationEntity> list = twinCalculateAbilityRelationService.list(wrapper);
+        if(CollectionUtils.isEmpty(list)){
+            return null;
+        }
+        List<Long> calculateIds = list.stream().map(TwinCalculateAbilityRelationEntity::getCalculateCenterId).collect(Collectors.toList());
+        LambdaQueryWrapper<TwinCalculateCenterEntity> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.in(TwinCalculateCenterEntity::getId, calculateIds);
+        return twinCalculateCenterService.list(queryWrapper);
+    }
 
     @Override
     public void twinExport(HttpServletRequest request, HttpServletResponse response, String twinId, String abilityId){
@@ -750,9 +802,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         List<ArrangeDigitalTwinService> serviceList = arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceList(twinId, abilityId);
         List<String> serviceIdList = serviceList.stream().map(ArrangeDigitalTwinService::getId).collect(Collectors.toList());
         Map<String, List<ArrangeDigitalTwinServiceInfo>> serviceInfoMap = arrangeDigitalTwinServiceInfoService.getServiceInfoByServiceIds(serviceIdList);
-        serviceList.forEach(service ->{
-            service.setArrangeDigitalTwinServiceInfoList(serviceInfoMap.get(service.getId()));
-        });
+        serviceList.forEach(service -> service.setArrangeDigitalTwinServiceInfoList(serviceInfoMap.get(service.getId())));
         arrangeTwin.setArrangeDigitalTwinServiceList(serviceList);
         FileUtil.exportJson(response, arrangeTwin, arrangeTwin.getName()+"孪生体.json");
     }
