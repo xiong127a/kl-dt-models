@@ -490,8 +490,8 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         DigitalThreadEntity digitalThread = this.checkDigitalThread(digitalThreadCode);
 
-        DigitalThreadInstanceEntity digitalThreadInstance = this.checkDigitalThreadInstance(digitalThread.getCode(),
-                digitalThread.getVersion(), true);
+        /*DigitalThreadInstanceEntity digitalThreadInstance = this.checkDigitalThreadInstance(digitalThread.getCode(),
+                digitalThread.getVersion(), true);*/
 
         RestTemplate restTemplate;
         try {
@@ -523,10 +523,10 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         this.digitalThreadMapper.updateById(digitalThread);
 
-        this.digitalThreadInstanceMapper.deleteById(digitalThreadInstance);
+        /*this.digitalThreadInstanceMapper.deleteById(digitalThreadInstance);
 
         this.taskInstanceService.remove(new LambdaQueryWrapper<TaskInstanceEntity>()
-                .eq(TaskInstanceEntity::getDigitalThreadInstanceId, digitalThreadInstance.getId()));
+                .eq(TaskInstanceEntity::getDigitalThreadInstanceId, digitalThreadInstance.getId()));*/
     }
 
     /**
