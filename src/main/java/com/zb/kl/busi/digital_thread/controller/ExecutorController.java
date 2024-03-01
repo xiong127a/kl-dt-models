@@ -45,9 +45,11 @@ public class ExecutorController {
 
         switch (releaseState) {
             case ON_LINE:
+                //发布
                 this.executorService.releaseDigitalThread(projectCode, code);
                 break;
             case OFF_LINE:
+                //撤销
                 this.executorService.revokeDigitalThread(projectCode, code);
                 break;
             default:
