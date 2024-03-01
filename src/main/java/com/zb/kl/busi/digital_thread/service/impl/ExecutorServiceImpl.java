@@ -83,8 +83,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
     /**
      * 发布：
-     * 1.调刘成接口构建孪生体
-     * 2.调慧康接口启动孪生体服务
+     * 调刘成接口构建孪生体
      * @param projectCode
      * @param digitalThreadCode
      */
@@ -139,8 +138,8 @@ public class ExecutorServiceImpl implements IExecutorService {
                 throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, entity.getName());
             }
 
-            //2.调慧康接口初始化孪生体服务
-            this.initTwinService(digitalThread);
+            //2.调慧康接口初始化孪生体服务,应该放在上线接口
+            //this.initTwinService(digitalThread);
 
         } catch (GlobalException e) {
             throw e;
@@ -316,6 +315,32 @@ public class ExecutorServiceImpl implements IExecutorService {
         this.destroyTwinService(entity);
     }
 
+    /**
+     * 上线数字线程
+     * @param projectCode
+     * @param digitalThreadCode
+     * @param digitalThreadVersion
+     * @param failureStrategy
+     * @param scheduleTime
+     * @param testFlag
+     * @param noticeStrategy
+     * @param startNodeList
+     * @param expectedParallelismNumber
+     * @param startParams
+     * @param timeout
+     * @param runningType
+     * @param dependentType
+     * @param instancePriority
+     * @param workerGroup
+     * @param warningGroupId
+     * @param tenantCode
+     * @param environmentCode
+     * @param dryRun
+     * @param executionOrder
+     * @param runModeEnum
+     * @param complementDependentMode
+     * @param allLevelDependent
+     */
     @Override
     @Transactional
     public void onlineDigitalThread(Long projectCode, Long digitalThreadCode, Integer digitalThreadVersion, FailureStrategyEnum failureStrategy,
@@ -386,6 +411,9 @@ public class ExecutorServiceImpl implements IExecutorService {
         }
 
         digitalThread.setRunningState(RunningStateEnum.RUNNING);
+
+        //2.调慧康接口初始化孪生体服务
+        this.initTwinService(digitalThread);
 
         this.digitalThreadMapper.updateById(digitalThread);
 
@@ -556,7 +584,7 @@ public class ExecutorServiceImpl implements IExecutorService {
      * 查找任务节点是孪生体的，启动孪生体服务
      * @param digitalThread
      */
-    private void initTwinService(DigitalThreadInfoVo digitalThread) {
+    /*private void initTwinService(DigitalThreadInfoVo digitalThread) {
         DigitalThreadEntity digitalThreadEntity = digitalThread.getDigitalThread();
         //任务节点
         List<TaskEntity> tasksList = digitalThread.getTasks();
@@ -580,11 +608,11 @@ public class ExecutorServiceImpl implements IExecutorService {
                 //String url = "http://" + hostIP + ":" + klDtEnginePort + "/demo/digitalTwin/create";
                 try {
                     //http调用
-                    /*String url = "http://192.168.6.104:7667/kunlun/digitalTwin/create";
-                    Map requestMap = new HashMap();
+                    //String url = "http://192.168.6.104:7667/kunlun/digitalTwin/create";
+                    *//*Map requestMap = new HashMap();
                     requestMap.put("flowId", digitalThreadEntity.getId());
                     String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
-                    log.info("初始化孪生体服务完成,出参={}", resultStr);*/
+                    log.info("初始化孪生体服务完成,出参={}", resultStr);*//*
 
                     //网关调用
                     String url = gatewayURL + "/gateway/invoke";
@@ -604,7 +632,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                     String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
                     log.info("初始化孪生体服务完成,出参={}", JSON.toJSONString(resultStr));
 
-                    //TODO 将初始化后的孪生体服务IP放入redis中,该代码应该放在初始化孪生体服务成功后
+                    //TODO 将初始化后的孪生体服务IP放入redis中,放在初始化孪生体服务成功后
                     //redisUtil.hashPut(Const.DT_CLUSTER + String.valueOf(flowId), twinId, serverIP);
                 } catch (Exception e) {
                     log.error("初始化孪生体服务异常,e={}", e);
@@ -612,7 +640,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             }
         }
 
-    }
+    }*/
 
     /**
      * 校验数字线程实例
