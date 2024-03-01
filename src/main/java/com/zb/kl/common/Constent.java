@@ -47,6 +47,11 @@ public class Constent {
     public static final String ASC = "asc";  //升序
     public static final String PART = "part"; //all:全部节点 part:部分节点（只加载已发布和待更新的）
 
+    /**
+     * 孪生体服务状态
+     */
+    public static final String TWIN_STATUS_Y = "1";//可用
+    public static final String TWIN_STATUS_N = "2";//不可用
 
 
     /**

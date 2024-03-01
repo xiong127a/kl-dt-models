@@ -37,6 +37,7 @@ public enum ResponseEnum {
     DIGITAL_THREAD_RELEASE_FAILURE(51000, "Failed to release digital-thread {0}!", "发布数字线程[{0}]失败！"),
     DIGITAL_THREAD_ONLINE_FAILURE(51001, "Failed to online digital-thread {0}!", "上线数字线程[{0}]失败！"),
 
+
     /**
      * 任务
      */
