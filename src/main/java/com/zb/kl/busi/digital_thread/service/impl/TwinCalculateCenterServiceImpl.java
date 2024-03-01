@@ -68,6 +68,29 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
         IPage<TwinCalculateCenterEntity> page = new Page<>(currentPage, pageSize);
         IPage<TwinCalculateCenterEntity> result = this.twinCalculateCenterMapper.selectPage(page, wrapper);
 
+        List<TwinCalculateCenterEntity> list;
+        if (CollectionUtils.isEmpty(list = result.getRecords())) {
+            return PageInfo.page(result);
+        }
+
+        Set<Long> calculateCenterIds = list.stream().map(TwinCalculateCenterEntity::getId).collect(Collectors.toSet());
+        List<TwinCalculateAbilityRelationEntity> relations = this.twinCalculateAbilityRelationService
+                .list(new LambdaQueryWrapper<TwinCalculateAbilityRelationEntity>()
+                .in(TwinCalculateAbilityRelationEntity::getCalculateCenterId, calculateCenterIds));
+
+        Set<String> abilityCenterIds;
+        for (TwinCalculateCenterEntity calculateCenter : list) {
+            abilityCenterIds = new HashSet<>();
+            for (TwinCalculateAbilityRelationEntity relation : relations) {
+                if (calculateCenter.getId().equals(relation.getCalculateCenterId())) {
+                    abilityCenterIds.add(relation.getAbilityCenterId());
+                }
+            }
+            calculateCenter.setTwinAbilityCenterIds(abilityCenterIds);
+        }
+
+        result.setRecords(list);
+
         return PageInfo.page(result);
     }
 
