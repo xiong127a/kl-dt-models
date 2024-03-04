@@ -212,7 +212,7 @@ public class ArrangeDigitalTwinManageMenuController {
 
     @ApiOperation(value = "数字系统列表", notes = "数字系统列表")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10")
+            @ApiImplicitParam(paramType = "query", name = "name", value = "数字系统名称", dataType = "String", required = true, example = "10")
     })
     @GetMapping(value = "/listDataSource")
     public APIResponse<Object> listDataSource(String name) {

@@ -819,12 +819,13 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
      */
     @Override
     public Object listDataSource(String name) {
+        String url = null;
         if(StringUtils.isNotEmpty(name)){
-            digitalSystemListUrl = digitalSystemListUrl + "?name=" + name;
+            url = digitalSystemListUrl + "?name=" + name;
         }else{
-            digitalSystemListUrl = digitalSystemListUrl + "?name=";
+            url = digitalSystemListUrl + "?name=";
         }
-        String result = httpclient().postJSON(digitalSystemListUrl, null);
+        String result = httpclient().postJSON(url, null);
         log.info("ArrangeDigitalTwinManageMenuServiceImpl.findBuilderAspect.result:{}", result);
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("数字系统列表失败");
