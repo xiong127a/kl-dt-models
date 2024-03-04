@@ -19,15 +19,14 @@ import com.zb.kl.busi.aspectmodel.vo.AspectModelTypeVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
+import com.zb.util.util.collection.ListOperationUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.A;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.xxl.sso.core.util.UserInfoUtil;
@@ -61,9 +60,9 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
             if(StrUtil.isNotEmpty(name)){
                 qw.like(AspectModelType::getName,name);
             }
-            qw.orderByAsc(AspectModelType::getOrderNum);
             list = this.list(qw);
-            response=APIResponse.success(list);
+            List<AspectModelType> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "orderNum");
+            response=APIResponse.success(resultList);
             log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();

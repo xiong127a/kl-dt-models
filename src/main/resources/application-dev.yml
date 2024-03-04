@@ -122,5 +122,5 @@ out:
   url:
     modelDefinetion: ${twin.builder-server-prefix}/aspect/release  #此处需要调用刘成的元数据模型的传输接口
     modelServerUrl:  ${twin.builder-server-prefix}/aspect/getBuiltinModelById   #此处需要调用刘成的获取服务对应模型的接口
-    twinServerUrl:   ${twin.builder-server-prefix}/twinning/getBuiltinModelById   #Todo此处需要调用刘成的获取服务对应的孪生体的接口(此处需要刘成提供接口)
-    online-statistics-url: ${twin.builder-server-prefix}/                  #TODO 此处需要调用刘成的在线运行和在线服务的统计
+    twinServerUrl:   ${twin.builder-server-prefix}/twinning/getBuiltinModelById   #获取服务对应的孪生体的接口(此处需要刘成提供接口)
+    online-statistics-url: ${twin.builder-server-prefix}/statistics/stat          #在线运行和在线服务的统计

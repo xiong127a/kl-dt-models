@@ -214,13 +214,18 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
         APIResponse<AbilityCenterDigitalTwinDbVo> response = new APIResponse<>();
         try {
             log.info("AbilityCenterServiceImpl.digitalTwinStatistics,孪生体库统计请求参数为:{}", JSONObject.toJSONString(request));
+            //此处需要调用新潮的id转换方法，转换成刘成能够识别的孪生体编排的id
+            List<String> arrangeTwinIds = arrangeDigitalTwinManageMenuService.getArrangeTwinIdList(request); //获取编排过后的id的集合
+            request.setArrangeTwinIds(arrangeTwinIds);
             AbilityCenterDigitalTwinDbVo dbVo = new AbilityCenterDigitalTwinDbVo();
-            //TODO 此处需要调用新潮的方法
-//            dbVo=getDigitalTwinDb(request);
+            // 此处需要调用孪生体和实体统计的方法
+            dbVo=arrangeDigitalTwinManageMenuService.twinStatistics(request);
 
-            //TODO 此处调用需要调用刘成的接口
-            Long onLineRunCount;  //在线运行统计数量
-            Long onLineServiceCount; //在线服务统计数量
+
+            String newIds="";
+            request.setTwinIds(newIds);
+            Integer onLineRunCount;  //在线运行统计数量
+            Integer onLineServiceCount; //在线服务统计数量
             Map<String, Object> map = objectMapper.convertValue(request, Map.class);
             String result = httpclient().postJSON(onlineStatisticsUrl, map);
             if (StrUtil.isNotBlank(result)) {
@@ -234,8 +239,8 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
                 } else {
                     JSONObject data = responseJson.getJSONObject("data");  //响应内容
                     if(ObjectUtil.isNotEmpty(data)){
-                        onLineRunCount = data.getLong("onLineRunCount");  //在线运行统计数量
-                        onLineServiceCount = data.getLong("onLineServiceCount"); //在线服务统计数量
+                        onLineRunCount = data.getInteger("onlineRunCount");  //在线运行统计数量
+                        onLineServiceCount = data.getInteger("onlineServiceCount"); //在线服务统计数量
                         dbVo.setOnLineRunCount(onLineRunCount);
                         dbVo.setOnLineServiceCount(onLineServiceCount);
                     }
