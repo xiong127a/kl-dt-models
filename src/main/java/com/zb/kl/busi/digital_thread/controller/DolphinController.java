@@ -13,14 +13,14 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * @author: guo hao
  * @date: 2024/3/4 14:44
- * @description: dolphin token controller
+ * @description: dolphin controller
  */
 @Slf4j
-@Api(tags = "孪生计算中心")
+@Api(tags = "dolphin")
 @RestController
-@RequestMapping("/dolphinToken")
+@RequestMapping("/dolphin")
 @RequiredArgsConstructor
-public class DolphinTokenController {
+public class DolphinController {
 
     @Value("${app.dolphin.token}")
     private String dolphinToken;
@@ -28,7 +28,7 @@ public class DolphinTokenController {
     @ApiOperation(value = "获取 dolphin 授权 token")
     @PostMapping("/getDolphinToken")
     public APIResponse<String> getDolphinToken() {
-        log.info("enter DolphinTokenController.getDolphinToken()");
+        log.info("enter DolphinController.getDolphinToken()");
 
         return APIResponse.success(this.dolphinToken);
     }
