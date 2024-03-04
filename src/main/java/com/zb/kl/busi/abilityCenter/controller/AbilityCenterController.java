@@ -13,8 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -36,7 +36,12 @@ public class AbilityCenterController {
 
     @ApiOperation(value = "保存能力中心",notes = "保存能力中心")
     @PostMapping(value = "/saveAbilityCenter")
-    public APIResponse<String> saveAbilityCenter(@RequestBody SaveAbilityCenterVo abilityCenterVo){
+//    public APIResponse<String> saveAbilityCenter(@RequestBody SaveAbilityCenterVo abilityCenterVo){
+    public APIResponse<String> saveAbilityCenter(@RequestParam String projectName,
+                                                 @RequestParam String description){
+        SaveAbilityCenterVo abilityCenterVo = new SaveAbilityCenterVo();
+        abilityCenterVo.setDescription(description);
+        abilityCenterVo.setProjectName(projectName);
         log.info("AbilityCenterController.saveAbilityCenter:保存能力中心的请求参数为:{}", JSONObject.toJSONString(abilityCenterVo));
         abilityCenterService.saveAbilityCenter(abilityCenterVo);
         return APIResponse.success("保存成功");

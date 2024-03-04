@@ -2,6 +2,7 @@ package com.zb.kl.busi.twinArrange.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
+import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
@@ -131,6 +132,14 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * @return 能力中心列表
      */
     List<AbilityCenterVo> twinAbilityList(String twinId,String abilityId);
+
+    /**
+     * 能力中心列表-孪生体编排使用
+     * @param twinId 孪生体id
+     * @param abilityId 能力中心id
+     * @return 计算中心列表
+     */
+    List<TwinCalculateCenterEntity> twinCalculateList(String twinId, String abilityId);
 
 
     /**
