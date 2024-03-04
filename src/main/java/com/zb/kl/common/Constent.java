@@ -70,4 +70,9 @@ public class Constent {
         INCOMPLETE_STATE.add(ExecutionStateEnum.WAIT_TO_RUN.getCode());
     }
 
+    /**
+     * dolphin token
+     */
+    public static final String DOLPHIN_TOKEN = "token";
+
 }

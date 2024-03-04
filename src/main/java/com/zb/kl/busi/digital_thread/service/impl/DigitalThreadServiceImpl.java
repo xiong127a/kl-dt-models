@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xxl.sso.core.user.XxlSsoUser;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.*;
+import com.zb.kl.busi.digital_thread.mapper.TwinCalculateAbilityRelationMapper;
 import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
 import com.zb.kl.kldtcommons.enums.LineStateEnum;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
@@ -59,6 +60,8 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     private final DigitalThreadMapper digitalThreadMapper;
 
     private final DigitalThreadInstanceMapper digitalThreadInstanceMapper;
+
+    private final TwinCalculateAbilityRelationMapper twinCalculateAbilityRelationMapper;
 
     private final IDigitalThreadLogService digitalThreadLogService;
 
@@ -156,11 +159,28 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     }
 
     @Override
-    public List<DigitalThreadVo> listDigitalThread(Long projectCode, String name) {
-        log.info("enter DigitalThreadServiceImpl.listDigitalThread() projectCode = {} name = {}", projectCode, name);
+    public List<DigitalThreadVo> listDigitalThread(Long calculateCenterId, Long abilityCenterId, String name) {
+        log.info("enter DigitalThreadServiceImpl.listDigitalThread() calculateCenterId = {} abilityCenterId = {} name = {}",
+                calculateCenterId, abilityCenterId, name);
 
         LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(DigitalThreadEntity::getProjectCode, projectCode);
+
+        if (!ObjectUtils.isEmpty(calculateCenterId)) {
+            List<TwinCalculateAbilityRelationEntity> relations = this.twinCalculateAbilityRelationMapper
+                    .selectList(new LambdaQueryWrapper<TwinCalculateAbilityRelationEntity>()
+                    .eq(TwinCalculateAbilityRelationEntity::getCalculateCenterId, calculateCenterId));
+
+            Set<String> abilityCenterIds = relations.stream().map(TwinCalculateAbilityRelationEntity::getAbilityCenterId).collect(Collectors.toSet());
+
+            Set<Long> ids = this.objectMapper.convertValue(abilityCenterIds, new TypeReference<Set<Long>>() {});
+            if (!CollectionUtils.isEmpty(ids)) {
+                wrapper.in(DefinitionEntity::getProjectCode, ids);
+            }
+        }
+
+        if (!ObjectUtils.isEmpty(abilityCenterId)) {
+            wrapper.eq(DigitalThreadEntity::getProjectCode, abilityCenterId);
+        }
 
         if (StringUtils.hasText(name)) {
             wrapper.like(DigitalThreadEntity::getName, name);

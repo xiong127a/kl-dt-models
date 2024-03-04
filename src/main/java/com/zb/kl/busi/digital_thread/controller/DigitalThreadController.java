@@ -73,15 +73,16 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "数字线程列表")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "calculateCenterId", value = "孪生计算中心 id", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "name", value = "数字线程名称", paramType = "query", dataType = "String"),
     })
     @PostMapping("/listDigitalThread")
-    public APIResponse<List<DigitalThreadVo>> listDigitalThread(@RequestParam("projectCode") Long projectCode,
+    public APIResponse<List<DigitalThreadVo>> listDigitalThread(@RequestParam(value = "calculateCenterId", required = false) Long calculateCenterId,
+                                                                @RequestParam(value = "abilityCenterId", required = false) Long abilityCenterId,
                                                                 @RequestParam(value = "name", required = false) String name) {
         log.info("enter DigitalThreadController.listDigitalThread()");
 
-        return APIResponse.success(this.digitalThreadService.listDigitalThread(projectCode, name));
+        return APIResponse.success(this.digitalThreadService.listDigitalThread(calculateCenterId, abilityCenterId, name));
     }
 
     @ApiOperation(value = "创建数字线程")

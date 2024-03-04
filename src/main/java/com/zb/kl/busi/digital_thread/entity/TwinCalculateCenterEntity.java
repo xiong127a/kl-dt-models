@@ -93,11 +93,11 @@ public class TwinCalculateCenterEntity extends BaseEntity {
     private Integer networkUsageRate;
 
     /**
-     * 孪生能力中心 ids
+     * 孪生能力中心 codes
      */
-    @ApiModelProperty("服务对象 ids")
+    @ApiModelProperty("服务对象 codes")
     @TableField(exist = false)
-    private Set<String> twinAbilityCenterIds;
+    private Set<String> twinAbilityCenterCodes;
 
     /**
      * 孪生能力中心列表

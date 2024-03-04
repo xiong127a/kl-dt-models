@@ -14,13 +14,13 @@ public interface ITaskInstanceService extends IService<TaskInstanceEntity> {
 
     /**
      * 分页查询任务实例
-     * @param projectCode
+     * @param calculateCenterId
      * @param currentPage
      * @param pageSize
      * @param digitalThreadInstanceId
      * @param digitalThreadInstanceName
      * @param taskCode
-     * @param name
+     * @param taskName
      * @param executorName
      * @param host
      * @param state
@@ -28,8 +28,8 @@ public interface ITaskInstanceService extends IService<TaskInstanceEntity> {
      * @param endTime
      * @return
      */
-    PageInfo<TaskInstanceEntity> listTaskInstancePage(Long projectCode, Long currentPage, Long pageSize, Long digitalThreadInstanceId,
-                                                      String digitalThreadInstanceName, Long taskCode,String name, String executorName,
+    Object listTaskInstancePage(Long calculateCenterId, Integer currentPage, Integer pageSize, Long digitalThreadInstanceId,
+                                                      String digitalThreadInstanceName, Long taskCode,String taskName, String executorName,
                                                       String host, ExecutionStateEnum state, String startTime, String endTime);
 
 }

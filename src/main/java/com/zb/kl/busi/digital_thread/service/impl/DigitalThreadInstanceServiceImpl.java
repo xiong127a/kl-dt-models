@@ -1,27 +1,33 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xxl.sso.core.user.XxlSsoUser;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadInstanceEntity;
 import com.zb.kl.busi.digital_thread.entity.TaskInstanceEntity;
+import com.zb.kl.busi.digital_thread.entity.TwinCalculateAbilityRelationEntity;
+import com.zb.kl.busi.digital_thread.mapper.TwinCalculateAbilityRelationMapper;
+import com.zb.kl.busi.digital_thread.vo.DigitalThreadInstanceRequest;
+import com.zb.kl.common.*;
 import com.zb.kl.kldtcommons.enums.ExecutionStateEnum;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
 import com.zb.kl.busi.digital_thread.mapper.TaskInstanceMapper;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadInstanceService;
-import com.zb.kl.common.PageInfo;
-import com.zb.kl.common.ResponseEnum;
-import com.zb.kl.common.StringEnum;
 import com.zb.kl.exception.GlobalException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.Arrays;
 import java.util.List;
@@ -43,50 +49,69 @@ public class DigitalThreadInstanceServiceImpl extends ServiceImpl<DigitalThreadI
 
     private final TaskInstanceMapper taskInstanceMapper;
 
+    private final TwinCalculateAbilityRelationMapper twinCalculateAbilityRelationMapper;
+
+    private final RestTemplateBuilder restTemplateBuilder;
+
+    private final ObjectMapper objectMapper;
+
+    @Value("${app.http.list-digital-thread-instance-page}")
+    private String listDigitalThreadInstancePageUrl;
+
+    @Value("${app.dolphin.token}")
+    private String dolphinToken;
+
     @Override
-    public PageInfo<DigitalThreadInstanceEntity> listDigitalThreadInstancePage(Long projectCode, Long currentPage, Long pageSize,
-                                                                               Long digitalThreadCode, String name, String executorName,
-                                                                               String host, ExecutionStateEnum state, String startTime, String endTime) {
-        log.info("enter DigitalThreadInstanceServiceImpl.listDigitalThreadInstancePage() projectCode = {} currentPage = {} " +
-                "pageSize = {} digitalThreadCode = {} name = {} executorName = {} host = {} state = {} startTime = {} endTime = {}",
-                projectCode, currentPage, pageSize, digitalThreadCode, name, executorName, host, state, startTime, endTime);
+    public Object listDigitalThreadInstancePage(Long calculateCenterId, Integer currentPage, Integer pageSize,
+                                                                               Long digitalThreadCode, String digitalThreadInstanceName,
+                                                                               String executorName, String host, ExecutionStateEnum state,
+                                                                               String startTime, String endTime) {
+        log.info("enter DigitalThreadInstanceServiceImpl.listDigitalThreadInstancePage() calculateCenterId = {} currentPage = {} " +
+                "pageSize = {} digitalThreadCode = {} digitalThreadInstanceName = {} executorName = {} host = {} state = {} startTime = {} " +
+                "endTime = {}", calculateCenterId, currentPage, pageSize, digitalThreadCode, digitalThreadInstanceName,
+                executorName, host, state, startTime, endTime);
 
-        XxlSsoUser user = UserInfoUtil.getUser();
-
-        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
-
-        LambdaQueryWrapper<DigitalThreadInstanceEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(DigitalThreadInstanceEntity::getProjectCode, projectCode);
-
-        if (!ObjectUtils.isEmpty(digitalThreadCode)) {
-            wrapper.eq(DigitalThreadInstanceEntity::getDigitalThreadCode, digitalThreadCode);
+        if (ObjectUtils.isEmpty(calculateCenterId)) {
+            throw new GlobalException(ResponseEnum.REQUEST_PARAMETER_INVALID, calculateCenterId);
         }
 
-        if (StringUtils.hasText(name)) {
-            wrapper.like(DigitalThreadInstanceEntity::getName, name);
+        List<TwinCalculateAbilityRelationEntity> relations = this.twinCalculateAbilityRelationMapper
+                .selectList(new LambdaQueryWrapper<TwinCalculateAbilityRelationEntity>()
+                .eq(TwinCalculateAbilityRelationEntity::getCalculateCenterId, calculateCenterId));
+
+        Set<String> abilityCenterIds = relations.stream().map(TwinCalculateAbilityRelationEntity::getAbilityCenterId).collect(Collectors.toSet());
+        if (CollectionUtils.isEmpty(abilityCenterIds)) {
+            return PageInfo.page();
         }
 
-        if (StringUtils.hasText(executorName)) {
-            wrapper.like(DigitalThreadInstanceEntity::getExecutorName, executorName);
+        Set<Long> ids = this.objectMapper.convertValue(abilityCenterIds, new TypeReference<Set<Long>>() {});
+
+        DigitalThreadInstanceRequest request = DigitalThreadInstanceRequest.builder()
+                .currentPage(currentPage)
+                .pageSize(pageSize)
+                .abilityCenterIds(ids)
+                .digitalThreadCode(digitalThreadCode)
+                .searchVal(digitalThreadInstanceName)
+                .executorName(executorName)
+                .host(host)
+                .stateType(state)
+                .startTime(startTime)
+                .endTime(endTime)
+                .build();
+
+        RestTemplate restTemplate = this.buildRestTemplate();
+
+        try {
+            APIResponse response = restTemplate.postForObject(this.listDigitalThreadInstancePageUrl, request, APIResponse.class);
+            if (ObjectUtils.isEmpty(response) || !response.getSuccess()) {
+                throw new GlobalException(ResponseEnum.POST_DOLPHIN_LIST_DIGITAL_THREAD_INSTANCE_PAGE, this.listDigitalThreadInstancePageUrl);
+            }
+            return response.getData();
+        } catch (GlobalException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new GlobalException(ResponseEnum.POST_DOLPHIN_LIST_DIGITAL_THREAD_INSTANCE_PAGE, this.listDigitalThreadInstancePageUrl);
         }
-
-        if (StringUtils.hasText(host)) {
-            wrapper.like(DigitalThreadInstanceEntity::getHost, host);
-        }
-
-        if (!ObjectUtils.isEmpty(state)) {
-            wrapper.eq(DigitalThreadInstanceEntity::getState, state);
-        }
-
-        if (StringUtils.hasText(startTime) && StringUtils.hasText(endTime)) {
-            wrapper.ge(DigitalThreadInstanceEntity::getStartTime, startTime)
-                    .le(DigitalThreadInstanceEntity::getStartTime, endTime);
-        }
-
-        IPage<DigitalThreadInstanceEntity> page = new Page<>(currentPage, pageSize);
-        IPage<DigitalThreadInstanceEntity> result = this.digitalThreadInstanceMapper.selectPage(page, wrapper);
-
-        return PageInfo.page(result);
     }
 
     @Override
@@ -136,6 +161,19 @@ public class DigitalThreadInstanceServiceImpl extends ServiceImpl<DigitalThreadI
 
         this.taskInstanceMapper.delete(new LambdaQueryWrapper<TaskInstanceEntity>()
                 .in(TaskInstanceEntity::getDigitalThreadInstanceId, digitalThreadInstanceIds));
+    }
+
+    /**
+     * build rest template
+     * @return
+     */
+    private RestTemplate buildRestTemplate() {
+        RestTemplate restTemplate = this.restTemplateBuilder.build();
+        restTemplate.getClientHttpRequestInitializers().add(request -> {
+            HttpHeaders headers = request.getHeaders();
+            headers.add(Constent.DOLPHIN_TOKEN, this.dolphinToken);
+        });
+        return restTemplate;
     }
 
     /**

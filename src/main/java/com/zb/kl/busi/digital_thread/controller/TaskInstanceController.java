@@ -1,10 +1,8 @@
 package com.zb.kl.busi.digital_thread.controller;
 
-import com.zb.kl.busi.digital_thread.entity.TaskInstanceEntity;
 import com.zb.kl.kldtcommons.enums.ExecutionStateEnum;
 import com.zb.kl.busi.digital_thread.service.ITaskInstanceService;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.PageInfo;
 import com.zb.kl.util.DateTimeUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -37,9 +35,9 @@ public class TaskInstanceController extends BaseController {
 
     @ApiOperation(value = "分页查询任务实例")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "pageNo", value = "当前页（默认 1）", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "pageSize", value = "页面大小（默认 10）", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "calculateCenterId", value = "孪生计算中心 id", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "pageNo", value = "当前页（默认 1）", paramType = "query", dataType = "Integer"),
+            @ApiImplicitParam(name = "pageSize", value = "页面大小（默认 10）", paramType = "query", dataType = "Integer"),
             @ApiImplicitParam(name = "processInstanceId", value = "数字线程实例 id", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "processInstanceName", value = "数字线程实例名称", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "taskCode", value = "任务 code", paramType = "query", dataType = "Long"),
@@ -51,18 +49,18 @@ public class TaskInstanceController extends BaseController {
             @ApiImplicitParam(name = "endDate", value = "结束时间", paramType = "query", dataType = "String")
     })
     @PostMapping("/listTaskInstancePage")
-    public APIResponse<PageInfo<TaskInstanceEntity>> listTaskInstancePage(@RequestParam("projectCode") Long projectCode,
-                                                                          @RequestParam("pageNo") Long currentPage,
-                                                                          @RequestParam("pageSize") Long pageSize,
-                                                                          @RequestParam(value = "processInstanceId", required = false) Long digitalThreadInstanceId,
-                                                                          @RequestParam(value = "processInstanceName", required = false) String digitalThreadInstanceName,
-                                                                          @RequestParam(value = "taskCode", required = false) Long taskCode,
-                                                                          @RequestParam(value = "searchVal", required = false) String name,
-                                                                          @RequestParam(value = "executorName", required = false) String executorName,
-                                                                          @RequestParam(value = "host", required = false) String host,
-                                                                          @RequestParam(value = "state", required = false) ExecutionStateEnum state,
-                                                                          @RequestParam(value = "startDate", required = false) String startTime,
-                                                                          @RequestParam(value = "endDate", required = false) String endTime) {
+    public APIResponse<Object> listTaskInstancePage(@RequestParam("calculateCenterId") Long calculateCenterId,
+                                                      @RequestParam("pageNo") Integer currentPage,
+                                                      @RequestParam("pageSize") Integer pageSize,
+                                                      @RequestParam(value = "processInstanceId", required = false) Long digitalThreadInstanceId,
+                                                      @RequestParam(value = "processInstanceName", required = false) String digitalThreadInstanceName,
+                                                      @RequestParam(value = "taskCode", required = false) Long taskCode,
+                                                      @RequestParam(value = "searchVal", required = false) String name,
+                                                      @RequestParam(value = "executorName", required = false) String executorName,
+                                                      @RequestParam(value = "host", required = false) String host,
+                                                      @RequestParam(value = "state", required = false) ExecutionStateEnum state,
+                                                      @RequestParam(value = "startDate", required = false) String startTime,
+                                                      @RequestParam(value = "endDate", required = false) String endTime) {
         log.info("enter TaskInstanceController.listTaskInstancePage()");
 
         if (!this.checkTimeFrameParams(startTime, endTime)) {
@@ -70,7 +68,7 @@ public class TaskInstanceController extends BaseController {
             endTime = DateTimeUtil.generateTimestamp(LocalDateTime.of(LocalDate.now(), LocalTime.MAX), DateTimeUtil.FORMATTER_0);
         }
 
-        return APIResponse.success(this.taskInstanceService.listTaskInstancePage(projectCode, currentPage, pageSize, digitalThreadInstanceId,
+        return APIResponse.success(this.taskInstanceService.listTaskInstancePage(calculateCenterId, currentPage, pageSize, digitalThreadInstanceId,
                 digitalThreadInstanceName, taskCode, name, executorName, host, state, startTime, endTime));
     }
 

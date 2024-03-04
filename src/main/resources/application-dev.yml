@@ -45,7 +45,7 @@ sa-token:
     servicecode: kl_intelligence_platform
     public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCTvafiUkrl+7qUdVBt7uhUtaO/wjgiySRtqj7gcpqYlBqDelXhOsNdZUCuyzas1/rrdOmQ7jyKgjy04DGZbPhiCJ3CU/DLD3dE9zwwoDsQw+eRVOrlnphkV2SKM5iouMuis3+WVKRdj4vX0vqIPS9ZIAgHM7mr0ig8Hma2rjiBrQIDAQAB
     exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs",
-                    "/digitalThread/*", "/executor/*", "/digitalSystem/*", "/twinCalculateCenter/*" ]
+                    "/digitalThread/*", "/executor/*", "/digitalSystem/*", "/twinCalculateCenter/*", "/digitalThreadInstance/*", "/taskInstance/*" ]
     # 前端不同域 + 后端不同 Redis（server端的redis和业务接入的client端的redis不同）	需要打开此开关，使用Http请求获取会话
     # 若此处设置为false，下述两处redis的配置同单点登录server不是同一个的话，会报错！！！最常见的就是登陆成功，显示token无效
     isHttp: true
@@ -86,6 +86,8 @@ sa-token:
 
 # app config
 app:
+  dolphin:
+    token: 4a707fde9865025b85022c77d594b4e1
   http:
     builder-release-digital-thread-url: ${twin.builder-server-prefix}/executor/releaseDigitalThread
     builder-online-digital-thread-url: ${twin.builder-server-prefix}/executor/onlineDigitalThread
@@ -101,6 +103,8 @@ app:
     builder-twinning-detail-url: ${twin.builder-server-prefix}/twinning/getModelById                     #孪生体详情
     builder-aspect-detail-url: ${twin.builder-server-prefix}/aspect/getModelById                        #数字模型详情
     builder-instance-twin-url: ${twin.builder-server-prefix}/instanceTwin/findPage                        #数字模型详情
+    list-digital-thread-instance-page: ${twin.dolphin-server-prefix}/digitalThreadInstance/listDigitalThreadInstancePage
+    list-task-instance-page: ${twin.dolphin-server-prefix}/taskInstance/listTaskInstancePage
     #网关服务IP地址
     gatewayURL: http://192.168.6.104:8081/kl-dt-gateway
   # 各服务端口
@@ -111,6 +115,7 @@ app:
 twin:
    builder-server-prefix: http://192.168.6.87:7887/builder
    link-info-prefix: http://192.168.6.104:7667/kunlun/dt/api/entity/
+   dolphin-server-prefix: http://localhost:12345/dolphinscheduler
 out:
   url:
     modelDefinetion: ${twin.builder-server-prefix}/aspect/release  #此处需要调用刘成的元数据模型的传输接口

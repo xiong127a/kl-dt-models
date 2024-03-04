@@ -53,7 +53,7 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
     private final ObjectMapper objectMapper;
 
     @Value("${app.http.builder-list-ability-center-by-ids-url}")
-    private String listAbilityCenterByIds;
+    private String listAbilityCenterByCodes;
 
     @Override
     public PageInfo<TwinCalculateCenterEntity> listTwinCalculateCenterPage(Long currentPage, Long pageSize, String searchContent) {
@@ -68,29 +68,6 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
         IPage<TwinCalculateCenterEntity> page = new Page<>(currentPage, pageSize);
         IPage<TwinCalculateCenterEntity> result = this.twinCalculateCenterMapper.selectPage(page, wrapper);
 
-        List<TwinCalculateCenterEntity> list;
-        if (CollectionUtils.isEmpty(list = result.getRecords())) {
-            return PageInfo.page(result);
-        }
-
-        Set<Long> calculateCenterIds = list.stream().map(TwinCalculateCenterEntity::getId).collect(Collectors.toSet());
-        List<TwinCalculateAbilityRelationEntity> relations = this.twinCalculateAbilityRelationService
-                .list(new LambdaQueryWrapper<TwinCalculateAbilityRelationEntity>()
-                .in(TwinCalculateAbilityRelationEntity::getCalculateCenterId, calculateCenterIds));
-
-        Set<String> abilityCenterIds;
-        for (TwinCalculateCenterEntity calculateCenter : list) {
-            abilityCenterIds = new HashSet<>();
-            for (TwinCalculateAbilityRelationEntity relation : relations) {
-                if (calculateCenter.getId().equals(relation.getCalculateCenterId())) {
-                    abilityCenterIds.add(relation.getAbilityCenterId());
-                }
-            }
-            calculateCenter.setTwinAbilityCenterIds(abilityCenterIds);
-        }
-
-        result.setRecords(list);
-
         return PageInfo.page(result);
     }
 
@@ -100,8 +77,8 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
 
         TwinCalculateCenterEntity entity = this.checkTwinCalculateCenter(id);
 
-        Set<String> abilityCenterIds = this.listTwinAbilityCenterIdsByCalculateCenterId(id);
-        if (CollectionUtils.isEmpty(abilityCenterIds)) {
+        Set<String> abilityCenterCodes = this.listTwinAbilityCenterIdsByCalculateCenterId(id);
+        if (CollectionUtils.isEmpty(abilityCenterCodes)) {
             return entity;
         }
 
@@ -109,12 +86,14 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
         List<Map<String, String>> twinAbilityCenters;
         try {
 
+            Set<Long> codes = this.objectMapper.convertValue(abilityCenterCodes, new TypeReference<Set<Long>>() {});
+
             restTemplate = this.restTemplateBuilder.build();
 
-            APIResponse response = restTemplate.postForObject(this.listAbilityCenterByIds, abilityCenterIds, APIResponse.class);
+            APIResponse response = restTemplate.postForObject(this.listAbilityCenterByCodes, codes, APIResponse.class);
             if (ObjectUtils.isEmpty(response) || !response.getSuccess()) {
                 throw new GlobalException(ResponseEnum.POST_BUILDER_LIST_ABILITY_CENTER_BY_IDS,
-                        this.objectMapper.convertValue(abilityCenterIds, new TypeReference<Set<Integer>>() {}));
+                        this.objectMapper.convertValue(abilityCenterCodes, new TypeReference<Set<Integer>>() {}));
             }
 
             twinAbilityCenters = this.objectMapper.convertValue(response.getData(),
@@ -136,7 +115,7 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
 
         this.checkTwinCalculateCenter(id);
 
-        Set<String> abilityCenterIds = this.listTwinAbilityCenterIdsByCalculateCenterId(id);
+        Set<String> abilityCenterCodes = this.listTwinAbilityCenterIdsByCalculateCenterId(id);
 
         QueryAbilityCenterVo vo = new QueryAbilityCenterVo();
         vo.setPageNo(currentPage);
@@ -162,10 +141,10 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
         log.info("enter TwinCalculateCenter.addTwinCalculateCenter() entity = {}", entity);
 
         String name;
-        Set<String> twinAbilityIds = null;
-        if (!StringUtils.hasText(name = entity.getName()) || CollectionUtils.isEmpty(twinAbilityIds = entity.getTwinAbilityCenterIds())) {
+        Set<String> abilityCenterCodes = null;
+        if (!StringUtils.hasText(name = entity.getName()) || CollectionUtils.isEmpty(abilityCenterCodes = entity.getTwinAbilityCenterCodes())) {
             throw new GlobalException(ResponseEnum.DATA_INVALID, name + StringEnum.SIGN_2.getCode() +
-                    StringUtils.collectionToDelimitedString(twinAbilityIds, StringEnum.SIGN_0.getCode()));
+                    StringUtils.collectionToDelimitedString(abilityCenterCodes, StringEnum.SIGN_0.getCode()));
         }
 
         TwinCalculateCenterEntity twinCalculateCenter = this.twinCalculateCenterMapper.selectOne(new LambdaQueryWrapper<TwinCalculateCenterEntity>()
@@ -176,7 +155,7 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
 
         this.twinCalculateCenterMapper.insert(entity);
 
-        this.saveTwinCalculateAbilityRelation(entity.getId(), twinAbilityIds);
+        this.saveTwinCalculateAbilityRelation(entity.getId(), abilityCenterCodes);
     }
 
     @Override
@@ -201,18 +180,18 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
 
         this.twinCalculateCenterMapper.updateById(entity);
 
-        Set<String> twinAbilityIds;
-        if (CollectionUtils.isEmpty(twinAbilityIds = entity.getTwinAbilityCenterIds())) {
+        Set<String> abilityCenterCodes;
+        if (CollectionUtils.isEmpty(abilityCenterCodes = entity.getTwinAbilityCenterCodes())) {
             this.twinCalculateAbilityRelationService.remove(new LambdaQueryWrapper<TwinCalculateAbilityRelationEntity>()
                     .eq(TwinCalculateAbilityRelationEntity::getCalculateCenterId, entity.getId()));
             return;
         }
 
-        this.saveTwinCalculateAbilityRelation(entity.getId(), twinAbilityIds);
+        this.saveTwinCalculateAbilityRelation(entity.getId(), abilityCenterCodes);
     }
 
     /**
-     * 获取孪生计算中心对应能力中心 ids
+     * 获取孪生计算中心对应能力中心 codes
      * @param twinCalculateCenterId
      * @return
      */
@@ -228,19 +207,19 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
     /**
      * 保存孪生计算中心能力关系
      * @param twinCalculateCenterId
-     * @param twinAbilityIds
+     * @param abilityCenterCodes
      */
-    private void saveTwinCalculateAbilityRelation(Long twinCalculateCenterId, Set<String> twinAbilityIds) {
+    private void saveTwinCalculateAbilityRelation(Long twinCalculateCenterId, Set<String> abilityCenterCodes) {
         TwinCalculateAbilityRelationEntity relation;
         List<TwinCalculateAbilityRelationEntity> relations = new ArrayList<>();
-        for (String twinAbilityId : twinAbilityIds) {
-            if (ObjectUtils.isEmpty(twinAbilityId)) {
+        for (String abilityCenterCode : abilityCenterCodes) {
+            if (ObjectUtils.isEmpty(abilityCenterCode)) {
                 continue;
             }
 
             relation = TwinCalculateAbilityRelationEntity.builder()
                     .calculateCenterId(twinCalculateCenterId)
-                    .abilityCenterId(twinAbilityId)
+                    .abilityCenterId(abilityCenterCode)
                     .build();
 
             relations.add(relation);
