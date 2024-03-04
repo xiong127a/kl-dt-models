@@ -10,6 +10,7 @@ import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -218,6 +219,16 @@ public class ArrangeDigitalTwinManageMenuController {
     public APIResponse<Object> listDataSource(String name) {
         log.info("ArrangeDigitalTwinManageMenuController.listDataSource:name:{}", name);
         return APIResponse.success(arrangeDigitalTwinManageMenuService.listDataSource(name));
+    }
+
+    @ApiOperation(value = "首页孪生体库统计-测试", notes = "首页孪生体库统计-测试")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "name", value = "数字系统名称", dataType = "String", required = true, example = "10")
+    })
+    @GetMapping(value = "/twinStatistics")
+    public APIResponse<Object> twinStatistics(AbilityCenterStatisticsRequestParam param) {
+        log.info("ArrangeDigitalTwinManageMenuController.twinStatistics:param:{}", param);
+        return APIResponse.success(arrangeDigitalTwinManageMenuService.twinStatistics(param));
     }
 
 }

@@ -1,6 +1,7 @@
 package com.zb.kl.busi.twinArrange.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.abilityCenter.vo.AbilityCenterDigitalTwinDbVo;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
@@ -8,6 +9,7 @@ import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 
 import javax.servlet.http.HttpServletRequest;
@@ -165,5 +167,20 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * @return
      */
     Object listDataSource(String name);
+
+
+    /**
+     * 孪生体统计
+     * @param name 数字系统名称
+     * @return
+     */
+    AbilityCenterDigitalTwinDbVo twinStatistics(AbilityCenterStatisticsRequestParam name);
+
+    /**
+     * 根据条件查询孪生体编排id
+     * @param param 查询条件
+     * @return 孪生体编排id列表
+     */
+    List<String> getArrangeTwinIdList(AbilityCenterStatisticsRequestParam param);
    
 }

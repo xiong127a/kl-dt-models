@@ -103,7 +103,8 @@ app:
     builder-twinning-version-url: ${twin.builder-server-prefix}/builderTwinningVersion/listByTid         #孪生体版本列表
     builder-twinning-detail-url: ${twin.builder-server-prefix}/twinning/getModelById                     #孪生体详情
     builder-aspect-detail-url: ${twin.builder-server-prefix}/aspect/getModelById                        #数字模型详情
-    builder-instance-twin-url: ${twin.builder-server-prefix}/instanceTwin/findPage                        #数字模型详情
+    builder-instance-twin-url: ${twin.builder-server-prefix}/instanceTwin/findPage                        #孪生体实体分页查询
+    builder-instance-twin-count-url: ${twin.builder-server-prefix}/instanceTwin/instanceTwinCount               #孪生体实体数量统计
     list-digital-thread-instance-page: ${twin.dolphin-server-prefix}/digitalThreadInstance/listDigitalThreadInstancePage
     list-task-instance-page: ${twin.dolphin-server-prefix}/taskInstance/listTaskInstancePage
     #网关服务IP地址

@@ -9,13 +9,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.abilityCenter.service.IAbilityCenterService;
+import com.zb.kl.busi.abilityCenter.vo.AbilityCenterDigitalTwinDbVo;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
 import com.zb.kl.busi.digital_thread.entity.TwinCalculateAbilityRelationEntity;
 import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
-import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
-import com.zb.kl.busi.digital_thread.service.IDigitalThreadTaskRelationService;
-import com.zb.kl.busi.digital_thread.service.ITaskService;
 import com.zb.kl.busi.digital_thread.service.ITwinCalculateAbilityRelationService;
 import com.zb.kl.busi.digital_thread.service.ITwinCalculateCenterService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
@@ -35,9 +33,11 @@ import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
 import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.FieldDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
@@ -107,15 +107,6 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     @Autowired
     private ITwinCalculateAbilityRelationService twinCalculateAbilityRelationService;
 
-    @Autowired
-    private ITaskService taskService;
-
-    @Autowired
-    private IDigitalThreadTaskRelationService digitalThreadTaskRelationService;
-
-    @Autowired
-    private IDigitalThreadService digitalThreadService;
-
     @Value("${app.http.builder-digital-system-list-url}")
     private String digitalSystemListUrl;
 
@@ -127,6 +118,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     @Value("${app.http.builder-aspect-detail-url}")
     private String aspectDetailUrl;
+
+    @Value("${app.http.builder-instance-twin-count-url}")
+    private String instanceTwinCountUrl;
 
 
     /**
@@ -143,14 +137,14 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     @Override
     public void deleteArrangeTwinByTwinId(String twinId, String abilityId) {
         if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
-            return ;
+            return;
         }
         LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, abilityId);
         wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
         List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
         if (CollectionUtils.isEmpty(list)) {
-            return ;
+            return;
         }
         ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu = list.get(0);
         this.removeById(arrangeDigitalTwinManageMenu.getId());
@@ -388,7 +382,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
             Page<ArrangeDigitalTwinManageMenu> page = new Page<>(pageNo, pageSize, i);
             page.setRecords(arrangeDigitalTwinManageMenus);
-            response =PageInfo.page(page);
+            response = PageInfo.page(page);
             log.info("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList,孪生体编排表分页查询列表的响应参数为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
@@ -624,7 +618,6 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
 
-
     @Override
     public String authorization(String twinIds, String abilityIds, String abilityId) {
         if (StringUtils.isEmpty(twinIds) || StringUtils.isEmpty(abilityIds) || StringUtils.isEmpty(abilityId)) {
@@ -771,7 +764,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
     @Override
-    public List<TwinCalculateCenterEntity> twinCalculateList(String twinId, String abilityId){
+    public List<TwinCalculateCenterEntity> twinCalculateList(String twinId, String abilityId) {
         if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
             return null;
         }
@@ -782,15 +775,15 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
 
-    private List<TwinCalculateCenterEntity> findTwinCalculateCenterEntityByAbilityId(List<String> abilityIds){
-        if(CollectionUtils.isEmpty(abilityIds)){
+    private List<TwinCalculateCenterEntity> findTwinCalculateCenterEntityByAbilityId(List<String> abilityIds) {
+        if (CollectionUtils.isEmpty(abilityIds)) {
             return null;
         }
         LambdaQueryWrapper<TwinCalculateAbilityRelationEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(TwinCalculateAbilityRelationEntity::getAbilityCenterId, abilityIds);
 
         List<TwinCalculateAbilityRelationEntity> list = twinCalculateAbilityRelationService.list(wrapper);
-        if(CollectionUtils.isEmpty(list)){
+        if (CollectionUtils.isEmpty(list)) {
             return null;
         }
         List<Long> calculateIds = list.stream().map(TwinCalculateAbilityRelationEntity::getCalculateCenterId).collect(Collectors.toList());
@@ -800,16 +793,15 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
     @Override
-    public void twinExport(HttpServletRequest request, HttpServletResponse response, String twinId, String abilityId){
+    public void twinExport(HttpServletRequest request, HttpServletResponse response, String twinId, String abilityId) {
         ArrangeDigitalTwinManageMenu arrangeTwin = findArrangeTwinById(twinId, abilityId);
         List<ArrangeDigitalTwinService> serviceList = arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceList(twinId, abilityId);
         List<String> serviceIdList = serviceList.stream().map(ArrangeDigitalTwinService::getId).collect(Collectors.toList());
         Map<String, List<ArrangeDigitalTwinServiceInfo>> serviceInfoMap = arrangeDigitalTwinServiceInfoService.getServiceInfoByServiceIds(serviceIdList);
         serviceList.forEach(service -> service.setArrangeDigitalTwinServiceInfoList(serviceInfoMap.get(service.getId())));
         arrangeTwin.setArrangeDigitalTwinServiceList(serviceList);
-        FileUtil.exportJson(response, arrangeTwin, arrangeTwin.getName()+"孪生体.json");
+        FileUtil.exportJson(response, arrangeTwin, arrangeTwin.getName() + "孪生体.json");
     }
-
 
 
     /**
@@ -819,10 +811,10 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
      */
     @Override
     public Object listDataSource(String name) {
-        String url = null;
-        if(StringUtils.isNotEmpty(name)){
+        String url;
+        if (StringUtils.isNotEmpty(name)) {
             url = digitalSystemListUrl + "?name=" + name;
-        }else{
+        } else {
             url = digitalSystemListUrl + "?name=";
         }
         String result = httpclient().postJSON(url, null);
@@ -838,4 +830,80 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
         return jsonObject.getJSONArray("data");
     }
+
+    @Override
+    public AbilityCenterDigitalTwinDbVo twinStatistics(AbilityCenterStatisticsRequestParam param) {
+
+
+        AbilityCenterDigitalTwinDbVo twinVo = new AbilityCenterDigitalTwinDbVo();
+        twinVo.setDigitalTwinCount(getDigitalTwinCount(param));
+        twinVo.setEntityCount(instanceTwinCount(getArrangeTwinIdList(param)));
+        return twinVo;
+    }
+
+    private Long getDigitalTwinCount(AbilityCenterStatisticsRequestParam param) {
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
+        wrapper.isNull(ArrangeDigitalTwinManageMenu::getAbilityId);
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinState, Constent.PUBLISH_FINISH_STATE);
+        if (Objects.nonNull(param)) {
+            if (StringUtils.isNotEmpty(param.getName())) {
+                wrapper.and(condition -> condition.like(ArrangeDigitalTwinManageMenu::getName, param.getName())
+                        .or()
+                        .like(ArrangeDigitalTwinManageMenu::getShowName, param.getName()));
+            }
+            if (StringUtils.isNotEmpty(param.getTwinIds())) {
+                wrapper.in(ArrangeDigitalTwinManageMenu::getTwinId, Arrays.asList(param.getTwinIds().split(",")));
+            }
+        }
+        return this.count(wrapper);
+    }
+
+    @Override
+    public List<String> getArrangeTwinIdList(AbilityCenterStatisticsRequestParam param) {
+        if (StringUtils.isEmpty(param.getName()) && StringUtils.isEmpty(param.getName())) {
+            return null;
+        }
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
+        wrapper.isNotNull(ArrangeDigitalTwinManageMenu::getAbilityId);
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinState, Constent.PUBLISH_FINISH_STATE);
+        if (StringUtils.isNotEmpty(param.getName())) {
+            wrapper.and(condition -> condition.like(ArrangeDigitalTwinManageMenu::getName, param.getName())
+                    .or()
+                    .like(ArrangeDigitalTwinManageMenu::getShowName, param.getName()));
+        }
+        if (StringUtils.isNotEmpty(param.getTwinIds())) {
+            wrapper.in(ArrangeDigitalTwinManageMenu::getTwinId, Arrays.asList(param.getTwinIds().split(",")));
+        }
+
+        return this.list(wrapper).stream().map(ArrangeDigitalTwinManageMenu::getId).collect(Collectors.toList());
+    }
+
+    /**
+     * 查询数量列表
+     *
+     * @param arrangeTwinId 编排孪生体id列表
+     */
+    private Long instanceTwinCount(List<String> arrangeTwinId) {
+        Map<String, Object> map = new HashMap<>();
+        if(CollectionUtils.isEmpty(arrangeTwinId)){
+            map.put("twinIds", "");
+        }else {
+            map.put("twinIds", String.join(",", arrangeTwinId));
+
+        }
+        String result = httpclient().postJSON(instanceTwinCountUrl, map);
+        log.info("ArrangeDigitalTwinManageMenuServiceImpl.instanceTwinCount.result:{}", result);
+        if (StringUtils.isEmpty(result)) {
+            throw new GlobalException("孪生体实体数量查询失败");
+        }
+        JSONObject jsonObject = JSONObject.parseObject(result);
+        Integer code = jsonObject.getInteger("code");
+        if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
+            throw new GlobalException("孪生体实体数量查询失败" + result);
+        }
+
+        return jsonObject.getLong("data");
+    }
+
+
 }
