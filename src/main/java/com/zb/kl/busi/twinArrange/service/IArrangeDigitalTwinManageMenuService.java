@@ -158,5 +158,12 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * @param abilityId 能力中心id
      */
     void twinExport(HttpServletRequest request, HttpServletResponse response, String twinId, String abilityId);
+
+    /**
+     * 数字系统列表
+     * @param name 数字系统名称
+     * @return
+     */
+    Object listDataSource(String name);
    
 }

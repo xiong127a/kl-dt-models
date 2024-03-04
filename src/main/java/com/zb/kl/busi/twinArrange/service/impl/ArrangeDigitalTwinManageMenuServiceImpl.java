@@ -116,6 +116,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     @Autowired
     private IDigitalThreadService digitalThreadService;
 
+    @Value("${app.http.builder-digital-system-list-url}")
+    private String digitalSystemListUrl;
+
     @Value("${app.http.builder-twinning-release-url}")
     private String twinningReleaseUrl;
 
@@ -807,4 +810,31 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         FileUtil.exportJson(response, arrangeTwin, arrangeTwin.getName()+"孪生体.json");
     }
 
+
+
+    /**
+     * 数字系统列表
+     *
+     * @param name 数字系统名称
+     */
+    @Override
+    public Object listDataSource(String name) {
+        if(StringUtils.isNotEmpty(name)){
+            digitalSystemListUrl = digitalSystemListUrl + "?name=" + name;
+        }else{
+            digitalSystemListUrl = digitalSystemListUrl + "?name=";
+        }
+        String result = httpclient().postJSON(digitalSystemListUrl, null);
+        log.info("ArrangeDigitalTwinManageMenuServiceImpl.findBuilderAspect.result:{}", result);
+        if (StringUtils.isEmpty(result)) {
+            throw new GlobalException("数字系统列表失败");
+        }
+        JSONObject jsonObject = JSONObject.parseObject(result);
+        Integer code = jsonObject.getInteger("code");
+        if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
+            throw new GlobalException("数字系统列表失败" + result);
+        }
+
+        return jsonObject.getJSONArray("data");
+    }
 }

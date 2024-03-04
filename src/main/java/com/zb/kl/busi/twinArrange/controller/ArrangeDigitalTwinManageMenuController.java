@@ -210,4 +210,14 @@ public class ArrangeDigitalTwinManageMenuController {
         arrangeDigitalTwinManageMenuService.twinExport(request, response, twinId, abilityId);
     }
 
+    @ApiOperation(value = "数字系统列表", notes = "数字系统列表")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10")
+    })
+    @GetMapping(value = "/listDataSource")
+    public APIResponse<Object> listDataSource(String name) {
+        log.info("ArrangeDigitalTwinManageMenuController.listDataSource:name:{}", name);
+        return APIResponse.success(arrangeDigitalTwinManageMenuService.listDataSource(name));
+    }
+
 }
