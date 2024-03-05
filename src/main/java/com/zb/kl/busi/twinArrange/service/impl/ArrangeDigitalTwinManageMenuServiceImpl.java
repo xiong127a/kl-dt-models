@@ -129,9 +129,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
      * @return Httpclient
      */
     private Httpclient httpclient() {
-        Map<String, String> token = new HashMap<>();
-        token.put("Cookie", "xxl_sso_sessionid=" + UserInfoUtil.getSessionId());
-        return new Httpclient(token);
+        return new Httpclient(new HashMap<>());
     }
 
     @Override

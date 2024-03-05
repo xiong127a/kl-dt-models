@@ -2,13 +2,13 @@ package com.zb.kl.busi.twinArrange.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
@@ -16,17 +16,23 @@ import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinPropertyMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.ResponseCode;
+import com.zb.kl.exception.GlobalException;
 import com.zb.kl.util.UuidUtil;
+import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -47,33 +53,37 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     @Autowired
     private IAspectModelInformationService aspectModelInformationService;
 
+
+    @Value("${app.http.builder-aspect-ids-url}")
+    private String aspectByIdsUrl;
+
     @Override
-    public void batchSaveTwinProperty(List<ArrangeDigitalTwinManageMenu> twinManageMenuList, String arrangeTwinId){
+    public void batchSaveTwinProperty(List<ArrangeDigitalTwinManageMenu> twinManageMenuList, String arrangeTwinId) {
         LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ArrangeDigitalTwinProperty::getArrangeTwinId, arrangeTwinId);
         List<ArrangeDigitalTwinProperty> list = this.list(wrapper);
-        if(CollectionUtils.isEmpty(list)){
+        if (CollectionUtils.isEmpty(list)) {
             return;
         }
 
         List<ArrangeDigitalTwinProperty> twinPropertyList = new ArrayList<>();
 
-                twinManageMenuList.forEach(twin -> {
-                    List<ArrangeDigitalTwinProperty> propertyList = list.stream().map(property -> {
-                        ArrangeDigitalTwinProperty property1 = BeanUtil.copyProperties(property, ArrangeDigitalTwinProperty.class);
-                        property1.setAbilityId(twin.getAbilityId());
-                        property1.setArrangeTwinId(twin.getId());
-                        property1.setId(UuidUtil.getUuid());
-                        return property1;
-                    }).collect(Collectors.toList());
-                    twinPropertyList.addAll(propertyList);
-                });
+        twinManageMenuList.forEach(twin -> {
+            List<ArrangeDigitalTwinProperty> propertyList = list.stream().map(property -> {
+                ArrangeDigitalTwinProperty property1 = BeanUtil.copyProperties(property, ArrangeDigitalTwinProperty.class);
+                property1.setAbilityId(twin.getAbilityId());
+                property1.setArrangeTwinId(twin.getId());
+                property1.setId(UuidUtil.getUuid());
+                return property1;
+            }).collect(Collectors.toList());
+            twinPropertyList.addAll(propertyList);
+        });
 
         this.saveBatch(twinPropertyList);
     }
 
     @Override
-    public void deleteByArrangeTwinIdList(List<String> arrangeTwinIdList){
+    public void deleteByArrangeTwinIdList(List<String> arrangeTwinIdList) {
         if (CollectionUtils.isEmpty(arrangeTwinIdList)) {
             return;
         }
@@ -181,11 +191,31 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
 
     private void fillAspectName(List<ArrangeDigitalTwinProperty> list) {
         List<String> aspectIdList = list.stream().map(ArrangeDigitalTwinProperty::getAspectId).collect(Collectors.toList());
-        List<AspectModelInformation> aspectModelInformations = aspectModelInformationService.queryModelsByIds(String.join(",", aspectIdList));
-        if (CollectionUtils.isNotEmpty(aspectModelInformations)) {
-            Map<String, String> aspectNameMap = aspectModelInformations.stream().collect(Collectors.toMap(AspectModelInformation::getId, AspectModelInformation::getName, (bean1, bean2) -> bean1));
+        Map<String, String> aspectNameMap = queryAspectsByIds(String.join(",", aspectIdList));
+        if (!CollectionUtils.isEmpty(aspectNameMap)) {
             list.forEach(property -> property.setAspectName(aspectNameMap.get(property.getAspectId())));
         }
+    }
+
+    private Map<String, String> queryAspectsByIds(String aspectIdList) {
+        String result = new Httpclient(new HashMap<>()).get(aspectByIdsUrl + "?ids=" + aspectIdList);
+        log.info("ArrangeDigitalTwinPropertyServiceImpl.queryAspectsByIds.result:{}", result);
+        if (StringUtils.isEmpty(result)) {
+            throw new GlobalException("查询数字模型列表失败");
+        }
+        JSONObject jsonObject = JSONObject.parseObject(result);
+        Integer code = jsonObject.getInteger("code");
+        if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
+            throw new GlobalException("查询数字模型列表失败" + result);
+        }
+
+        JSONArray list = jsonObject.getJSONArray("data");
+        Map<String, String> map = new HashMap<>();
+        list.forEach(json -> {
+            JSONObject json1 = (JSONObject) json;
+            map.put(json1.getString("id"), json1.getString("name"));
+        });
+        return map;
     }
 
     @Override
