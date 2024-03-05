@@ -178,7 +178,13 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                             qw.orderByDesc("update_time");
                         }
                     }else {
-                        qw.orderByDesc("update_time");
+                        if(StrUtil.isNotBlank(orderOperate)&&Constent.DESC.equals(orderOperate)){
+                            qw.orderByDesc("order_num");
+                        }else if(StrUtil.isNotBlank(orderOperate)&&Constent.ASC.equals(orderOperate)){
+                            qw.orderByAsc("order_num");
+                        }else {
+                            qw.orderByAsc("order_num");
+                        }
                     }
                 }else {
                     qw.orderByDesc("update_time");

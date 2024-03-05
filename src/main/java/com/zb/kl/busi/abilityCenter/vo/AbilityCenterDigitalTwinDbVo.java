@@ -20,13 +20,13 @@ public class AbilityCenterDigitalTwinDbVo implements Serializable {
     private Long digitalTwinCount;
 
     @ApiModelProperty(value = "在线运行数量")
-    private Long onLineRunCount;
+    private Integer onLineRunCount;
 
     @ApiModelProperty(value = "实体数量")
     private Long entityCount;
 
     @ApiModelProperty(value = "在线服务")
-    private Long onLineServiceCount;
+    private Integer onLineServiceCount;
 
     @ApiModelProperty(value = "孪生体关系图的列表")
     private List<List<AbilityCenterDigitalTwinRelation>> relationGraph;

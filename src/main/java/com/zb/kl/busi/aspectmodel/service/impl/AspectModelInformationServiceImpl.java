@@ -39,6 +39,7 @@ import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
+import com.zb.util.util.collection.ListOperationUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -136,9 +137,10 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 LambdaQueryWrapper<AspectModelProperty> qw = new LambdaQueryWrapper<>();
                 qw.eq(AspectModelProperty::getAmiId, id);
                 List<AspectModelProperty> list = propertyService.list(qw);  //属性列表
+                List<AspectModelProperty> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "ordinal");
                 request = AspectModelInformationRequest.builder()
                         .modelInformation(information)
-                        .propertyList(list).build();
+                        .propertyList(resultList).build();
 
             }
             response = APIResponse.success(request);
@@ -162,7 +164,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 qw.eq(AspectModelProperty::getAmiId,id);
                 list = propertyService.list(qw);
             }
-            response=APIResponse.success(list);
+            List<AspectModelProperty> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "ordinal");
+            response=APIResponse.success(resultList);
             log.info("AspectModelInformationServiceImpl.getPropertyByModelId,根据模型id查询属性列表的响应参数为:{}", JSONObject.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();

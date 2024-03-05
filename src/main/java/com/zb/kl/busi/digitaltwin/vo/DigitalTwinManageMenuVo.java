@@ -36,7 +36,7 @@ public class DigitalTwinManageMenuVo extends BasePageInfo {
     @ApiModelProperty("发布撤回状态: 1:未发布 2:已撤回 3:已发布 4:待更新")
     private String twinState;
 
-    @ApiModelProperty("操作类型: 1:创建时间 2:修改时间")
+    @ApiModelProperty("操作类型: 1:创建时间 2:修改时间 3:顺序字段")
     private String createOrUpdateTime;
 
     @ApiModelProperty("操作类型: desc:降序 asc:升序")
