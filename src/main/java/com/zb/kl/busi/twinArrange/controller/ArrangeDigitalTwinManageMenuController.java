@@ -1,6 +1,7 @@
 package com.zb.kl.busi.twinArrange.controller;
 
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
@@ -144,7 +145,10 @@ public class ArrangeDigitalTwinManageMenuController {
         log.info("ArrangeDigitalTwinManageMenuController.getPublishAspectDetail:已发布模型查询详情： aspectId:{}, propertyName:{}", aspectId, propertyName);
         AspectDefinition publishAspectDetail = arrangeDigitalTwinManageMenuService.getPublishAspectDetail(aspectId);
         JSONObject jsonObject = JSONObject.parseObject(JSONObject.toJSONString(publishAspectDetail));
-        jsonObject.put("propertyName", propertyName);
+        JSONArray properties = jsonObject.getJSONArray("properties");
+        properties.forEach(property -> ((JSONObject)property).put("propertyName", propertyName));
+        JSONArray services = jsonObject.getJSONArray("services");
+        services.forEach(service -> ((JSONObject)service).put("propertyName", propertyName));
         log.info("ArrangeDigitalTwinManageMenuController.getPublishAspectDetail:已发布模型查询详情响应参数为:{}", JSONObject.toJSONString(jsonObject));
         return APIResponse.success(jsonObject);
     }
