@@ -81,4 +81,11 @@ public interface ITaskService extends IService<TaskEntity> {
      */
     void saveBatch(List<TaskEntity> tasks, List<TaskLogEntity> taskLogs);
 
+    /**
+     * 自动生成 code
+     * @param number 数量
+     * @return
+     */
+    List<Long> generateCodes(Integer number);
+
 }

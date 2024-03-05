@@ -111,4 +111,15 @@ public class TaskController {
         return APIResponse.success();
     }
 
+    @ApiOperation(value = "自动生成 code")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "genNum", value = "code 数量", paramType = "query", dataType = "Integer")
+    })
+    @PostMapping("/generateCodes")
+    public APIResponse<Object> generateCodes(@RequestParam("genNum") Integer number) {
+        log.info("enter TaskController.generateCodes()");
+
+        return APIResponse.success(taskService.generateCodes(number));
+    }
+
 }

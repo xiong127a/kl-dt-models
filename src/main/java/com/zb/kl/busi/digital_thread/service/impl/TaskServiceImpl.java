@@ -25,6 +25,7 @@ import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.common.StringEnum;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.util.CodeGenerateUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -391,6 +392,22 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
         if (!CollectionUtils.isEmpty(taskLogs)) {
             this.taskLogService.saveBatch(taskLogs);
         }
+    }
+
+    @Override
+    public List<Long> generateCodes(Integer number) {
+        log.info("enter TaskServiceImpl.generateCodes() number = {}", number);
+
+        if (number < 1 || number > 100) {
+            throw new GlobalException(ResponseEnum.REQUEST_PARAMETER_INVALID, number);
+        }
+
+        List<Long> list = new ArrayList<>();
+        for (int i = 0; i < number; i++) {
+            list.add(CodeGenerateUtil.getInstance().genCode());
+        }
+
+        return list;
     }
 
     /**
