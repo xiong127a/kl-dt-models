@@ -142,7 +142,7 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
 
         String name;
         Set<String> abilityCenterCodes = null;
-        if (!StringUtils.hasText(name = entity.getName()) || CollectionUtils.isEmpty(abilityCenterCodes = entity.getTwinAbilityCenterCodes())) {
+        if (!StringUtils.hasText(name = entity.getName())) {
             throw new GlobalException(ResponseEnum.DATA_INVALID, name + StringEnum.SIGN_2.getCode() +
                     StringUtils.collectionToDelimitedString(abilityCenterCodes, StringEnum.SIGN_0.getCode()));
         }
@@ -155,7 +155,9 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
 
         this.twinCalculateCenterMapper.insert(entity);
 
-        this.saveTwinCalculateAbilityRelation(entity.getId(), abilityCenterCodes);
+        if (!CollectionUtils.isEmpty(abilityCenterCodes = entity.getTwinAbilityCenterCodes())) {
+            this.saveTwinCalculateAbilityRelation(entity.getId(), abilityCenterCodes);
+        }
     }
 
     @Override
