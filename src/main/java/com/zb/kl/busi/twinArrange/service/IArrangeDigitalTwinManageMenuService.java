@@ -182,5 +182,11 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * @return 孪生体编排id列表
      */
     List<String> getArrangeTwinIdList(AbilityCenterStatisticsRequestParam param);
+
+    /**
+     * 孪生体列表
+     * @return 孪生体编排id列表
+     */
+    List<ArrangeDigitalTwinManageMenu> twinList();
    
 }

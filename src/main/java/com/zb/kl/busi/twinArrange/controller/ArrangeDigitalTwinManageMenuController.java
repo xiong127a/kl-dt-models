@@ -136,14 +136,17 @@ public class ArrangeDigitalTwinManageMenuController {
 
     @ApiOperation(value = "已发布模型查询详情-在构建出查询", notes = "已发布模型查询详情-在构建出查询")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "aspectId", value = "模型主键id", dataType = "String", required = true, example = "10")
+            @ApiImplicitParam(paramType = "query", name = "aspectId", value = "模型主键id", dataType = "String", required = true, example = "10"),
+            @ApiImplicitParam(paramType = "query", name = "propertyName", value = "孪生体属性名称", dataType = "String", required = true, example = "10")
     })
     @GetMapping(value = "/getPublishAspectDetail")
-    public APIResponse<AspectDefinition> getPublishAspectDetail(String aspectId) {
-        log.info("ArrangeDigitalTwinManageMenuController.getPublishTwinDetail:已发布模型查询详情： aspectId:{}", aspectId);
+    public APIResponse<JSONObject> getPublishAspectDetail(String aspectId, String propertyName) {
+        log.info("ArrangeDigitalTwinManageMenuController.getPublishAspectDetail:已发布模型查询详情： aspectId:{}, propertyName:{}", aspectId, propertyName);
         AspectDefinition publishAspectDetail = arrangeDigitalTwinManageMenuService.getPublishAspectDetail(aspectId);
-        log.info("ArrangeDigitalTwinManageMenuController.getPublishTwinDetail:已发布模型查询详情响应参数为:{}", JSONObject.toJSONString(publishAspectDetail));
-        return APIResponse.success(publishAspectDetail);
+        JSONObject jsonObject = JSONObject.parseObject(JSONObject.toJSONString(publishAspectDetail));
+        jsonObject.put("propertyName", propertyName);
+        log.info("ArrangeDigitalTwinManageMenuController.getPublishAspectDetail:已发布模型查询详情响应参数为:{}", JSONObject.toJSONString(jsonObject));
+        return APIResponse.success(jsonObject);
     }
 
 
@@ -229,6 +232,14 @@ public class ArrangeDigitalTwinManageMenuController {
     public APIResponse<Object> twinStatistics(AbilityCenterStatisticsRequestParam param) {
         log.info("ArrangeDigitalTwinManageMenuController.twinStatistics:param:{}", param);
         return APIResponse.success(arrangeDigitalTwinManageMenuService.twinStatistics(param));
+    }
+
+
+    @ApiOperation(value = "孪生体列表-能力中心首页统计", notes = "孪生体列表-能力中心首页统计")
+    @GetMapping(value = "/twinList")
+    public APIResponse<Object> twinList() {
+        log.info("ArrangeDigitalTwinManageMenuController.twinList");
+        return APIResponse.success(arrangeDigitalTwinManageMenuService.twinList());
     }
 
 }

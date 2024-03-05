@@ -906,4 +906,12 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
 
+    @Override
+    public List<ArrangeDigitalTwinManageMenu> twinList(){
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
+        wrapper.isNull(ArrangeDigitalTwinManageMenu::getAbilityId);
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinState, Constent.PUBLISH_FINISH_STATE);
+        return this.list(wrapper);
+    }
+
 }
