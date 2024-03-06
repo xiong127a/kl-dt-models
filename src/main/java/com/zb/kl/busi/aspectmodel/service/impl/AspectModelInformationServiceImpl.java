@@ -417,23 +417,19 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     private static List<ServerInfoVo> getServerList(List<ServerInfoVo> serverInfoVoList, AspectModelServersRequest request) {
         List<ServerInfoVo> result = serverInfoVoList;
             if (StrUtil.isNotBlank(request.getName())) {
-                result = result.stream().filter(v -> request.getName().equals(v.getDigitalTwinService().getName())).collect(Collectors.toList());
+                result = result.stream().filter(v -> v.getDigitalTwinService().getName().contains(request.getName())).collect(Collectors.toList());
 
             }
-            System.out.println(JSONObject.toJSONString(result));
-
 
             if (StrUtil.isNotBlank(request.getShowName())) {
-                result = result.stream().filter(v -> request.getShowName().equals(v.getDigitalTwinService().getShowName())).collect(Collectors.toList());
+                result = result.stream().filter(v -> v.getDigitalTwinService().getShowName().contains(request.getShowName())).collect(Collectors.toList());
 
             }
-            System.out.println(JSONObject.toJSONString(result));
 
             if (StrUtil.isNotBlank(request.getDataType())) {
                 result = result.stream().filter(v -> request.getDataType().equals(v.getDigitalTwinService().getResponseType())).collect(Collectors.toList());
 
             }
-            System.out.println(JSONObject.toJSONString(result));
         return result;
     }
 
