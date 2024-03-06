@@ -103,40 +103,37 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     }
 
     @Override
-    public void updatePropertyList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinProperty, String arrangeTwinId, String oldArrangeTwinId, String abilityId) {
+    public void updatePropertyList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinProperty, String arrangeTwinId, String twinId, String abilityId) {
         if (CollectionUtils.isEmpty(arrangeDigitalTwinProperty) || StringUtils.isEmpty(arrangeTwinId)) {
             return;
         }
-        LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ArrangeDigitalTwinProperty::getArrangeTwinId, arrangeTwinId);
-        List<ArrangeDigitalTwinProperty> list = this.list(wrapper);
+        deleteByArrangeTwinId(arrangeTwinId);
+        LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper2 = new LambdaQueryWrapper<>();
+        wrapper2.eq(ArrangeDigitalTwinProperty::getDtmmId, twinId);
+        wrapper2.isNull(ArrangeDigitalTwinProperty::getAbilityId);
+        List<ArrangeDigitalTwinProperty> list = this.list(wrapper2);
+
         if (CollectionUtils.isEmpty(list)) {
-            LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper2 = new LambdaQueryWrapper<>();
-            wrapper2.eq(ArrangeDigitalTwinProperty::getArrangeTwinId, oldArrangeTwinId);
-            list = this.list(wrapper2);
-            if (CollectionUtils.isEmpty(list)) {
-                return;
-            }
-            list.forEach(property -> {
-                property.setId(UuidUtil.getUuid());
-                property.setArrangeTwinId(arrangeTwinId);
-
-                //更新个人用户信息
-                if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
-                    property.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
-
-                }
-                property.setUpdateTime(LocalDateTime.now());
-            });
+            return;
         }
         Map<String, String> nameMap = arrangeDigitalTwinProperty.stream()
                 .collect(Collectors.toMap(ArrangeDigitalTwinProperty::getName, ArrangeDigitalTwinProperty::getDigitalSystemId, (id1, id2) -> id2));
+        List<ArrangeDigitalTwinProperty> propertyList = list.stream()
+                .filter(property -> nameMap.containsKey(property.getName()))
+                .peek(property -> {
+            property.setId(UuidUtil.getUuid());
+            property.setArrangeTwinId(arrangeTwinId);
 
-        list.forEach(property -> {
+            //更新个人用户信息
+            if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
+                property.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+
+            }
+            property.setUpdateTime(LocalDateTime.now());
             property.setDigitalSystemId(nameMap.get(property.getName()));
             property.setAbilityId(abilityId);
-        });
-        this.saveOrUpdateBatch(list);
+        }).collect(Collectors.toList());
+        this.saveOrUpdateBatch(propertyList);
 
     }
 

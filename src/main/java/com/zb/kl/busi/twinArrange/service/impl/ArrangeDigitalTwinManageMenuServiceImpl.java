@@ -228,7 +228,10 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
         ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenuDb;
         if (CollectionUtils.isEmpty(list)) {
-            arrangeDigitalTwinManageMenuDb = this.getById(arrangeDigitalTwinManageMenu.getId());
+            LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> menuWrapper = new LambdaQueryWrapper<>();
+            menuWrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, arrangeDigitalTwinManageMenu.getTwinId());
+            menuWrapper.isNull(ArrangeDigitalTwinManageMenu::getAbilityId);
+            arrangeDigitalTwinManageMenuDb = this.list(menuWrapper).get(0);
         } else {
             arrangeDigitalTwinManageMenuDb = list.get(0);
         }
@@ -240,7 +243,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         arrangeDigitalTwinManageMenuDb.setCode(arrangeDigitalTwinManageMenu.getCode());
         arrangeDigitalTwinManageMenuDb.setProcessType(arrangeDigitalTwinManageMenu.getProcessType());
 
-        String oldArrangeTwinId = arrangeDigitalTwinManageMenu.getId();
+
         String arrangeTwinId;
         //  更新用户信息和时间信息
         if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
@@ -259,7 +262,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             arrangeTwinId = arrangeDigitalTwinManageMenuDb.getId();
             this.updateById(arrangeDigitalTwinManageMenuDb);
         }
-        arrangeDigitalTwinPropertyService.updatePropertyList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinPropertyList(), arrangeTwinId, oldArrangeTwinId, arrangeDigitalTwinManageMenu.getAbilityId());
+        arrangeDigitalTwinPropertyService.updatePropertyList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinPropertyList(), arrangeTwinId, arrangeDigitalTwinManageMenu.getTwinId(), arrangeDigitalTwinManageMenu.getAbilityId());
     }
 
     /**
