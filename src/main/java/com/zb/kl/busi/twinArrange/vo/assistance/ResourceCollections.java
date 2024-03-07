@@ -1,5 +1,6 @@
 package com.zb.kl.busi.twinArrange.vo.assistance;
 
+import com.zb.kl.kldtcommons.metadata.ResourceDefinition;
 import lombok.Data;
 
 import java.util.List;
@@ -17,5 +18,5 @@ public class ResourceCollections {
 
     private List<FunctionLibraryDocument> functionLibs;
 
-    private List<ResourceDocument> resources;
+    private List<ResourceDefinition> resources;
 }

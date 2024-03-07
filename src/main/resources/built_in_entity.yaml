@@ -14,7 +14,7 @@ version: 0.0.0.1
 #Utils libraries
 functionLibs:
 - name: DateUtils
-  className: com.demo.iot.functions.DateUtilsLibrary
+  className: com.zb.kl.kldtcommons.functions.DateUtilsLibrary
   description: "Date utils library"
   functions:
   - name: difference
@@ -225,7 +225,7 @@ functionLibs:
       name: dayOfYear
 - name: GeneralUtils
   description: "General utils library"
-  className: com.demo.iot.functions.GeneralUtilsLibrary
+  className: com.zb.kl.kldtcommons.functions.GeneralUtilsLibrary
   functions:
   - name: md5 
     description: "Generate a randomly generated UUID"
@@ -276,7 +276,7 @@ functionLibs:
       name: address
 - name: EncryptionUtils
   description: "Encryption utils library"
-  className: com.demo.iot.functions.EncryptionUtilsLibrary
+  className: com.zb.kl.kldtcommons.functions.EncryptionUtilsLibrary
   functions:
   - name: encryptString
     description: "Encrypt a string"
@@ -368,19 +368,19 @@ functionLibs:
 resources:
 - name: DataSetUtils
   description: "DataSet utils"
-  className: com.demo.iot.resources.DataSetUtils
+  className: com.zb.kl.kldtcommons.resource.DataSetUtils
 - name: ScriptValidate
   description: "Script-related services"
-  className: com.demo.iot.resources.ScriptValidateUtils
-#- name: EncryptionServices
-#  description: "Encryption-related system services"
-#  className: com.demo.iot.resources.EncryptionServices 
+  className: com.zb.kl.kldtcommons.resource.ScriptValidateUtils
+- name: EncryptionServices
+  description: "Encryption-related system services"
+  className: com.zb.kl.kldtcommons.resource.EncryptionServices
 - name: HttpClient
   description: "Http client services"
-  className: com.demo.iot.resources.HttpClientUtils
-- name: EntityServices
-  description: "Entity service utils"
-  className: com.demo.iot.resources.EntityServices
+  className: com.zb.kl.kldtcommons.resource.HttpClientUtils
+#- name: EntityServices
+#  description: "Entity service utils"
+#  className: com.zb.kl.kldtcommons.resource.EntityServices
 #- name: AIServices
 #  description: "AI computing service utils"
 #  className: com.demo.iot.resources.AIServices

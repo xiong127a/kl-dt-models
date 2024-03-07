@@ -1,7 +1,7 @@
 package com.zb.kl.busi.twinArrange.service;
 
 import com.zb.kl.busi.twinArrange.vo.assistance.FunctionLibraryDocument;
-import com.zb.kl.busi.twinArrange.vo.assistance.ResourceDocument;
+import com.zb.kl.kldtcommons.metadata.ResourceDefinition;
 
 import java.util.List;
 
@@ -17,7 +17,7 @@ public interface IResourceService {
      * 内置资源列表
      * @return 资源列表
      */
-    List<ResourceDocument> resourceList();
+    List<ResourceDefinition> resourceList();
 
     /**
      * 查询资源元数据

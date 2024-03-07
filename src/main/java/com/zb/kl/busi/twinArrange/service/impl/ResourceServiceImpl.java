@@ -4,7 +4,9 @@ import com.zb.kl.busi.twinArrange.controller.AssistanceController;
 import com.zb.kl.busi.twinArrange.service.IResourceService;
 import com.zb.kl.busi.twinArrange.vo.assistance.FunctionLibraryDocument;
 import com.zb.kl.busi.twinArrange.vo.assistance.ResourceCollections;
-import com.zb.kl.busi.twinArrange.vo.assistance.ResourceDocument;
+import com.zb.kl.kldtcommons.metadata.ResourceDefinition;
+import com.zb.kl.kldtcommons.parser.ResourceParser;
+import com.zb.kl.kldtcommons.skeleton.ResourceModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.yaml.snakeyaml.TypeDescription;
@@ -15,9 +17,17 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * <p>
+ * 资源函数 服务实现类
+ * </p>
+ *
+ * @author gxc
+ * @since 2024-02-28 14:44:19
+ */
 @Slf4j
 @Service
-public class ResourceSereviceImpl implements IResourceService {
+public class ResourceServiceImpl implements IResourceService {
 
     public static ResourceCollections resourceCollections = null;
 
@@ -60,7 +70,7 @@ public class ResourceSereviceImpl implements IResourceService {
 
         TypeDescription entityCollectionDescription = new TypeDescription(ResourceCollections.class);
         entityCollectionDescription.putListPropertyType("functionLibs", FunctionLibraryDocument.class);
-        entityCollectionDescription.putListPropertyType("resources", ResourceDocument.class);
+        entityCollectionDescription.putListPropertyType("resources", ResourceDefinition.class);
         constructor.addTypeDescription(entityCollectionDescription);
 
         return constructor;
@@ -77,7 +87,7 @@ public class ResourceSereviceImpl implements IResourceService {
 
 
     @Override
-    public List<ResourceDocument> resourceList() {
+    public List<ResourceDefinition> resourceList() {
 
         if (Objects.isNull(resourceCollections)) {
             getResource();
@@ -87,6 +97,16 @@ public class ResourceSereviceImpl implements IResourceService {
 
     @Override
     public Object resourceSelfMetadata(String resourceName){
-        return null;
+        ResourceDefinition resourceDefinition = null;
+        for(ResourceDefinition resource : resourceList()) {
+            if(Objects.equals(resourceName, resource.getName())){
+                resourceDefinition = resource;
+            }
+        }
+        
+        ResourceParser resourceParser = new ResourceParser();
+        Class<ResourceModel> resourceClass = (Class<ResourceModel>)resourceParser.forClazz(resourceDefinition.getClassName());
+        ResourceDefinition resource = resourceParser.createInternalShape(resourceClass);
+        return resource.getServices();
     }
 }

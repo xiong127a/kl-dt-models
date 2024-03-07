@@ -30,7 +30,6 @@ import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinRelationService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceInfoService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
-import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
 import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
@@ -160,10 +159,8 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
         //孪生体编辑（如果能力为空代表能力未被编排）
         if (StringUtils.isNotEmpty(twin.getAbilityId())) {
-            ArrangeDigitalTwinPropertyVo property = new ArrangeDigitalTwinPropertyVo();
-            property.setArrangeTwinId(twin.getId());
-            APIResponse<List<ArrangeDigitalTwinProperty>> arrangeDigitalTwinPropertyList = arrangeDigitalTwinPropertyService.getArrangeDigitalTwinPropertyList(property);
-            twin.setArrangeDigitalTwinPropertyList(arrangeDigitalTwinPropertyList.getData());
+            List<ArrangeDigitalTwinProperty> arrangeDigitalTwinPropertyList = arrangeDigitalTwinPropertyService.getArrangeDigitalTwinPropertyList(twin.getId());
+            twin.setArrangeDigitalTwinPropertyList(arrangeDigitalTwinPropertyList);
         }
 
         ArrangeDigitalTwinRelation relation = new ArrangeDigitalTwinRelation();
