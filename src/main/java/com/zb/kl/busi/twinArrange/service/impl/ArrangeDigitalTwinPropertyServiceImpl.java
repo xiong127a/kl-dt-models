@@ -224,4 +224,17 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
         wrapper.eq(ArrangeDigitalTwinProperty::getArrangeTwinId, arrangeTwinId);
         return this.list(wrapper);
     }
+
+    @Override
+    public List<ArrangeDigitalTwinProperty> getTwinPropertyListByAbilityId(String dtmmId, String abilityId){
+        if (StringUtils.isEmpty(dtmmId) || StringUtils.isEmpty(abilityId)) {
+            return null;
+        }
+        LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinProperty::getDtmmId, dtmmId);
+        wrapper.eq(ArrangeDigitalTwinProperty::getAbilityId, abilityId);
+        List<ArrangeDigitalTwinProperty> list = this.list(wrapper);
+        fillAspectName(list);
+        return list;
+    }
 }

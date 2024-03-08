@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -53,7 +54,11 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
                 list = this.listByMap(columnMap);
 
-                list.forEach(info -> info.setExtraInfoJson(JSONObject.parseObject(info.getExtraInfo())));
+                list.forEach(info -> {
+                    JSONObject jsonObject = JSONObject.parseObject(info.getExtraInfo());
+                    info.setRequest(jsonObject.getBoolean("request"));
+                    info.setDefaultValue(jsonObject.getString("defaultValue"));
+                });
                 response=APIResponse.success(list);
             }
             log.info("ArrangeDigitalTwinServiceInfoServiceImpl.getArrangeDigitalTwinServiceInfoList,孪生体编排表查询列表的响应参数为:{}",JSONObject.toJSONString(response));
@@ -77,7 +82,10 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
                 service.setId(UuidUtil.getUuid());
             }
             service.setServiceId(serviceId);
-            service.setExtraInfo(JSONObject.toJSONString(service.getExtraInfoJson()));
+            Map<String, Object> map = new HashMap<>();
+            map.put("default", service.getDefaultValue());
+            map.put("request", service.getRequest());
+            service.setExtraInfo(JSONObject.toJSONString(map));
         });
         this.saveBatch(list);
     }

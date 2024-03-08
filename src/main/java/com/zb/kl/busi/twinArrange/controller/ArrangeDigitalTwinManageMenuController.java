@@ -115,8 +115,8 @@ public class ArrangeDigitalTwinManageMenuController {
 
 
     @ApiOperation(value = "发布可编排孪生体-测试使用", notes = "发布可编排孪生体-测试使用")
-    @PostMapping(value = "/unpublishArrangeTwin")
-    public APIResponse<Void> unpublishArrangeTwin(@RequestBody ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
+    @PostMapping(value = "/publishArrangeTwin")
+    public APIResponse<Void> publishArrangeTwin(@RequestBody ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
         log.info("ArrangeDigitalTwinManageMenuController.unpublishArrangeTwin:撤销发布编排孪生体请求参数为:{}", arrangeDigitalTwinManageMenu);
         arrangeDigitalTwinManageMenuService.publishArrangeTwin(arrangeDigitalTwinManageMenu);
         return APIResponse.success();
@@ -177,7 +177,7 @@ public class ArrangeDigitalTwinManageMenuController {
     public APIResponse<List<AbilityCenterVo>> twinAbilityList(String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.twinAbilityList:twinId:{}, abilityId:{}", twinId, abilityId);
         List<AbilityCenterVo> response = arrangeDigitalTwinManageMenuService.twinAbilityList(twinId, abilityId);
-        log.info("ArrangeDigitalTwinManageMenuController.twinAbilityList:孪生体授权响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ArrangeDigitalTwinManageMenuController.twinAbilityList:孪生体能力中心列表响应参数为:{}", JSONObject.toJSONString(response));
         return APIResponse.success(response);
     }
 
@@ -188,9 +188,9 @@ public class ArrangeDigitalTwinManageMenuController {
     })
     @GetMapping(value = "/twinCalculateList")
     public APIResponse<List<TwinCalculateCenterEntity>> twinCalculateList(String twinId, String abilityId) {
-        log.info("ArrangeDigitalTwinManageMenuController.twinCalculateList:twinId:{}, abilityId:{}", twinId, abilityId);
+        log.info("ArrangeDigitalTwinManageMenuController.twinCalculateList孪生体计算中心列表请求参数：twinId:{}, abilityId:{}", twinId, abilityId);
         List<TwinCalculateCenterEntity> response = arrangeDigitalTwinManageMenuService.twinCalculateList(twinId, abilityId);
-        log.info("ArrangeDigitalTwinManageMenuController.twinCalculateList:孪生体授权响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ArrangeDigitalTwinManageMenuController.twinCalculateList:孪生体计算中心列表响应参数为:{}", JSONObject.toJSONString(response));
         return APIResponse.success(response);
     }
 
@@ -203,7 +203,7 @@ public class ArrangeDigitalTwinManageMenuController {
     public APIResponse<TwinTreeVo> twinTree(String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.twinTree:twinId:{}, abilityId:{}", twinId, abilityId);
         TwinTreeVo response = arrangeDigitalTwinManageMenuService.twinTree(twinId, abilityId);
-        log.info("ArrangeDigitalTwinManageMenuController.twinTree:孪生体授权响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ArrangeDigitalTwinManageMenuController.twinTree:孪生体树形图响应参数为:{}", JSONObject.toJSONString(response));
         return APIResponse.success(response);
     }
 

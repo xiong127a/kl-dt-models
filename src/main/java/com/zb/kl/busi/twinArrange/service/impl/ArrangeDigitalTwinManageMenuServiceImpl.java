@@ -250,7 +250,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         if (StringUtils.isEmpty(arrangeDigitalTwinManageMenuDb.getAbilityId())) {
 
             //需要复制一份到新的记录
-            arrangeTwinId = UuidUtil.getUuid();
+            arrangeTwinId = arrangeDigitalTwinManageMenuDb.getId()+"_"+arrangeDigitalTwinManageMenu.getAbilityId();
             arrangeDigitalTwinManageMenuDb.setId(arrangeTwinId);
             arrangeDigitalTwinManageMenuDb.setAbilityId(arrangeDigitalTwinManageMenu.getAbilityId());
             this.save(arrangeDigitalTwinManageMenuDb);
@@ -339,7 +339,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             //更新parentId
             arrangeDigitalTwinManageMenu.setParentId(getNewParentId(arrangeDigitalTwinManageMenu.getParentId(), arrangeDigitalTwinManageMenu.getAbilityId()));
 
-            arrangeDigitalTwinManageMenu.setId(arrangeDigitalTwinManageMenu.getId() + "_" + arrangeDigitalTwinManageMenu.getAbilityId());
+            arrangeDigitalTwinManageMenu.setId(UuidUtil.getUuid());
             //保存孪生体
             this.save(arrangeDigitalTwinManageMenu);
         } else {

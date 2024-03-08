@@ -74,6 +74,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
             LambdaQueryWrapper<ArrangeDigitalTwinService> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ArrangeDigitalTwinService::getTwinId, twinId);
             wrapper.eq(ArrangeDigitalTwinService::getAbilityId, abilityId);
+            wrapper.orderByDesc(ArrangeDigitalTwinService::getCreateTime);
             list = this.list(wrapper);
 
 
@@ -128,7 +129,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         try{
             log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的请求参数为:{}",JSONObject.toJSONString(arrangeDigitalTwinService));
 
-            arrangeDigitalTwinService.setExtraInfo(getExtraInfo(arrangeDigitalTwinService.getExtraInfoJson()));
+            setExtraInfo(arrangeDigitalTwinService);
             arrangeDigitalTwinService.setExternalService(ExternalServiceState.UNOUTSIDE.getCode());
 
             if(StrUtil.isNotBlank(arrangeDigitalTwinService.getId())){
@@ -160,12 +161,15 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         return response;
     }
 
-    private String getExtraInfo(JSONObject extraInfoJson){
-        if(Objects.isNull(extraInfoJson)){
-            return null;
-        }else {
-            return JSONObject.toJSONString(extraInfoJson);
+    private void setExtraInfo(ArrangeDigitalTwinService arrangeDigitalTwinService){
+        Map<String, Object> map = new HashMap<>();
+        if(Objects.nonNull(arrangeDigitalTwinService.getAsyncExec())){
+            map.put("asyncExec", arrangeDigitalTwinService.getAsyncExec());
         }
+        if(Objects.nonNull(arrangeDigitalTwinService.getOverride())){
+            map.put("override", arrangeDigitalTwinService.getOverride());
+        }
+        arrangeDigitalTwinService.setExtraInfo(JSONObject.toJSONString(map));
     }
 
 
@@ -202,7 +206,11 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
             return APIResponse.success();
         }
         ArrangeDigitalTwinService arrangeDigitalTwinService = this.getById(id);
-        arrangeDigitalTwinService.setExtraInfoJson(JSONObject.parseObject(arrangeDigitalTwinService.getExtraInfo()));
+        if(StringUtils.isNotEmpty(arrangeDigitalTwinService.getExtraInfo())){
+            JSONObject json = JSONObject.parseObject(arrangeDigitalTwinService.getExtraInfo());
+            arrangeDigitalTwinService.setAsyncExec(json.getBoolean("asyncExec"));
+            arrangeDigitalTwinService.setOverride(json.getBoolean("override"));
+        }
         ArrangeDigitalTwinServiceInfo arrangeDigitalTwinServiceInfo = new ArrangeDigitalTwinServiceInfo();
         arrangeDigitalTwinServiceInfo.setServiceId(id);
         arrangeDigitalTwinService.setArrangeDigitalTwinServiceInfoList(arrangeDigitalTwinServiceInfoService.getArrangeDigitalTwinServiceInfoList(arrangeDigitalTwinServiceInfo).getData());

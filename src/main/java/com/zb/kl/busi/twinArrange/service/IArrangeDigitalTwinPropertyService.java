@@ -25,6 +25,14 @@ public interface IArrangeDigitalTwinPropertyService extends IService<ArrangeDigi
      * @return 孪生体属性列表
      */
     List<ArrangeDigitalTwinProperty> getArrangeDigitalTwinPropertyList(String arrangeTwinId);
+
+    /**
+     * 查询属性列表
+     * @param dtmmId 孪生体id
+     * @param abilityId 能力中心id
+     * @return 孪生体属性列表
+     */
+    List<ArrangeDigitalTwinProperty> getTwinPropertyListByAbilityId(String dtmmId, String abilityId);
     /**
      * 查询属性列表
      * @param arrangeDigitalTwinProperty 孪生体属性

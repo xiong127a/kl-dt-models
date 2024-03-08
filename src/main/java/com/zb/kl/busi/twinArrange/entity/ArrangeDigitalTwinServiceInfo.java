@@ -152,5 +152,19 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
     @TableField("ability_id")
     private String abilityId;
 
+    /**
+     * 能力中心id
+     */
+    @ApiModelProperty("能力中心id")
+    @TableField(exist = false)
+    private String defaultValue;
+
+    /**
+     * 能力中心id
+     */
+    @ApiModelProperty("能力中心id")
+    @TableField(exist = false)
+    private Boolean request;
+
 
 }

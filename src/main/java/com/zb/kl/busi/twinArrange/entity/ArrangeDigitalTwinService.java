@@ -1,6 +1,5 @@
 package com.zb.kl.busi.twinArrange.entity;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -175,11 +174,19 @@ public class ArrangeDigitalTwinService implements Serializable {
     private Integer externalService;
 
     /**
-     * 额外信息JSON
+     * 是否允许重写
      */
-    @ApiModelProperty("额外信息JSON")
+    @ApiModelProperty("是否允许重写")
     @TableField(exist = false)
-    private JSONObject extraInfoJson;
+    private Boolean override;
+
+
+    /**
+     * 是否异步执行
+     */
+    @ApiModelProperty("是否异步执行")
+    @TableField(exist = false)
+    private Boolean asyncExec;
 
 
     /**
