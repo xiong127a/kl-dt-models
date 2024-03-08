@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyDefinition;
 import com.zb.kl.kldtcommons.metadata.ServiceImplementationDefinition;
@@ -177,6 +178,7 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     
     @ApiModelProperty("创建时间")
     @TableField("create_time")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
 
     /**
@@ -185,6 +187,7 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     
     @ApiModelProperty("修改时间")
     @TableField("update_time")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
 
     /**
@@ -201,6 +204,20 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     @ApiModelProperty("更新者的id")
     @TableField("update_user_id")
     private String updateUserId;
+
+    /**
+     * 创建者
+     */
+    @ApiModelProperty("创建者")
+    @TableField(exist = false)
+    private String createUserName;
+
+    /**
+     * 更新者
+     */
+    @ApiModelProperty("更新者")
+    @TableField(exist = false)
+    private String updateUserName;
 
     /**
      * 逻辑删除状态 1：未删除；2：已删除

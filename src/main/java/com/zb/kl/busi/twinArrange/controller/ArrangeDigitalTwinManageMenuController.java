@@ -18,6 +18,7 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,6 +29,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * <p>
@@ -145,11 +147,18 @@ public class ArrangeDigitalTwinManageMenuController {
         log.info("ArrangeDigitalTwinManageMenuController.getPublishAspectDetail:已发布模型查询详情： aspectId:{}, propertyName:{}", aspectId, propertyName);
         AspectDefinition publishAspectDetail = arrangeDigitalTwinManageMenuService.getPublishAspectDetail(aspectId);
         JSONObject jsonObject = JSONObject.parseObject(JSONObject.toJSONString(publishAspectDetail));
-        JSONArray properties = jsonObject.getJSONArray("properties");
-        properties.forEach(property -> ((JSONObject)property).put("propertyName", propertyName));
-        JSONArray services = jsonObject.getJSONArray("services");
-        services.forEach(service -> ((JSONObject)service).put("propertyName", propertyName));
         log.info("ArrangeDigitalTwinManageMenuController.getPublishAspectDetail:已发布模型查询详情响应参数为:{}", JSONObject.toJSONString(jsonObject));
+        if(Objects.isNull(jsonObject)) {
+            return APIResponse.success(jsonObject);
+        }
+        JSONArray properties = jsonObject.getJSONArray("properties");
+        if(!CollectionUtils.isEmpty(properties)){
+            properties.forEach(property -> ((JSONObject)property).put("propertyName", propertyName));
+        }
+        JSONArray services = jsonObject.getJSONArray("services");
+        if(!CollectionUtils.isEmpty(services)){
+            services.forEach(service -> ((JSONObject)service).put("propertyName", propertyName));
+        }
         return APIResponse.success(jsonObject);
     }
 

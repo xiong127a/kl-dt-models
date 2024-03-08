@@ -682,7 +682,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
                 twin.setShowName(twinManageMenu.getShowName());
                 twin.setVersion(twinManageMenu.getVersion());
             }
-
+            //  更新用户信息和时间信息
+            twin.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+            twin.setUpdateTime(LocalDateTime.now());
             twin.setAbilityId(abilityId);
             twin.setId(UuidUtil.getUuid());
             return twin;

@@ -67,6 +67,11 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
         }
 
         List<ArrangeDigitalTwinProperty> twinPropertyList = new ArrayList<>();
+        List<String> arrangeTwinIdList = twinManageMenuList.stream().map(ArrangeDigitalTwinManageMenu::getId).collect(Collectors.toList());
+        //先移除原来的
+        LambdaQueryWrapper<ArrangeDigitalTwinProperty> removeWrapper = new LambdaQueryWrapper<>();
+        removeWrapper.in(ArrangeDigitalTwinProperty::getArrangeTwinId, arrangeTwinIdList);
+        this.remove(removeWrapper);
 
         twinManageMenuList.forEach(twin -> {
             List<ArrangeDigitalTwinProperty> propertyList = list.stream().map(property -> {
@@ -74,6 +79,8 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
                 property1.setAbilityId(twin.getAbilityId());
                 property1.setArrangeTwinId(twin.getId());
                 property1.setId(UuidUtil.getUuid());
+                property1.setUpdateTime(LocalDateTime.now());
+                property1.setUpdateUserId(UserInfoUtil.getUser().getUserId()+"");
                 return property1;
             }).collect(Collectors.toList());
             twinPropertyList.addAll(propertyList);
