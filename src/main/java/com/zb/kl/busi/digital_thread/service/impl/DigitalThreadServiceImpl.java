@@ -570,7 +570,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         try {
 
-            response = this.restTemplateBuilder.build().postForObject(this.twinBodyTreeUrl, null, APIResponse.class);
+            response = this.restTemplateBuilder.build().getForObject(this.twinBodyTreeUrl, APIResponse.class);
 
             if (ObjectUtils.isEmpty(response) || response.getFailed()) {
                 log.error("Failed to post twin-body-tree-url {}!", this.twinBodyTreeUrl);
@@ -579,6 +579,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
             return response.getData();
         } catch (Exception e) {
+            e.printStackTrace();
             log.error("Failed to post twin-body-tree-url {}!", this.twinBodyTreeUrl);
             return null;
         }
