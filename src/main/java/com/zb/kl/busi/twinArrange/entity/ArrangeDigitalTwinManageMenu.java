@@ -1,10 +1,13 @@
 package com.zb.kl.busi.twinArrange.entity;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
+import com.zb.kl.kldtcommons.metadata.FieldDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyDefinition;
 import com.zb.kl.kldtcommons.metadata.ServiceImplementationDefinition;
@@ -20,6 +23,7 @@ import org.apache.commons.collections4.CollectionUtils;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -64,7 +68,7 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     /**
      * 孪生体的父菜单ID，一级菜单为-1
     */
-    @ApiModelProperty("孪生体的父菜单ID，一级菜单为-1")
+    @ApiModelProperty("孪生体的父菜单ID，一级菜单为-1,现在保留的是孪生体的parentId")
     @TableField("parent_id")
     private String parentId;
 
@@ -287,6 +291,15 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
                         .collect(Collectors.toMap(ServiceImplementationDefinition::getName, Function.identity(), (bean1, bean2) -> bean1));
         return twinning.getServices().stream().map(service -> {
             ArrangeDigitalTwinService twinService = BeanUtil.copyProperties(service, ArrangeDigitalTwinService.class);
+            twinService.setExternalService(ExternalServiceState.OUTSIDE.getCode());
+            if(Objects.nonNull(service.getResults())){
+                twinService.setResponseDescribe(service.getResults().getDescription());
+                twinService.setResponseName(service.getResults().getName());
+                twinService.setResponseType(service.getResults().getDataType());
+            }
+
+
+            twinService.setArrangeDigitalTwinServiceInfoList(getServiceInfo(service.getParameters()));
 
 
             ServiceImplementationDefinition definition = definitionMap.get(service.getName());
@@ -303,6 +316,21 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
 
     }
 
+
+    private static List<ArrangeDigitalTwinServiceInfo> getServiceInfo(List<FieldDefinition> paramsList){
+        if(CollectionUtils.isEmpty(paramsList)){
+            return new ArrayList<>();
+        }
+        return paramsList.stream().map(param ->{
+            ArrangeDigitalTwinServiceInfo info = new ArrangeDigitalTwinServiceInfo();
+            info.setDataType(param.getDataType());
+            info.setDescription(param.getDescription());
+            info.setName(param.getName());
+            info.setExtraInfoJson(JSONObject.parseObject(JSONObject.toJSONString(param.getExtraInfos())));
+            return info;
+        }).collect(Collectors.toList());
+
+    }
     private static List<ArrangeDigitalTwinProperty> getPropertyList(TwinningDefinition twinning) {
         if (Objects.isNull(twinning) || CollectionUtils.isEmpty(twinning.getProperties())) {
             return null;
@@ -313,9 +341,11 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
                         .stream()
                         .collect(Collectors.toMap(PropertyBindingDefinition::getName, Function.identity(), (bean1, bean2) -> bean2));
         return properties.stream().map(property -> {
-            ArrangeDigitalTwinProperty twinProperty = BeanUtil.copyProperties(properties, ArrangeDigitalTwinProperty.class);
+            ArrangeDigitalTwinProperty twinProperty = BeanUtil.copyProperties(property, ArrangeDigitalTwinProperty.class);
+            twinProperty.setAbilityId(twinning.getCentre());
             PropertyBindingDefinition definition = bindingDefinitionMap.get(property.getName());
             if (Objects.nonNull(definition)) {
+                twinProperty.setAspectId(definition.getAspectId());
                 twinProperty.setDigitalSystemId(definition.getDigitalSystemID());
             }
             return twinProperty;

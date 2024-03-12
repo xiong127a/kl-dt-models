@@ -5,12 +5,15 @@ import com.zb.kl.busi.abilityCenter.vo.AbilityCenterDigitalTwinDbVo;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
+import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -97,6 +100,14 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
     ArrangeDigitalTwinManageMenu findArrangeTwinByTwinId(String twinId, String abilityId);
 
     /**
+     * 如果能力中心没有就查询能力中心为空的
+     * @param twinId 孪生体id
+     * @param abilityId 能力中心id
+     * @return
+     */
+    ArrangeDigitalTwinManageMenu findArrangeTwinByTwinId2(String twinId, String abilityId);
+
+    /**
      * 删除孪生体编排
      * @param twinId 孪生体主键id
      * @param abilityId 能力中心id
@@ -107,9 +118,18 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * 查询构建后的孪生体详情
      * @param twinId 孪生体id
      * @param abilityId 能力id
+     * @param arrangeTwinId 孪生体编排id
      * @return 孪生体详情
      */
-    ArrangeDigitalTwinManageMenu getPublishTwinDetail(String twinId, String abilityId);
+    TwinningDefinition getPublishTwinDetail(String twinId, String abilityId, String arrangeTwinId);
+
+    /**
+     * 查询构建后的孪生体详情
+     * @param arrangeTwinId 孪生体编排id
+     * @return 孪生体详情
+     */
+    TwinningDefinition findBuilderTwin(String arrangeTwinId);
+
     /**
      * 查询构建后的数字模型详情
      * @param aspectId 模型id
@@ -188,5 +208,12 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      * @return 孪生体编排id列表
      */
     List<ArrangeDigitalTwinManageMenu> twinList();
+
+    /**
+     *  service转definition
+     * @param list 服务列表
+     * @return 服务定义列表
+     */
+    List<ServiceDefinition> getServiceDefinition(List<ArrangeDigitalTwinService> list);
    
 }

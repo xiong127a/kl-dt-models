@@ -16,6 +16,7 @@ public class Constent {
     public static final String ORIGIN_TYPE="UserDef"; //模型定义来源类型:自定义模型和孪生体管理
     public static final String CATEGORY="自定义模型"; //自定义模型
     public static final String ASPECT_MODEL_VERSION="V1"; //自定义模型的版本号
+    public static final String TWIN_PARAM_NAME="DigitalTwin"; //孪生体父类名称
 
     public static final String PUBLISH = "publish";   //发布操作
     public static final String REVOCATION="revocation";  //撤回操作

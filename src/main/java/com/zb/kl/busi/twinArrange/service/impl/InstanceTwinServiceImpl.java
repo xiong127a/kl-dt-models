@@ -49,7 +49,7 @@ public class InstanceTwinServiceImpl implements IInstanceTwinService {
     @Override
     public PageInfo<InstanceTwinVo> findPage(InstanceTwinQueryVo vo){
         try{
-            ArrangeDigitalTwinManageMenu arrangeTwin = menuService.findArrangeTwinById(vo.getTwinId(), vo.getAbilityId());
+            ArrangeDigitalTwinManageMenu arrangeTwin = menuService.findArrangeTwinByTwinId(vo.getTwinId(), vo.getAbilityId());
             if(Objects.isNull(arrangeTwin)){
                 return PageInfo.page(new Page<>(vo.getPageNo(), vo.getPageSize()));
             }

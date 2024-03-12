@@ -13,6 +13,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -126,13 +127,14 @@ public class ArrangeDigitalTwinManageMenuController {
 
     @ApiOperation(value = "已发布孪生体查询详情-在构建出查询", notes = "已发布孪生体查询详情-在构建出查询")
     @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "arrangeTwinId", value = "孪生体编排id", dataType = "String", required = true, example = "10"),
             @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
             @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
     })
     @GetMapping(value = "/getPublishTwinDetail")
-    public APIResponse<ArrangeDigitalTwinManageMenu> getPublishTwinDetail(String twinId, String abilityId) {
-        log.info("ArrangeDigitalTwinManageMenuController.getPublishTwinDetail:已发布孪生体查询详情请求参数为twinId:{}, abilityId:{}", twinId, abilityId);
-        ArrangeDigitalTwinManageMenu publishTwinDetail = arrangeDigitalTwinManageMenuService.getPublishTwinDetail(twinId, abilityId);
+    public APIResponse<TwinningDefinition> getPublishTwinDetail(String twinId, String abilityId, String arrangeTwinId) {
+        log.info("ArrangeDigitalTwinManageMenuController.getPublishTwinDetail:已发布孪生体查询详情请求参数为twinId:{}, abilityId:{}， arrangeTwinId：{}", twinId, abilityId, arrangeTwinId);
+        TwinningDefinition publishTwinDetail = arrangeDigitalTwinManageMenuService.getPublishTwinDetail(twinId, abilityId,arrangeTwinId);
         log.info("ArrangeDigitalTwinManageMenuController.getPublishTwinDetail:已发布孪生体查询详情响应参数为:{}", JSONObject.toJSONString(publishTwinDetail));
         return APIResponse.success(publishTwinDetail);
     }

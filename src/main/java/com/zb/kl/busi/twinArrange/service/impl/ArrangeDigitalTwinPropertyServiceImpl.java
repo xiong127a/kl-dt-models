@@ -8,8 +8,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
+import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinPropertyMapper;
@@ -51,7 +50,7 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     private ObjectMapper objectMapper;
 
     @Autowired
-    private IAspectModelInformationService aspectModelInformationService;
+    private CommonInterface commonInterface;
 
 
     @Value("${app.http.builder-aspect-ids-url}")
@@ -80,7 +79,7 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
                 property1.setArrangeTwinId(twin.getId());
                 property1.setId(UuidUtil.getUuid());
                 property1.setUpdateTime(LocalDateTime.now());
-                property1.setUpdateUserId(UserInfoUtil.getUser().getUserId()+"");
+                property1.setUpdateUserId(commonInterface.getUserId());
                 return property1;
             }).collect(Collectors.toList());
             twinPropertyList.addAll(propertyList);
@@ -128,18 +127,16 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
         List<ArrangeDigitalTwinProperty> propertyList = list.stream()
                 .filter(property -> nameMap.containsKey(property.getName()))
                 .peek(property -> {
-            property.setId(UuidUtil.getUuid());
-            property.setArrangeTwinId(arrangeTwinId);
+                    property.setId(UuidUtil.getUuid());
+                    property.setArrangeTwinId(arrangeTwinId);
 
-            //更新个人用户信息
-            if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
-                property.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                    //更新个人用户信息
+                    property.setUpdateUserId(commonInterface.getUserId());
 
-            }
-            property.setUpdateTime(LocalDateTime.now());
-            property.setDigitalSystemId(nameMap.get(property.getName()));
-            property.setAbilityId(abilityId);
-        }).collect(Collectors.toList());
+                    property.setUpdateTime(LocalDateTime.now());
+                    property.setDigitalSystemId(nameMap.get(property.getName()));
+                    property.setAbilityId(abilityId);
+                }).collect(Collectors.toList());
         this.saveOrUpdateBatch(propertyList);
 
     }
@@ -158,9 +155,8 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
             property.setArrangeTwinId(arrangeTwinId);
             property.setId(UuidUtil.getUuid());
             property.setUpdateTime(LocalDateTime.now());
-            if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
-                property.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
-            }
+            property.setUpdateUserId(commonInterface.getUserId());
+
         });
         this.saveBatch(arrangeDigitalTwinPropertyList);
     }
@@ -233,7 +229,7 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     }
 
     @Override
-    public List<ArrangeDigitalTwinProperty> getTwinPropertyListByAbilityId(String dtmmId, String abilityId){
+    public List<ArrangeDigitalTwinProperty> getTwinPropertyListByAbilityId(String dtmmId, String abilityId) {
         if (StringUtils.isEmpty(dtmmId) || StringUtils.isEmpty(abilityId)) {
             return null;
         }
