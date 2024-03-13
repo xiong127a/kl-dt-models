@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
 import com.zb.kl.busi.aspectmodel.service.IDigitalTwinServiceService;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
@@ -28,6 +29,9 @@ import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.tree.MenuUtils;
 import com.zb.kl.util.tree.Node;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
+import com.zb.util.util.collection.ListAndMapUtil;
+import com.zb.util.util.collection.ListAndStringDistinctUtil;
+import com.zb.util.util.collection.ListOperationUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -112,13 +116,14 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                             .label(v.getShowName())
                             .name(v.getName())
                             .parentNodeId(v.getParentId())
+                            .orderNum(v.getOrderNum())
                             .checked(true)
                             .build();
                     return nd;
 
                 }).collect(Collectors.toList());
-
-                MenuUtils menuTree=new MenuUtils(nodeList);
+                List<Node> resultList = ListOperationUtil.sortedFieldOperate(nodeList, "asc", "orderNum");
+                MenuUtils menuTree=new MenuUtils(resultList);
                 Node node = menuTree.getAllTreeNode(pid);
                 List<Node> list=new ArrayList<>();
                 list.add(node);

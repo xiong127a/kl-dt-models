@@ -220,6 +220,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 JSONObject ja = JSONObject.parseObject(result);
                 if(!CollectionUtils.isEmpty(ja)){
                     String code = GetDataByObjectUtill.getStringToObject(ja, "code");
+                    String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
                     if("0".equals(code)){
                         JSONObject data = ja.getJSONObject("data");
 
@@ -228,17 +229,20 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                         }else if(Constent.DIGITAL_TWIN.equals(request.getServiceType())){
                             serverInfoVoList=twinService(data,request.getId());   //孪生体相关的服务解析
                         }
+                        PageInfo<ServerInfoVo> pageInfo=new PageInfo<>();
+                        if(!CollectionUtils.isEmpty(serverInfoVoList)){
+                            List<ServerInfoVo> serverList = getServerList(serverInfoVoList, request);
+                            pageInfo = PageUtils.getPageList(serverList, request.getPageNo(), request.getPageSize());
+                        }
+                        response = APIResponse.success(pageInfo);
+                        log.info("最终的服务的分页列表的json为:{}",JSONObject.toJSONString(response));
 
+                    }else {
+                        log.error("失败原因为:"+msg);
+                        response = APIResponse.failure(1,"调用服务查询接口失败!");
                     }
                 }
             }
-            PageInfo<ServerInfoVo> pageInfo=new PageInfo<>();
-            if(!CollectionUtils.isEmpty(serverInfoVoList)){
-                List<ServerInfoVo> serverList = getServerList(serverInfoVoList, request);
-                pageInfo = PageUtils.getPageList(serverList, request.getPageNo(), request.getPageSize());
-            }
-            response = APIResponse.success(pageInfo);
-            log.info("最终的服务的分页列表的json为:{}",JSONObject.toJSONString(response));
             log.info("AspectModelInformationServiceImpl.getAllServersPageList,自定义模型的服务列表的响应参数为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
@@ -417,18 +421,24 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     private static List<ServerInfoVo> getServerList(List<ServerInfoVo> serverInfoVoList, AspectModelServersRequest request) {
         List<ServerInfoVo> result = serverInfoVoList;
             if (StrUtil.isNotBlank(request.getName())) {
-                result = result.stream().filter(v -> v.getDigitalTwinService().getName().contains(request.getName())).collect(Collectors.toList());
-
+                result = result.stream().filter(k->StrUtil.isNotBlank(k.getDigitalTwinService().getName())).collect(Collectors.toList());
+                if(!CollectionUtils.isEmpty(result)) {
+                    result = result.stream().filter(v -> v.getDigitalTwinService().getName().toUpperCase().contains(request.getName().toUpperCase())).collect(Collectors.toList());
+                }
             }
 
             if (StrUtil.isNotBlank(request.getShowName())) {
-                result = result.stream().filter(v -> v.getDigitalTwinService().getShowName().contains(request.getShowName())).collect(Collectors.toList());
-
+                result = result.stream().filter(k->StrUtil.isNotBlank(k.getDigitalTwinService().getShowName())).collect(Collectors.toList());
+                if(!CollectionUtils.isEmpty(result)){
+                    result = result.stream().filter(v -> v.getDigitalTwinService().getShowName().toUpperCase().contains(request.getShowName().toUpperCase())).collect(Collectors.toList());
+                }
             }
 
             if (StrUtil.isNotBlank(request.getDataType())) {
-                result = result.stream().filter(v -> request.getDataType().equals(v.getDigitalTwinService().getResponseType())).collect(Collectors.toList());
-
+                result = result.stream().filter(k->StrUtil.isNotBlank(k.getDigitalTwinService().getResponseType())).collect(Collectors.toList());
+                if(!CollectionUtils.isEmpty(result)) {
+                    result = result.stream().filter(v ->v.getDigitalTwinService().getResponseType().toUpperCase().contains(request.getDataType().toUpperCase())).collect(Collectors.toList());
+                }
             }
         return result;
     }
@@ -547,19 +557,25 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     }
 
                 }
-                boolean flag = this.update(qw);
-                if (flag) {
                     boolean modelFlag = false;
                     //此处需要调用刘成的模型定义的接口
                     if(!CollectionUtils.isEmpty(definitionList)){
-                        definitionList.forEach(v->{
-                            invokeModelInterface(v,modelFlag);
-                        });
+//                        definitionList.forEach(v->{
+                        AspectDefinition v = definitionList.get(0);
+                        invokeModelInterface(v,modelFlag);
+                            if(modelFlag){
+                                boolean flag = this.update(qw);
+                                if(flag){
+                                    response = APIResponse.success(0, msg + "成功!");
+                                }else {
+                                    response = APIResponse.failure(1, msg + "失败!");
+                                }
+                            }else {
+                                msg="调用发布接口失败!";
+                                response = APIResponse.failure(1, msg);
+                            }
+//                        });
                     }
-                    response = APIResponse.success(0, msg + "成功!");
-                } else {
-                    response = APIResponse.success(1, msg + "失败!");
-                }
             }
             log.info("AspectModelInformationServiceImpl.saveOrUpdateAspectModelInformation,自定义模型列表发布或者撤回的响应参数为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
@@ -586,6 +602,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg"); //调用响应消息
                 String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code"); //调用响应码
                 if (ObjectUtil.isEmpty(responseJson) || !invokeResCode.equals("0")) {
+                    modelFlag = false;
                     log.error("调用接口失败!返回标识为:{},响应码为:{},错误原因为:{}", modelFlag, invokeResCode, invokeResMsg);
                 } else {
                     modelFlag = true;
@@ -593,6 +610,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 }
             }
         } catch (Exception e) {
+            modelFlag = false;
             log.error("调用模型定义的接口失败，失败原因为:{}", e);
         }
     }

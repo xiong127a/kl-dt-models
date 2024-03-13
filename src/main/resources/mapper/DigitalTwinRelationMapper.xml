@@ -10,17 +10,17 @@
                 and t1.twin_id=#{relation.twinId}
             </if>
             <if test="relation.name!=null and relation.name!=''">
-                and t1.name like concat('%',concat(#{relation.name},'%'))
+                and LOWER(t1.name) like LOWER(concat('%',concat(#{relation.name},'%')))
             </if>
             <if test="relation.twinRelationId!=null and relation.twinRelationId!=''">
                 and t1.twin_relation_id=#{relation.twinRelationId}
             </if>
             <if test="relation.twinRelation!=null and relation.twinRelation!=''">
                 <if test="relation.twinName!=null and relation.twinName!=''">
-                    and t3.name like concat('%',#{relation.twinName},'%')
+                    and LOWER(t3.name) like LOWER(concat('%',#{relation.twinName},'%'))
                 </if>
                 <if test="relation.twinShowName!=null and relation.twinShowName!=''">
-                    or t3.show_name like concat('%',#{relation.twinShowName},'%')
+                    or LOWER(t3.show_name) like LOWER(concat('%',#{relation.twinShowName},'%'))
                 </if>
             </if>
 
