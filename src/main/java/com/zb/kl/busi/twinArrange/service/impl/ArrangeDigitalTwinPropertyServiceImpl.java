@@ -14,15 +14,12 @@ import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinPropertyMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
+import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.ResponseCode;
-import com.zb.kl.exception.GlobalException;
 import com.zb.kl.util.UuidUtil;
-import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -31,7 +28,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -53,8 +50,9 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     private CommonInterface commonInterface;
 
 
-    @Value("${app.http.builder-aspect-ids-url}")
-    private String aspectByIdsUrl;
+    @Autowired
+    private BuilderAspectsClient builderAspectsClient;
+
 
     @Override
     public void batchSaveTwinProperty(List<ArrangeDigitalTwinManageMenu> twinManageMenuList, String arrangeTwinId) {
@@ -191,32 +189,18 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
 
     private void fillAspectName(List<ArrangeDigitalTwinProperty> list) {
         List<String> aspectIdList = list.stream().map(ArrangeDigitalTwinProperty::getAspectId).collect(Collectors.toList());
-        Map<String, String> aspectNameMap = queryAspectsByIds(String.join(",", aspectIdList));
+        JSONArray aspectList = builderAspectsClient.queryAspectsByIds(String.join(",", aspectIdList));
+
+        Map<String, String> aspectNameMap = new HashMap<>();
+        aspectList.forEach(json -> {
+            JSONObject json1 = (JSONObject) json;
+            aspectNameMap.put(json1.getString("id"), json1.getString("name"));
+        });
         if (!CollectionUtils.isEmpty(aspectNameMap)) {
             list.forEach(property -> property.setAspectName(aspectNameMap.get(property.getAspectId())));
         }
     }
 
-    private Map<String, String> queryAspectsByIds(String aspectIdList) {
-        String result = new Httpclient(new HashMap<>()).get(aspectByIdsUrl + "?ids=" + aspectIdList);
-        log.info("ArrangeDigitalTwinPropertyServiceImpl.queryAspectsByIds.result:{}", result);
-        if (StringUtils.isEmpty(result)) {
-            throw new GlobalException("查询数字模型列表失败");
-        }
-        JSONObject jsonObject = JSONObject.parseObject(result);
-        Integer code = jsonObject.getInteger("code");
-        if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
-            throw new GlobalException("查询数字模型列表失败" + result);
-        }
-
-        JSONArray list = jsonObject.getJSONArray("data");
-        Map<String, String> map = new HashMap<>();
-        list.forEach(json -> {
-            JSONObject json1 = (JSONObject) json;
-            map.put(json1.getString("id"), json1.getString("name"));
-        });
-        return map;
-    }
 
     @Override
     public List<ArrangeDigitalTwinProperty> getArrangeDigitalTwinPropertyList(String arrangeTwinId) {
@@ -237,7 +221,17 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
         wrapper.eq(ArrangeDigitalTwinProperty::getDtmmId, dtmmId);
         wrapper.eq(ArrangeDigitalTwinProperty::getAbilityId, abilityId);
         List<ArrangeDigitalTwinProperty> list = this.list(wrapper);
-        fillAspectName(list);
-        return list;
+
+
+        LambdaQueryWrapper<ArrangeDigitalTwinProperty> twinWrapper = new LambdaQueryWrapper<>();
+        twinWrapper.eq(ArrangeDigitalTwinProperty::getDtmmId, dtmmId);
+        twinWrapper.isNull(ArrangeDigitalTwinProperty::getAbilityId);
+        List<ArrangeDigitalTwinProperty> propertyList = this.list(twinWrapper);
+        Set<String> propertySet = propertyList.stream().map(property -> property.getTwinPropertyId() + "_" + property.getAspectId()).collect(Collectors.toSet());
+        List<ArrangeDigitalTwinProperty> resultList = list.stream().filter(property -> propertySet.contains(property.getTwinPropertyId() + "_" + property.getAspectId())).collect(Collectors.toList());
+
+        fillAspectName(resultList);
+
+        return resultList;
     }
 }

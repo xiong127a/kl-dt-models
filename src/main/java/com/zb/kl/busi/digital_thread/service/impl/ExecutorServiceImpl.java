@@ -519,7 +519,7 @@ public class ExecutorServiceImpl implements IExecutorService {
         this.updateTwinServiceStatus(digitalThread, Constent.TWIN_STATUS_N);
 
 
-        digitalThread.setReleaseState(LineStateEnum.OFF_LINE);
+        digitalThread.setRunningState(RunningStateEnum.OFFLINE);
 
         this.digitalThreadMapper.updateById(digitalThread);
 

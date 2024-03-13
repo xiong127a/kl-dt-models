@@ -124,13 +124,6 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
     TwinningDefinition getPublishTwinDetail(String twinId, String abilityId, String arrangeTwinId);
 
     /**
-     * 查询构建后的孪生体详情
-     * @param arrangeTwinId 孪生体编排id
-     * @return 孪生体详情
-     */
-    TwinningDefinition findBuilderTwin(String arrangeTwinId);
-
-    /**
      * 查询构建后的数字模型详情
      * @param aspectId 模型id
      * @return 数字模型详情

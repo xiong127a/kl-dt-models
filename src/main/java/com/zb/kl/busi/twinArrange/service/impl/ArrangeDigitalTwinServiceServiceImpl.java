@@ -22,21 +22,18 @@ import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceInfoService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinServiceVo;
+import com.zb.kl.client.BuilderTwinClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
-import com.zb.kl.common.ResponseCode;
-import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
-import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -73,8 +70,8 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
     @Autowired
     public CommonInterface commonInterface;
 
-    @Value("${out.url.twinServerUrl}")
-    public String builtinTwinUrl;
+    @Autowired
+    private BuilderTwinClient builderTwinClient;
 
     @Override
     public List<ServiceDefinition> getArrangeDigitalTwinServiceListAll(String twinId, String abilityId, String exclude) {
@@ -94,7 +91,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         ArrangeDigitalTwinManageMenu twin = arrangeDigitalTwinManageMenuService.findArrangeTwinByTwinId2(twinId, abilityId);
         if (Objects.isNull(twin)) {
             //查询内置孪生体服务
-            TwinningDefinition twinningDefinition = builtinTwin(twinId);
+            TwinningDefinition twinningDefinition = builderTwinClient.builtinTwin(twinId);
             return twinningDefinition.getServices();
         }
 
@@ -102,7 +99,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         if (StringUtils.isEmpty(twin.getAbilityId())) {
             return getParentService(twin.getParentId(), abilityId);
         }
-        TwinningDefinition publishTwinDetail = arrangeDigitalTwinManageMenuService.findBuilderTwin(twin.getId());
+        TwinningDefinition publishTwinDetail = builderTwinClient.findBuilderTwin(twin.getId());
         if (Objects.isNull(publishTwinDetail)) {
             //publishTwinDetail为空说明父节点没有发布过
             return getParentService(twin.getParentId(), abilityId);
@@ -111,26 +108,6 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         return publishTwinDetail.getServices();
     }
 
-    /**
-     * 查询数量列表
-     *
-     * @param id 内置孪生体id
-     */
-    private TwinningDefinition builtinTwin(String id) {
-        String url = builtinTwinUrl+"?id="+id;
-        String result = new Httpclient(new HashMap<>()).get(url);
-        log.info("ArrangeDigitalTwinManageMenuServiceImpl.builtinTwin.result:{}", result);
-        if (StringUtils.isEmpty(result)) {
-            throw new GlobalException("内置孪生体查询失败");
-        }
-        JSONObject jsonObject = JSONObject.parseObject(result);
-        Integer code = jsonObject.getInteger("code");
-        if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
-            throw new GlobalException("孪生体实体数量查询失败" + jsonObject.getString("msg"));
-        }
-
-        return JSONObject.parseObject(jsonObject.getString("data"), TwinningDefinition.class);
-    }
 
 
     @Override
