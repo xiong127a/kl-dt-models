@@ -19,6 +19,9 @@ public class QueryAbilityCenterVo {
     @ApiModelProperty("查询条件")
     private String projectName;
 
+    @ApiModelProperty("查询条件")
+    private String ids;
+
     @ApiModelProperty("当前页数")
     private Long pageNo;
 

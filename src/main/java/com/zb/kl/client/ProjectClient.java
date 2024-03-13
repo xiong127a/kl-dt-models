@@ -1,0 +1,147 @@
+package com.zb.kl.client;
+
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
+import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
+import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
+import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.ResponseCode;
+import com.zb.kl.exception.GlobalException;
+import com.zb.util.ObjectValue.GetDataByObjectUtill;
+import com.zb.util.http.Httpclient;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * <p>
+ * 能力中心客户端
+ * </p>
+ *
+ * @author gxc
+ * @since 2024-03-13 14:40:27
+ */
+@Slf4j
+@Component
+public class ProjectClient {
+
+    @Value("${app.http.builder-find-project-page-url}")
+    private String projectListUrl;
+    @Value("${app.http.builder-save-project-url}")
+    private String projectSaveUrl;
+    @Value("${app.http.builder-delete-project-url}")
+    private String projectDeleteUrl;
+
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    /**
+     * 调用外部接口
+     *
+     * @return Httpclient
+     */
+    private Httpclient httpclient() {
+        return new Httpclient(new HashMap<>());
+    }
+
+
+    /**
+     * 分页查询能力中心列表
+     * @param query 查询条件
+     * @return 能力对象列表
+     */
+    public PageInfo<AbilityCenterVo> findAbilityCenterPage(QueryAbilityCenterVo query) {
+        try {
+
+            log.info("AbilityCenterServiceImpl.AbilityCenterPage,分页查询能力中心列表接口请求参数:{}", JSONObject.toJSONString(query));
+            String url = projectListUrl+ "?pageSize=" + query.getPageSize() + "&pageNo=" + query.getPageNo();
+            if (StringUtils.isNotEmpty(query.getProjectName())) {
+                url = url + "&projectName=" + query.getProjectName();
+            }
+            if (StringUtils.isNotEmpty(query.getIds())) {
+                url = url + "&ids=" + query.getIds();
+            }
+            String result = httpclient().get(url);
+            log.info("abilityCenterPage.result:{}", result);
+            if (StrUtil.isNotBlank(result)) {
+                JSONObject responseJson = JSONObject.parseObject(result);
+
+                String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
+                String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
+                if (ObjectUtil.isEmpty(responseJson) || !Objects.equals(ResponseCode.SUCCESS.getCode().toString(), invokeResCode)) {
+                    log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
+                    throw new GlobalException("分页查询能力中心列表失败" + result);
+                }
+
+                return this.objectMapper.readValue(responseJson.getString("data"), new TypeReference<PageInfo<AbilityCenterVo>>() {
+                });
+            }
+        } catch (Exception e) {
+            log.error("查询能力中心列表失败!", e);
+            throw new GlobalException("查询能力中心列表失败");
+        }
+        return null;
+
+    }
+
+    /**
+     * 保存能力中心
+     * @param abilityCenterVo 能力中心保存对象
+     */
+    public void saveAbilityCenter(SaveAbilityCenterVo abilityCenterVo) {
+
+        log.info("AbilityCenterServiceImpl.saveAbilityCenter,保存能力中心接口请求参数:{}", JSONObject.toJSONString(abilityCenterVo));
+        Map<String, Object> param = new HashMap<>();
+        param.put("projectName", abilityCenterVo.getProjectName());
+        param.put("description", abilityCenterVo.getDescription());
+        String result = httpclient().postJSON(projectSaveUrl, param);
+        log.info("saveAbilityCenter.result:{}", result);
+        if (StrUtil.isNotBlank(result)) {
+            JSONObject responseJson = JSONObject.parseObject(result);
+
+            String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
+            String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
+            if (ObjectUtil.isEmpty(responseJson) || !Objects.equals(ResponseCode.SUCCESS.getCode().toString(), invokeResCode)) {
+                log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
+                throw new GlobalException(invokeResMsg);
+            }
+        }
+
+
+    }
+
+    /**
+     * 删除能力中心
+     * @param id 能力中心id
+     */
+    public void deleteAbilityCenter(String id ) {
+
+        log.info("AbilityCenterServiceImpl.deleteAbilityCenter,删除能力中心接口请求参数id:{}", id);
+        Map<String, Object> param = new HashMap<>();
+        String result = httpclient().get(projectDeleteUrl+"?id="+id);
+        log.info("deleteAbilityCenter.result:{}", result);
+        if (StrUtil.isNotBlank(result)) {
+            JSONObject responseJson = JSONObject.parseObject(result);
+
+            String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
+            String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
+            if (ObjectUtil.isEmpty(responseJson) || !Objects.equals(ResponseCode.SUCCESS.getCode().toString(), invokeResCode)) {
+                log.error("删除能力中心失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
+                throw new GlobalException(invokeResMsg);
+            }
+        }
+
+
+    }
+}
