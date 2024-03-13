@@ -101,13 +101,13 @@ app:
     builder-find-project-page-url: ${twin.builder-server-prefix}/project/findProjectPage                  #查询项目列表
     builder-twinning-release-url: ${twin.builder-server-prefix}/twinning/release                         #发布孪生体
     builder-twinning-version-url: ${twin.builder-server-prefix}/builderTwinningVersion/listByTid         #孪生体版本列表
-    builder-twinning-detail-url: ${twin.builder-server-prefix}/twinning/getModelById                     #孪生体详情
-    builder-aspect-detail-url: ${twin.builder-server-prefix}/aspect/getModelById                        #数字模型详情
+    builder-twinning-detail-url: ${twin.builder-server-prefix}/twinning/getAndBuildModelById             #孪生体详情-构建后的
+    builder-aspect-detail-url: ${twin.builder-server-prefix}/aspect/getAndBuildModelById                 #数字模型详情-构建后的
     builder-instance-twin-url: ${twin.builder-server-prefix}/instanceTwin/findPage                        #孪生体实体分页查询
     builder-instance-twin-count-url: ${twin.builder-server-prefix}/instanceTwin/instanceTwinCount               #孪生体实体数量统计
     list-digital-thread-instance-page: ${twin.dolphin-server-prefix}/digitalThreadInstance/listDigitalThreadInstancePage
     list-task-instance-page: ${twin.dolphin-server-prefix}/taskInstance/listTaskInstancePage
-    builder-aspect-ids-url: ${twin.builder-server-prefix}/aspect/listModelsByIds                        #数字模型详情列表
+    builder-aspect-ids-url: ${twin.builder-server-prefix}/aspect/listModelsByIds                        #数字模型通过ids查询
     #网关服务IP地址
     gatewayURL: http://192.168.6.104:8081/kl-dt-gateway
   # 各服务端口

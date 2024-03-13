@@ -26,6 +26,12 @@ public interface IArrangeDigitalTwinRelationService extends IService<ArrangeDigi
     APIResponse<List<ArrangeDigitalTwinRelation>> getArrangeDigitalTwinRelationList(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation);
 
 
+    /**
+     * 通过孪生体id查询孪生体关系
+     * @param twinId 孪生体id
+     * @return 孪生体关系列表
+     */
+    List<ArrangeDigitalTwinRelation> getTwinRelationListByTwinId(String twinId);
 
     /**
      * 批量保存关系

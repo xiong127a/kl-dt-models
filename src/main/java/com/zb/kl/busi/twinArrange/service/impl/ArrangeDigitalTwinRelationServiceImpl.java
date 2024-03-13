@@ -14,6 +14,7 @@ import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinRelationService;
 import com.zb.kl.common.APIResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -41,6 +42,18 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
     private IArrangeDigitalTwinManageMenuService arrangeDigitalTwinManageMenuService;
 
     @Override
+    public List<ArrangeDigitalTwinRelation> getTwinRelationListByTwinId(String twinId){
+        if(StringUtils.isEmpty(twinId)){
+            return null;
+        }
+        LambdaQueryWrapper<ArrangeDigitalTwinRelation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinRelation::getTwinId, twinId);
+        List<ArrangeDigitalTwinRelation> arrangeDigitalTwinRelations = this.list(wrapper);
+        setName(arrangeDigitalTwinRelations);
+        return arrangeDigitalTwinRelations;
+    }
+
+    @Override
     public APIResponse<List<ArrangeDigitalTwinRelation>> getArrangeDigitalTwinRelationList(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation) {
         APIResponse<List<ArrangeDigitalTwinRelation>> response = new APIResponse<>();
         try {
@@ -50,16 +63,9 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
                 });
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
                 List<ArrangeDigitalTwinRelation> arrangeDigitalTwinRelations = this.listByMap(columnMap);
-                List<String> twinIdList = arrangeDigitalTwinRelations.stream().map(ArrangeDigitalTwinRelation::getTwinRelationId).collect(Collectors.toList());
-                twinIdList.addAll(arrangeDigitalTwinRelations.stream().map(ArrangeDigitalTwinRelation::getTwinId).collect(Collectors.toSet()));
-                twinIdList.add(arrangeDigitalTwinRelation.getTwinId());
-                List<ArrangeDigitalTwinManageMenu> arrangeTwinList = arrangeDigitalTwinManageMenuService.findArrangeTwinList(twinIdList);
-                Map<String, String> twinMap = arrangeTwinList.stream()
-                        .collect(Collectors.toMap(ArrangeDigitalTwinManageMenu::getTwinId, ArrangeDigitalTwinManageMenu::getShowName, (name1, name2) -> name2));
-                arrangeDigitalTwinRelations.forEach(relation->{
-                    relation.setTwinName(twinMap.get(relation.getTwinId()));
-                    relation.setTwinRelationName(twinMap.get(relation.getTwinRelationId()));
-                });
+
+                setName(arrangeDigitalTwinRelations);
+
                 response = APIResponse.success(arrangeDigitalTwinRelations);
             }
             log.info("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationList,孪生体编排关系表查询列表的响应参数为:{}", JSONObject.toJSONString(response));
@@ -68,6 +74,22 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
             log.error("ArrangeDigitalTwinRelationServiceImpl.getArrangeDigitalTwinRelationList,孪生体编排表查询列表异常:", e);
         }
         return response;
+    }
+
+    private void setName(List<ArrangeDigitalTwinRelation> arrangeDigitalTwinRelations){
+        if(CollectionUtils.isEmpty(arrangeDigitalTwinRelations)){
+            return;
+        }
+        List<String> twinIdList = arrangeDigitalTwinRelations.stream().map(ArrangeDigitalTwinRelation::getTwinRelationId).collect(Collectors.toList());
+        twinIdList.addAll(arrangeDigitalTwinRelations.stream().map(ArrangeDigitalTwinRelation::getTwinId).collect(Collectors.toSet()));
+        twinIdList.add(arrangeDigitalTwinRelations.get(0).getTwinId());
+        List<ArrangeDigitalTwinManageMenu> arrangeTwinList = arrangeDigitalTwinManageMenuService.findArrangeTwinList(twinIdList);
+        Map<String, String> twinMap = arrangeTwinList.stream()
+                .collect(Collectors.toMap(ArrangeDigitalTwinManageMenu::getTwinId, ArrangeDigitalTwinManageMenu::getShowName, (name1, name2) -> name2));
+        arrangeDigitalTwinRelations.forEach(relation->{
+            relation.setTwinName(twinMap.get(relation.getTwinId()));
+            relation.setTwinRelationName(twinMap.get(relation.getTwinRelationId()));
+        });
     }
 
     @Override

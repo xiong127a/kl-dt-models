@@ -125,7 +125,7 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success();
     }
 
-    @ApiOperation(value = "已发布孪生体查询详情-在构建出查询", notes = "已发布孪生体查询详情-在构建出查询")
+    @ApiOperation(value = "已发布孪生体查询详情", notes = "已发布孪生体查询详情-查询构建后的")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "arrangeTwinId", value = "孪生体编排id", dataType = "String", required = true, example = "10"),
             @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
@@ -139,7 +139,7 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success(publishTwinDetail);
     }
 
-    @ApiOperation(value = "已发布模型查询详情-在构建出查询", notes = "已发布模型查询详情-在构建出查询")
+    @ApiOperation(value = "已发布模型查询详情", notes = "已发布模型查询详情-查询构建后的")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "aspectId", value = "模型主键id", dataType = "String", required = true, example = "10"),
             @ApiImplicitParam(paramType = "query", name = "propertyName", value = "孪生体属性名称", dataType = "String", required = true, example = "10")
