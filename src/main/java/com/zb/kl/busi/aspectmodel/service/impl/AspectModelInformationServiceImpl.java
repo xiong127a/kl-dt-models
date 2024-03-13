@@ -182,10 +182,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             log.info("AspectModelInformationServiceImpl.getAspectModelInformationPageList,自定义模型列表分页查询列表的请求参数为:{}", JSONObject.toJSONString(aspectModelInformation));
             if (ObjectUtil.isNotEmpty(aspectModelInformation)) {
 
-                Long pageNo = aspectModelInformation.getPageNo(); //开始页
-                Long pageSize = aspectModelInformation.getPageSize();  //每页显示多少条
-                IPage<AspectModelInformation> page = new Page<>(pageNo, pageSize);
-                IPage<AspectModelInformation> list = this.baseMapper.getModelInformationPageList(page, aspectModelInformation);
+                IPage<AspectModelInformation> list = getAspectModelInformationIPage(aspectModelInformation);
+
                 PageInfo<AspectModelInformation> result = PageInfo.page(list);
                 response = APIResponse.success(result);
             }
@@ -196,6 +194,13 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             response = APIResponse.failure(1, e.getMessage());
         }
         return response;
+    }
+
+    private IPage<AspectModelInformation> getAspectModelInformationIPage(AspectModelInformationVo aspectModelInformation) {
+        long pageNo = null== aspectModelInformation.getPageNo()?1L: aspectModelInformation.getPageNo(); //开始页
+        long pageSize = null== aspectModelInformation.getPageSize()?20L: aspectModelInformation.getPageSize();  //每页显示多少条
+        IPage<AspectModelInformation> page = new Page<>(pageNo, pageSize);
+        return this.baseMapper.getModelInformationPageList(page, aspectModelInformation);
     }
 
     @Override
@@ -766,6 +771,24 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             }
             list=this.list(qw);
             log.info("AspectModelInformationServiceImpl.queryModelsByIds,自定义模型列表查询的响应参数为:{}", JSONObject.toJSONString(list));
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public List<AspectModelInformation> queryModelsByModelTypeIds(String ids) {
+        List<AspectModelInformation> list=new ArrayList<>();
+        try{
+            log.info("AspectModelInformationServiceImpl.queryModelsByModelTypeIds,自定义模型列表查询的请求参数为:{}", ids);
+            List<String> idList=new ArrayList<>();
+            LambdaQueryWrapper<AspectModelInformation> qw=new LambdaQueryWrapper<>();
+            if (StrUtil.isNotBlank(ids)){
+                idList = StrUtil.split(ids, ",");
+                qw.in(AspectModelInformation::getModelTypeId,idList);
+            }
+            list=this.list(qw);
+            log.info("AspectModelInformationServiceImpl.queryModelsByModelTypeIds,自定义模型列表查询的响应参数为:{}", JSONObject.toJSONString(list));
         }catch (Exception e){
             e.printStackTrace();
         }

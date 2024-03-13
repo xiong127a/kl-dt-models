@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelTypeMapper;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelTypeVo;
 import com.zb.kl.common.APIResponse;
@@ -33,6 +34,8 @@ import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.common.Constent;
 import org.springframework.util.CollectionUtils;
 
+import javax.annotation.Resource;
+
 /**
  * <p>
  * 自定义模型的树形菜单 服务实现类
@@ -47,6 +50,9 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
 
     @Autowired
     private  ObjectMapper objectMapper;
+
+    @Resource
+    private AspectModelInformationServiceImpl aspectModelInformationService;
 
     public static int orderNum=0;
 
@@ -192,6 +198,10 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
         try{
             log.info("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
+                List<AspectModelInformation> list = aspectModelInformationService.queryModelsByModelTypeIds(ids);
+                if (null!=list && list.size()>0){
+                    return APIResponse.failure(1,"该自定义模型分类下存在模型,请先删除模型后在删除分类!");
+                }
                 List<String> idList = StrUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
                 if(flag){
