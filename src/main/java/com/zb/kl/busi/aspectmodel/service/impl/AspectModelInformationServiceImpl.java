@@ -562,7 +562,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     }
 
                 }
-                    boolean modelFlag = false;
+                    Boolean modelFlag = false;
                     //此处需要调用刘成的模型定义的接口
                     if(!CollectionUtils.isEmpty(definitionList)){
 //                        definitionList.forEach(v->{
@@ -596,7 +596,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      * @param aspectDefinition 模型定义的对象
      * @param modelFlag        响应标识
      */
-    private void invokeModelInterface(AspectDefinition aspectDefinition, boolean modelFlag) {
+    private void invokeModelInterface(AspectDefinition aspectDefinition, Boolean modelFlag) {
         try {
             log.info("最终提供给模型定义的json:{}", objectMapper.writeValueAsString(aspectDefinition));
             Map<String,Object> param = this.objectMapper.convertValue(aspectDefinition, Map.class);
