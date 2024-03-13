@@ -6,10 +6,10 @@
         <where>
             1=1
             <if test="model.name!=null and model.name!=''">
-                and t1.name like concat('%',concat(#{model.name},'%'))
+                and LOWER(t1.name) like LOWER(concat('%',concat(#{model.name},'%')))
             </if>
             <if test="model.showName!=null and model.showName!=''">
-                and t1.show_name like concat('%',concat(#{model.showName},'%'))
+                and LOWER(t1.show_name) like LOWER(concat('%',concat(#{model.showName},'%'))
             </if>
             <if test="model.modelState!=null and model.modelState!=''">
                 and t1.model_state=#{model.modelState}

@@ -10,10 +10,10 @@
                 and t1.id=#{pro.id}
             </if>
             <if test="pro.name!=null and pro.name!=''">
-                and t1.name like concat('%',concat(#{pro.name},'%'))
+                and LOWER(t1.name) like LOWER(concat('%',concat(#{pro.name},'%')))
             </if>
             <if test="pro.showName!=null and pro.showName!=''">
-                and t1.show_name like concat('%',concat(#{pro.showName},'%'))
+                and LOWER(t1.show_name) like LOWER(concat('%',concat(#{pro.showName},'%')))
             </if>
             <if test="pro.aspectId!=null and pro.aspectId!=''">
                 and t1.aspect_id=#{pro.aspectId}
