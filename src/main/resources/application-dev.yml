@@ -39,6 +39,7 @@ sa-token:
   sso:
     # 是否是从单点登录1.0兼容而来，默认false
     compatible: false
+    active: true
     #auth-url: http://192.168.1.176:8001/index.html
     auth-url: http://192.168.1.176/sso/index.html
     server-url: http://192.168.1.176:9009/sso-server/

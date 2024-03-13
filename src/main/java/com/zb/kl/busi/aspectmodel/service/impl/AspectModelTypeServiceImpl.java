@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelTypeMapper;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelTypeVo;
 import com.zb.kl.common.APIResponse;
@@ -33,6 +34,8 @@ import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.common.Constent;
 import org.springframework.util.CollectionUtils;
 
+import javax.annotation.Resource;
+
 /**
  * <p>
  * 自定义模型的树形菜单 服务实现类
@@ -47,6 +50,9 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
 
     @Autowired
     private  ObjectMapper objectMapper;
+
+    @Resource
+    private AspectModelInformationServiceImpl aspectModelInformationService;
 
     public static int orderNum=0;
 
@@ -100,17 +106,19 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                 current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
                 String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
                 size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
-                Long pageNo = Long.parseLong(current); //开始页
-                Long pageSize = Long.parseLong(size);  //每页显示多少条
+                long pageNo = Long.parseLong(current); //开始页
+                long pageSize = Long.parseLong(size);  //每页显示多少条
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 for(Map.Entry<String,Object> mp:columnMap.entrySet()){
                     String key = mp.getKey();
                     Object value= mp.getValue();
                     if(ObjectUtil.isNotEmpty(value)){
-                        qw.like(key,value);
+                        //qw.like(key,value);
+                        qw.like("LOWER("+key+")", String.valueOf(value).toLowerCase());
                     }
                 }
-                qw.orderByAsc("order_num");
+                qw.orderByAsc("CAST(order_num AS SIGNED INTEGER)");
+
                 IPage<AspectModelType> page = new Page<>(pageNo, pageSize);
                 IPage<AspectModelType> pageInfo = this.page(page, qw);
                 PageInfo<AspectModelType> result = PageInfo.page(pageInfo);
@@ -190,6 +198,10 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
         try{
             log.info("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
+                List<AspectModelInformation> list = aspectModelInformationService.queryModelsByModelTypeIds(ids);
+                if (null!=list && list.size()>0){
+                    return APIResponse.failure(1,"该自定义模型分类下存在模型,请先删除模型后在删除分类!");
+                }
                 List<String> idList = StrUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
                 if(flag){

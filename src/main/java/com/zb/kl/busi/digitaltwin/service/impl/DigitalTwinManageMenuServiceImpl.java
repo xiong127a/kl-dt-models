@@ -160,7 +160,8 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                     String key = mp.getKey();
                     Object value= mp.getValue();
                     if(ObjectUtil.isNotEmpty(value)){
-                        qw.like(key,value);
+//                        qw.like(key,value);
+                        qw.like("LOWER("+key+")", String.valueOf(value).toLowerCase());
                     }
                 }
                 String createOrUpdateTime = digitalTwinManageMenu.getCreateOrUpdateTime();
