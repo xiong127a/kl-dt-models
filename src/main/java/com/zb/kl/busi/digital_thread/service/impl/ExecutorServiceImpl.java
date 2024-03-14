@@ -154,7 +154,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
     /**
      * 初始化孪生体服务：查找任务节点是孪生体的，创建孪生体服务
-     * @param digitalThread
+     * @param digitalThreadEntity
      */
     private void initTwinService(DigitalThreadEntity digitalThreadEntity) {
         try {
@@ -223,7 +223,7 @@ public class ExecutorServiceImpl implements IExecutorService {
     /**
      * 更新孪生体服务状态
      * 1-可用;2-不可用
-     * @param digitalThread
+     * @param digitalThreadEntity
      */
     private void updateTwinServiceStatus(DigitalThreadEntity digitalThreadEntity, String status) {
         try {
@@ -368,7 +368,8 @@ public class ExecutorServiceImpl implements IExecutorService {
             throw new GlobalException(ResponseEnum.DIGITAL_THREAD_INSTANCE_IS_ALREADY_EXIST, digitalThreadInstance.getName());
         }
 
-        RestTemplate restTemplate;
+        // 数字线程上线不用启动整个流程 只初始化孪生体服务即可
+        /*RestTemplate restTemplate;
         try {
             restTemplate = this.restTemplateBuilder.build();
 
@@ -408,7 +409,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             throw e;
         } catch (Exception e) {
             throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, digitalThread.getName(), e);
-        }
+        }*/
 
         digitalThread.setRunningState(RunningStateEnum.RUNNING);
 
