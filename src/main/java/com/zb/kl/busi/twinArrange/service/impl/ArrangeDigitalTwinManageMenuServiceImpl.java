@@ -456,8 +456,6 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             throw new GlobalException(1, "查找孪生体失败");
         }
 
-        //更新parentId
-        arrangeTwin.setParentId(getNewParentId(arrangeTwin.getParentId(), arrangeTwin.getAbilityId()));
 
         //校验
         publishCheck(arrangeTwin);
@@ -465,6 +463,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         TwinningDefinition twin = TwinningDefinition.from(JSONObject.toJSONString(arrangeTwin));
         twin.setId(arrangeTwin.getId());
         twin.setCentre(arrangeTwin.getAbilityId());
+        twin.setParentId(getNewParentId(arrangeTwin.getParentId(), arrangeTwin.getAbilityId()));
 
         List<ArrangeDigitalTwinProperty> list = arrangeDigitalTwinPropertyService.getArrangeDigitalTwinPropertyList(arrangeTwin.getId());
         twin.setProperties(getProperties(list));
@@ -517,13 +516,17 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     private void publishCheck(ArrangeDigitalTwinManageMenu arrangeTwin) {
 
-        ArrangeDigitalTwinManageMenu parentTwin = findArrangeTwinByTwinId(arrangeTwin.getParentId(), arrangeTwin.getAbilityId());
-        if (Objects.isNull(parentTwin)) {
-            throw new GlobalException("父节点没有编排，该孪生体不能发布");
-        }
-        TwinningDefinition publishTwinDetail = getPublishTwinDetail(null, null, parentTwin.getId());
-        if (Objects.isNull(publishTwinDetail)) {
-            throw new GlobalException("父节点没有发布，该孪生体不能发布");
+        ArrangeDigitalTwinManageMenu parentTwin = findArrangeTwinByTwinId2(arrangeTwin.getParentId(), arrangeTwin.getAbilityId());
+        //查询不到说明是内置函数，不做发布编排校验
+        if(Objects.nonNull(parentTwin)){
+
+            if (Objects.isNull(parentTwin.getAbilityId())) {
+                throw new GlobalException("父节点没有编排，该孪生体不能发布");
+            }
+            TwinningDefinition publishTwinDetail = getPublishTwinDetail(null, null, parentTwin.getId());
+            if (Objects.isNull(publishTwinDetail)) {
+                throw new GlobalException("父节点没有发布，该孪生体不能发布");
+            }
         }
     }
 
