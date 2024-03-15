@@ -512,13 +512,14 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
 
-
-
     private void publishCheck(ArrangeDigitalTwinManageMenu arrangeTwin) {
+        if (!Objects.equals(arrangeTwin.getArrangeState(), ArrangeTwinState.SAVE.getCode())) {
+            throw new GlobalException("孪生体不是已保存状态，该孪生体不能发布");
+        }
 
         ArrangeDigitalTwinManageMenu parentTwin = findArrangeTwinByTwinId2(arrangeTwin.getParentId(), arrangeTwin.getAbilityId());
         //查询不到说明是内置函数，不做发布编排校验
-        if(Objects.nonNull(parentTwin)){
+        if (Objects.nonNull(parentTwin)) {
 
             if (Objects.isNull(parentTwin.getAbilityId())) {
                 throw new GlobalException("父节点没有编排，该孪生体不能发布");
@@ -583,7 +584,11 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         if (CollectionUtils.isEmpty(list)) {
             return new ArrayList<>();
         }
-        return list.stream().map(property -> BeanUtil.copyProperties(property, PropertyBindingDefinition.class)).collect(Collectors.toList());
+        return list.stream().map(property -> {
+            PropertyBindingDefinition definition = BeanUtil.copyProperties(property, PropertyBindingDefinition.class);
+            definition.setDigitalSystemID(property.getDigitalSystemId());
+            return definition;
+        }).collect(Collectors.toList());
     }
 
     private List<PropertyDefinition> getProperties(List<ArrangeDigitalTwinProperty> list) {
@@ -620,7 +625,6 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         }
         return builderAspectsClient.findBuilderAspect(aspectId);
     }
-
 
 
     @Override
@@ -857,7 +861,6 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
         return this.list(wrapper).stream().map(ArrangeDigitalTwinManageMenu::getId).collect(Collectors.toList());
     }
-
 
 
     @Override
