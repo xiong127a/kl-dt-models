@@ -258,9 +258,9 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         DigitalThreadEntity entity = this.checkDigitalThread(code);
 
-        if (!userId.equals(entity.getUserId())) {
+        /*if (!userId.equals(entity.getUserId())) {
             throw new GlobalException(ResponseEnum.CURRENT_USER_NO_PERMISSIONS, userId);
-        }
+        }*/
 
         this.checkDigitalThreadState(entity, true);
 
