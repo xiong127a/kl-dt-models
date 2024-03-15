@@ -252,7 +252,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     public void deleteDigitalThread(Long projectCode, Long code) {
         log.info("enter DigitalThreadServiceImpl.deleteDigitalThread() projectCode = {} code = {}", projectCode, code);
 
-        Long userId = UserInfoUtil.getUser().getUserId();
+        /*Long userId = UserInfoUtil.getUser().getUserId();*/
 
         // todo 根据孪生能力中心 code 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
