@@ -19,8 +19,11 @@ public class QueryAbilityCenterVo {
     @ApiModelProperty("查询条件")
     private String projectName;
 
-    @ApiModelProperty("查询条件")
+    @ApiModelProperty("主键ids，多个用逗号拼接")
     private String ids;
+
+    @ApiModelProperty("code，多个用逗号拼接")
+    private String codes;
 
     @ApiModelProperty("当前页数")
     private Long pageNo;

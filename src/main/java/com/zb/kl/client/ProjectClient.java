@@ -72,6 +72,9 @@ public class ProjectClient {
             if (StringUtils.isNotEmpty(query.getIds())) {
                 url = url + "&ids=" + query.getIds();
             }
+            if (StringUtils.isNotEmpty(query.getCodes())) {
+                url = url + "&codes=" + query.getCodes();
+            }
             String result = httpclient().get(url);
             log.info("abilityCenterPage.result:{}", result);
             if (StrUtil.isNotBlank(result)) {
