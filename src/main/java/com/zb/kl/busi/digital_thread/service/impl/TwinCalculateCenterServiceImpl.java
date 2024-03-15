@@ -65,6 +65,8 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
             wrapper.like(TwinCalculateCenterEntity::getName, searchContent);
         }
 
+        wrapper.orderByDesc(TwinCalculateCenterEntity::getUpdateTime);
+
         IPage<TwinCalculateCenterEntity> page = new Page<>(currentPage, pageSize);
         IPage<TwinCalculateCenterEntity> result = this.twinCalculateCenterMapper.selectPage(page, wrapper);
 
