@@ -90,6 +90,8 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             wrapper.like(DigitalThreadEntity::getName, searchContent);
         }
 
+        wrapper.orderByDesc(DigitalThreadEntity::getUpdateTime);
+
         IPage<DigitalThreadEntity> page = new Page<>(currentPage, pageSize);
         IPage<DigitalThreadEntity> result = this.digitalThreadMapper.selectPage(page, wrapper);
 
