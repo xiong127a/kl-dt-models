@@ -82,5 +82,12 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
      */
     List<AspectModelInformation> queryModelsByIds(String ids);
 
+    /**
+     * 模型列表-包含内置孪生体
+     * aspectModelInformation 模型列表查询条件
+     * @return 模型列表
+     */
+    PageInfo<AspectModelInformation> getAspectModelList(AspectModelInformationVo aspectModelInformation);
+
    
 }

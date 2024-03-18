@@ -27,6 +27,13 @@ public interface AspectModelInformationMapper extends BaseMapper<AspectModelInfo
    IPage<AspectModelInformation> getModelInformationPageList(IPage<AspectModelInformation> page,@Param("model") AspectModelInformationVo modelInformationVo);
 
     /**
+     * 获取模型定义的基本信息
+     * @param modelInformationVo
+     * @return
+     */
+    List<AspectModelInformation> getAspectModelList(@Param("model") AspectModelInformationVo modelInformationVo);
+
+    /**
      * 模型定义的详情列表
      * @param id
      * @return

@@ -110,6 +110,7 @@ app:
     list-digital-thread-instance-page: ${twin.dolphin-server-prefix}/digitalThreadInstance/listDigitalThreadInstancePage
     list-task-instance-page: ${twin.dolphin-server-prefix}/taskInstance/listTaskInstancePage
     builder-aspect-ids-url: ${twin.builder-server-prefix}/aspect/listModelsByIds                        #数字模型通过ids查询
+    builder-aspect-list-all-url: ${twin.builder-server-prefix}/aspect/listModelsAll                        #数字模型通过ids查询
     #网关服务IP地址
     gatewayURL: http://192.168.6.104:8081/kl-dt-gateway
   # 各服务端口

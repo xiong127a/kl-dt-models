@@ -64,7 +64,7 @@ public class ProjectClient {
     public PageInfo<AbilityCenterVo> findAbilityCenterPage(QueryAbilityCenterVo query) {
         try {
 
-            log.info("AbilityCenterServiceImpl.AbilityCenterPage,分页查询能力中心列表接口请求参数:{}", JSONObject.toJSONString(query));
+            log.info("ProjectClient.AbilityCenterPage,分页查询能力中心列表接口请求参数:{}", JSONObject.toJSONString(query));
             String url = projectListUrl+ "?pageSize=" + query.getPageSize() + "&pageNo=" + query.getPageNo();
             if (StringUtils.isNotEmpty(query.getProjectName())) {
                 url = url + "&projectName=" + query.getProjectName();
@@ -104,7 +104,7 @@ public class ProjectClient {
      */
     public void saveAbilityCenter(SaveAbilityCenterVo abilityCenterVo) {
 
-        log.info("AbilityCenterServiceImpl.saveAbilityCenter,保存能力中心接口请求参数:{}", JSONObject.toJSONString(abilityCenterVo));
+        log.info("ProjectClient.saveAbilityCenter,保存能力中心接口请求参数:{}", JSONObject.toJSONString(abilityCenterVo));
         Map<String, Object> param = new HashMap<>();
         param.put("projectName", abilityCenterVo.getProjectName());
         param.put("description", abilityCenterVo.getDescription());
@@ -130,7 +130,7 @@ public class ProjectClient {
      */
     public void deleteAbilityCenter(String id ) {
 
-        log.info("AbilityCenterServiceImpl.deleteAbilityCenter,删除能力中心接口请求参数id:{}", id);
+        log.info("ProjectClient.deleteAbilityCenter,删除能力中心接口请求参数id:{}", id);
         Map<String, Object> param = new HashMap<>();
         String result = httpclient().get(projectDeleteUrl+"?id="+id);
         log.info("deleteAbilityCenter.result:{}", result);

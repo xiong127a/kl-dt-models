@@ -28,6 +28,7 @@ import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
 import com.zb.kl.busi.digitaltwin.vo.ServerLinkInfoVo;
+import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
@@ -59,6 +60,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -81,6 +83,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
     @Resource
     private IDigitalTwinManageMenuService twinManageMenuService;
+
+    @Resource
+    private BuilderAspectsClient builderAspectsClient;
 
     @Resource
     private  ObjectMapper objectMapper;
@@ -793,6 +798,40 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             e.printStackTrace();
         }
         return list;
+    }
+
+    @Override
+    public PageInfo<AspectModelInformation> getAspectModelList(AspectModelInformationVo query){
+
+        List<AspectDefinition> aspectListAll = builderAspectsClient.findAspectListAll();
+        List<AspectModelInformation> list = this.baseMapper.getAspectModelList(query);
+        aspectListAll.forEach(aspect -> {
+            AspectModelInformation information = new AspectModelInformation();
+
+            information.setId(aspect.getId());
+            information.setName(aspect.getName());
+            information.setShowName(aspect.getShowName()); //显示名称
+            information.setDescription(aspect.getDescription());
+            information.setCategory(aspect.getCategory());
+            if(Objects.nonNull(aspect.getModelType())){
+                information.setModelType(aspect.getModelType().name());
+            }
+            if(Objects.nonNull(aspect.getOriginType())){
+                information.setOriginType(aspect.getOriginType().name());
+            }
+            information.setLastModifiedTimestamp(aspect.getLastModifiedTimestamp());
+            information.setVersion(aspect.getVersion());
+            list.add(information);
+        });
+        long pageSize = Objects.isNull(query.getPageSize())? 20L :query.getPageSize();
+        long pageNo = Objects.isNull(query.getPageNo())? 1L :query.getPageNo();
+
+        long totalPage = list.size() % pageSize > 0 ? list.size() / pageSize + 1 : list.size() / pageSize;
+        if(list.size()<(pageNo-1)*pageSize){
+            return new PageInfo<>(null, (long)list.size(),totalPage, pageNo, pageSize);
+        }
+        List<AspectModelInformation> aspectList = list.subList((Integer.parseInt(pageNo+"") - 1) * Integer.parseInt(pageSize+""), (int)Math.min(pageNo * pageSize, list.size()));
+        return new PageInfo<>(aspectList, (long)list.size(),totalPage, pageNo, pageSize);
     }
 
 
