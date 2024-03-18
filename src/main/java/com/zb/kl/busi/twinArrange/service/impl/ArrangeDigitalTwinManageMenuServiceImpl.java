@@ -493,19 +493,36 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     private EntityReferencesDefinition getEntityReferences(String twinId, String ability) {
         EntityReferencesDefinition referencesDefinition = new EntityReferencesDefinition();
+        List<RelationshipDefinition> list = new ArrayList<>();
+        //绑定属性关系
+        List<ArrangeDigitalTwinProperty> propertyList = arrangeDigitalTwinPropertyService.getTwinPropertyListByAbilityId(twinId, ability);
+        if (CollectionUtils.isEmpty(propertyList)) {
+            list.addAll(propertyList.stream().map(property -> {
+                RelationshipDefinition definition = new RelationshipDefinition();
+                definition.setModelId(property.getAspectId());
+                definition.setModelName(property.getName());
+                definition.setModelType(ModelType.DigitalTwin);
+                definition.setRelationshipType(RelationshipType.DEPENDENCY);
+                definition.setMemberType(MemberType.Property);
+                return definition;
+            }).collect(Collectors.toList()));
+
+        }
+
+        //绑定孪生体关系
         List<ArrangeDigitalTwinRelation> twinRelationList = arrangeDigitalTwinRelationService.getTwinRelationListByTwinId(twinId);
         if (CollectionUtils.isEmpty(twinRelationList)) {
-            return referencesDefinition;
+            list.addAll(twinRelationList.stream().map(relation -> {
+                RelationshipDefinition definition = new RelationshipDefinition();
+                definition.setModelId(relation.getTwinRelationId() + "_" + ability);
+                definition.setModelName(relation.getTwinRelationName());
+                definition.setModelType(ModelType.DigitalTwin);
+                definition.setRelationshipType(RelationshipType.DEPENDENCY);
+                definition.setMemberType(MemberType.Service);
+                return definition;
+            }).collect(Collectors.toList()));
+
         }
-        List<RelationshipDefinition> list = twinRelationList.stream().map(relation -> {
-            RelationshipDefinition definition = new RelationshipDefinition();
-            definition.setModelId(relation.getTwinRelationId() + "_" + ability);
-            definition.setModelName(relation.getTwinRelationName());
-            definition.setModelType(ModelType.DigitalTwin);
-            definition.setRelationshipType(RelationshipType.DEPENDENCY);
-            definition.setMemberType(MemberType.Service);
-            return definition;
-        }).collect(Collectors.toList());
         referencesDefinition.setReferences(list);
         return referencesDefinition;
 
