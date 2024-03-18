@@ -368,17 +368,17 @@ segments:
       var dataset = Resources["DataSetUtils"].createDataSet();
   - name: Iterate schema
     segment: |
-      var schemas = yourdatadet.dataSchema.fields;
+      var schemas = yourdatadet.schema.fields;
       for (var fieldname in schemas) {
           
           //logger.info(fieldname);
       }
   - name: Iterate data 
     segment: |
-      var rowCounts = yourdataset.rows.length;
+      var rowCounts = yourdataset.data.length;
       for (var idx = 0; idx < rowCounts; idx++) {
 
-        var row = yourdataset.rows[idx];
+        var row = yourdataset.data[idx];
         //var value1 = row.yourfieldname;
         //var value2 = row[yourfieldname2];
         
