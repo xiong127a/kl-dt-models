@@ -27,7 +27,7 @@ public class InstanceTwinQueryVo implements Serializable {
 
 
     @ApiModelProperty("孪生体id")
-    private String twinId;
+    private String arrangeTwinId;
 
     @ApiModelProperty("当前页数")
     private Long pageNo;

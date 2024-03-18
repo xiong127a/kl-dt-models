@@ -1,0 +1,69 @@
+package com.zb.kl.busi.twinArrange.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.twinArrange.entity.DigitalTwinEntity;
+import com.zb.kl.busi.twinArrange.mapper.DigitalTwinEntityMapper;
+import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
+import com.zb.kl.busi.twinArrange.service.IDigitalTwinEntityService;
+import com.zb.kl.busi.twinArrange.vo.InstanceTwinQueryVo;
+import com.zb.kl.common.PageInfo;
+import com.zb.kl.exception.GlobalException;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Objects;
+
+/**
+ * <p>
+ * 孪生体实体 服务实现类
+ * </p>
+ *
+ * @author gxc
+ * @since 2024-02-27 11:24:08
+ */
+@Slf4j
+@Service
+public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityMapper, DigitalTwinEntity> implements IDigitalTwinEntityService {
+
+//
+//    @Value("${app.http.builder-instance-twin-url}")
+//    private String instanceTwinPageUrl;
+
+    @Autowired
+    private IArrangeDigitalTwinManageMenuService menuService;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Override
+    public PageInfo<DigitalTwinEntity> findPage(InstanceTwinQueryVo vo) {
+        long pageSize = Objects.isNull(vo.getPageSize()) ? 10L : vo.getPageSize();
+        long pageNo = Objects.isNull(vo.getPageNo()) ? 1L : vo.getPageNo();
+        try {
+            LambdaQueryWrapper<DigitalTwinEntity> wrapper = new LambdaQueryWrapper<>();
+
+            if (StringUtils.isNotEmpty(vo.getAbilityId())) {
+                wrapper.eq(DigitalTwinEntity::getCapacityCenterId, vo.getAbilityId());
+            }
+            if (StringUtils.isNotEmpty(vo.getName())) {
+                wrapper.like(DigitalTwinEntity::getDigitalTwinEntityShowName, vo.getName());
+            }
+            if (StringUtils.isNotEmpty(vo.getArrangeTwinId())) {
+                wrapper.like(DigitalTwinEntity::getDigitalTwinId, vo.getArrangeTwinId());
+            }
+            wrapper.orderByDesc(DigitalTwinEntity::getCreateTime);
+            Page<DigitalTwinEntity> page = this.page(new Page<>(pageNo, pageSize), wrapper);
+            return PageInfo.page(page);
+
+        } catch (Exception e) {
+            log.error("查询孪生体实体失败!", e);
+            throw new GlobalException("查询孪生体实体失败");
+        }
+
+    }
+}

@@ -1,9 +1,9 @@
 package com.zb.kl.busi.twinArrange.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.zb.kl.busi.twinArrange.service.IInstanceTwinService;
+import com.zb.kl.busi.twinArrange.entity.DigitalTwinEntity;
+import com.zb.kl.busi.twinArrange.service.IDigitalTwinEntityService;
 import com.zb.kl.busi.twinArrange.vo.InstanceTwinQueryVo;
-import com.zb.kl.busi.twinArrange.vo.InstanceTwinVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import io.swagger.annotations.Api;
@@ -26,16 +26,16 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(value = "孪生体实体",tags = "孪生体实体")
 @RestController
 @RequestMapping("/instanceTwin")
-public class InstanceTwinController {
+public class DigitalTwinEntityController {
 
     @Autowired
-    private IInstanceTwinService instanceTwinService;
+    private IDigitalTwinEntityService digitalTwinEntityService;
 
     @ApiOperation(value = "查询列表",notes = "查询列表")
     @GetMapping(value = "/findPage")
-    public APIResponse<PageInfo<InstanceTwinVo>> findPage(InstanceTwinQueryVo instanceTwinQueryVo){
+    public APIResponse<PageInfo<DigitalTwinEntity>> findPage(InstanceTwinQueryVo instanceTwinQueryVo){
         log.info("InstanceTwinController.findPage:查询孪生体实体列表请求参数:instanceTwinQueryVo:{}",  JSONObject.toJSONString(instanceTwinQueryVo));
-        APIResponse<PageInfo<InstanceTwinVo>> response = APIResponse.success(instanceTwinService.findPage(instanceTwinQueryVo));
+        APIResponse<PageInfo<DigitalTwinEntity>> response = APIResponse.success(digitalTwinEntityService.findPage(instanceTwinQueryVo));
         log.info("InstanceTwinController.findPage:查询孪生体实体列表响应参数:{}", JSONObject.toJSONString(response));
         return response;
     }

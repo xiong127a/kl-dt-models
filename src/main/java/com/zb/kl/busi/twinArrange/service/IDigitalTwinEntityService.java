@@ -1,7 +1,8 @@
 package com.zb.kl.busi.twinArrange.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.twinArrange.entity.DigitalTwinEntity;
 import com.zb.kl.busi.twinArrange.vo.InstanceTwinQueryVo;
-import com.zb.kl.busi.twinArrange.vo.InstanceTwinVo;
 import com.zb.kl.common.PageInfo;
 
 /**
@@ -12,7 +13,7 @@ import com.zb.kl.common.PageInfo;
  * @author guoxinchao
  * @since 2024-01-26 16:57:49
  */
-public interface IInstanceTwinService {
+public interface IDigitalTwinEntityService extends IService<DigitalTwinEntity> {
 
     /**
      * 分页查询
@@ -20,6 +21,6 @@ public interface IInstanceTwinService {
      * @param instanceTwinQueryVo 孪生体实体查询条件
      * @return 孪生体实例列表
      */
-    PageInfo<InstanceTwinVo> findPage(InstanceTwinQueryVo instanceTwinQueryVo);
+    PageInfo<DigitalTwinEntity> findPage(InstanceTwinQueryVo instanceTwinQueryVo);
 
 }
