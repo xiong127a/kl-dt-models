@@ -61,6 +61,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -805,23 +806,27 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
         List<AspectDefinition> aspectListAll = builderAspectsClient.findAspectListAll();
         List<AspectModelInformation> list = this.baseMapper.getAspectModelList(query);
+        Set<String> idSet = list.stream().map(AspectModelInformation::getId).collect(Collectors.toSet());
         aspectListAll.forEach(aspect -> {
-            AspectModelInformation information = new AspectModelInformation();
+            if(!idSet.contains(aspect.getId())){
 
-            information.setId(aspect.getId());
-            information.setName(aspect.getName());
-            information.setShowName(aspect.getShowName()); //显示名称
-            information.setDescription(aspect.getDescription());
-            information.setCategory(aspect.getCategory());
-            if(Objects.nonNull(aspect.getModelType())){
-                information.setModelType(aspect.getModelType().name());
+                AspectModelInformation information = new AspectModelInformation();
+
+                information.setId(aspect.getId());
+                information.setName(aspect.getName());
+                information.setShowName(aspect.getShowName()); //显示名称
+                information.setDescription(aspect.getDescription());
+                information.setCategory(aspect.getCategory());
+                if(Objects.nonNull(aspect.getModelType())){
+                    information.setModelType(aspect.getModelType().name());
+                }
+                if(Objects.nonNull(aspect.getOriginType())){
+                    information.setOriginType(aspect.getOriginType().name());
+                }
+                information.setLastModifiedTimestamp(aspect.getLastModifiedTimestamp());
+                information.setVersion(aspect.getVersion());
+                list.add(information);
             }
-            if(Objects.nonNull(aspect.getOriginType())){
-                information.setOriginType(aspect.getOriginType().name());
-            }
-            information.setLastModifiedTimestamp(aspect.getLastModifiedTimestamp());
-            information.setVersion(aspect.getVersion());
-            list.add(information);
         });
         long pageSize = Objects.isNull(query.getPageSize())? 20L :query.getPageSize();
         long pageNo = Objects.isNull(query.getPageNo())? 1L :query.getPageNo();

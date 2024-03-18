@@ -2,7 +2,8 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zb.kl.busi.digitaltwin.mapper.DigitalTwinProperty2Mapper">
     <select id="getPropertyPageList" resultType="com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2" parameterType="com.zb.kl.busi.digitaltwin.vo.DigitalTwinPropertyVo">
-        select t1.*,t2.name as modelName,t2.show_name as modelShowName,t3.name as twinName from digital_twin_property t1 inner join aspect_model_information t2
+        <!--孪生体可能绑定内置数字模型，内置数字模型在aspect_model_information表中不存在-->
+        select t1.*,t2.name as modelName,t2.show_name as modelShowName,t3.name as twinName from digital_twin_property t1 left join aspect_model_information t2
         on t1.aspect_id=t2.id left outer join digital_twin_manage_menu t3 on t1.dtmm_id=t3.id
         <where>
             1=1
