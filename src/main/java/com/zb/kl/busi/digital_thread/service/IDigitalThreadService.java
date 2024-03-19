@@ -118,6 +118,6 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * 孪生体树
      * @return
      */
-    Object twinBodyTree();
+    Object twinBodyTree(Long projectCode);
 
 }

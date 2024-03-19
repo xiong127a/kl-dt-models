@@ -565,17 +565,17 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     }
 
     @Override
-    public Object twinBodyTree() {
-        log.info("enter DigitalThreadServiceImpl.twinBodyTree()");
+    public Object twinBodyTree(Long projectCode) {
+        log.info("enter DigitalThreadServiceImpl.twinBodyTree(),projectCode:{}", projectCode);
 
         APIResponse response;
 
         try {
 
-            response = this.restTemplateBuilder.build().getForObject(this.twinBodyTreeUrl, APIResponse.class);
+            response = this.restTemplateBuilder.build().getForObject(this.twinBodyTreeUrl+"?center="+projectCode, APIResponse.class);
 
             if (ObjectUtils.isEmpty(response) || response.getFailed()) {
-                log.error("Failed to post twin-body-tree-url {}!", this.twinBodyTreeUrl);
+                log.error("Failed to post twin-body-tree-url {}, projectCode:{}!", this.twinBodyTreeUrl, projectCode);
                 return null;
             }
 

@@ -3,23 +3,22 @@ package com.zb.kl.busi.digital_thread.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
-import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
-import com.zb.kl.kldtcommons.enums.LineStateEnum;
-import com.zb.kl.kldtcommons.enums.RunningStateEnum;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
-import com.zb.kl.common.ResponseEnum;
-import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
@@ -231,10 +230,10 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "孪生体树")
     @PostMapping("/twinBodyTree")
-    public APIResponse<Object> twinBodyTree() {
-        log.info("enter DigitalThreadController.twinBodyTree()");
+    public APIResponse<Object> twinBodyTree(@RequestParam("projectCode") Long projectCode) {
+        log.info("enter DigitalThreadController.twinBodyTree():projectCode:{}", projectCode);
 
-        return APIResponse.success(this.digitalThreadService.twinBodyTree());
+        return APIResponse.success(this.digitalThreadService.twinBodyTree(projectCode));
     }
 
     @PostMapping("/test")
