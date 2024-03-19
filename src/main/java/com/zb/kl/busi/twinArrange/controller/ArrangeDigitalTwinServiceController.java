@@ -7,7 +7,6 @@ import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinServiceVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
-import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -64,9 +63,9 @@ public class ArrangeDigitalTwinServiceController {
             @ApiImplicitParam(paramType = "query", name = "exclude", value = "排除的服务名称,多个之间用逗号分隔", dataType = "String", required = true, example = "10,11")
     })
     @GetMapping(value = "/getArrangeDigitalTwinServiceListAll")
-    public APIResponse<List<ServiceDefinition>> getArrangeDigitalTwinServiceListAll(String twinId, String abilityId, String exclude) {
+    public APIResponse<List<ArrangeDigitalTwinService>> getArrangeDigitalTwinServiceListAll(String twinId, String abilityId, String exclude) {
         log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServiceListAll:孪生体编排服务表的查询列表请求参数为:twinId：{}, abilityId{}, exclude:{}", twinId, abilityId, exclude);
-        APIResponse<List<ServiceDefinition>> response = APIResponse.success(arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceListAll(twinId, abilityId, exclude));
+        APIResponse<List<ArrangeDigitalTwinService>> response = APIResponse.success(arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceListAll(twinId, abilityId, exclude));
         log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServiceListAll:孪生体编排服务表的查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }

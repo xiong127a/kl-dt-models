@@ -1,12 +1,14 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.norinrd.interfaces.api.CommonInterface;
+import com.norinrd.interfaces.dto.UserDto;
 import com.zb.kl.busi.abilityCenter.service.IAbilityCenterService;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterDigitalTwinDbVo;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
@@ -71,9 +73,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -338,7 +342,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         }
         arrangeDigitalTwinManageMenu.setArrangeState(ArrangeTwinState.INIT.getCode());
         arrangeDigitalTwinManageMenu.setUpdateTime(LocalDateTime.now());
+        arrangeDigitalTwinManageMenu.setCreateTime(LocalDateTime.now());
         arrangeDigitalTwinManageMenu.setUpdateUserId(commonInterface.getUserId());
+        arrangeDigitalTwinManageMenu.setCreateUserId(commonInterface.getUserId());
 
         arrangeDigitalTwinManageMenu.setLastModifiedTimestamp(String.valueOf(DateUtil.dateToTimestamp(new Date())));
 
@@ -397,10 +403,38 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         return response;
     }
 
+    private void fillUserName(List<ArrangeDigitalTwinManageMenu> list){
+        if(CollectionUtils.isEmpty(list)){
+            return;
+        }
+        Set<String> userSet = new HashSet<>();
+        list.forEach(twin ->{
+            userSet.add(twin.getCreateUserId());
+            userSet.add(twin.getUpdateUserId());
+        });
+        List<String> userList = new ArrayList<>(userSet);
+        List<UserDto> usersInfoByUserIds = commonInterface.getUsersInfoByUserIds(userList);
+        if(CollectionUtils.isEmpty(usersInfoByUserIds)){
+            return;
+        }
+        Map<String, String> userNameMap =
+                usersInfoByUserIds.stream()
+                        .collect(Collectors.toMap(userDto -> userDto.getUserId()+"", UserDto::getUserName, (bean1, bean2) -> bean2));
+        list.forEach(twin -> {
+            twin.setCreateUserName(userNameMap.get(twin.getCreateUserId()));
+            twin.setUpdateUserName(userNameMap.get(twin.getUpdateUserId()));
+        });
+    }
+
     private void fillInfo(List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenus, String abilityId) {
         if (CollectionUtils.isEmpty(arrangeDigitalTwinManageMenus)) {
             return;
         }
+
+        //设置创建人名称和更新人名称
+        fillUserName(arrangeDigitalTwinManageMenus);
+
+        //设置孪生体状态和孪生体编排id
         List<String> twinIdList = arrangeDigitalTwinManageMenus.stream().map(ArrangeDigitalTwinManageMenu::getTwinId).collect(Collectors.toList());
         LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(ArrangeDigitalTwinManageMenu::getTwinId, twinIdList);
@@ -496,12 +530,21 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         List<RelationshipDefinition> list = new ArrayList<>();
         //绑定属性关系
         List<ArrangeDigitalTwinProperty> propertyList = arrangeDigitalTwinPropertyService.getTwinPropertyListByAbilityId(twinId, ability);
+        List<String> aspectIdList = propertyList.stream().map(ArrangeDigitalTwinProperty::getAspectId).collect(Collectors.toList());
+        Map<String, String> aspectMap= new HashMap<>();
+        if(CollectionUtils.isNotEmpty(aspectIdList)){
+            JSONArray jsonArray = builderAspectsClient.queryAspectsByIds(String.join(",", aspectIdList));
+            jsonArray.forEach(json ->{
+                JSONObject jsonObject = (JSONObject) json;
+                aspectMap.put(jsonObject.getString("id"), jsonObject.getString("name"));
+            });
+        }
         if (CollectionUtils.isEmpty(propertyList)) {
             list.addAll(propertyList.stream().map(property -> {
                 RelationshipDefinition definition = new RelationshipDefinition();
                 definition.setModelId(property.getAspectId());
-                definition.setModelName(property.getName());
-                definition.setModelType(ModelType.DigitalTwin);
+                definition.setModelName(aspectMap.get(property.getAspectId()));
+                definition.setModelType(ModelType.AspectModel);
                 definition.setRelationshipType(RelationshipType.DEPENDENCY);
                 definition.setMemberType(MemberType.Property);
                 return definition;
@@ -516,6 +559,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
                 RelationshipDefinition definition = new RelationshipDefinition();
                 definition.setModelId(relation.getTwinRelationId() + "_" + ability);
                 definition.setModelName(relation.getTwinRelationName());
+                definition.setMemberName(relation.getName());
                 definition.setModelType(ModelType.DigitalTwin);
                 definition.setRelationshipType(RelationshipType.DEPENDENCY);
                 definition.setMemberType(MemberType.Service);

@@ -12,6 +12,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
+import com.norinrd.interfaces.dto.UserDto;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
@@ -74,19 +75,25 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
     private BuilderTwinClient builderTwinClient;
 
     @Override
-    public List<ServiceDefinition> getArrangeDigitalTwinServiceListAll(String twinId, String abilityId, String exclude) {
+    public List<ArrangeDigitalTwinService> getArrangeDigitalTwinServiceListAll(String twinId, String abilityId, String exclude) {
         if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
             return new ArrayList<>();
         }
         List<ArrangeDigitalTwinService> arrangeDigitalTwinServiceList = getArrangeDigitalTwinServiceList(twinId, abilityId);
         ArrangeDigitalTwinManageMenu twin = arrangeDigitalTwinManageMenuService.findArrangeTwinByTwinId2(twinId, abilityId);
-        List<ServiceDefinition> serviceDefinition = arrangeDigitalTwinManageMenuService.getServiceDefinition(arrangeDigitalTwinServiceList);
-
-        serviceDefinition.addAll(getParentService(twin.getParentId(), abilityId));
-        return serviceDefinition;
+//        List<ServiceDefinition> serviceDefinition = arrangeDigitalTwinManageMenuService.getServiceDefinition(arrangeDigitalTwinServiceList);
+        List<ServiceDefinition> parentService = getParentService(twin.getParentId(), abilityId);
+        arrangeDigitalTwinServiceList.addAll(ArrangeDigitalTwinService.getService(parentService, null));
+        return arrangeDigitalTwinServiceList;
     }
 
 
+    /**
+     * 获取父节点的服务列表
+     * @param twinId 孪生体id
+     * @param abilityId 能力id
+     * @return
+     */
     private List<ServiceDefinition> getParentService(String twinId, String abilityId) {
         ArrangeDigitalTwinManageMenu twin = arrangeDigitalTwinManageMenuService.findArrangeTwinByTwinId2(twinId, abilityId);
         if (Objects.isNull(twin)) {
@@ -150,19 +157,19 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         if (CollectionUtils.isEmpty(createUserIdList)) {
             return;
         }
-//        List<UserDto> usersInfoByUserIds = commonInterface.getUsersInfoByUserIds(createUserIdList);
-//        if(CollectionUtils.isEmpty(updateUserIdList)){
-//            return;
-//        }
-//        Map<Long, String> nameMap = usersInfoByUserIds.stream().collect(Collectors.toMap(UserDto::getUserId, UserDto::getUserName));
-//        list.forEach(service -> {
-//            if(StringUtils.isNotEmpty(service.getCreateUserId())){
-//                service.setCreateUserName(nameMap.get(Long.parseLong(service.getCreateUserId())));
-//            }
-//            if(StringUtils.isNotEmpty(service.getUpdateUserId())){
-//                service.setUpdateUserName(nameMap.get(Long.parseLong(service.getUpdateUserId())));
-//            }
-//        });
+        List<UserDto> usersInfoByUserIds = commonInterface.getUsersInfoByUserIds(createUserIdList);
+        if(CollectionUtils.isEmpty(updateUserIdList)){
+            return;
+        }
+        Map<Long, String> nameMap = usersInfoByUserIds.stream().collect(Collectors.toMap(UserDto::getUserId, UserDto::getUserName));
+        list.forEach(service -> {
+            if(StringUtils.isNotEmpty(service.getCreateUserId())){
+                service.setCreateUserName(nameMap.get(Long.parseLong(service.getCreateUserId())));
+            }
+            if(StringUtils.isNotEmpty(service.getUpdateUserId())){
+                service.setUpdateUserName(nameMap.get(Long.parseLong(service.getUpdateUserId())));
+            }
+        });
 
     }
 
