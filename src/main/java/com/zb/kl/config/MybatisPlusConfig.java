@@ -1,5 +1,6 @@
 package com.zb.kl.config;
 
+import com.baomidou.mybatisplus.core.config.GlobalConfig;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import org.springframework.context.annotation.Bean;
@@ -20,6 +21,13 @@ public class MybatisPlusConfig {
         innerInterceptor.setOverflow(true);
         mybatisPlusInterceptor.addInnerInterceptor(innerInterceptor);
         return mybatisPlusInterceptor;
+    }
+
+    @Bean
+    public GlobalConfig globalConfig() {
+        GlobalConfig globalConfig = new GlobalConfig();
+        globalConfig.setMetaObjectHandler(new MetaHandler());
+        return globalConfig;
     }
 
 }
