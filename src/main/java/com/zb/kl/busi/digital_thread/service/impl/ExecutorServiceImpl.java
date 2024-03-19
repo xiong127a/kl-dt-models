@@ -144,6 +144,7 @@ public class ExecutorServiceImpl implements IExecutorService {
         } catch (GlobalException e) {
             throw e;
         } catch (Exception e) {
+            e.printStackTrace();
             throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, entity.getName(), e);
         }
 
