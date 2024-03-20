@@ -27,6 +27,7 @@ import com.zb.kl.client.BuilderTwinClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.util.UuidUtil;
@@ -75,22 +76,24 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
     private BuilderTwinClient builderTwinClient;
 
     @Override
-    public List<ArrangeDigitalTwinService> getArrangeDigitalTwinServiceListAll(String twinId, String abilityId, String exclude) {
+    public List<ServiceDefinition> getArrangeDigitalTwinServiceListAll(String twinId, String abilityId, String exclude) {
         if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
             return new ArrayList<>();
         }
         List<ArrangeDigitalTwinService> arrangeDigitalTwinServiceList = getArrangeDigitalTwinServiceList(twinId, abilityId);
         ArrangeDigitalTwinManageMenu twin = arrangeDigitalTwinManageMenuService.findArrangeTwinByTwinId2(twinId, abilityId);
-//        List<ServiceDefinition> serviceDefinition = arrangeDigitalTwinManageMenuService.getServiceDefinition(arrangeDigitalTwinServiceList);
+        List<ServiceDefinition> serviceDefinition = arrangeDigitalTwinManageMenuService.getServiceDefinition(arrangeDigitalTwinServiceList);
         List<ServiceDefinition> parentService = getParentService(twin.getParentId(), abilityId);
-        arrangeDigitalTwinServiceList.addAll(ArrangeDigitalTwinService.getService(parentService, null));
-        return arrangeDigitalTwinServiceList;
+//        arrangeDigitalTwinServiceList.addAll(ArrangeDigitalTwinService.getService(parentService, null));
+        serviceDefinition.addAll(parentService);
+        return serviceDefinition;
     }
 
 
     /**
      * 获取父节点的服务列表
-     * @param twinId 孪生体id
+     *
+     * @param twinId    孪生体id
      * @param abilityId 能力id
      * @return
      */
@@ -114,7 +117,6 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         }
         return publishTwinDetail.getServices();
     }
-
 
 
     @Override
@@ -158,15 +160,15 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
             return;
         }
         List<UserDto> usersInfoByUserIds = commonInterface.getUsersInfoByUserIds(createUserIdList);
-        if(CollectionUtils.isEmpty(updateUserIdList)){
+        if (CollectionUtils.isEmpty(updateUserIdList)) {
             return;
         }
         Map<Long, String> nameMap = usersInfoByUserIds.stream().collect(Collectors.toMap(UserDto::getUserId, UserDto::getUserName));
         list.forEach(service -> {
-            if(StringUtils.isNotEmpty(service.getCreateUserId())){
+            if (StringUtils.isNotEmpty(service.getCreateUserId())) {
                 service.setCreateUserName(nameMap.get(Long.parseLong(service.getCreateUserId())));
             }
-            if(StringUtils.isNotEmpty(service.getUpdateUserId())){
+            if (StringUtils.isNotEmpty(service.getUpdateUserId())) {
                 service.setUpdateUserName(nameMap.get(Long.parseLong(service.getUpdateUserId())));
             }
         });
@@ -213,44 +215,42 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
     @Override
     public APIResponse<Void> saveOrUpdateArrangeDigitalTwinService(ArrangeDigitalTwinService arrangeDigitalTwinService) {
         APIResponse<Void> response;
-        try {
-            log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
 
-            checkName(arrangeDigitalTwinService);
-            setExtraInfo(arrangeDigitalTwinService);
-            arrangeDigitalTwinService.setExternalService(ExternalServiceState.UNOUTSIDE.getCode());
-            arrangeDigitalTwinService.setUpdateTime(LocalDateTime.now());
-            arrangeDigitalTwinService.setUpdateUserId(commonInterface.getUserId());
-            arrangeDigitalTwinService.setArrangeTwinId(
-                    arrangeDigitalTwinManageMenuService.findArrangeTwinByTwinId(arrangeDigitalTwinService.getTwinId(), arrangeDigitalTwinService.getAbilityId()).getId());
-            if (StrUtil.isNotBlank(arrangeDigitalTwinService.getId())) {
-                boolean flag = this.updateById(arrangeDigitalTwinService);
-                if (flag) {
-                    response = APIResponse.success(0, "更新成功!");
-                } else {
-                    response = APIResponse.failure(1, "更新失败!");
-                }
-            } else {
-                arrangeDigitalTwinService.setCreateTime(LocalDateTime.now());
-                arrangeDigitalTwinService.setCreateUserId(commonInterface.getUserId());
-                arrangeDigitalTwinService.setId(UuidUtil.getUuid());
-                boolean flag = this.save(arrangeDigitalTwinService);
-                if (flag) {
-                    response = APIResponse.success(0, "新增成功!");
-                } else {
-                    response = APIResponse.failure(1, "新增失败!");
-                }
-            }
-            List<ArrangeDigitalTwinServiceInfo> arrangeDigitalTwinServiceInfoList = arrangeDigitalTwinService.getArrangeDigitalTwinServiceInfoList();
-            arrangeDigitalTwinServiceInfoList.forEach(info -> info.setAbilityId(arrangeDigitalTwinService.getAbilityId()));
-            arrangeDigitalTwinServiceInfoService.saveOrUpdateArrangeDigitalTwinServiceInfoList(arrangeDigitalTwinServiceInfoList, arrangeDigitalTwinService.getId());
-            arrangeDigitalTwinManageMenuService.updateArrangeState(arrangeDigitalTwinService.getArrangeTwinId(), ArrangeTwinState.SAVE.getCode());
-            log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的响应参数为:{}", JSONObject.toJSONString(response));
-        } catch (Exception e) {
-            e.printStackTrace();
-            log.error("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的异常:", e);
-            response = APIResponse.failure(1, "孪生体编排服务新增或者修改的异常!");
+        log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
+
+        ArrangeDigitalTwinManageMenu arrangeTwin = arrangeDigitalTwinManageMenuService.findArrangeTwinByTwinId(arrangeDigitalTwinService.getTwinId(), arrangeDigitalTwinService.getAbilityId());
+        if (Objects.isNull(arrangeTwin)) {
+            throw new GlobalException("请先保存基本信息，再添加服务");
         }
+        checkName(arrangeDigitalTwinService);
+        setExtraInfo(arrangeDigitalTwinService);
+        arrangeDigitalTwinService.setExternalService(ExternalServiceState.UNOUTSIDE.getCode());
+        arrangeDigitalTwinService.setUpdateTime(LocalDateTime.now());
+        arrangeDigitalTwinService.setUpdateUserId(commonInterface.getUserId());
+        arrangeDigitalTwinService.setArrangeTwinId(arrangeTwin.getId());
+        if (StrUtil.isNotBlank(arrangeDigitalTwinService.getId())) {
+            boolean flag = this.updateById(arrangeDigitalTwinService);
+            if (flag) {
+                response = APIResponse.success(0, "更新成功!");
+            } else {
+                response = APIResponse.failure(1, "更新失败!");
+            }
+        } else {
+            arrangeDigitalTwinService.setCreateTime(LocalDateTime.now());
+            arrangeDigitalTwinService.setCreateUserId(commonInterface.getUserId());
+            arrangeDigitalTwinService.setId(UuidUtil.getUuid());
+            boolean flag = this.save(arrangeDigitalTwinService);
+            if (flag) {
+                response = APIResponse.success(0, "新增成功!");
+            } else {
+                response = APIResponse.failure(1, "新增失败!");
+            }
+        }
+        List<ArrangeDigitalTwinServiceInfo> arrangeDigitalTwinServiceInfoList = arrangeDigitalTwinService.getArrangeDigitalTwinServiceInfoList();
+        arrangeDigitalTwinServiceInfoList.forEach(info -> info.setAbilityId(arrangeDigitalTwinService.getAbilityId()));
+        arrangeDigitalTwinServiceInfoService.saveOrUpdateArrangeDigitalTwinServiceInfoList(arrangeDigitalTwinServiceInfoList, arrangeDigitalTwinService.getId());
+        arrangeDigitalTwinManageMenuService.updateArrangeState(arrangeDigitalTwinService.getArrangeTwinId(), ArrangeTwinState.SAVE.getCode());
+        log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

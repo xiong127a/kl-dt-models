@@ -31,6 +31,7 @@ import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinRelationService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceInfoService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
+import com.zb.kl.busi.twinArrange.service.IDigitalTwinEntityService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
 import com.zb.kl.client.BuilderAspectsClient;
@@ -133,6 +134,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     @Autowired
     private BuilderTwinClient builderTwinClient;
+
+    @Autowired
+    private IDigitalTwinEntityService digitalTwinEntityService;
 
 
     @Override
@@ -882,7 +886,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
         AbilityCenterDigitalTwinDbVo twinVo = new AbilityCenterDigitalTwinDbVo();
         twinVo.setDigitalTwinCount(getDigitalTwinCount(param));
-        twinVo.setEntityCount(builderTwinClient.instanceTwinCount(getArrangeTwinIdList(param)));
+        twinVo.setEntityCount(digitalTwinEntityService.instanceTwinCount(getArrangeTwinIdList(param)));
         return twinVo;
     }
 

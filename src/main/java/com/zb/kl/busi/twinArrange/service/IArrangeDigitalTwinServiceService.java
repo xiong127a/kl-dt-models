@@ -6,6 +6,7 @@ import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinServiceVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
 
 import java.util.List;
 
@@ -43,7 +44,7 @@ public interface IArrangeDigitalTwinServiceService extends IService<ArrangeDigit
      * @param exclude 列表排除的
      * @return 服务列表
      */
-    List<ArrangeDigitalTwinService> getArrangeDigitalTwinServiceListAll(String twinId, String abilityId, String exclude);
+    List<ServiceDefinition> getArrangeDigitalTwinServiceListAll(String twinId, String abilityId, String exclude);
 
     /**
      * 新增或者更新

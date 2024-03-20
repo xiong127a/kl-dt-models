@@ -12,10 +12,12 @@ import com.zb.kl.busi.twinArrange.vo.InstanceTwinQueryVo;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.exception.GlobalException;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -65,5 +67,14 @@ public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityM
             throw new GlobalException("查询孪生体实体失败");
         }
 
+    }
+
+    @Override
+    public Long instanceTwinCount(List<String> arrangeTwinIdList){
+        LambdaQueryWrapper<DigitalTwinEntity> wrapper = new LambdaQueryWrapper<>();
+        if(CollectionUtils.isNotEmpty(arrangeTwinIdList)){
+            wrapper.in(DigitalTwinEntity::getDigitalTwinId, arrangeTwinIdList);
+        }
+        return this.count(wrapper);
     }
 }
