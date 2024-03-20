@@ -17,6 +17,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -55,11 +56,13 @@ public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityM
             }
             if (StringUtils.isNotEmpty(vo.getArrangeTwinId())) {
                 wrapper.eq(DigitalTwinEntity::getDigitalTwinId, vo.getArrangeTwinId());
-            }else if(StringUtils.isNotEmpty(vo.getTwinId()) &&StringUtils.isNotEmpty(vo.getAbilityId())) {
+            } else if (StringUtils.isNotEmpty(vo.getTwinId()) && StringUtils.isNotEmpty(vo.getAbilityId())) {
                 ArrangeDigitalTwinManageMenu arrangeTwin = menuService.findArrangeTwinByTwinId(vo.getTwinId(), vo.getAbilityId());
-                if(Objects.nonNull(arrangeTwin)){
+                if (Objects.nonNull(arrangeTwin)) {
                     wrapper.eq(DigitalTwinEntity::getDigitalTwinId, arrangeTwin.getId());
 
+                } else {
+                    return new PageInfo<>(new ArrayList<>(), 0L, 0L, pageNo, pageSize);
                 }
             }
             wrapper.orderByDesc(DigitalTwinEntity::getCreateTime);
@@ -74,9 +77,9 @@ public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityM
     }
 
     @Override
-    public Long instanceTwinCount(List<String> arrangeTwinIdList){
+    public Long instanceTwinCount(List<String> arrangeTwinIdList) {
         LambdaQueryWrapper<DigitalTwinEntity> wrapper = new LambdaQueryWrapper<>();
-        if(CollectionUtils.isNotEmpty(arrangeTwinIdList)){
+        if (CollectionUtils.isNotEmpty(arrangeTwinIdList)) {
             wrapper.in(DigitalTwinEntity::getDigitalTwinId, arrangeTwinIdList);
         }
         return this.count(wrapper);
