@@ -3,7 +3,7 @@ package com.zb.kl.busi.twinArrange.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.DigitalTwinEntity;
 import com.zb.kl.busi.twinArrange.mapper.DigitalTwinEntityMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
@@ -39,8 +39,6 @@ public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityM
     @Autowired
     private IArrangeDigitalTwinManageMenuService menuService;
 
-    @Autowired
-    private ObjectMapper objectMapper;
 
     @Override
     public PageInfo<DigitalTwinEntity> findPage(InstanceTwinQueryVo vo) {
@@ -56,7 +54,13 @@ public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityM
                 wrapper.like(DigitalTwinEntity::getDigitalTwinEntityShowName, vo.getName());
             }
             if (StringUtils.isNotEmpty(vo.getArrangeTwinId())) {
-                wrapper.like(DigitalTwinEntity::getDigitalTwinId, vo.getArrangeTwinId());
+                wrapper.eq(DigitalTwinEntity::getDigitalTwinId, vo.getArrangeTwinId());
+            }else if(StringUtils.isNotEmpty(vo.getTwinId()) &&StringUtils.isNotEmpty(vo.getAbilityId())) {
+                ArrangeDigitalTwinManageMenu arrangeTwin = menuService.findArrangeTwinByTwinId(vo.getTwinId(), vo.getAbilityId());
+                if(Objects.nonNull(arrangeTwin)){
+                    wrapper.eq(DigitalTwinEntity::getDigitalTwinId, arrangeTwin.getId());
+
+                }
             }
             wrapper.orderByDesc(DigitalTwinEntity::getCreateTime);
             Page<DigitalTwinEntity> page = this.page(new Page<>(pageNo, pageSize), wrapper);
