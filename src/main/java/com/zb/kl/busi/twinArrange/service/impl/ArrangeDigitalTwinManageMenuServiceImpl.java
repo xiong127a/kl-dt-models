@@ -633,6 +633,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         result.setDataType(service.getResponseType());
         definition.setResults(result);
         definition.setOriginType(OriginType.UserDef);
+        definition.setExtraInfos(JSONObject.parseObject(service.getExtraInfo(), Map.class));
         return definition;
     }
 

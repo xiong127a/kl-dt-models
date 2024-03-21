@@ -195,6 +195,15 @@ public class ArrangeDigitalTwinService implements Serializable {
     @ApiModelProperty("额外信息")
     @TableField("extra_info")
     private String extraInfo;
+
+
+    /**
+     * 额外信息
+     */
+    @ApiModelProperty("额外信息")
+    @TableField(exist = false)
+    private JSONObject extraInfos;
+
     /**
      * 对外服务，1：是，2不是
      */
@@ -202,20 +211,20 @@ public class ArrangeDigitalTwinService implements Serializable {
     @TableField("external_service")
     private Integer externalService;
 
-    /**
-     * 是否允许重写
-     */
-    @ApiModelProperty("是否允许重写")
-    @TableField(exist = false)
-    private Boolean override;
-
-
-    /**
-     * 是否异步执行
-     */
-    @ApiModelProperty("是否异步执行")
-    @TableField(exist = false)
-    private Boolean asyncExec;
+//    /**
+//     * 是否允许重写
+//     */
+//    @ApiModelProperty("是否允许重写")
+//    @TableField(exist = false)
+//    private Boolean override;
+//
+//
+//    /**
+//     * 是否异步执行
+//     */
+//    @ApiModelProperty("是否异步执行")
+//    @TableField(exist = false)
+//    private Boolean asyncExec;
 
 
     /**
@@ -275,7 +284,7 @@ public class ArrangeDigitalTwinService implements Serializable {
             info.setDataType(param.getDataType());
             info.setDescription(param.getDescription());
             info.setName(param.getName());
-            info.setExtraInfoJson(JSONObject.parseObject(JSONObject.toJSONString(param.getExtraInfos())));
+            info.setExtraInfos(JSONObject.parseObject(JSONObject.toJSONString(param.getExtraInfos())));
             return info;
         }).collect(Collectors.toList());
 
