@@ -14,12 +14,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.norinrd.interfaces.dto.UserDto;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
 import com.zb.kl.busi.twinArrange.enums.ArrangeTwinState;
 import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinServiceMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
+import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceInfoService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinServiceVo;
@@ -68,6 +70,9 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
 
     @Autowired
     private IArrangeDigitalTwinManageMenuService arrangeDigitalTwinManageMenuService;
+
+    @Autowired
+    private IArrangeDigitalTwinPropertyService arrangeDigitalTwinPropertyService;
 
     @Autowired
     public CommonInterface commonInterface;
@@ -222,7 +227,9 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         if (Objects.isNull(arrangeTwin)) {
             throw new GlobalException("请先保存基本信息，再添加服务");
         }
-        checkName(arrangeDigitalTwinService);
+
+        checkName(arrangeDigitalTwinService, arrangeTwin.getId());
+
         setExtraInfo(arrangeDigitalTwinService);
         arrangeDigitalTwinService.setExternalService(ExternalServiceState.UNOUTSIDE.getCode());
         arrangeDigitalTwinService.setUpdateTime(LocalDateTime.now());
@@ -265,7 +272,24 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         arrangeDigitalTwinService.setExtraInfo(JSONObject.toJSONString(map));
     }
 
-    private void checkName(ArrangeDigitalTwinService service) {
+    private void checkName(ArrangeDigitalTwinService service,  String arrangeTwinId) {
+        //本孪生体中的服务名称不能相同
+        LambdaQueryWrapper<ArrangeDigitalTwinService> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinService::getName, service.getName());
+        wrapper.eq(ArrangeDigitalTwinService::getArrangeTwinId, arrangeTwinId);
+        List<ArrangeDigitalTwinService> list = this.list(wrapper);
+        if(CollectionUtils.isNotEmpty(list)){
+            throw new GlobalException("服务名称重复！");
+        }
+        //校验是否和属性重名
+        LambdaQueryWrapper<ArrangeDigitalTwinProperty> propertyWrapper = new LambdaQueryWrapper<>();
+        propertyWrapper.eq(ArrangeDigitalTwinProperty::getName, service.getName());
+        propertyWrapper.isNull(ArrangeDigitalTwinProperty::getAbilityId);
+        propertyWrapper.eq(ArrangeDigitalTwinProperty::getDtmmId, service.getTwinId());
+        List<ArrangeDigitalTwinProperty> twinPropertyList = arrangeDigitalTwinPropertyService.list(propertyWrapper);
+        if(CollectionUtils.isNotEmpty(twinPropertyList)){
+            throw new GlobalException("服务名称和属性名称重复！");
+        }
     }
 
     @Override
