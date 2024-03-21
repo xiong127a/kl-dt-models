@@ -621,7 +621,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     private ServiceDefinition buildServiceDefinition(ArrangeDigitalTwinService service, Map<String, List<ArrangeDigitalTwinServiceInfo>> serviceInfoMap) {
         ServiceDefinition definition = BeanUtil.copyProperties(service, ServiceDefinition.class);
-        definition.setCode(null);
+//        definition.setCode(null);
         List<ArrangeDigitalTwinServiceInfo> arrangeDigitalTwinServiceInfos = serviceInfoMap.get(service.getId());
         if (CollectionUtils.isNotEmpty(arrangeDigitalTwinServiceInfos)) {
             List<FieldDefinition> fieldDefinitionList = arrangeDigitalTwinServiceInfos.stream().map(this::buildFieldDefinition).collect(Collectors.toList());
@@ -632,7 +632,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         result.setDescription(service.getDescription());
         result.setDataType(service.getResponseType());
         definition.setResults(result);
-        definition.setOriginType(OriginType.UserDef);
+//        definition.setOriginType(OriginType.UserDef);
         return definition;
     }
 

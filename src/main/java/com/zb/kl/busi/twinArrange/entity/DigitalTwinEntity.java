@@ -34,6 +34,13 @@ public class DigitalTwinEntity {
     @TableField("digital_twin_id")
     private String digitalTwinId;
 
+    /**
+     * 流程id
+     */
+    @ApiModelProperty("流程id")
+    @TableField("flow_id")
+    private String flowId;
+
 
     /**
      * 孪生体名称
