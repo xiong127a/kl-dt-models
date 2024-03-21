@@ -138,12 +138,13 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
     @TableField("extra_info")
     private String extraInfo;
 
+
     /**
      * 额外信息JSON
      */
     @ApiModelProperty("额外信息JSON")
     @TableField(exist = false)
-    private JSONObject extraInfoJson;
+    private JSONObject extraInfos;
 
     /**
      * 能力中心id
@@ -152,19 +153,19 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
     @TableField("ability_id")
     private String abilityId;
 
-    /**
-     * 能力中心id
-     */
-    @ApiModelProperty("能力中心id")
-    @TableField(exist = false)
-    private String defaultValue;
-
-    /**
-     * 能力中心id
-     */
-    @ApiModelProperty("能力中心id")
-    @TableField(exist = false)
-    private Boolean request;
+//    /**
+//     * 能力中心id
+//     */
+//    @ApiModelProperty("能力中心id")
+//    @TableField(exist = false)
+//    private String defaultValue;
+//
+//    /**
+//     * 能力中心id
+//     */
+//    @ApiModelProperty("能力中心id")
+//    @TableField(exist = false)
+//    private Boolean request;
 
 
 }
