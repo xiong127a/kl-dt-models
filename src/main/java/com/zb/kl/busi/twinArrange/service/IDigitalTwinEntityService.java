@@ -1,9 +1,9 @@
 package com.zb.kl.busi.twinArrange.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.zb.kl.busi.twinArrange.entity.DigitalTwinEntity;
 import com.zb.kl.busi.twinArrange.vo.InstanceTwinQueryVo;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
 
 import java.util.List;
 

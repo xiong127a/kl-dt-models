@@ -1,11 +1,11 @@
 package com.zb.kl.busi.twinArrange.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.zb.kl.busi.twinArrange.entity.DigitalTwinEntity;
 import com.zb.kl.busi.twinArrange.service.IDigitalTwinEntityService;
 import com.zb.kl.busi.twinArrange.vo.InstanceTwinQueryVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
