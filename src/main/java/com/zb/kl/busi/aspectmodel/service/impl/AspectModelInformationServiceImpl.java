@@ -275,7 +275,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 serverInfoVoList = services.stream().map(v -> {
 
                     DigitalTwinService serviceInfo = DigitalTwinService.builder()
-//                            .id(v.getId())
+                            .id(v.getId())
                             .name(v.getName())
                             .showName(v.getShowName())
                             .description(v.getDescription())
@@ -355,7 +355,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 serverInfoVoList = services.stream().map(v -> {
 
                     DigitalTwinService serviceInfo = DigitalTwinService.builder()
-//                            .id(v.getId())
+                            .id(v.getId())
                             .name(v.getName())
                             .showName(v.getShowName())    //todo 需要刘成添加字段后取消注释
                             .description(v.getDescription())
