@@ -3,6 +3,7 @@ package com.zb.kl.busi.twinArrange.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -519,8 +520,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
         twin.setEntityReferences(getEntityReferences(twinId, abilityId));
 
-        log.info("发布的孪生体[{}]", JSONObject.toJSONString(twin));
-        String version = builderTwinClient.twinningRelease(JSONObject.toJSONString(twin));
+        String twinJson = JSONObject.toJSONString(twin, SerializerFeature.DisableCircularReferenceDetect);
+        log.info("发布的孪生体[{}]", twinJson);
+        String version = builderTwinClient.twinningRelease(twinJson);
 
 
         //更新孪生体状态
