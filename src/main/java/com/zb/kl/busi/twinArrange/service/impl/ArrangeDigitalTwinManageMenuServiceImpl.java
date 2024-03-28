@@ -796,6 +796,22 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         return twinTree(twin.getParentId(), abilityId, build);
     }
 
+    public List<ArrangeDigitalTwinManageMenu> twinInheritanceChain(String twinId) {
+        return twinInheritanceChain(twinId, new ArrayList<>());
+    }
+
+    private List<ArrangeDigitalTwinManageMenu> twinInheritanceChain(String twinId, List<ArrangeDigitalTwinManageMenu> data) {
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
+        wrapper.isNull(ArrangeDigitalTwinManageMenu::getAbilityId);
+        List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
+        for (ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu : list) {
+            twinInheritanceChain(arrangeDigitalTwinManageMenu.getParentId(), data);
+            data.add(arrangeDigitalTwinManageMenu);
+        }
+        return data;
+    }
+
     @Override
     public List<AbilityCenterVo> twinAbilityList(String twinId, String abilityId) {
 

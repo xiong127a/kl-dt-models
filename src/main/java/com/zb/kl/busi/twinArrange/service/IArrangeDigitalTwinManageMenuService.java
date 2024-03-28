@@ -139,6 +139,12 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
      */
     String authorization(String twinIds, String abilityIds, String abilityId);
 
+    /**
+     * 孪生体继承链
+     * @param twinId 孪生体id
+     * @return 继承链集合
+     */
+    List<ArrangeDigitalTwinManageMenu> twinInheritanceChain(String twinId);
 
     /**
      * 能力中心列表-孪生体编排使用
