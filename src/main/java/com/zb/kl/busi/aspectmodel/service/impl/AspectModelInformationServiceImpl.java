@@ -53,7 +53,10 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import javax.annotation.Resource;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -282,6 +285,12 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             .responseType(v.getResults().getDataType())
                             .responseDescribe(v.getResults().getDescription())
                             .build();
+                    Date date = new Date(v.getTimestamp());
+                    Instant instant = date.toInstant();
+                    ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
+                    LocalDateTime localDateTime = zonedDateTime.toLocalDateTime();
+                    serviceInfo.setCreateTime(localDateTime);
+                    serviceInfo.setUpdateTime(localDateTime);
                     //获取参数列表
                     List<FieldDefinition> parameters = v.getParameters();
                     List<DigitalTwinServiceInfo> serviceInfoList = new ArrayList<>();
@@ -362,6 +371,12 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             .responseType(v.getResults().getDataType())
                             .responseDescribe(v.getResults().getDescription())
                             .build();
+                    Date date = new Date(v.getTimestamp());
+                    Instant instant = date.toInstant();
+                    ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
+                    LocalDateTime localDateTime = zonedDateTime.toLocalDateTime();
+                    serviceInfo.setCreateTime(localDateTime);
+                    serviceInfo.setUpdateTime(localDateTime);
                     //获取参数列表
                     List<FieldDefinition> parameters = v.getParameters();
                     List<DigitalTwinServiceInfo> serviceInfoList = new ArrayList<>();
@@ -572,8 +587,12 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 //                        definitionList.forEach(v->{
                         // TODO: need refactor  -- 2024-03-14
                         AspectDefinition v = definitionList.get(0);
-                        modelFlag = invokeModelInterface(v);
-                            if(modelFlag){
+                        if (Constent.REVOCATION.equals(operateType)) {    //模型定义撤回 TODO 临时处理BUG，撤回时后续需要调用构建撤回
+                            modelFlag = true;
+                        } else {
+                            modelFlag = invokeModelInterface(v);
+                        }
+                        if(modelFlag){
                                 boolean flag = this.update(qw);
                                 if(flag){
                                     response = APIResponse.success(0, msg + "成功!");
