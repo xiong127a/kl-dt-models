@@ -26,6 +26,7 @@ import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
 import com.zb.kl.busi.twinArrange.enums.ArrangeTwinState;
+import com.zb.kl.busi.twinArrange.enums.ArrangeTwinSyncState;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinManageMenuMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
@@ -331,9 +332,21 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     }
 
+    public ArrangeDigitalTwinManageMenu getOriginDigitalTwin(String twinId) {
 
+        LambdaUpdateWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
+        wrapper.isNull(ArrangeDigitalTwinManageMenu::getAbilityId);
+
+        return getOne(wrapper);
+    }
+
+    /**
+     * Receive the new definition of digital twins published by the management center.
+     *
+     */
     @Override
-    public void publishArrangeTwin(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
+    public void publishDigitalTwin(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
         if (Objects.isNull(arrangeDigitalTwinManageMenu)) {
             return;
         }
@@ -354,14 +367,14 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         arrangeDigitalTwinManageMenu.setLastModifiedTimestamp(String.valueOf(DateUtil.dateToTimestamp(new Date())));
 
 
-        if (CollectionUtils.isEmpty(list)) {
+        if (CollectionUtils.isEmpty(list)) { /*PUBLISH*/
 //            //更新parentId
 //            arrangeDigitalTwinManageMenu.setParentId(getNewParentId(arrangeDigitalTwinManageMenu.getParentId(), arrangeDigitalTwinManageMenu.getAbilityId()));
 
             arrangeDigitalTwinManageMenu.setId(UuidUtil.getUuid());
             //保存孪生体
             this.save(arrangeDigitalTwinManageMenu);
-        } else {
+        } else { /*RENEWAL*/
             ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenuDb = list.stream().filter(twin -> Objects.isNull(twin.getAbilityId())).findFirst().orElse(new ArrangeDigitalTwinManageMenu());
             arrangeDigitalTwinManageMenu.setId(arrangeDigitalTwinManageMenuDb.getId());
 
@@ -371,6 +384,13 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         arrangeDigitalTwinPropertyService.saveList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinPropertyList(), arrangeDigitalTwinManageMenu.getId());
         //复制关系
         arrangeDigitalTwinRelationService.saveList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinRelationList(), arrangeDigitalTwinManageMenu.getTwinId());
+
+        // update the arranged DigitalTwin syncState to unsync. add by wangxy
+        LambdaUpdateWrapper<ArrangeDigitalTwinManageMenu> updataWrapper = new LambdaUpdateWrapper<>();
+        updataWrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, arrangeDigitalTwinManageMenu.getTwinId());
+        updataWrapper.isNotNull(ArrangeDigitalTwinManageMenu::getAbilityId);
+        updataWrapper.set(ArrangeDigitalTwinManageMenu::getSyncState, ArrangeTwinSyncState.UNSYNC.getCode());
+        this.update(updataWrapper);
     }
 
     @Override
@@ -480,6 +500,43 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         arrangeTwin.setArrangeState(ArrangeTwinState.SAVE.getCode());
         this.updateById(arrangeTwin);
         return APIResponse.success();
+    }
+
+    /**
+     *
+     * @author wangxy
+     * @since 2024-04-02
+     */
+    @Override
+    public void syncArrangedTwin(String twinId, String abilityId) {
+
+        if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
+
+            throw new GlobalException(1, "请求参数不能为空.");
+        }
+
+        ArrangeDigitalTwinManageMenu arrangedTwin = this.findArrangeTwinByTwinId(twinId, abilityId);
+        if (Objects.isNull(arrangedTwin)) {
+
+            throw new GlobalException(1, "查找孪生体失败");
+        }
+
+        if (Objects.equals(ArrangeTwinState.PUBLISH.getCode(), arrangedTwin.getArrangeState())) {
+
+           throw new GlobalException(1, "能力中心不允许同步【已发布】状态的孪生体.");
+        }
+
+        if (Objects.equals(ArrangeTwinSyncState.SYNCED.getCode(), arrangedTwin.getSyncState()) ) {
+
+          return;
+        }
+
+
+        ArrangeDigitalTwinManageMenu unarrangeTwin = getOriginDigitalTwin(twinId);
+
+        //TODO: merge the DigitalTwin
+
+
     }
 
     @Override

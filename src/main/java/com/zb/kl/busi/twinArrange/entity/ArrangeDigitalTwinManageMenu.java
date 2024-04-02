@@ -107,6 +107,10 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     @TableField("arrange_state")
     private Integer arrangeState;
 
+    @ApiModelProperty("已编排孪生体同步状态  0:已同步 1:待同步")
+    @TableField("sync_state")
+    private Integer syncState = 0;
+
     /**
      * 能力中心id
      */

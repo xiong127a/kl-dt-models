@@ -91,6 +91,26 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success();
     }
 
+    /**
+     *
+     *@author wangxy
+     *@since 2024-04-02
+     */
+    @ApiOperation(value = "同步已编排孪生体", notes = "同步已编排孪生体")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
+            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
+    })
+    @GetMapping(value = "/syncArrangedTwin")
+    public APIResponse<Void> syncArrangedTwin(String twinId, String abilityId) {
+
+        log.info("ArrangeDigitalTwinManageMenuController.syncArrangedTwin:同步已编排孪生体请求参数为:twinId{}， abilityId{}", twinId, abilityId);
+
+        arrangeDigitalTwinManageMenuService.syncArrangedTwin(twinId, abilityId);
+
+        return APIResponse.success();
+    }
+
     @ApiOperation(value = "发布编排孪生体", notes = "发布编排孪生体")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
@@ -117,13 +137,13 @@ public class ArrangeDigitalTwinManageMenuController {
     }
 
 
-    @ApiOperation(value = "发布可编排孪生体-测试使用", notes = "发布可编排孪生体-测试使用")
+    /*@ApiOperation(value = "发布可编排孪生体-测试使用", notes = "发布可编排孪生体-测试使用")
     @PostMapping(value = "/publishArrangeTwin")
     public APIResponse<Void> publishArrangeTwin(@RequestBody ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
         log.info("ArrangeDigitalTwinManageMenuController.unpublishArrangeTwin:撤销发布编排孪生体请求参数为:{}", arrangeDigitalTwinManageMenu);
         arrangeDigitalTwinManageMenuService.publishArrangeTwin(arrangeDigitalTwinManageMenu);
         return APIResponse.success();
-    }
+    }*/
 
     @ApiOperation(value = "已发布孪生体查询详情", notes = "已发布孪生体查询详情-查询构建后的")
     @ApiImplicitParams({

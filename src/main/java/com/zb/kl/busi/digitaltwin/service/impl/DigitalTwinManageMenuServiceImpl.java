@@ -477,7 +477,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                         }
 
                         //组装孪生体模型的元数据
-                        ArrangeDigitalTwinManageMenu twin=ArrangeDigitalTwinManageMenu.builder()
+                        ArrangeDigitalTwinManageMenu twin = ArrangeDigitalTwinManageMenu.builder()
                                 .twinId(twinMenu.getId())
                                 .parentId(twinMenu.getParentId())
                                 .name(twinMenu.getName())
@@ -495,7 +495,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                                 .arrangeDigitalTwinPropertyList(proList)
                                 .arrangeDigitalTwinRelationList(relationList)
                                 .build();
-                        twinModelService.publishArrangeTwin(twin);
+                        twinModelService.publishDigitalTwin(twin); /*PUBLISH & RENEWAL*/
                         log.info("最终提供给孪生体模型的json:{}", objectMapper.writeValueAsString(twin));
                     }
                 }else if(Constent.REVOCATION_STATE.equals(publishState)){

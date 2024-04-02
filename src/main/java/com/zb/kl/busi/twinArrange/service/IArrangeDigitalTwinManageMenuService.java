@@ -59,10 +59,17 @@ public interface IArrangeDigitalTwinManageMenuService extends IService<ArrangeDi
     void publishArrangeTwin(String twinId,String abilityId);
 
     /**
+     * 同步已编排的孪生体-页面调用
+     * @param twinId 孪生体主键id
+     * @param abilityId 能力中心id
+     */
+    void syncArrangedTwin(String twinId,String abilityId);
+
+    /**
      * 发布可编排孪生体-发布调用
      * @param arrangeDigitalTwinManageMenu 孪生体
      */
-    void publishArrangeTwin(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu);
+    void publishDigitalTwin(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu);
 
     /**
      * 修改可编排孪生体状态-撤销发布调用
