@@ -4,7 +4,6 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.abilityCenter.service.IAbilityCenterService;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterDigitalTwinDbVo;
@@ -17,10 +16,10 @@ import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.service.ITaskService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
+import com.zb.kl.client.ProjectClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
-import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
@@ -52,12 +51,7 @@ import java.util.stream.Collectors;
 public class AbilityCenterServiceImpl implements IAbilityCenterService {
 
 
-    @Value("${app.http.builder-find-project-page-url}")
-    private String projectListUrl;
-    @Value("${app.http.builder-save-project-url}")
-    private String projectSaveUrl;
-    @Value("${out.url.online-statistics-url}")
-    private String onlineStatisticsUrl;
+
 
     @Autowired
     private IArrangeDigitalTwinManageMenuService arrangeDigitalTwinManageMenuService;
@@ -70,6 +64,12 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private ProjectClient projectClient;
+
+    @Value("${out.url.online-statistics-url}")
+    private String onlineStatisticsUrl;
 
     /**
      * 调用外部接口
@@ -147,61 +147,14 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
 
     @Override
     public PageInfo<AbilityCenterVo> findAbilityCenterPage(QueryAbilityCenterVo query) {
-        try {
-
-            log.info("AbilityCenterServiceImpl.AbilityCenterPage,分页查询能力中心列表接口请求参数:{}", JSONObject.toJSONString(query));
-            String url = projectListUrl;
-            if (StringUtils.isEmpty(query.getProjectName())) {
-                url = url + "?pageSize=" + query.getPageSize() + "&pageNo=" + query.getPageNo();
-            } else {
-                url = url + "?pageSize=" + query.getPageSize() + "&pageNo=" + query.getPageNo() + "&projectName=" + query.getProjectName();
-
-            }
-            String result = httpclient().get(url);
-            log.info("abilityCenterPage.result:{}", result);
-            if (StrUtil.isNotBlank(result)) {
-                JSONObject responseJson = JSONObject.parseObject(result);
-
-                String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
-                String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
-                if (ObjectUtil.isEmpty(responseJson) || !Objects.equals(ResponseCode.SUCCESS.getCode().toString(), invokeResCode)) {
-                    log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
-                    throw new GlobalException("分页查询能力中心列表失败" + result);
-                }
-
-                return this.objectMapper.readValue(responseJson.getString("data"), new TypeReference<PageInfo<AbilityCenterVo>>() {
-                });
-            }
-        } catch (Exception e) {
-            log.error("查询能力中心列表失败!", e);
-            throw new GlobalException("查询能力中心列表失败");
-        }
-        return null;
+        return projectClient.findAbilityCenterPage(query);
 
     }
 
 
     @Override
     public void saveAbilityCenter(SaveAbilityCenterVo abilityCenterVo) {
-
-            log.info("AbilityCenterServiceImpl.saveAbilityCenter,保存能力中心接口请求参数:{}", JSONObject.toJSONString(abilityCenterVo));
-            Map<String, Object> param = new HashMap<>();
-            param.put("projectName", abilityCenterVo.getProjectName());
-            param.put("description", abilityCenterVo.getDescription());
-            String result = httpclient().postJSON(projectSaveUrl, param);
-            log.info("saveAbilityCenter.result:{}", result);
-            if (StrUtil.isNotBlank(result)) {
-                JSONObject responseJson = JSONObject.parseObject(result);
-
-                String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
-                String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
-                if (ObjectUtil.isEmpty(responseJson) || !Objects.equals(ResponseCode.SUCCESS.getCode().toString(), invokeResCode)) {
-                    log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
-                    throw new GlobalException(invokeResMsg);
-                }
-            }
-
-
+           projectClient.saveAbilityCenter(abilityCenterVo);
     }
 
     @Override
@@ -254,5 +207,35 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
             log.error("AbilityCenterServiceImpl.digitalTwinStatistics,孪生体库统计异常,异常信息为:{}", e);
         }
         return response;
+    }
+
+    @Override
+    public void deleteProject(String id){
+        if(StringUtils.isEmpty(id)){
+            throw new GlobalException("删除参数不能为空");
+        }
+        //存在孪生体不能删除
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> twinWrapper = new LambdaQueryWrapper<>();
+        twinWrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, id);
+        List<ArrangeDigitalTwinManageMenu> twinList = arrangeDigitalTwinManageMenuService.list(twinWrapper);
+        if(CollectionUtils.isNotEmpty(twinList)){
+            throw new GlobalException("本能力中心下存在孪生体,不能删除");
+        }
+        //存在线程不能删除
+        LambdaQueryWrapper<DigitalThreadEntity> threadWrapper = new LambdaQueryWrapper<>();
+        threadWrapper.eq(DigitalThreadEntity::getProjectCode, id);
+        List<DigitalThreadEntity> threadList = digitalThreadService.list(threadWrapper);
+        if(CollectionUtils.isNotEmpty(threadList)){
+            throw new GlobalException("本能力中心下存在数字线程,不能删除");
+        }
+        //存在任务不能删除
+        LambdaQueryWrapper<TaskEntity> taskWrapper = new LambdaQueryWrapper<>();
+        taskWrapper.eq(TaskEntity::getProjectCode, id);
+        List<TaskEntity> taskList = taskService.list(taskWrapper);
+        if(CollectionUtils.isNotEmpty(taskList)){
+            throw new GlobalException("本能力中心下存在任务,不能删除");
+        }
+        //调用删除
+        projectClient.deleteAbilityCenter(id);
     }
 }

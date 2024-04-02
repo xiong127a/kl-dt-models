@@ -69,17 +69,19 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
 
         // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
-        QueryWrapper<TaskEntity> queryWrapper = new QueryWrapper<>();
+        LambdaQueryWrapper<TaskEntity> wrapper = new LambdaQueryWrapper<>();
         if (StringUtils.hasText(taskName)) {
-            queryWrapper.like("name", taskName);
+            wrapper.like(TaskEntity::getName, taskName);
         }
 
         if (StringUtils.hasText(taskType)) {
-            queryWrapper.like("task_type", taskType);
+            wrapper.like(TaskEntity::getTaskType, taskType);
         }
 
+        wrapper.orderByDesc(TaskEntity::getUpdateTime);
+
         IPage<TaskEntity> page = new Page<>(currentPage, pageSize);
-        IPage<TaskEntity> result = this.taskMapper.selectPage(page, queryWrapper);
+        IPage<TaskEntity> result = this.taskMapper.selectPage(page, wrapper);
 
         Set<Long> taskCodes = result.getRecords().stream().map(TaskEntity::getCode).collect(Collectors.toSet());
         List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.listRelationByTaskCodes(taskCodes);

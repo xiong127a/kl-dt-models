@@ -138,4 +138,15 @@ public class AspectModelInformationController {
         return response;
     }
 
+
+    @ApiOperation(value = "模型列表",notes = "模型列表-包含内置模型和自定义模型")
+    @GetMapping(value = "/getAspectModelList")
+    public APIResponse<PageInfo<AspectModelInformation>> getAspectModelList(AspectModelInformationVo aspectModelInformation){
+        log.info("AspectModelInformationController.getAspectModelList:模型列表的列表包含内置模型请求参数为:{}", JSONObject.toJSONString(aspectModelInformation));
+        APIResponse<PageInfo<AspectModelInformation>> response=new APIResponse<>();
+        response=APIResponse.success(aspectModelInformationService.getAspectModelList(aspectModelInformation));
+        log.info("AspectModelInformationController.getAspectModelList:模型列表的列表包含内置模型响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
 }

@@ -3,35 +3,40 @@ package com.zb.kl.busi.aspectmodel.service.impl;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.busi.aspectmodel.entity.*;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
+import com.zb.kl.busi.aspectmodel.entity.DigitalTwinService;
+import com.zb.kl.busi.aspectmodel.entity.DigitalTwinServiceInfo;
+import com.zb.kl.busi.aspectmodel.mapper.AspectModelInformationMapper;
 import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
 import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
-import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
-import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
-import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
-import com.zb.kl.busi.aspectmodel.mapper.AspectModelInformationMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
+import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
 import com.zb.kl.busi.aspectmodel.vo.ExtraInfo;
 import com.zb.kl.busi.aspectmodel.vo.ServerInfoVo;
-import com.zb.kl.busi.aspectmodel.vo.ServiceDefinitionsVo;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
 import com.zb.kl.busi.digitaltwin.vo.ServerLinkInfoVo;
+import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
-import com.zb.kl.kldtcommons.metadata.*;
+import com.zb.kl.kldtcommons.metadata.AspectDefinition;
+import com.zb.kl.kldtcommons.metadata.FieldDefinition;
+import com.zb.kl.kldtcommons.metadata.PropertyDefinition;
+import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.types.ModelType;
 import com.zb.kl.kldtcommons.types.OriginType;
 import com.zb.kl.kldtcommons.types.collections.ExtraInfoCollection;
@@ -40,28 +45,27 @@ import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import com.zb.util.util.collection.ListOperationUtil;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.beans.factory.annotation.Autowired;
-
-import java.time.LocalDateTime;
-import java.util.*;
-import java.util.stream.Collectors;
-
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.zb.kl.common.Constent;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -83,6 +87,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
     @Resource
     private IDigitalTwinManageMenuService twinManageMenuService;
+
+    @Resource
+    private BuilderAspectsClient builderAspectsClient;
 
     @Resource
     private  ObjectMapper objectMapper;
@@ -278,6 +285,12 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             .responseType(v.getResults().getDataType())
                             .responseDescribe(v.getResults().getDescription())
                             .build();
+                    Date date = new Date(v.getTimestamp());
+                    Instant instant = date.toInstant();
+                    ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
+                    LocalDateTime localDateTime = zonedDateTime.toLocalDateTime();
+                    serviceInfo.setCreateTime(localDateTime);
+                    serviceInfo.setUpdateTime(localDateTime);
                     //获取参数列表
                     List<FieldDefinition> parameters = v.getParameters();
                     List<DigitalTwinServiceInfo> serviceInfoList = new ArrayList<>();
@@ -353,11 +366,17 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     DigitalTwinService serviceInfo = DigitalTwinService.builder()
                             .id(v.getId())
                             .name(v.getName())
-//                                                            .showName(v.getShowName())    //todo 需要刘成添加字段后取消注释
+                            .showName(v.getShowName())    //todo 需要刘成添加字段后取消注释
                             .description(v.getDescription())
                             .responseType(v.getResults().getDataType())
                             .responseDescribe(v.getResults().getDescription())
                             .build();
+                    Date date = new Date(v.getTimestamp());
+                    Instant instant = date.toInstant();
+                    ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
+                    LocalDateTime localDateTime = zonedDateTime.toLocalDateTime();
+                    serviceInfo.setCreateTime(localDateTime);
+                    serviceInfo.setUpdateTime(localDateTime);
                     //获取参数列表
                     List<FieldDefinition> parameters = v.getParameters();
                     List<DigitalTwinServiceInfo> serviceInfoList = new ArrayList<>();
@@ -566,9 +585,14 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     //此处需要调用刘成的模型定义的接口
                     if(!CollectionUtils.isEmpty(definitionList)){
 //                        definitionList.forEach(v->{
+                        // TODO: need refactor  -- 2024-03-14
                         AspectDefinition v = definitionList.get(0);
-                        invokeModelInterface(v,modelFlag);
-                            if(modelFlag){
+                        if (Constent.REVOCATION.equals(operateType)) {    //模型定义撤回 TODO 临时处理BUG，撤回时后续需要调用构建撤回
+                            modelFlag = true;
+                        } else {
+                            modelFlag = invokeModelInterface(v);
+                        }
+                        if(modelFlag){
                                 boolean flag = this.update(qw);
                                 if(flag){
                                     response = APIResponse.success(0, msg + "成功!");
@@ -594,9 +618,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      * 调用模型定义的接口
      *
      * @param aspectDefinition 模型定义的对象
-     * @param modelFlag        响应标识
      */
-    private void invokeModelInterface(AspectDefinition aspectDefinition, Boolean modelFlag) {
+    private boolean invokeModelInterface(AspectDefinition aspectDefinition ) {
+        boolean modelFlag = false;
         try {
             log.info("最终提供给模型定义的json:{}", objectMapper.writeValueAsString(aspectDefinition));
             Map<String,Object> param = this.objectMapper.convertValue(aspectDefinition, Map.class);
@@ -618,6 +642,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             modelFlag = false;
             log.error("调用模型定义的接口失败，失败原因为:{}", e);
         }
+        return modelFlag;
     }
 
 
@@ -793,6 +818,44 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             e.printStackTrace();
         }
         return list;
+    }
+
+    @Override
+    public PageInfo<AspectModelInformation> getAspectModelList(AspectModelInformationVo query){
+
+        List<AspectDefinition> aspectListAll = builderAspectsClient.findAspectListAll();
+        List<AspectModelInformation> list = this.baseMapper.getAspectModelList(query);
+        Set<String> idSet = list.stream().map(AspectModelInformation::getId).collect(Collectors.toSet());
+        aspectListAll.forEach(aspect -> {
+            if(!idSet.contains(aspect.getId())){
+
+                AspectModelInformation information = new AspectModelInformation();
+
+                information.setId(aspect.getId());
+                information.setName(aspect.getName());
+                information.setShowName(aspect.getShowName()); //显示名称
+                information.setDescription(aspect.getDescription());
+                information.setCategory(aspect.getCategory());
+                if(Objects.nonNull(aspect.getModelType())){
+                    information.setModelType(aspect.getModelType().name());
+                }
+                if(Objects.nonNull(aspect.getOriginType())){
+                    information.setOriginType(aspect.getOriginType().name());
+                }
+                information.setLastModifiedTimestamp(aspect.getLastModifiedTimestamp());
+                information.setVersion(aspect.getVersion());
+                list.add(information);
+            }
+        });
+        long pageSize = Objects.isNull(query.getPageSize())? 20L :query.getPageSize();
+        long pageNo = Objects.isNull(query.getPageNo())? 1L :query.getPageNo();
+
+        long totalPage = list.size() % pageSize > 0 ? list.size() / pageSize + 1 : list.size() / pageSize;
+        if(list.size()<(pageNo-1)*pageSize){
+            return new PageInfo<>(null, (long)list.size(),totalPage, pageNo, pageSize);
+        }
+        List<AspectModelInformation> aspectList = list.subList((Integer.parseInt(pageNo+"") - 1) * Integer.parseInt(pageSize+""), (int)Math.min(pageNo * pageSize, list.size()));
+        return new PageInfo<>(aspectList, (long)list.size(),totalPage, pageNo, pageSize);
     }
 
 

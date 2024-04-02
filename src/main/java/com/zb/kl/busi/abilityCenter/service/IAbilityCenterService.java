@@ -53,4 +53,10 @@ public interface IAbilityCenterService {
      * @return
      */
     APIResponse<AbilityCenterDigitalTwinDbVo> digitalTwinStatistics(AbilityCenterStatisticsRequestParam request);
+
+    /**
+     * 删除项目
+     * @param id 项目id
+     */
+    void deleteProject(String id);
 }

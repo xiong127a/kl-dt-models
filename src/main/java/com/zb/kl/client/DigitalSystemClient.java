@@ -51,7 +51,7 @@ public class DigitalSystemClient {
             url = digitalSystemListUrl + "?name=";
         }
         String result = httpclient().postJSON(url, null);
-        log.info("ArrangeDigitalTwinManageMenuServiceImpl.findBuilderAspect.result:{}", result);
+        log.info("DigitalSystemClient.listDataSource.result:{}", result);
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("数字系统列表失败");
         }

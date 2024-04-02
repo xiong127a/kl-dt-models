@@ -59,7 +59,7 @@ public class BuilderTwinClient {
     public TwinningDefinition builtinTwin(String id) {
         String url = builtinTwinUrl+"?id="+id;
         String result = httpclient().get(url);
-        log.info("ArrangeDigitalTwinManageMenuServiceImpl.builtinTwin.result:{}", result);
+        log.info("BuilderTwinClient.builtinTwin.result:{}", result);
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("内置孪生体查询失败");
         }
@@ -79,7 +79,7 @@ public class BuilderTwinClient {
      */
     public TwinningDefinition findBuilderTwin(String arrangeTwinId) {
         String result = httpclient().get(twinningDetailUrl + "?id=" + arrangeTwinId);
-        log.info("ArrangeDigitalTwinManageMenuServiceImpl.findBuilderTwin.result:{}", result);
+        log.info("BuilderTwinClient.findBuilderTwin.result:{}", result);
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("孪生体查询失败");
         }
@@ -106,7 +106,7 @@ public class BuilderTwinClient {
 
         }
         String result = httpclient().postJSON(instanceTwinCountUrl, map);
-        log.info("ArrangeDigitalTwinManageMenuServiceImpl.instanceTwinCount.result:{}", result);
+        log.info("BuilderTwinClient.instanceTwinCount.result:{}", result);
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("孪生体实体数量查询失败");
         }
@@ -126,7 +126,7 @@ public class BuilderTwinClient {
      */
     public String twinningRelease(String twin) {
         String result = httpclient().postJSON(twinningReleaseUrl, JSONObject.parseObject(twin));
-        log.info("ArrangeDigitalTwinManageMenuServiceImpl.twinningRelease.result:{}", result);
+        log.info("BuilderTwinClient.twinningRelease.result:{}", result);
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("孪生体发布构建失败");
         }

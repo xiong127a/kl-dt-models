@@ -1,16 +1,29 @@
 package com.zb.kl.busi.twinArrange.entity;
 
+import cn.hutool.core.bean.BeanUtil;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
+import com.zb.kl.kldtcommons.metadata.FieldDefinition;
+import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
+import com.zb.kl.kldtcommons.metadata.ServiceImplementationDefinition;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.apache.commons.collections4.CollectionUtils;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -182,6 +195,15 @@ public class ArrangeDigitalTwinService implements Serializable {
     @ApiModelProperty("额外信息")
     @TableField("extra_info")
     private String extraInfo;
+
+
+    /**
+     * 额外信息
+     */
+    @ApiModelProperty("额外信息")
+    @TableField(exist = false)
+    private JSONObject extraInfos;
+
     /**
      * 对外服务，1：是，2不是
      */
@@ -189,20 +211,20 @@ public class ArrangeDigitalTwinService implements Serializable {
     @TableField("external_service")
     private Integer externalService;
 
-    /**
-     * 是否允许重写
-     */
-    @ApiModelProperty("是否允许重写")
-    @TableField(exist = false)
-    private Boolean override;
-
-
-    /**
-     * 是否异步执行
-     */
-    @ApiModelProperty("是否异步执行")
-    @TableField(exist = false)
-    private Boolean asyncExec;
+//    /**
+//     * 是否允许重写
+//     */
+//    @ApiModelProperty("是否允许重写")
+//    @TableField(exist = false)
+//    private Boolean override;
+//
+//
+//    /**
+//     * 是否异步执行
+//     */
+//    @ApiModelProperty("是否异步执行")
+//    @TableField(exist = false)
+//    private Boolean asyncExec;
 
 
     /**
@@ -211,4 +233,60 @@ public class ArrangeDigitalTwinService implements Serializable {
     @ApiModelProperty("孪生体服务请求参数 list")
     @TableField(exist = false)
     private List<ArrangeDigitalTwinServiceInfo> arrangeDigitalTwinServiceInfoList;
+
+
+    public static List<ArrangeDigitalTwinService> getService(List<ServiceDefinition> serviceList, List<ServiceImplementationDefinition> serviceImplementations) {
+        if (CollectionUtils.isEmpty(serviceList)) {
+            return null;
+        }
+        Map<String, ServiceImplementationDefinition> definitionMap = new HashMap<>();
+        if(CollectionUtils.isNotEmpty(serviceImplementations)){
+            definitionMap = serviceImplementations
+                    .stream()
+                    .collect(Collectors.toMap(ServiceImplementationDefinition::getName, Function.identity(), (bean1, bean2) -> bean1));
+
+        }
+        Map<String, ServiceImplementationDefinition> finalDefinitionMap = definitionMap;
+        return serviceList.stream().map(service -> {
+            ArrangeDigitalTwinService twinService = BeanUtil.copyProperties(service, ArrangeDigitalTwinService.class);
+            twinService.setExternalService(ExternalServiceState.OUTSIDE.getCode());
+            if(Objects.nonNull(service.getResults())){
+                twinService.setResponseDescribe(service.getResults().getDescription());
+                twinService.setResponseName(service.getResults().getName());
+                twinService.setResponseType(service.getResults().getDataType());
+            }
+
+
+            twinService.setArrangeDigitalTwinServiceInfoList(getServiceInfo(service.getParameters()));
+
+
+            ServiceImplementationDefinition definition = finalDefinitionMap.get(service.getName());
+            if (Objects.nonNull(definition)) {
+                if (Objects.nonNull(definition.getExtraInfos())) {
+                    twinService.setCode(definition.getExtraInfos().get("code").toString());
+                }
+                twinService.setProcessType(definition.getProcessType());
+            }
+
+            return twinService;
+        }).collect(Collectors.toList());
+
+
+    }
+
+
+    private static List<ArrangeDigitalTwinServiceInfo> getServiceInfo(List<FieldDefinition> paramsList){
+        if(CollectionUtils.isEmpty(paramsList)){
+            return new ArrayList<>();
+        }
+        return paramsList.stream().map(param ->{
+            ArrangeDigitalTwinServiceInfo info = new ArrangeDigitalTwinServiceInfo();
+            info.setDataType(param.getDataType());
+            info.setDescription(param.getDescription());
+            info.setName(param.getName());
+            info.setExtraInfos(JSONObject.parseObject(JSONObject.toJSONString(param.getExtraInfos())));
+            return info;
+        }).collect(Collectors.toList());
+
+    }
 }

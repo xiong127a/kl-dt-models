@@ -12,6 +12,7 @@ import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinPropertyMapper;
+import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
 import com.zb.kl.client.BuilderAspectsClient;
@@ -23,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -49,9 +51,10 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     @Autowired
     private CommonInterface commonInterface;
 
-
     @Autowired
     private BuilderAspectsClient builderAspectsClient;
+    @Resource
+    private IArrangeDigitalTwinManageMenuService arrangeDigitalTwinManageMenuService;
 
 
     @Override
@@ -170,9 +173,11 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
                 });
 //                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
 //                list = this.listByMap(columnMap);
+                List<String> twinIds = getInheritanceChainTwinIds(arrangeDigitalTwinProperty.getDtmmId());
                 LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
-                wrapper.eq(ArrangeDigitalTwinProperty::getDtmmId, arrangeDigitalTwinProperty.getDtmmId());
+                wrapper.in(ArrangeDigitalTwinProperty::getDtmmId, twinIds);
                 wrapper.isNull(ArrangeDigitalTwinProperty::getAbilityId);
+                wrapper.orderByDesc(ArrangeDigitalTwinProperty::getCreateTime);
                 list = this.list(wrapper);
 
                 fillAspectName(list);
@@ -185,6 +190,11 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
             log.error("ArrangeDigitalTwinPropertyServiceImpl.getArrangeDigitalTwinPropertyList,孪生体编排属性表查询列表异常:", e);
         }
         return response;
+    }
+
+    private List<String> getInheritanceChainTwinIds(String twinId) {
+        List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenuList = arrangeDigitalTwinManageMenuService.twinInheritanceChain(twinId);
+        return arrangeDigitalTwinManageMenuList.stream().map(ArrangeDigitalTwinManageMenu::getTwinId).collect(Collectors.toList());
     }
 
     private void fillAspectName(List<ArrangeDigitalTwinProperty> list) {

@@ -21,7 +21,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -56,8 +55,7 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
 
                 list.forEach(info -> {
                     JSONObject jsonObject = JSONObject.parseObject(info.getExtraInfo());
-                    info.setRequest(jsonObject.getBoolean("request"));
-                    info.setDefaultValue(jsonObject.getString("defaultValue"));
+                    info.setExtraInfos(jsonObject);
                 });
                 response=APIResponse.success(list);
             }
@@ -82,10 +80,7 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
                 service.setId(UuidUtil.getUuid());
             }
             service.setServiceId(serviceId);
-            Map<String, Object> map = new HashMap<>();
-            map.put("default", service.getDefaultValue());
-            map.put("request", service.getRequest());
-            service.setExtraInfo(JSONObject.toJSONString(map));
+            service.setExtraInfo(JSONObject.toJSONString(service.getExtraInfos()));
         });
         this.saveBatch(list);
     }

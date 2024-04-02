@@ -65,4 +65,12 @@ public class AbilityCenterController {
         log.info("AbilityCenterController.digitalTwinStatistics:孪生体库的统计的响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
+
+    @ApiOperation(value = "删除项目",notes = "删除项目")
+    @GetMapping(value = "/deleteProject")
+    public APIResponse<Void> deleteProject(String id){
+        log.info("ProjectController.deleteProject:删除项目的请求参数id:{}", id);
+        abilityCenterService.deleteProject(id);
+        return APIResponse.success();
+    }
 }

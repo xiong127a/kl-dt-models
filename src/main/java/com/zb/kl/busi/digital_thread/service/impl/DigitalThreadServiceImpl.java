@@ -90,6 +90,8 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             wrapper.like(DigitalThreadEntity::getName, searchContent);
         }
 
+        wrapper.orderByDesc(DigitalThreadEntity::getUpdateTime);
+
         IPage<DigitalThreadEntity> page = new Page<>(currentPage, pageSize);
         IPage<DigitalThreadEntity> result = this.digitalThreadMapper.selectPage(page, wrapper);
 
@@ -252,15 +254,15 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     public void deleteDigitalThread(Long projectCode, Long code) {
         log.info("enter DigitalThreadServiceImpl.deleteDigitalThread() projectCode = {} code = {}", projectCode, code);
 
-        Long userId = UserInfoUtil.getUser().getUserId();
+        /*Long userId = UserInfoUtil.getUser().getUserId();*/
 
         // todo 根据孪生能力中心 code 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         DigitalThreadEntity entity = this.checkDigitalThread(code);
 
-        if (!userId.equals(entity.getUserId())) {
+        /*if (!userId.equals(entity.getUserId())) {
             throw new GlobalException(ResponseEnum.CURRENT_USER_NO_PERMISSIONS, userId);
-        }
+        }*/
 
         this.checkDigitalThreadState(entity, true);
 
@@ -563,17 +565,17 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     }
 
     @Override
-    public Object twinBodyTree() {
-        log.info("enter DigitalThreadServiceImpl.twinBodyTree()");
+    public Object twinBodyTree(Long projectCode) {
+        log.info("enter DigitalThreadServiceImpl.twinBodyTree(),projectCode:{}", projectCode);
 
         APIResponse response;
 
         try {
 
-            response = this.restTemplateBuilder.build().getForObject(this.twinBodyTreeUrl, APIResponse.class);
+            response = this.restTemplateBuilder.build().getForObject(this.twinBodyTreeUrl+"?center="+projectCode, APIResponse.class);
 
             if (ObjectUtils.isEmpty(response) || response.getFailed()) {
-                log.error("Failed to post twin-body-tree-url {}!", this.twinBodyTreeUrl);
+                log.error("Failed to post twin-body-tree-url {}, projectCode:{}!", this.twinBodyTreeUrl, projectCode);
                 return null;
             }
 
