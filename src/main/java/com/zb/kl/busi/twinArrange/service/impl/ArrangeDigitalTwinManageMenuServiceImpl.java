@@ -1,6 +1,8 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
@@ -20,6 +22,10 @@ import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
 import com.zb.kl.busi.digital_thread.service.ITaskService;
 import com.zb.kl.busi.digital_thread.service.ITwinCalculateAbilityRelationService;
 import com.zb.kl.busi.digital_thread.service.ITwinCalculateCenterService;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation;
+import com.zb.kl.busi.digitaltwin.service.impl.DigitalTwinManageMenuServiceImpl;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
@@ -56,7 +62,6 @@ import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.types.DataType;
 import com.zb.kl.kldtcommons.types.MemberType;
 import com.zb.kl.kldtcommons.types.ModelType;
-import com.zb.kl.kldtcommons.types.OriginType;
 import com.zb.kl.kldtcommons.types.RelationshipType;
 import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.FileUtil;
@@ -67,7 +72,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.time.LocalDateTime;
@@ -139,6 +146,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     @Autowired
     private IDigitalTwinEntityService digitalTwinEntityService;
+
+    @Resource
+    private DigitalTwinManageMenuServiceImpl digitalTwinManageMenuService;
 
 
     @Override
@@ -249,7 +259,6 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             arrangeDigitalTwinManageMenuDb = list.get(0);
         }
 
-
         arrangeDigitalTwinManageMenuDb.setArrangeState(ArrangeTwinState.SAVE.getCode());
         arrangeDigitalTwinManageMenuDb.setShowName(arrangeDigitalTwinManageMenu.getShowName());
         arrangeDigitalTwinManageMenuDb.setDescription(arrangeDigitalTwinManageMenu.getDescription());
@@ -269,6 +278,8 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             arrangeDigitalTwinManageMenuDb.setId(arrangeTwinId);
             arrangeDigitalTwinManageMenuDb.setAbilityId(arrangeDigitalTwinManageMenu.getAbilityId());
             this.save(arrangeDigitalTwinManageMenuDb);
+            arrangeDigitalTwinRelationService.updateList(arrangeDigitalTwinManageMenuDb.getArrangeDigitalTwinRelationList(),
+                    arrangeDigitalTwinManageMenuDb.getTwinId(), arrangeDigitalTwinManageMenu.getAbilityId());
         } else {
             //更新当前记录
             arrangeTwinId = arrangeDigitalTwinManageMenuDb.getId();
@@ -332,13 +343,67 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
     }
 
-    public ArrangeDigitalTwinManageMenu getOriginDigitalTwin(String twinId) {
-
+    /**
+     *  合并孪生体(同步孪生体库)
+     */
+    public void mergeDigitalTwin(ArrangeDigitalTwinManageMenu arrangedTwin, String twinId) {
         LambdaUpdateWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
         wrapper.isNull(ArrangeDigitalTwinManageMenu::getAbilityId);
+        // 获取孪生体模板
+        ArrangeDigitalTwinManageMenu digitalTwin = getOne(wrapper);
+        if (Objects.isNull(digitalTwin)) {
+            throw new GlobalException(1, "同步孪生体库-获取孪生体模板失败.");
+        }
 
-        return getOne(wrapper);
+        /*获取孪生体模板属性、关系*/
+        getOriginDigitalTwin(digitalTwin);
+
+        //更新孪生体基本信息
+        arrangedTwin.setArrangeState(ArrangeTwinState.SAVE.getCode());
+        arrangedTwin.setShowName(digitalTwin.getShowName());
+        arrangedTwin.setDescription(digitalTwin.getDescription());
+        arrangedTwin.setParentId(digitalTwin.getParentId());
+        arrangedTwin.setUpdateTime(LocalDateTime.now());
+        //  更新用户信息
+        arrangedTwin.setUpdateUserId(commonInterface.getUserId());
+        boolean b = this.updateById(arrangedTwin);
+        if (!b) {
+            throw new GlobalException(1, "同步孪生体库-更新孪生体基本信息失败.");
+        }
+
+        /*更新孪生体属性*/
+        arrangeDigitalTwinPropertyService.crudList(digitalTwin.getArrangeDigitalTwinPropertyList(),
+                digitalTwin.getTwinId(), arrangedTwin.getAbilityId());
+
+        /*覆盖孪生体关系*/
+        arrangeDigitalTwinRelationService.updateList(digitalTwin.getArrangeDigitalTwinRelationList(),
+                digitalTwin.getTwinId(), arrangedTwin.getAbilityId());
+
+    }
+
+    /**
+     * 获取孪生体模板属性、关系
+     *
+     * @param digitalTwin 孪生体模板
+     */
+    private void getOriginDigitalTwin(ArrangeDigitalTwinManageMenu digitalTwin) {
+
+        LambdaQueryWrapper<ArrangeDigitalTwinProperty> qwP = new LambdaQueryWrapper<>();
+        qwP.eq(ArrangeDigitalTwinProperty::getDtmmId, digitalTwin.getTwinId());
+        qwP.isNull(ArrangeDigitalTwinProperty::getAbilityId);
+        //查询孪生体绑定的属性的信息
+        List<ArrangeDigitalTwinProperty> proList = arrangeDigitalTwinPropertyService.list(qwP);
+
+
+        //查询孪生体绑定的关系的信息
+        LambdaQueryWrapper<ArrangeDigitalTwinRelation> qwR = new LambdaQueryWrapper<>();
+        qwR.eq(ArrangeDigitalTwinRelation::getTwinId, digitalTwin.getTwinId());
+        qwR.isNull(ArrangeDigitalTwinRelation::getAbilityId);
+        List<ArrangeDigitalTwinRelation> relationList = arrangeDigitalTwinRelationService.list(qwR);
+
+        digitalTwin.setArrangeDigitalTwinPropertyList(proList);
+        digitalTwin.setArrangeDigitalTwinRelationList(relationList);
     }
 
     /**
@@ -386,11 +451,11 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         arrangeDigitalTwinRelationService.saveList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinRelationList(), arrangeDigitalTwinManageMenu.getTwinId());
 
         // update the arranged DigitalTwin syncState to unsync. add by wangxy
-        LambdaUpdateWrapper<ArrangeDigitalTwinManageMenu> updataWrapper = new LambdaUpdateWrapper<>();
-        updataWrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, arrangeDigitalTwinManageMenu.getTwinId());
-        updataWrapper.isNotNull(ArrangeDigitalTwinManageMenu::getAbilityId);
-        updataWrapper.set(ArrangeDigitalTwinManageMenu::getSyncState, ArrangeTwinSyncState.UNSYNC.getCode());
-        this.update(updataWrapper);
+        LambdaUpdateWrapper<ArrangeDigitalTwinManageMenu> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, arrangeDigitalTwinManageMenu.getTwinId());
+        updateWrapper.isNotNull(ArrangeDigitalTwinManageMenu::getAbilityId);
+        updateWrapper.set(ArrangeDigitalTwinManageMenu::getSyncState, ArrangeTwinSyncState.UNSYNC.getCode());
+        this.update(updateWrapper);
     }
 
     @Override
@@ -511,31 +576,24 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     public void syncArrangedTwin(String twinId, String abilityId) {
 
         if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
-
             throw new GlobalException(1, "请求参数不能为空.");
         }
 
         ArrangeDigitalTwinManageMenu arrangedTwin = this.findArrangeTwinByTwinId(twinId, abilityId);
         if (Objects.isNull(arrangedTwin)) {
-
             throw new GlobalException(1, "查找孪生体失败");
         }
 
         if (Objects.equals(ArrangeTwinState.PUBLISH.getCode(), arrangedTwin.getArrangeState())) {
-
-           throw new GlobalException(1, "能力中心不允许同步【已发布】状态的孪生体.");
+            throw new GlobalException(1, "能力中心不允许同步【已发布】状态的孪生体.");
         }
 
-        if (Objects.equals(ArrangeTwinSyncState.SYNCED.getCode(), arrangedTwin.getSyncState()) ) {
-
-          return;
+        if (Objects.equals(ArrangeTwinSyncState.SYNCED.getCode(), arrangedTwin.getSyncState())) {
+            return;
         }
 
-
-        ArrangeDigitalTwinManageMenu unarrangeTwin = getOriginDigitalTwin(twinId);
-
-        //TODO: merge the DigitalTwin
-
+        /*合并孪生体*/
+        mergeDigitalTwin(arrangedTwin, twinId);
 
     }
 

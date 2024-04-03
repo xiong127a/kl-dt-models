@@ -40,5 +40,12 @@ public interface IArrangeDigitalTwinRelationService extends IService<ArrangeDigi
      */
     void saveList(List<ArrangeDigitalTwinRelation> list, String twinId);
 
+    /**
+     * 批量保存关系
+     * @param list 孪生体关系列表
+     * @param twinId 孪生体主键id
+     */
+    void updateList(List<ArrangeDigitalTwinRelation> list, String twinId, String abilityId);
+
    
 }

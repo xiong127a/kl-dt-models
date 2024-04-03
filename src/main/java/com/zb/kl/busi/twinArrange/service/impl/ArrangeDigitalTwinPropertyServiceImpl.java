@@ -9,22 +9,29 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinPropertyMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinPropertyVo;
 import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.exception.GlobalException;
 import com.zb.kl.util.UuidUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
+import java.net.UnknownHostException;
+import java.text.ParseException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -124,7 +131,8 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
             return;
         }
         Map<String, String> nameMap = arrangeDigitalTwinProperty.stream()
-                .collect(Collectors.toMap(ArrangeDigitalTwinProperty::getName, ArrangeDigitalTwinProperty::getDigitalSystemId, (id1, id2) -> id2));
+                .collect(Collectors.toMap(ArrangeDigitalTwinProperty::getName, ArrangeDigitalTwinProperty::getDigitalSystemId,
+                        (id1, id2) -> id2));
         List<ArrangeDigitalTwinProperty> propertyList = list.stream()
                 .filter(property -> nameMap.containsKey(property.getName()))
                 .peek(property -> {
@@ -243,5 +251,89 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
         fillAspectName(resultList);
 
         return resultList;
+    }
+
+    @Transactional(rollbackFor = {GlobalException.class})
+    @Override
+    public void crudList(List<ArrangeDigitalTwinProperty> list, String twinId, String abilityId) {
+        LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinProperty::getDtmmId, twinId);
+        wrapper.eq(ArrangeDigitalTwinProperty::getAbilityId, abilityId);
+        List<ArrangeDigitalTwinProperty> propertyList = this.list(wrapper);
+
+        if (CollectionUtils.isEmpty(list)) {
+            return;
+        }
+
+        List<ArrangeDigitalTwinProperty> saveOrUpdateList = new ArrayList<>();
+        Map<String, ArrangeDigitalTwinProperty> propertyMap = propertyList.stream().collect(Collectors.toMap(ArrangeDigitalTwinProperty::getTwinPropertyId, property -> property));
+        for (ArrangeDigitalTwinProperty twinProperty : list) {
+            if (propertyMap.containsKey(twinProperty.getTwinPropertyId())) {
+                ArrangeDigitalTwinProperty property = propertyMap.get(twinProperty.getTwinPropertyId());
+                String digitalSystemId = property.getDigitalSystemId();
+                String id = property.getId();
+                BeanUtil.copyProperties(twinProperty, property);
+                property.setId(id);
+                property.setUpdateUserId(commonInterface.getUserId());
+                property.setUpdateTime(LocalDateTime.now());
+                property.setDigitalSystemId(digitalSystemId);
+                saveOrUpdateList.add(property);
+            } else {
+                twinProperty.setId(UuidUtil.getUuid());
+                //twinProperty.setCreateUserId(commonInterface.getUserId());
+                twinProperty.setUpdateUserId(commonInterface.getUserId());
+                twinProperty.setCreateTime(LocalDateTime.now());
+                twinProperty.setUpdateTime(LocalDateTime.now());
+                twinProperty.setAbilityId(abilityId);
+                twinProperty.setArrangeTwinId(twinId + "_" + abilityId);
+                saveOrUpdateList.add(twinProperty);
+            }
+        }
+
+        boolean b = this.saveOrUpdateBatch(saveOrUpdateList);
+        if (!b) {
+            throw new GlobalException(1, "同步孪生体库-更新或保存孪生体属性失败");
+        }
+
+        if (list.size() < propertyList.size()) {
+            List<ArrangeDigitalTwinProperty> delList = new ArrayList<>();
+            for (ArrangeDigitalTwinProperty property : propertyList) {
+                if (list.stream().noneMatch(twinProperty -> twinProperty.getTwinPropertyId().equals(property.getTwinPropertyId()))) {
+                    delList.add(property);
+                }
+            }
+
+            if (!CollectionUtils.isEmpty(delList)) {
+                boolean boo = this.removeBatchByIds(delList);
+                if (!boo) {
+                    throw new GlobalException(1, "同步孪生体库-删除孪生体属性失败");
+                }
+            }
+        }
+    }
+
+
+
+    public static void main(String args[]) throws UnknownHostException, ParseException {
+        List<String> delList = new ArrayList<>();
+
+        List<String> list = new ArrayList<>();
+        list.add("a");
+        list.add("b");
+        list.add("c");
+//        list.add("d");
+        List<String> propertyList = new ArrayList<>();
+        propertyList.add("a");
+        propertyList.add("b");
+        propertyList.add("c");
+        propertyList.add("d");
+
+        for (String property : propertyList) {
+            if (list.stream().noneMatch(a -> a.equals(property))) {
+                delList.add(property);
+            }
+        }
+
+        System.out.println(delList);
     }
 }

@@ -7,18 +7,23 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinRelationMapper;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinRelationService;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.exception.GlobalException;
+import com.zb.kl.util.UuidUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -40,6 +45,9 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
 
     @Autowired
     private IArrangeDigitalTwinManageMenuService arrangeDigitalTwinManageMenuService;
+
+    @Autowired
+    private CommonInterface commonInterface;
 
     @Override
     public List<ArrangeDigitalTwinRelation> getTwinRelationListByTwinId(String twinId){
@@ -102,6 +110,31 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
             return;
         }
         this.saveBatch(list);
+    }
+
+    @Transactional(rollbackFor = {GlobalException.class})
+    @Override
+    public void updateList(List<ArrangeDigitalTwinRelation> list, String twinId, String abilityId) {
+        LambdaQueryWrapper<ArrangeDigitalTwinRelation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinRelation::getTwinId, twinId);
+        wrapper.eq(ArrangeDigitalTwinRelation::getAbilityId, abilityId);
+        this.remove(wrapper);
+
+        if (CollectionUtils.isEmpty(list)) {
+            return;
+        }
+        list.forEach(relation -> {
+            relation.setId(UuidUtil.getUuid());
+            //更新个人用户信息
+            relation.setUpdateUserId(commonInterface.getUserId());
+            relation.setUpdateTime(LocalDateTime.now());
+            relation.setAbilityId(abilityId);
+        });
+
+        boolean b = this.saveBatch(list);
+        if (!b) {
+            throw new GlobalException(1, "同步或更新孪生体库-孪生体编排关系表批量保存失败");
+        }
     }
 
 }
