@@ -361,6 +361,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
         //更新孪生体基本信息
         arrangedTwin.setArrangeState(ArrangeTwinState.SAVE.getCode());
+        arrangedTwin.setSyncState(ArrangeTwinSyncState.SYNCED.getCode());
         arrangedTwin.setShowName(digitalTwin.getShowName());
         arrangedTwin.setDescription(digitalTwin.getDescription());
         arrangedTwin.setParentId(digitalTwin.getParentId());
