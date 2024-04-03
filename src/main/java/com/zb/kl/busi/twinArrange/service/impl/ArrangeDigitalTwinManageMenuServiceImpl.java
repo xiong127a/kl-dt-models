@@ -437,6 +437,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 //            arrangeDigitalTwinManageMenu.setParentId(getNewParentId(arrangeDigitalTwinManageMenu.getParentId(), arrangeDigitalTwinManageMenu.getAbilityId()));
 
             arrangeDigitalTwinManageMenu.setId(UuidUtil.getUuid());
+            arrangeDigitalTwinManageMenu.setSyncState(ArrangeTwinSyncState.SYNCED.getCode());
             //保存孪生体
             this.save(arrangeDigitalTwinManageMenu);
         } else { /*RENEWAL*/
@@ -455,7 +456,10 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         updateWrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, arrangeDigitalTwinManageMenu.getTwinId());
         updateWrapper.isNotNull(ArrangeDigitalTwinManageMenu::getAbilityId);
         updateWrapper.set(ArrangeDigitalTwinManageMenu::getSyncState, ArrangeTwinSyncState.UNSYNC.getCode());
-        this.update(updateWrapper);
+        boolean b = this.update(updateWrapper);
+        if (!b) {
+            throw new GlobalException(1, "更新孪生体同步状态失败.");
+        }
     }
 
     @Override
