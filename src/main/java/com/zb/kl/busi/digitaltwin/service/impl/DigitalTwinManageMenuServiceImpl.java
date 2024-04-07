@@ -245,17 +245,28 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                     String twinId = digitalTwinManageMenu.getId();
                     if (StrUtil.isNotBlank(twinId)) {
                         String name = digitalTwinManageMenu.getName();
-                        LambdaQueryWrapper<DigitalTwinManageMenu> qw=new LambdaQueryWrapper<>();
-                        qw.eq(DigitalTwinManageMenu::getName,name);
+                        LambdaQueryWrapper<DigitalTwinManageMenu> qw = new LambdaQueryWrapper<>();
+                        qw.eq(DigitalTwinManageMenu::getName, name);
                         List<DigitalTwinManageMenu> list = this.list(qw);
                         List<DigitalTwinManageMenu> result = list.stream().filter(v -> !v.getId().equals(digitalTwinManageMenu.getId())).collect(Collectors.toList());
-                        if(result.size()>0){
+                        if (result.size() > 0) {
                             response = APIResponse.failure(1, "孪生体名称已经存在,请重新输入!");
-                        }else {
-                            digitalTwinManageMenu.setTwinState(Constent.UPDATE_STATE); //待更新(更新)
+                        } else {
+                            boolean twinStateBoo;
+                            DigitalTwinManageMenu twinManageMenu = this.getById(twinId);
+                            if (ObjectUtil.isNotEmpty(twinManageMenu)) {
+                                twinStateBoo = Constent.PUBLISH_FINISH_STATE.equals(twinManageMenu.getTwinState());
+                            } else {
+                                twinStateBoo = Constent.PUBLISH_FINISH_STATE_CN.equals(digitalTwinManageMenu.getTwinState());
+                            }
+                            if (twinStateBoo) {
+                                digitalTwinManageMenu.setTwinState(Constent.UPDATE_STATE); //待更新(更新)
+                            } else {
+                                digitalTwinManageMenu.setTwinState(Constent.NO_PUBLISH_STATE);
+                            }
                             digitalTwinManageMenu.setLastModifiedTimestamp(DateUtil.dateToTimestamp(new Date()));
                             digitalTwinManageMenu.setUpdateTime(LocalDateTime.now());
-                            if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                            if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
                                 digitalTwinManageMenu.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
                             }
                             boolean flag = this.saveOrUpdate(digitalTwinManageMenu);
@@ -267,13 +278,13 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                         }
                     } else {
                         String name = digitalTwinManageMenu.getName();
-                        LambdaQueryWrapper<DigitalTwinManageMenu> qw=new LambdaQueryWrapper<>();
-                        qw.eq(DigitalTwinManageMenu::getName,name);
+                        LambdaQueryWrapper<DigitalTwinManageMenu> qw = new LambdaQueryWrapper<>();
+                        qw.eq(DigitalTwinManageMenu::getName, name);
                         List<DigitalTwinManageMenu> list = this.list(qw);
 
-                        if(!CollectionUtils.isEmpty(list)){
+                        if (!CollectionUtils.isEmpty(list)) {
                             response = APIResponse.failure(1, "孪生体名称已经存在,请重新输入!");
-                        }else {
+                        } else {
                             twinId = IdUtil.simpleUUID();
                             //此处后期需要调用刘成的接口获取版本号
                             digitalTwinManageMenu.setTwinState(Constent.NO_PUBLISH_STATE); //未发布(新增)
@@ -283,7 +294,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                             digitalTwinManageMenu.setModelType(Constent.DIGITAL_TWIN);
                             digitalTwinManageMenu.setId(twinId);
                             digitalTwinManageMenu.setCreateTime(LocalDateTime.now());
-                            if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                            if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
                                 digitalTwinManageMenu.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
                             }
                             digitalTwinManageMenu.setDeleteFlag(Constent.DELETE_NO_FLAG);

@@ -31,6 +31,11 @@ public class Constent {
     public static final String PUBLISH_FINISH_STATE = "3";  //已发布
     public static final String UPDATE_STATE = "4";  //待更新
 
+    public static final String NO_PUBLISH_STATE_CN = "未发布";  //未发布   1:未发布 2:已撤回 3:已发布 4:待更新
+    public static final String REVOCATION_STATE_CN = "已撤回";  //已撤回
+    public static final String PUBLISH_FINISH_STATE_CN = "已发布";  //已发布
+    public static final String UPDATE_STATE_CN = "待更新";  //待更新
+
 
     public static final String EQUALS_CONTENT = "等于";  //服务中的等于内容
     public static final String PARAMS = "params";  //params:请求参数 headers:请求头 body:请求体
