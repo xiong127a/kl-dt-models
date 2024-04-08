@@ -47,5 +47,12 @@ public interface IArrangeDigitalTwinRelationService extends IService<ArrangeDigi
      */
     void updateList(List<ArrangeDigitalTwinRelation> list, String twinId, String abilityId);
 
+    /**
+     * 删除关系
+     *
+     * @param arrangeTwinId 孪生体主键id
+     */
+    void deleteByTwinIdAbilityId(String arrangeTwinId);
+
    
 }

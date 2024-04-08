@@ -173,6 +173,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         this.removeById(arrangeDigitalTwinManageMenu.getId());
 
         arrangeDigitalTwinPropertyService.deleteByArrangeTwinId(arrangeDigitalTwinManageMenu.getId());
+        arrangeDigitalTwinRelationService.deleteByTwinIdAbilityId(arrangeDigitalTwinManageMenu.getId());
         arrangeDigitalTwinServiceService.deleteByArrangeTwinId(arrangeDigitalTwinManageMenu.getId());
     }
 

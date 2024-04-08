@@ -121,6 +121,12 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
         this.remove(wrapper);
 
         if (CollectionUtils.isEmpty(list)) {
+            LambdaQueryWrapper<ArrangeDigitalTwinRelation> qw = new LambdaQueryWrapper<>();
+            qw.eq(ArrangeDigitalTwinRelation::getTwinId, twinId);
+            qw.isNull(ArrangeDigitalTwinRelation::getAbilityId);
+            list = this.list(qw);
+        }
+        if (CollectionUtils.isEmpty(list)) {
             return;
         }
         list.forEach(relation -> {
@@ -135,6 +141,13 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
         if (!b) {
             throw new GlobalException(1, "同步或更新孪生体库-孪生体编排关系表批量保存失败");
         }
+    }
+
+    @Override
+    public void deleteByTwinIdAbilityId(String arrangeTwinId) {
+        LambdaQueryWrapper<ArrangeDigitalTwinRelation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinRelation::getArrangeTwinId, arrangeTwinId);
+        this.remove(wrapper);
     }
 
 }

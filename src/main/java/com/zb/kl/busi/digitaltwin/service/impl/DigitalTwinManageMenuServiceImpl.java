@@ -441,19 +441,19 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
      * @param id   孪生体的id
      * @param publishState  1:未发布 2:已撤回 3:已发布 4:待更新
      */
-    private void publishOrRevocation(String id,String publishState){
-        try{
-            if(StrUtil.isNotBlank(id)){
-                if(Constent.PUBLISH_FINISH_STATE.equals(publishState)){
+    private void publishOrRevocation(String id,String publishState) {
+        try {
+            if (StrUtil.isNotBlank(id)) {
+                if (Constent.PUBLISH_FINISH_STATE.equals(publishState)) {
                     DigitalTwinManageMenu twinMenu = this.getById(id);
-                    if(ObjectUtil.isNotEmpty(twinMenu)){
-                        LambdaQueryWrapper<DigitalTwinProperty2> qw=new LambdaQueryWrapper<>();
-                        qw.eq(DigitalTwinProperty2::getDtmmId,id);
+                    if (ObjectUtil.isNotEmpty(twinMenu)) {
+                        LambdaQueryWrapper<DigitalTwinProperty2> qw = new LambdaQueryWrapper<>();
+                        qw.eq(DigitalTwinProperty2::getDtmmId, id);
 
                         //查询孪生体绑定的属性的信息
                         List<ArrangeDigitalTwinProperty> proList = new ArrayList<>();
                         List<DigitalTwinProperty2> propertyList = propertyService.list(qw);
-                        if(!CollectionUtils.isEmpty(propertyList)){
+                        if (!CollectionUtils.isEmpty(propertyList)) {
                             proList = propertyList.stream().filter(v -> ObjectUtil.isNotEmpty(v)).map(k -> {
                                 ArrangeDigitalTwinProperty pro = ArrangeDigitalTwinProperty.builder()
                                         .twinPropertyId(k.getId())
@@ -472,13 +472,13 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                         }
 
                         //查询孪生体绑定的关系的信息
-                        List<ArrangeDigitalTwinRelation> relationList=new ArrayList<>();
-                        LambdaQueryWrapper<DigitalTwinRelation> wrapper=new LambdaQueryWrapper<>();
-                        wrapper.eq(DigitalTwinRelation::getTwinId,id);
+                        List<ArrangeDigitalTwinRelation> relationList = new ArrayList<>();
+                        LambdaQueryWrapper<DigitalTwinRelation> wrapper = new LambdaQueryWrapper<>();
+                        wrapper.eq(DigitalTwinRelation::getTwinId, id);
                         List<DigitalTwinRelation> relations = relationService.list(wrapper);
-                        if(!CollectionUtils.isEmpty(relations)){
-                            relationList=relations.stream().filter(v->ObjectUtil.isNotEmpty(v)).map(r->{
-                                ArrangeDigitalTwinRelation relation=ArrangeDigitalTwinRelation.builder()
+                        if (!CollectionUtils.isEmpty(relations)) {
+                            relationList = relations.stream().filter(v -> ObjectUtil.isNotEmpty(v)).map(r -> {
+                                ArrangeDigitalTwinRelation relation = ArrangeDigitalTwinRelation.builder()
                                         .id(r.getId())
                                         .name(r.getName())
                                         .twinId(r.getTwinId())
@@ -513,12 +513,12 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                         twinModelService.publishDigitalTwin(twin); /*PUBLISH & RENEWAL*/
                         log.info("最终提供给孪生体模型的json:{}", objectMapper.writeValueAsString(twin));
                     }
-                }else if(Constent.REVOCATION_STATE.equals(publishState)){
-                    twinModelService.updateTwinState(id,publishState);
+                } else if (Constent.REVOCATION_STATE.equals(publishState)) {
+                    twinModelService.updateTwinState(id, publishState);
                 }
             }
-        }catch (Exception e){
-            log.error("孪生体模型发布调用元数据方法失败，失败原因:{}",e);
+        } catch (Exception e) {
+            log.error("孪生体模型发布调用元数据方法失败，失败原因:{}", e);
         }
     }
 

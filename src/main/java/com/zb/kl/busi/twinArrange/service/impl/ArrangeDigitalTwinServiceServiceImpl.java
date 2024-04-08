@@ -88,6 +88,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         List<ArrangeDigitalTwinService> arrangeDigitalTwinServiceList = getArrangeDigitalTwinServiceList(twinId, abilityId);
         ArrangeDigitalTwinManageMenu twin = arrangeDigitalTwinManageMenuService.findArrangeTwinByTwinId2(twinId, abilityId);
         List<ServiceDefinition> serviceDefinition = arrangeDigitalTwinManageMenuService.getServiceDefinition(arrangeDigitalTwinServiceList);
+
         List<ServiceDefinition> parentService = getParentService(twin.getParentId(), abilityId);
 //        arrangeDigitalTwinServiceList.addAll(ArrangeDigitalTwinService.getService(parentService, null));
         serviceDefinition.addAll(parentService);
@@ -107,6 +108,10 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         if (Objects.isNull(twin)) {
             //查询内置孪生体服务
             TwinningDefinition twinningDefinition = builderTwinClient.builtinTwin(twinId);
+            if (Objects.isNull(twinningDefinition)){
+                //TODO
+                throw new GlobalException("孪生体不存在");
+            }
             return twinningDefinition.getServices();
         }
 
@@ -116,7 +121,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         }
         TwinningDefinition publishTwinDetail = builderTwinClient.findBuilderTwin(twin.getId());
         if (Objects.isNull(publishTwinDetail)) {
-            //publishTwinDetail为空说明父节点没有发布过
+            //publishTwinDetail 为空说明父节点没有发布过
             return getParentService(twin.getParentId(), abilityId);
 
         }
