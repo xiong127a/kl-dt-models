@@ -42,10 +42,12 @@ public interface IArrangeDigitalTwinRelationService extends IService<ArrangeDigi
 
     /**
      * 批量保存关系
-     * @param list 孪生体关系列表
-     * @param twinId 孪生体主键id
+     *
+     * @param list          孪生体关系列表
+     * @param arrangeTwinId
+     * @param twinId        孪生体主键id
      */
-    void updateList(List<ArrangeDigitalTwinRelation> list, String twinId, String abilityId);
+    void updateList(List<ArrangeDigitalTwinRelation> list, String arrangeTwinId, String twinId, String abilityId);
 
     /**
      * 删除关系

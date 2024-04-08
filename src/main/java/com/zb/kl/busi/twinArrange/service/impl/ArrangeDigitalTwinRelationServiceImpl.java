@@ -114,7 +114,7 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
 
     @Transactional(rollbackFor = {GlobalException.class})
     @Override
-    public void updateList(List<ArrangeDigitalTwinRelation> list, String twinId, String abilityId) {
+    public void updateList(List<ArrangeDigitalTwinRelation> list, String arrangeTwinId, String twinId, String abilityId) {
         LambdaQueryWrapper<ArrangeDigitalTwinRelation> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ArrangeDigitalTwinRelation::getTwinId, twinId);
         wrapper.eq(ArrangeDigitalTwinRelation::getAbilityId, abilityId);
@@ -135,6 +135,7 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
             relation.setUpdateUserId(commonInterface.getUserId());
             relation.setUpdateTime(LocalDateTime.now());
             relation.setAbilityId(abilityId);
+            relation.setArrangeTwinId(arrangeTwinId);
         });
 
         boolean b = this.saveBatch(list);

@@ -1,8 +1,6 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
@@ -22,9 +20,6 @@ import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
 import com.zb.kl.busi.digital_thread.service.ITaskService;
 import com.zb.kl.busi.digital_thread.service.ITwinCalculateAbilityRelationService;
 import com.zb.kl.busi.digital_thread.service.ITwinCalculateCenterService;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation;
 import com.zb.kl.busi.digitaltwin.service.impl.DigitalTwinManageMenuServiceImpl;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
@@ -282,8 +277,8 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             arrangeDigitalTwinManageMenuDb.setId(arrangeTwinId);
             arrangeDigitalTwinManageMenuDb.setAbilityId(arrangeDigitalTwinManageMenu.getAbilityId());
             this.save(arrangeDigitalTwinManageMenuDb);
-            arrangeDigitalTwinRelationService.updateList(arrangeDigitalTwinManageMenuDb.getArrangeDigitalTwinRelationList(),
-                    arrangeDigitalTwinManageMenuDb.getTwinId(), arrangeDigitalTwinManageMenu.getAbilityId());
+            arrangeDigitalTwinRelationService.updateList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinRelationList(),
+                    arrangeTwinId, arrangeDigitalTwinManageMenuDb.getTwinId(), arrangeDigitalTwinManageMenu.getAbilityId());
         } else {
             //更新当前记录
             arrangeTwinId = arrangeDigitalTwinManageMenuDb.getId();
@@ -378,12 +373,13 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             throw new GlobalException(1, "同步孪生体库-更新孪生体基本信息失败.");
         }
 
+        String arrangedTwinId = arrangedTwin.getId();
         /*更新孪生体属性*/
         arrangeDigitalTwinPropertyService.crudList(digitalTwin.getArrangeDigitalTwinPropertyList(),
                 digitalTwin.getTwinId(), arrangedTwin.getAbilityId());
 
         /*覆盖孪生体关系*/
-        arrangeDigitalTwinRelationService.updateList(digitalTwin.getArrangeDigitalTwinRelationList(),
+        arrangeDigitalTwinRelationService.updateList(digitalTwin.getArrangeDigitalTwinRelationList(), arrangedTwinId,
                 digitalTwin.getTwinId(), arrangedTwin.getAbilityId());
 
     }
