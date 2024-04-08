@@ -21,10 +21,12 @@ public class Constent {
     public static final String PUBLISH = "publish";   //发布操作
     public static final String REVOCATION="revocation";  //撤回操作
     public static final String RENEWAL="renewal";  //更新操作
+    public static final String EDIT="edit";  //编辑操作
 
     public static final String PUBLISH_MSG = "发布";   //发布操作
     public static final String REVOCATION_MSG="撤回";  //撤回操作
     public static final String RENEWAL_MSG="更新";  //更新操作
+    public static final String EDIT_MSG="编辑";  //编辑操作
 
     public static final String NO_PUBLISH_STATE = "1";  //未发布   1:未发布 2:已撤回 3:已发布 4:待更新
     public static final String REVOCATION_STATE = "2";  //已撤回

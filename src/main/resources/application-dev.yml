@@ -3,7 +3,7 @@ spring:
     dynamic: # 多数据源配置
       datasource:
         master:
-          url: jdbc:mysql://192.168.5.163:3306/kl_dt_model_uat?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+          url: jdbc:mysql://192.168.5.163:3306/kl_dt_models?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
           driver-class-name: com.mysql.cj.jdbc.Driver
           username: root
           password: Jd2019

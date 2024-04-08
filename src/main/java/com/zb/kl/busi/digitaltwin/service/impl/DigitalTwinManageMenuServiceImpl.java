@@ -409,6 +409,10 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                         type=Constent.PUBLISH_FINISH_STATE;
                         qw.set(DigitalTwinManageMenu::getTwinState, type); //已发布
                         msg = Constent.RENEWAL_MSG;
+                    } else if (Constent.EDIT.equals(operateType)) {  //编辑
+                        type=Constent.UPDATE_STATE;
+                        qw.set(DigitalTwinManageMenu::getTwinState, type); //待更新
+                        msg = Constent.EDIT_MSG;
                     }
 
                 boolean flag = this.update(qw);

@@ -156,6 +156,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         return digitalSystemClient.listDataSource(name);
     }
 
+    @Transactional(rollbackFor = {GlobalException.class})
     @Override
     public void deleteArrangeTwinByTwinId(String twinId, String abilityId) {
         if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
@@ -170,6 +171,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         }
         ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu = list.get(0);
         this.removeById(arrangeDigitalTwinManageMenu.getId());
+
         arrangeDigitalTwinPropertyService.deleteByArrangeTwinId(arrangeDigitalTwinManageMenu.getId());
         arrangeDigitalTwinServiceService.deleteByArrangeTwinId(arrangeDigitalTwinManageMenu.getId());
     }
@@ -249,6 +251,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, arrangeDigitalTwinManageMenu.getAbilityId());
         wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, arrangeDigitalTwinManageMenu.getTwinId());
         List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
+
         ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenuDb;
         if (CollectionUtils.isEmpty(list)) {
             LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> menuWrapper = new LambdaQueryWrapper<>();
@@ -285,7 +288,8 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             arrangeTwinId = arrangeDigitalTwinManageMenuDb.getId();
             this.updateById(arrangeDigitalTwinManageMenuDb);
         }
-        arrangeDigitalTwinPropertyService.updatePropertyList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinPropertyList(), arrangeTwinId, arrangeDigitalTwinManageMenu.getTwinId(), arrangeDigitalTwinManageMenu.getAbilityId());
+        arrangeDigitalTwinPropertyService.updatePropertyList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinPropertyList(),
+                arrangeTwinId, arrangeDigitalTwinManageMenu.getTwinId(), arrangeDigitalTwinManageMenu.getAbilityId());
     }
 
     /**

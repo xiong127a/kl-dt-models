@@ -51,7 +51,7 @@ public class ArrangeDigitalTwinService implements Serializable {
     /**
      * 所属孪生体(arrange_digital_twin_manage_menu表的id)
      */
-    @ApiModelProperty("所属孪生体(arrange_digital_twin_manage_menu)")
+    @ApiModelProperty("编排后孪生体id(arrange_digital_twin_manage_menu)")
     @TableField("arrange_twin_id")
     private String arrangeTwinId;
 
