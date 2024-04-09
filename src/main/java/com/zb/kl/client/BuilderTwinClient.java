@@ -133,7 +133,7 @@ public class BuilderTwinClient {
         JSONObject jsonObject = JSONObject.parseObject(result);
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
-            throw new GlobalException("孪生体发布构建失败" + result);
+            throw new GlobalException("孪生体发布构建失败！" + jsonObject.getString("msg"));
         }
         return jsonObject.getString("data");
     }
