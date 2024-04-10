@@ -195,14 +195,16 @@ public class ExecutorServiceImpl implements IExecutorService {
                         //网关调用
                         String url = gatewayURL + "/gateway/invoke";
                         Map requestMap = new HashMap();
-                        requestMap.put("flowId", digitalThreadEntity.getId());
+                        requestMap.put("flowId", digitalThreadCode);
+                        requestMap.put("center", projectCode);
                         requestMap.put("twinId", twinId);
                         requestMap.put("method", "kunlun/digitalTwin/create");
                         requestMap.put("port", "7667");
                         requestMap.put("requestType", "POST");
                         Map methodParam = new HashMap();
-                        methodParam.put("flowId", digitalThreadEntity.getId());
+                        methodParam.put("flowId", digitalThreadCode);
                         methodParam.put("twinId", twinId);
+                        methodParam.put("center", projectCode);
                         requestMap.put("params", JSON.toJSONString(methodParam));
                         log.info("初始化孪生体服务开始,url={},入参={}", url, JSON.toJSONString(requestMap));
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
