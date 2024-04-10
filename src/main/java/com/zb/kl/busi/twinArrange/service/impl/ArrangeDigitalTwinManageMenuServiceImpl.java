@@ -172,7 +172,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code"); //调用响应码
             if (ObjectUtil.isEmpty(responseJson) || !invokeResCode.equals("0")) {
                 log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
-                throw new GlobalException(ResponseEnum.valueOf(invokeResCode), invokeResMsg);
+                throw new GlobalException(Integer.valueOf(invokeResCode), invokeResMsg);
             } else {
                 LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
                 wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, abilityId);
