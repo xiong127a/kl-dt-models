@@ -1,6 +1,9 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
@@ -40,9 +43,8 @@ import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
 import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.client.BuilderTwinClient;
 import com.zb.kl.client.DigitalSystemClient;
-import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.Constent;
-import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.*;
+import com.zb.kl.common.api.DtBuilderApi;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
@@ -61,6 +63,7 @@ import com.zb.kl.kldtcommons.types.RelationshipType;
 import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.FileUtil;
 import com.zb.kl.util.UuidUtil;
+import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -145,6 +148,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     @Resource
     private DigitalTwinManageMenuServiceImpl digitalTwinManageMenuService;
 
+    @Resource
+    DtBuilderApi dtBuilderApi;
+
 
     @Override
     public Object listDataSource(String name) {
@@ -157,19 +163,32 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
             return;
         }
-        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, abilityId);
-        wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
-        List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
-        if (CollectionUtils.isEmpty(list)) {
-            return;
-        }
-        ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu = list.get(0);
-        this.removeById(arrangeDigitalTwinManageMenu.getId());
+        /*删除构建孪生体*/
+        String result = dtBuilderApi.deleteTwins(twinId, abilityId);
+        if (StrUtil.isNotBlank(result)) {
+            JSONObject responseJson = JSONObject.parseObject(result);
 
-        arrangeDigitalTwinPropertyService.deleteByArrangeTwinId(arrangeDigitalTwinManageMenu.getId());
-        arrangeDigitalTwinRelationService.deleteByTwinIdAbilityId(arrangeDigitalTwinManageMenu.getId());
-        arrangeDigitalTwinServiceService.deleteByArrangeTwinId(arrangeDigitalTwinManageMenu.getId());
+            String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg"); //调用响应消息
+            String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code"); //调用响应码
+            if (ObjectUtil.isEmpty(responseJson) || !invokeResCode.equals("0")) {
+                log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
+                throw new GlobalException(ResponseEnum.valueOf(invokeResCode), invokeResMsg);
+            } else {
+                LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
+                wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, abilityId);
+                wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
+                List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
+                if (CollectionUtils.isEmpty(list)) {
+                    return;
+                }
+                ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu = list.get(0);
+                this.removeById(arrangeDigitalTwinManageMenu.getId());
+
+                arrangeDigitalTwinPropertyService.deleteByArrangeTwinId(arrangeDigitalTwinManageMenu.getId());
+                arrangeDigitalTwinRelationService.deleteByTwinIdAbilityId(arrangeDigitalTwinManageMenu.getId());
+                arrangeDigitalTwinServiceService.deleteByArrangeTwinId(arrangeDigitalTwinManageMenu.getId());
+            }
+        }
     }
 
 

@@ -91,3 +91,7 @@ common-log:
   api-log:
     enable: true  #mvc请求日志，日志打印开关 默认false（打印controller接收到的请求，打印内容为com.norintech.re.log.bean.ApiLog）
 
+app:
+  http:
+    # 孪生体删除
+    builder-twinning-delete-url: ${twin.builder-server-prefix}/twinning/delete
