@@ -83,12 +83,11 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
-
         LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
         if (StringUtils.hasText(searchContent)) {
             wrapper.like(DigitalThreadEntity::getName, searchContent);
         }
+        wrapper.eq(DigitalThreadEntity::getProjectCode, projectCode);
 
         wrapper.orderByDesc(DigitalThreadEntity::getUpdateTime);
 
@@ -106,7 +105,8 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             }
 
             try {
-                globalParamList = this.objectMapper.readValue(globalParams, new TypeReference<List<PropertyVo>>() {});
+                globalParamList = this.objectMapper.readValue(globalParams, new TypeReference<List<PropertyVo>>() {
+                });
             } catch (JsonProcessingException e) {
                 log.error(ResponseEnum.PARSE_ERROR.getZhMsg(), e);
                 continue;

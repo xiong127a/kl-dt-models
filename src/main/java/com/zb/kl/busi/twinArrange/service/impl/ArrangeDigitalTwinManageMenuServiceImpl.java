@@ -163,32 +163,36 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
             return;
         }
-        /*删除构建孪生体*/
-        String result = dtBuilderApi.deleteTwins(twinId, abilityId);
-        if (StrUtil.isNotBlank(result)) {
-            JSONObject responseJson = JSONObject.parseObject(result);
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, abilityId);
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
+        List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
+        if (CollectionUtils.isEmpty(list)) {
+            return;
+        }
+        ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu = list.get(0);
+        if (Constent.PUBLISH_FINISH_STATE.equals(arrangeDigitalTwinManageMenu.getTwinState())){
+            throw new GlobalException(1, "孪生体已发布，不能删除");
+        }
 
-            String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg"); //调用响应消息
-            String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code"); //调用响应码
-            if (ObjectUtil.isEmpty(responseJson) || !invokeResCode.equals("0")) {
-                log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
-                throw new GlobalException(Integer.valueOf(invokeResCode), invokeResMsg);
-            } else {
-                LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
-                wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, abilityId);
-                wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
-                List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
-                if (CollectionUtils.isEmpty(list)) {
-                    return;
-                }
-                ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu = list.get(0);
+//        /*删除构建孪生体*/
+//        String result = dtBuilderApi.deleteTwins(twinId, abilityId);
+//        if (StrUtil.isNotBlank(result)) {
+//            JSONObject responseJson = JSONObject.parseObject(result);
+//
+//            String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg"); //调用响应消息
+//            String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code"); //调用响应码
+//            if (ObjectUtil.isEmpty(responseJson) || !invokeResCode.equals("0")) {
+//                log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
+//                throw new GlobalException(Integer.valueOf(invokeResCode), invokeResMsg);
+//            } else {
                 this.removeById(arrangeDigitalTwinManageMenu.getId());
 
                 arrangeDigitalTwinPropertyService.deleteByArrangeTwinId(arrangeDigitalTwinManageMenu.getId());
                 arrangeDigitalTwinRelationService.deleteByTwinIdAbilityId(arrangeDigitalTwinManageMenu.getId());
                 arrangeDigitalTwinServiceService.deleteByArrangeTwinId(arrangeDigitalTwinManageMenu.getId());
-            }
-        }
+//            }
+//        }
     }
 
 
