@@ -412,6 +412,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                     } else if (Constent.EDIT.equals(operateType)) {  //编辑
                         type=Constent.UPDATE_STATE;
                         qw.set(DigitalTwinManageMenu::getTwinState, type); //待更新
+                        qw.set(DigitalTwinManageMenu::getUpdateTime, LocalDateTime.now());
                         msg = Constent.EDIT_MSG;
                     }
 
