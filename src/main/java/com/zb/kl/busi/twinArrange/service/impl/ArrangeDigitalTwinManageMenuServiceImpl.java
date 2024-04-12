@@ -613,9 +613,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             throw new GlobalException(1, "查找孪生体失败");
         }
 
-        if (Objects.equals(ArrangeTwinState.PUBLISH.getCode(), arrangedTwin.getArrangeState())) {
+        /*if (Objects.equals(ArrangeTwinState.PUBLISH.getCode(), arrangedTwin.getArrangeState())) {
             throw new GlobalException(1, "能力中心不允许同步【已发布】状态的孪生体.");
-        }
+        }*/
 
         if (Objects.equals(ArrangeTwinSyncState.SYNCED.getCode(), arrangedTwin.getSyncState())) {
             return;
