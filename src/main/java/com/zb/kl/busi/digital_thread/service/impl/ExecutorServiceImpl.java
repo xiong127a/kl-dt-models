@@ -6,6 +6,8 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.norinrd.interfaces.api.CommonInterface;
+import com.norinrd.interfaces.dto.UserDto;
 import com.xxl.sso.core.user.XxlSsoUser;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.*;
@@ -32,6 +34,7 @@ import com.zb.kl.util.CommonUtil;
 import com.zb.kl.util.DateTimeUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
@@ -39,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.client.RestTemplate;
 
+import javax.annotation.Resource;
 import java.util.*;
 
 /**
@@ -65,8 +69,13 @@ public class ExecutorServiceImpl implements IExecutorService {
 
     private final ObjectMapper objectMapper;
 
+    @Resource
+    private CommonInterface commonInterface;
+
     @Value("${app.http.builder-release-digital-thread-url}")
     private String releaseDigitalThreadUrl;
+    @Value("${app.http.builder-revoke-digital-thread-url}")
+    private String revokeDigitalThreadUrl;
 
     @Value("${app.http.builder-online-digital-thread-url}")
     private String onlineDigitalThreadUrl;
@@ -301,7 +310,8 @@ public class ExecutorServiceImpl implements IExecutorService {
     public void revokeDigitalThread(Long projectCode, Long digitalThreadCode) {
         log.info("enter DigitalThreadServiceImpl.revokeDigitalThread() projectCode = {} digitalThreadCode = {}", projectCode, digitalThreadCode);
 
-        XxlSsoUser user = UserInfoUtil.getUser();
+//        XxlSsoUser user = UserInfoUtil.getUser();
+        UserDto user = commonInterface.getUser();
 
         // todo 孪生能力中心权限校验
 
@@ -309,6 +319,21 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         if (LineStateEnum.OFF_LINE.equals(entity.getReleaseState())) {
             return;
+        }
+
+        // 调用构建模块撤销数字线程
+        RestTemplate restTemplate = this.restTemplateBuilder.build();
+        DigitalThreadRequest request = DigitalThreadRequest.builder()
+                .userId(user.getUserId())
+                .username(user.getUserName())
+                .projectCode(entity.getProjectCode())
+                .digitalThreadCode(entity.getCode())
+                .digitalThreadVersion(entity.getVersion())
+                .timeout(entity.getTimeout())
+                .build();
+        APIResponse response = restTemplate.postForObject(this.revokeDigitalThreadUrl, request, APIResponse.class);
+        if (ObjectUtils.isEmpty(response) || response.getFailed()) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, entity.getName());
         }
 
         entity.setReleaseState(LineStateEnum.OFF_LINE);

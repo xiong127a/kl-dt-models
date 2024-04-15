@@ -91,6 +91,7 @@ app:
     token: 4a707fde9865025b85022c77d594b4e1
   http:
     builder-release-digital-thread-url: ${twin.builder-server-prefix}/executor/releaseDigitalThread
+    builder-revoke-digital-thread-url: ${twin.builder-server-prefix}/executor/revokeDigitalThread
     builder-online-digital-thread-url: ${twin.builder-server-prefix}/executor/onlineDigitalThread
     builder-offline-digital-thread-url: ${twin.builder-server-prefix}/executor/offlineDigitalThread
     builder-digital-system-check-url: ${twin.builder-server-prefix}/digitalSystem/checkDigitalSystem
