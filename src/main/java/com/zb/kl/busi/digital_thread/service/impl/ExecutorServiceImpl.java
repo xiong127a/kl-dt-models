@@ -396,8 +396,8 @@ public class ExecutorServiceImpl implements IExecutorService {
             throw new GlobalException(ResponseEnum.DIGITAL_THREAD_INSTANCE_IS_ALREADY_EXIST, digitalThreadInstance.getName());
         }
 
-        // 数字线程上线不用启动整个流程 只初始化孪生体服务即可
-        /*RestTemplate restTemplate;
+        // fixed by wangxy: 数字线程上线时需要同步状态至Dolphin流程定义列表
+        RestTemplate restTemplate;
         try {
             restTemplate = this.restTemplateBuilder.build();
 
@@ -437,7 +437,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             throw e;
         } catch (Exception e) {
             throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, digitalThread.getName(), e);
-        }*/
+        }
 
         digitalThread.setRunningState(RunningStateEnum.RUNNING);
 
