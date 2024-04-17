@@ -148,6 +148,15 @@ public class AspectModelInformation implements Serializable {
     @TableField("update_user_id")
     private String updateUserId;
 
+    /**
+     * 数字系统code
+    */
+    @JsonIgnore
+    @ApiModelProperty("数字系统code")
+    @TableField("digital_system_code")
+    private String digitalSystemCode;
+
+
     @TableField(exist = false)
     @ApiModelProperty("模型分类")
     private String modelName;

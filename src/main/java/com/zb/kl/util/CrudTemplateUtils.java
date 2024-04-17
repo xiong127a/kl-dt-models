@@ -17,9 +17,9 @@ public class CrudTemplateUtils {
                 .password("Jd2019")
                 .author(TemplateConfig.AUTHOR)
                 .outPutPath(TemplateConfig.OUTPUTPATH)
-                .classComment("孪生体关系的表")
-                .packages("com.zb.kl.busi.digitaltwin")
-                .tablename("digital_twin_relation")
+                .classComment("自定义模型的服务定义表")
+                .packages("com.zb.kl.busi.aspectmodel")
+                .tablename("aspect_model_service")
                 .schema("kl_dt_models")
                 .build();
 
