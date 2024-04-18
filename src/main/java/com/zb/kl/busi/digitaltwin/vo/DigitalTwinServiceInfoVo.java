@@ -1,8 +1,7 @@
-package com.zb.kl.busi.aspectmodel.vo;
+package com.zb.kl.busi.digitaltwin.vo;
 
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.zb.kl.busi.aspectmodel.entity.DigitalTwinService;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinServiceInfo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -13,15 +12,15 @@ import java.io.Serializable;
 
 /**
  * <p>
- * 孪生体服务的表 请求参数对象
+ * 自定义模型中的模型定义表 请求参数对象
  * </p>
  *
  * @author hhw
- * @since 2024-01-23 10:57:52
+ * @since 2024-01-23 10:58:16
  */
-@ApiModel(value = "孪生体服务的表请求对象",description = "孪生体服务的表请求对象")
+@ApiModel(value = "自定义模型中的模型定义表请求对象",description = "自定义模型中的模型定义表请求对象")
 @Data
-public class DigitalTwinServiceVo extends DigitalTwinService implements Serializable {
+public class DigitalTwinServiceInfoVo extends DigitalTwinServiceInfo implements Serializable {
 
     @TableField(exist = false)
     @ApiModelProperty("当前页数")

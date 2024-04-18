@@ -90,28 +90,6 @@ app:
   dolphin:
     token: 4a707fde9865025b85022c77d594b4e1
   http:
-    builder-release-digital-thread-url: ${twin.builder-server-prefix}/executor/releaseDigitalThread
-    builder-revoke-digital-thread-url: ${twin.builder-server-prefix}/executor/revokeDigitalThread
-    builder-online-digital-thread-url: ${twin.builder-server-prefix}/executor/onlineDigitalThread
-    builder-offline-digital-thread-url: ${twin.builder-server-prefix}/executor/offlineDigitalThread
-    builder-digital-system-check-url: ${twin.builder-server-prefix}/digitalSystem/checkDigitalSystem
-    builder-digital-system-test-connect-url: ${twin.builder-server-prefix}/digitalSystem/testConnect
-    builder-digital-system-list-url: ${twin.builder-server-prefix}/digitalSystem/listDataSource
-    builder-twin-body-tree-url: ${twin.builder-server-prefix}/twinning/twinningTree
-    builder-list-ability-center-by-ids-url: ${twin.builder-server-prefix}/project/listAbilityCenterByIds
-    builder-save-project-url: ${twin.builder-server-prefix}/project/saveProject                           #保存项目
-    builder-find-project-page-url: ${twin.builder-server-prefix}/project/findProjectPage                  #查询项目列表
-    builder-delete-project-url: ${twin.builder-server-prefix}/project/deleteProject                     #删除项目项目
-    builder-twinning-release-url: ${twin.builder-server-prefix}/twinning/release                         #发布孪生体
-    builder-twinning-version-url: ${twin.builder-server-prefix}/builderTwinningVersion/listByTid         #孪生体版本列表
-    builder-twinning-detail-url: ${twin.builder-server-prefix}/twinning/getAndBuildModelById             #孪生体详情-构建后的
-    builder-aspect-detail-url: ${twin.builder-server-prefix}/aspect/getAndBuildModelById                 #数字模型详情-构建后的
-    builder-instance-twin-url: ${twin.builder-server-prefix}/instanceTwin/findPage                        #孪生体实体分页查询
-    builder-instance-twin-count-url: ${twin.builder-server-prefix}/instanceTwin/instanceTwinCount               #孪生体实体数量统计
-    list-digital-thread-instance-page: ${twin.dolphin-server-prefix}/digitalThreadInstance/listDigitalThreadInstancePage
-    list-task-instance-page: ${twin.dolphin-server-prefix}/taskInstance/listTaskInstancePage
-    builder-aspect-ids-url: ${twin.builder-server-prefix}/aspect/listModelsByIds                        #数字模型通过ids查询
-    builder-aspect-list-all-url: ${twin.builder-server-prefix}/aspect/listModelsAll                        #数字模型查询全部-包含内置孪生体
     #网关服务IP地址
     gatewayURL: http://192.168.6.104:8081/kl-dt-gateway
   # 各服务端口
@@ -123,9 +101,4 @@ twin:
    builder-server-prefix: http://192.168.6.87:7887/builder
    link-info-prefix: http://192.168.6.104:7667/kunlun/dt/api/entity/
    dolphin-server-prefix: http://localhost:12345/dolphinscheduler
-out:
-  url:
-    modelDefinetion: ${twin.builder-server-prefix}/aspect/release  #此处需要调用刘成的元数据模型的传输接口
-    modelServerUrl:  ${twin.builder-server-prefix}/aspect/getBuiltinModelById   #此处需要调用刘成的获取服务对应模型的接口
-    twinServerUrl:   ${twin.builder-server-prefix}/twinning/getBuiltinModelById   #获取服务对应的孪生体的接口(此处需要刘成提供接口)
-    online-statistics-url: ${twin.builder-server-prefix}/statistics/stat          #在线运行和在线服务的统计
+

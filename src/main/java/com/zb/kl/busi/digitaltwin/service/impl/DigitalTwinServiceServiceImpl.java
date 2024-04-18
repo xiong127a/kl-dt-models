@@ -1,4 +1,4 @@
-package com.zb.kl.busi.aspectmodel.service.impl;
+package com.zb.kl.busi.digitaltwin.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -8,10 +8,10 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.zb.kl.busi.aspectmodel.entity.DigitalTwinService;
-import com.zb.kl.busi.aspectmodel.vo.DigitalTwinServiceVo;
-import com.zb.kl.busi.aspectmodel.mapper.DigitalTwinServiceMapper;
-import com.zb.kl.busi.aspectmodel.service.IDigitalTwinServiceService;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinService;
+import com.zb.kl.busi.digitaltwin.vo.DigitalTwinServiceVo;
+import com.zb.kl.busi.digitaltwin.mapper.DigitalTwinServiceMapper;
+import com.zb.kl.busi.digitaltwin.service.IDigitalTwinServiceService;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

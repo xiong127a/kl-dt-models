@@ -1,7 +1,7 @@
-package com.zb.kl.busi.aspectmodel.mapper;
+package com.zb.kl.busi.digitaltwin.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.zb.kl.busi.aspectmodel.entity.DigitalTwinService;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinService;
 
 
 /**

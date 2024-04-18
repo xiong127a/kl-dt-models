@@ -13,4 +13,7 @@ public class Constants {
     @Value("${app.http.builder-twinning-delete-url}")
     public String builderTwinningDelete;
 
+    @Value("${out.url.modelServerUrl}")
+    public String modelServerUrl;
+
 }

@@ -1,4 +1,4 @@
-package com.zb.kl.busi.aspectmodel.entity;
+package com.zb.kl.busi.digitaltwin.entity;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
 import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;

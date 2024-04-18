@@ -1,12 +1,8 @@
-package com.zb.kl.busi.aspectmodel.service;
+package com.zb.kl.busi.digitaltwin.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.zb.kl.busi.aspectmodel.entity.DigitalTwinServiceInfo;
-import com.zb.kl.busi.aspectmodel.vo.DigitalTwinServiceInfoVo;
-import org.springframework.web.multipart.MultipartFile;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinServiceInfo;
+import com.zb.kl.busi.digitaltwin.vo.DigitalTwinServiceInfoVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import java.util.List;

@@ -1,7 +1,5 @@
-package com.zb.kl.busi.aspectmodel.entity;
+package com.zb.kl.busi.aspectmodel.vo;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -11,7 +9,6 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
 
-import java.util.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -28,9 +25,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
-@TableName("digital_twin_service_info")
 @ApiModel(value = "自定义模型中的模型定义表对象", description = "自定义模型中的模型定义表对象")
-public class DigitalTwinServiceInfo implements Serializable {
+public class DigitalTwinAspectModelServiceInfoVo implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -39,7 +35,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     */
     
     @ApiModelProperty("主键id")
-    @TableId("id")
     private String id;
 
     /**
@@ -47,7 +42,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     */
     
     @ApiModelProperty("服务表的主键id(digital_twin_service表的id)")
-    @TableField("dts_id")
     private String dtsId;
 
     /**
@@ -55,7 +49,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     */
     
     @ApiModelProperty("参数名称")
-    @TableField("name")
     private String name;
 
     /**
@@ -63,7 +56,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     */
     
     @ApiModelProperty("参数说明")
-    @TableField("description")
     private String description;
 
     /**
@@ -71,7 +63,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     */
     
     @ApiModelProperty("对应模型字段")
-    @TableField("model_field_name")
     private String modelFieldName;
 
     /**
@@ -79,7 +70,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     */
     
     @ApiModelProperty("对应模型字段类型")
-    @TableField("model_field_typemodel_field_type")
     private String modelFieldTypemodelFieldType;
 
     /**
@@ -87,7 +77,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     */
     
     @ApiModelProperty("参数与字段关系")
-    @TableField("param_field_relation")
     private String paramFieldRelation;
 
     /**
@@ -96,7 +85,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     @JsonIgnore
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("创建时间")
-    @TableField("create_time")
     private LocalDateTime createTime;
 
     /**
@@ -105,7 +93,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     @JsonIgnore
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("修改时间")
-    @TableField("update_time")
     private LocalDateTime updateTime;
 
     /**
@@ -113,7 +100,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     */
     @JsonIgnore
     @ApiModelProperty("创建者的id")
-    @TableField("create_user_id")
     private String createUserId;
 
     /**
@@ -121,7 +107,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     */
     @JsonIgnore
     @ApiModelProperty("更新者的id")
-    @TableField("update_user_id")
     private String updateUserId;
 
     /**
@@ -129,7 +114,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     */
     
     @ApiModelProperty("示例")
-    @TableField("example_data")
     private String exampleData;
 
     /**
@@ -137,7 +121,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     */
     
     @ApiModelProperty("请求参数类型: params:请求参数 headers:请求头 body:请求体")
-    @TableField("request_type")
     private String requestType;
 
     /**
@@ -145,7 +128,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     */
     
     @ApiModelProperty("类型: 1:自定义模型 2:孪生体服务")
-    @TableField("model")
     private String model;
 
     /**
@@ -153,7 +135,6 @@ public class DigitalTwinServiceInfo implements Serializable {
     */
     
     @ApiModelProperty("备注")
-    @TableField("remark")
     private String remark;
 
 

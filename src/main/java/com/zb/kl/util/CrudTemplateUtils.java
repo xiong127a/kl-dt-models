@@ -16,10 +16,11 @@ public class CrudTemplateUtils {
                 .username("root")
                 .password("Jd2019")
                 .author(TemplateConfig.AUTHOR)
-                .outPutPath(TemplateConfig.OUTPUTPATH)
-                .classComment("自定义模型的服务定义表")
+//                .outPutPath(TemplateConfig.OUTPUTPATH)
+                .outPutPath("D:\\Project\\new-git_path\\norinaviation-project\\kl-dt-models")
+                .classComment("自定义模型的服务实现表")
                 .packages("com.zb.kl.busi.aspectmodel")
-                .tablename("aspect_model_service")
+                .tablename("aspect_model_service_info")
                 .schema("kl_dt_models")
                 .build();
 
