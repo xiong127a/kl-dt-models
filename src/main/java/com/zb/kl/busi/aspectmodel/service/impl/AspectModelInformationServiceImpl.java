@@ -284,7 +284,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      */
     private List<ServerInfoVo> modelService(JSONObject data, String id) {
         AspectModelServiceEntity aspectModelService = new AspectModelServiceEntity();
-        aspectModelService.setId(id);
+        aspectModelService.setAmiId(id);
         /*自定义模型服务信息*/
         List<ServiceDefinition> aspectModelServiceList = aspectModelServiceService.getAspectModelServiceList(aspectModelService);
 

@@ -12,6 +12,9 @@ public class AspectModelServersRequest extends BasePageInfo {
     @ApiModelProperty(value = "模型或者孪生体的主键id",required = true,dataType = "String",example = "DigitalTwin")
     private String id;
 
+//    @ApiModelProperty("自定义模型id")
+//    private String amiId;
+
     @ApiModelProperty("名称")
     private String name;
 
