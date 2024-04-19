@@ -299,6 +299,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         return serverInfoVoList;
     }
 
+    /**
+     * 封装模型服务
+     */
     private List<ServerInfoVo> builderServerInfoVos(String id, List<ServiceDefinition> services, List<ServerInfoVo> serverInfoVoList, String originType) {
         if (!CollectionUtils.isEmpty(services)) {
             serverInfoVoList = services.stream().map(v -> {
@@ -680,7 +683,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      * @param id 模型定义的主键id
      * @return
      */
-    private AspectDefinition modelCombination(String id) {
+    @Override
+    public AspectDefinition modelCombination(String id) {
         AspectDefinition aspectDefinition = new AspectDefinition();
         if (StrUtil.isNotBlank(id)) {
             AspectModelInformation information = this.getById(id);  //获取模型定义的基本信息

@@ -9,6 +9,7 @@ import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
 import com.zb.kl.busi.aspectmodel.vo.ServerInfoVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 
 import java.util.List;
 
@@ -81,6 +82,12 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
      * @return
      */
     List<AspectModelInformation> queryModelsByIds(String ids);
+
+    /**
+     * 根据模型的id集合查询模型信息
+     * @param id 主键id
+     */
+    AspectDefinition modelCombination(String id);
 
     /**
      * 模型列表-包含内置孪生体

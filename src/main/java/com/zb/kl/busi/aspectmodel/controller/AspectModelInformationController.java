@@ -10,6 +10,7 @@ import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -94,6 +95,20 @@ public class AspectModelInformationController {
         APIResponse<List<AspectModelInformation>> response=new APIResponse<>();
         List<AspectModelInformation> list = aspectModelInformationService.queryModelsByIds(ids);
         response=APIResponse.success(list);
+        log.info("AspectModelInformationController.queryModelsByIds:自定义模型列表的查询接口响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "根据id查询自定义模型基本信息、属性、服务",notes = "根据id查询自定义模型基本信息、属性、服务")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60")
+    })
+    @GetMapping(value = "/queryModelCombinationById")
+    public APIResponse<AspectDefinition> queryModelCombinationById(String id){
+        log.info("AspectModelInformationController.queryModelsByIds:自定义模型列表的查询接口请求参数为:{}", id);
+        APIResponse<AspectDefinition> response=new APIResponse<>();
+        AspectDefinition modelled = aspectModelInformationService.modelCombination(id);
+        response=APIResponse.success(modelled);
         log.info("AspectModelInformationController.queryModelsByIds:自定义模型列表的查询接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
