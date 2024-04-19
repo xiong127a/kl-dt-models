@@ -285,90 +285,94 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     private List<ServerInfoVo> modelService(JSONObject data, String id) {
         AspectModelServiceEntity aspectModelService = new AspectModelServiceEntity();
         aspectModelService.setAmiId(id);
+        List<ServerInfoVo> serverInfoVoList = new ArrayList<>();
         /*自定义模型服务信息*/
         List<ServiceDefinition> aspectModelServiceList = aspectModelServiceService.getAspectModelServiceList(aspectModelService);
+        serverInfoVoList = builderServerInfoVos(id, aspectModelServiceList, serverInfoVoList, OriginType.UserDef.name());
 
-        List<ServerInfoVo> serverInfoVoList = new ArrayList<>();
+        /*内置服务*/
         AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
         if (ObjectUtil.isNotEmpty(definition)) {
-            /*内置服务*/
             List<ServiceDefinition> services = definition.getServices();   //获取服务列表
-
-            if (!CollectionUtils.isEmpty(aspectModelServiceList)) {
-                services.addAll(aspectModelServiceList);
-            }
-            if (!CollectionUtils.isEmpty(services)) {
-                serverInfoVoList = services.stream().map(v -> {
-
-                    DigitalTwinAspectModelServiceVo serviceInfo = DigitalTwinAspectModelServiceVo.builder()
-                            .id(v.getId())
-                            .name(v.getName())
-                            .showName(v.getShowName())
-                            .description(v.getDescription())
-                            .responseType(v.getResults().getDataType())
-                            .responseDescribe(v.getResults().getDescription())
-                            .build();
-                    Date date = new Date(v.getTimestamp());
-                    Instant instant = date.toInstant();
-                    ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
-                    LocalDateTime localDateTime = zonedDateTime.toLocalDateTime();
-                    serviceInfo.setCreateTime(localDateTime);
-                    serviceInfo.setUpdateTime(localDateTime);
-                    //获取参数列表
-                    List<FieldDefinition> parameters = v.getParameters();
-                    List<DigitalTwinAspectModelServiceInfoVo> serviceInfoList = new ArrayList<>();
-                    List<DigitalTwinAspectModelServiceInfoVo> parameterList = parameters.stream().map(k -> {
-                        DigitalTwinAspectModelServiceInfoVo serverPro = DigitalTwinAspectModelServiceInfoVo.builder()
-                                .name(k.getName()).description(k.getDescription())
-                                .modelFieldTypemodelFieldType(k.getDataType())
-                                .modelFieldName(k.getName())
-                                .requestType(Constent.PARAMS)
-                                .paramFieldRelation(Constent.EQUALS_CONTENT).build();
-                        return serverPro;
-                    }).collect(Collectors.toList());
-                    //设置请求头的内容
-                    DigitalTwinAspectModelServiceInfoVo headerParam = DigitalTwinAspectModelServiceInfoVo.builder()
-                            .name(Constent.XXL_SSO_SESSIONID)
-                            .description(Constent.SSO_NAME)
-                            .requestType(Constent.HEADERS)
-                            .build();
-                    if (!CollectionUtils.isEmpty(parameterList)) {
-                        serviceInfoList.addAll(parameterList);
-                    }
-                    serviceInfoList.add(headerParam);
-                    Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramMap = new HashMap<>();
-                    if (!CollectionUtils.isEmpty(serviceInfoList)) {
-                        paramMap = serviceInfoList.stream().filter(obj -> ObjectUtil.isNotEmpty(obj)).collect(Collectors.groupingBy(DigitalTwinAspectModelServiceInfoVo::getRequestType));
-                    }
-
-                    //组装连接请求参数
-                    Map<String, Object> requestParam = parameterList.stream().collect(Collectors.toMap(DigitalTwinAspectModelServiceInfoVo::getName, DigitalTwinAspectModelServiceInfoVo::getDescription));
-
-                    AspectModelInformation modelInformation = this.getById(id);
-                    String twinName = ""; //孪生体名称
-                    if (ObjectUtil.isNotEmpty(modelInformation)) {
-                        twinName = modelInformation.getName();
-                    }
-                    String serviceName = v.getName(); //服务名称
-                    String linkUrl = getLinkUrl(twinName, serviceName);
-                    Map<String, Object> headerMap = new HashMap<>();
-                    headerMap.put(headerParam.getName(), headerParam.getDescription());
-                    ServerLinkInfoVo linkInfoVo = ServerLinkInfoVo.builder()
-                            .type(RequestMethod.POST.name())
-                            .params(requestParam)
-                            .headers(headerMap)
-                            .url(linkUrl)
-                            .build();
-                    ServerInfoVo serverInfoVo = ServerInfoVo.builder()
-                            .digitalTwinService(serviceInfo)
-                            .paramList(paramMap)
-                            .linkInfoVo(linkInfoVo)
-                            .build();
-                    return serverInfoVo;
-                }).collect(Collectors.toList());
-
-            }
+            serverInfoVoList = builderServerInfoVos(id, services, serverInfoVoList, OriginType.Builtin.name());
         }
+        return serverInfoVoList;
+    }
+
+    private List<ServerInfoVo> builderServerInfoVos(String id, List<ServiceDefinition> services, List<ServerInfoVo> serverInfoVoList, String originType) {
+        if (!CollectionUtils.isEmpty(services)) {
+            serverInfoVoList = services.stream().map(v -> {
+
+                DigitalTwinAspectModelServiceVo serviceInfo = DigitalTwinAspectModelServiceVo.builder()
+                        .id(v.getId())
+                        .name(v.getName())
+                        .showName(v.getShowName())
+                        .description(v.getDescription())
+                        .responseType(v.getResults().getDataType())
+                        .responseDescribe(v.getResults().getDescription())
+                        .build();
+                Date date = new Date(v.getTimestamp());
+                Instant instant = date.toInstant();
+                ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
+                LocalDateTime localDateTime = zonedDateTime.toLocalDateTime();
+                serviceInfo.setCreateTime(localDateTime);
+                serviceInfo.setUpdateTime(localDateTime);
+                //获取参数列表
+                List<FieldDefinition> parameters = v.getParameters();
+                List<DigitalTwinAspectModelServiceInfoVo> serviceInfoList = new ArrayList<>();
+                List<DigitalTwinAspectModelServiceInfoVo> parameterList = parameters.stream().map(k -> {
+                    DigitalTwinAspectModelServiceInfoVo serverPro = DigitalTwinAspectModelServiceInfoVo.builder()
+                            .name(k.getName()).description(k.getDescription())
+                            .modelFieldTypemodelFieldType(k.getDataType())
+                            .modelFieldName(k.getName())
+                            .requestType(Constent.PARAMS)
+                            .paramFieldRelation(Constent.EQUALS_CONTENT).build();
+                    return serverPro;
+                }).collect(Collectors.toList());
+                //设置请求头的内容
+                DigitalTwinAspectModelServiceInfoVo headerParam = DigitalTwinAspectModelServiceInfoVo.builder()
+                        .name(Constent.XXL_SSO_SESSIONID)
+                        .description(Constent.SSO_NAME)
+                        .requestType(Constent.HEADERS)
+                        .build();
+                if (!CollectionUtils.isEmpty(parameterList)) {
+                    serviceInfoList.addAll(parameterList);
+                }
+                serviceInfoList.add(headerParam);
+                Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramMap = new HashMap<>();
+                if (!CollectionUtils.isEmpty(serviceInfoList)) {
+                    paramMap = serviceInfoList.stream().filter(obj -> ObjectUtil.isNotEmpty(obj)).collect(Collectors.groupingBy(DigitalTwinAspectModelServiceInfoVo::getRequestType));
+                }
+
+                //组装连接请求参数
+                Map<String, Object> requestParam = parameterList.stream().collect(Collectors.toMap(DigitalTwinAspectModelServiceInfoVo::getName, DigitalTwinAspectModelServiceInfoVo::getDescription));
+
+                AspectModelInformation modelInformation = this.getById(id);
+                String twinName = ""; //孪生体名称
+                if (ObjectUtil.isNotEmpty(modelInformation)) {
+                    twinName = modelInformation.getName();
+                }
+                String serviceName = v.getName(); //服务名称
+                String linkUrl = getLinkUrl(twinName, serviceName);
+                Map<String, Object> headerMap = new HashMap<>();
+                headerMap.put(headerParam.getName(), headerParam.getDescription());
+                ServerLinkInfoVo linkInfoVo = ServerLinkInfoVo.builder()
+                        .type(RequestMethod.POST.name())
+                        .params(requestParam)
+                        .headers(headerMap)
+                        .url(linkUrl)
+                        .build();
+                ServerInfoVo serverInfoVo = ServerInfoVo.builder()
+                        .digitalTwinService(serviceInfo)
+                        .paramList(paramMap)
+                        .linkInfoVo(linkInfoVo)
+                        .originType(originType)
+                        .build();
+                return serverInfoVo;
+            }).collect(Collectors.toList());
+
+        }
+
         return serverInfoVoList;
     }
 

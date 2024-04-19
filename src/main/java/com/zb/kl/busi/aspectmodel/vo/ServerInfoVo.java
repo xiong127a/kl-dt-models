@@ -2,6 +2,7 @@ package com.zb.kl.busi.aspectmodel.vo;
 
 
 import com.zb.kl.busi.digitaltwin.vo.ServerLinkInfoVo;
+import com.zb.kl.kldtcommons.types.OriginType;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
@@ -26,5 +27,8 @@ public class ServerInfoVo implements Serializable {
 
     @ApiModelProperty("连接信息")
     private ServerLinkInfoVo linkInfoVo;
+
+    @ApiModelProperty("服务类型")
+    private String originType = OriginType.Unknown.name();
 
 }
