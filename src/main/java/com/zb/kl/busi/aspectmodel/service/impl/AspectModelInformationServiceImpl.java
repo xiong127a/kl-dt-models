@@ -680,10 +680,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         AspectDefinition aspectDefinition = new AspectDefinition();
         if (StrUtil.isNotBlank(id)) {
             AspectModelInformation information = this.getById(id);  //获取模型定义的基本信息
-            LambdaQueryWrapper<AspectModelProperty> qw = new LambdaQueryWrapper<>();
-            qw.eq(AspectModelProperty::getAmiId, id);
-            qw.orderByAsc(AspectModelProperty::getOrdinal);
-            List<AspectModelProperty> list = propertyService.list(qw);   //获取属性定义的列表
+
             if (ObjectUtil.isNotEmpty(information)) {
                 aspectDefinition.setId(id);
                 aspectDefinition.setName(information.getName());
@@ -697,6 +694,10 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
             }
 
+            LambdaQueryWrapper<AspectModelProperty> qw = new LambdaQueryWrapper<>();
+            qw.eq(AspectModelProperty::getAmiId, id);
+            qw.orderByAsc(AspectModelProperty::getOrdinal);
+            List<AspectModelProperty> list = propertyService.list(qw);   //获取属性定义的列表
             //属性定义列表
             if (!CollectionUtils.isEmpty(list)) {
                 List<PropertyDefinition> propertyDefinitionList = list.stream().filter(v -> ObjectUtil.isNotEmpty(v)).map(v -> {
@@ -722,9 +723,13 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 }).collect(Collectors.toList());
 
                 aspectDefinition.setProperties(propertyDefinitionList); //设置属性定义列表
-
             }
 
+            /*自定义模型服务信息*/
+            AspectModelServiceEntity aspectModelService = new AspectModelServiceEntity();
+            aspectModelService.setAmiId(id);
+            List<ServiceDefinition> serviceDefinitionList = aspectModelServiceService.getAspectModelServiceList(aspectModelService);
+            aspectDefinition.setServices(serviceDefinitionList); //设置属性定义列表
         }
         return aspectDefinition;
     }
