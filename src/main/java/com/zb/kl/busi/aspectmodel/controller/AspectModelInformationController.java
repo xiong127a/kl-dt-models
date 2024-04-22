@@ -164,4 +164,15 @@ public class AspectModelInformationController {
         return response;
     }
 
+
+    @ApiOperation(value = "数字系统-模型列表",notes = "数字系统-模型列表(数字系统选择)")
+    @GetMapping(value = "/getDigitalSystemListModels")
+    public APIResponse getDigitalSystemListModels(){
+        log.info("AspectModelInformationController.getAllServersPageList:服务查看接口请求参数的为:{}", "");
+        APIResponse response=new APIResponse<>();
+        response=aspectModelInformationService.getDigitalSystemListModels();
+        log.info("AspectModelInformationController.getAllServersPageList:服务查看接口响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
 }

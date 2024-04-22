@@ -18,9 +18,9 @@ public class CrudTemplateUtils {
                 .author(TemplateConfig.AUTHOR)
 //                .outPutPath(TemplateConfig.OUTPUTPATH)
                 .outPutPath("D:\\Project\\new-git_path\\norinaviation-project\\kl-dt-models")
-                .classComment("自定义模型的服务实现表")
+                .classComment("自定义模型的事件订阅信息")
                 .packages("com.zb.kl.busi.aspectmodel")
-                .tablename("aspect_model_service_info")
+                .tablename("aspect_model_subscription")
                 .schema("kl_dt_models")
                 .build();
 

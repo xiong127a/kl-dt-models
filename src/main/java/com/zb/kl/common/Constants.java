@@ -10,10 +10,26 @@ import org.springframework.stereotype.Component;
 @Component
 public class Constants {
 
-    @Value("${app.http.builder-twinning-delete-url}")
-    public String builderTwinningDelete;
+
+    @Value("${out.url.modelDefinetion}")
+    public String modelDefinetionUrl;
 
     @Value("${out.url.modelServerUrl}")
     public String modelServerUrl;
+
+    @Value("${out.url.twinServerUrl}")
+    public String twinServerUrl;
+
+    @Value("${twin.link-info-prefix}")
+    public String linkInfoPrefixUrl;
+
+    @Value("${app.http.builder-twinning-delete-url}")
+    public String builderTwinningDelete;
+
+    @Value("${app.http.builder-digital-system-list-models-url}")
+    public String digitalSystemListModels;
+
+    @Value("${app.http.builder-digital-system-model-url}")
+    public String digitalSystemModel;
 
 }

@@ -162,4 +162,9 @@ public class AspectModelInformation implements Serializable {
     private String modelName;
 
 
+    @TableField(exist = false)
+    @ApiModelProperty("数字系统名称")
+    private String sourceName;
+
+
 }

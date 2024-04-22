@@ -96,5 +96,11 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
      */
     PageInfo<AspectModelInformation> getAspectModelList(AspectModelInformationVo aspectModelInformation);
 
+    /**
+     * 数字系统-模型列表
+     * @return 模型列表
+     */
+    APIResponse getDigitalSystemListModels();
+
    
 }

@@ -3,6 +3,7 @@ package com.zb.kl.busi.aspectmodel.service.impl;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -11,20 +12,14 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceEntity;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceInfoEntity;
-import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceInfoService;
-import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceService;
+import com.zb.kl.busi.aspectmodel.entity.*;
+import com.zb.kl.busi.aspectmodel.service.*;
 import com.zb.kl.busi.aspectmodel.vo.*;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinService;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinServiceInfo;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelInformationMapper;
 import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
 import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
-import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
-import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
@@ -32,14 +27,12 @@ import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
 import com.zb.kl.busi.digitaltwin.vo.ServerLinkInfoVo;
 import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constants;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.api.DtBuilderApi;
 import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtcommons.metadata.AspectDefinition;
-import com.zb.kl.kldtcommons.metadata.FieldDefinition;
-import com.zb.kl.kldtcommons.metadata.PropertyDefinition;
-import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtcommons.metadata.*;
 import com.zb.kl.kldtcommons.types.ModelType;
 import com.zb.kl.kldtcommons.types.OriginType;
 import com.zb.kl.kldtcommons.types.collections.ExtraInfoCollection;
@@ -89,6 +82,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     private IAspectModelServiceService serviceService;
     @Resource
     private IAspectModelServiceInfoService serviceInfoService;
+    @Resource
+    private IAspectModelSubscriptionService subscriptionService;
 
     @Resource
     private IDigitalTwinPropertyService twinPropertyService;
@@ -105,18 +100,11 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     @Resource
     private IAspectModelServiceService aspectModelServiceService;
 
+    @Resource
+    Constants constants;
 
-    @Value("${out.url.modelDefinetion}")
-    private String modelDefinetionUrl;
-
-    @Value("${out.url.modelServerUrl}")
-    private String modelServerUrl;
-
-    @Value("${out.url.twinServerUrl}")
-    private String twinServerUrl;
-
-    @Value("${twin.link-info-prefix}")
-    private String linkInfoPrefixUrl;
+    @Resource
+    DtBuilderApi dtBuilderApi;
 
 
     /**
@@ -141,7 +129,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      */
     private String getLinkUrl(String twinName, String serverName) {
         String result = "";
-        result = linkInfoPrefixUrl + twinName + "/Services" + serverName;
+        result = constants.linkInfoPrefixUrl + twinName + "/Services" + serverName;
         return result;
     }
 
@@ -153,13 +141,37 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             AspectModelInformationRequest request = null;
             if (StrUtil.isNotBlank(id)) {
                 AspectModelInformation information = this.baseMapper.getModelInformationList(id);  //模型定义的基本信息
+
+                if (StrUtil.isNotBlank(information.getDigitalSystemCode())) {
+                    /*获取数字系统-模型详情*/
+                    String listModels = dtBuilderApi.getDigitalSystemModel(information.getDigitalSystemCode());
+                    if (StrUtil.isNotBlank(listModels)) {
+                        JSONObject ja = JSONObject.parseObject(listModels);
+                        if (!CollectionUtils.isEmpty(ja)) {
+                            String code = GetDataByObjectUtill.getStringToObject(ja, "code");
+                            String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
+                            if ("0".equals(code)) {
+                                JSONObject data = ja.getJSONObject("data");
+                                DigitalSystemDefinition digitalSystemDefinition = objectMapper.convertValue(data, DigitalSystemDefinition.class);
+                                if (Objects.nonNull(digitalSystemDefinition)) {
+                                    information.setSourceName(digitalSystemDefinition.getShowName());
+                                }
+                            } else {
+                                log.error("获取数字系统-模型详情失败:" + msg);
+                                throw new GlobalException(msg);
+                            }
+                        }
+                    }
+                }
+
                 LambdaQueryWrapper<AspectModelProperty> qw = new LambdaQueryWrapper<>();
                 qw.eq(AspectModelProperty::getAmiId, id);
                 List<AspectModelProperty> list = propertyService.list(qw);  //属性列表
                 List<AspectModelProperty> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "ordinal");
                 request = AspectModelInformationRequest.builder()
                         .modelInformation(information)
-                        .propertyList(resultList).build();
+                        .propertyList(resultList)
+                        .build();
 
             }
             response = APIResponse.success(request);
@@ -230,9 +242,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             List<ServerInfoVo> serverInfoVoList = new ArrayList<>();
             String url = "";
             if (Constent.ASPECT_MODEL.equals(request.getServiceType())) {
-                url = modelServerUrl;
+                url = constants.modelServerUrl;
             } else if (Constent.DIGITAL_TWIN.equals(request.getServiceType())) {
-                url = twinServerUrl;
+                url = constants.twinServerUrl;
             }
             String result = httpclient().get(url + "?id=" + request.getId());
 
@@ -655,7 +667,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         try {
             log.info("最终提供给模型定义的json:{}", objectMapper.writeValueAsString(aspectDefinition));
             Map<String, Object> param = this.objectMapper.convertValue(aspectDefinition, Map.class);
-            String result = httpclient().postJSON(modelDefinetionUrl, param);
+            String result = httpclient().postJSON(constants.modelDefinetionUrl, param);
             if (StrUtil.isNotBlank(result)) {
                 JSONObject responseJson = JSONObject.parseObject(result);
 
@@ -720,7 +732,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     pro.setIsReadOnly(true);
                     pro.setIsPrivate(true);
 
-                    //拓展信息的对象
+//                    //拓展信息的对象
                     ExtraInfo extraInfo = ExtraInfo.builder()
                             .maxLength(Integer.parseInt(v.getDataLength()))
                             .build();
@@ -738,6 +750,45 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             aspectModelService.setAmiId(id);
             List<ServiceDefinition> serviceDefinitionList = aspectModelServiceService.getAspectModelServiceList(aspectModelService);
             aspectDefinition.setServices(serviceDefinitionList); //设置属性定义列表
+
+            /*自定义模型订阅信息*/
+            LambdaQueryWrapper<AspectModelSubscription> qwSubscription = new LambdaQueryWrapper<>();
+            qwSubscription.eq(AspectModelSubscription::getAmiId, id);
+            List<AspectModelSubscription> subscriptionList = subscriptionService.list(qwSubscription);   //获取自定义模型订阅信息
+
+            /*获取数字系统-模型列表*/
+            List<DigitalSystemDefinition> modelList = dtBuilderApi.getDigitalSystemModelList();
+            if (!CollectionUtils.isEmpty(modelList)) {
+                Map<String, DigitalSystemDefinition> modelMap = modelList.stream().collect(Collectors.toMap(DigitalSystemDefinition::getId, v -> v));
+                subscriptionList.forEach(v -> {
+                    DigitalSystemDefinition model = modelMap.get(v.getDigitalSystemCode());
+                    if (ObjectUtil.isNotEmpty(model)) {
+                        v.setSourceName(model.getShowName());
+                        v.setSourceType(model.getModelType().name());
+                    }
+                });
+            }
+
+            //订阅列表
+            if (!CollectionUtils.isEmpty(subscriptionList)) {
+                List<SubscriptionDefinition> subscriptionDefinitionList = subscriptionList.stream().filter(ObjectUtil::isNotEmpty).map(v -> {
+                    SubscriptionDefinition sub = new SubscriptionDefinition();
+                    sub.setName(v.getSubscriptionName());
+                    sub.setDescription(v.getDescription());
+
+                    sub.setSourceType(Enum.valueOf(ModelType.class, v.getSourceType()));
+                    sub.setSourceEntity(v.getSourceName());
+
+                    sub.setEnabled("1".equals(v.getEnabled()));
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("code", v.getCode());
+                    sub.setExtraInfos(map);
+                    return sub;
+                }).collect(Collectors.toList());
+
+                aspectDefinition.setSubscriptions(subscriptionDefinitionList); //设置订阅信息列表
+            }
+
         }
         return aspectDefinition;
     }
@@ -798,12 +849,14 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     if (!CollectionUtils.isEmpty(twinProperty2List)) {
                         response = APIResponse.failure(1, "该模型已经和孪生体属性绑定，不可删除!");
                     } else {
+                        //删除自定义模型列表
                         boolean flag = this.removeByIds(idList);
                         if (flag) {
                             List<String> pIds = StrUtil.split(ids, ",");
                             LambdaUpdateWrapper<AspectModelProperty> qw = new LambdaUpdateWrapper<>();
                             qw.in(AspectModelProperty::getAmiId, pIds);
                             propertyService.remove(qw); //批量删除属性信息
+
                             LambdaUpdateWrapper<AspectModelServiceEntity> qws = new LambdaUpdateWrapper<>();
                             qws.in(AspectModelServiceEntity::getAmiId, pIds);
                             List<AspectModelServiceEntity> aspectModelServiceList = serviceService.list(qws);
@@ -814,6 +867,11 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                                 serviceService.removeByIds(serviceIds); //批量删除服务定义信息
                                 serviceInfoService.remove(qwsi); //批量删除服务实现信息
                             }
+
+                            LambdaUpdateWrapper<AspectModelSubscription> qwSubscription = new LambdaUpdateWrapper<>();
+                            qwSubscription.in(AspectModelSubscription::getAmiId, pIds);
+                            subscriptionService.remove(qwSubscription); //批量删除订阅信息
+
                             response = APIResponse.success(0, "删除成功!");
                         } else {
                             response = APIResponse.failure(1, "删除失败!");
@@ -905,5 +963,10 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         return new PageInfo<>(aspectList, (long) list.size(), totalPage, pageNo, pageSize);
     }
 
+    @Override
+    public APIResponse getDigitalSystemListModels() {
+        /*获取数字系统-模型列表*/
+        return APIResponse.success(dtBuilderApi.getDigitalSystemModelList());
+    }
 
 }
