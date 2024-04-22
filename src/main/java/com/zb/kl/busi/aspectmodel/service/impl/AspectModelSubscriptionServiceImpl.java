@@ -1,0 +1,208 @@
+package com.zb.kl.busi.aspectmodel.service.impl;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelSubscription;
+import com.zb.kl.busi.aspectmodel.vo.AspectModelSubscriptionVo;
+import com.zb.kl.busi.aspectmodel.mapper.AspectModelSubscriptionMapper;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelSubscriptionService;
+import com.zb.kl.common.api.DtBuilderApi;
+import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.metadata.DigitalSystemDefinition;
+import com.zb.util.ObjectValue.GetDataByObjectUtill;
+import com.zb.util.excelOperate.ExcelOperateUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.xxl.sso.core.util.UserInfoUtil;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constent;
+import com.zb.kl.common.PageInfo;
+
+/**
+ * <p>
+ * 自定义模型的事件订阅信息 服务实现类
+ * </p>
+ *
+ * @author hhw
+ * @since 2024-04-22 14:14:11
+ */
+@Slf4j
+@Service
+public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelSubscriptionMapper, AspectModelSubscription> implements IAspectModelSubscriptionService {
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Resource
+    private DtBuilderApi dtBuilderApi;
+
+    @Override
+    public APIResponse<List<AspectModelSubscription>> getAspectModelSubscriptionList(AspectModelSubscription aspectModelSubscription) {
+        APIResponse<List<AspectModelSubscription>> response = new APIResponse<>();
+        try {
+            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionList,自定义模型的事件订阅信息查询列表的请求参数为:{}", JSONObject.toJSONString(aspectModelSubscription));
+            List<AspectModelSubscription> list = new ArrayList<>();
+            if (ObjectUtil.isNotEmpty(aspectModelSubscription)) {
+                Map<String, Object> map = objectMapper.convertValue(aspectModelSubscription, new TypeReference<Map<String, Object>>() {
+                });
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                list = this.listByMap(columnMap);
+
+                response = APIResponse.success(list);
+            }
+            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionList,自定义模型的事件订阅信息查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionList,自定义模型的事件订阅信息查询列表异常:", e);
+        }
+        return response;
+    }
+
+    @Override
+    public APIResponse<PageInfo<AspectModelSubscription>> getAspectModelSubscriptionPageList(AspectModelSubscriptionVo aspectModelSubscription) {
+        APIResponse<PageInfo<AspectModelSubscription>> response = new APIResponse<>();
+        try {
+            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionPageList,自定义模型的事件订阅信息分页查询列表的请求参数为:{}", JSONObject.toJSONString(aspectModelSubscription));
+            if (ObjectUtil.isNotEmpty(aspectModelSubscription)) {
+                QueryWrapper<AspectModelSubscription> qw = new QueryWrapper<>();
+                Map<String, Object> map = objectMapper.convertValue(aspectModelSubscription, new TypeReference<Map<String, Object>>() {
+                });
+                String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
+                current = StrUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
+                String size = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_SIZE_KEY);
+                size = StrUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
+                long pageNo = Long.parseLong(current); //开始页
+                long pageSize = Long.parseLong(size);  //每页显示多少条
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                for (Map.Entry<String, Object> mp : columnMap.entrySet()) {
+                    String key = mp.getKey();
+                    Object value = mp.getValue();
+                    if (ObjectUtil.isNotEmpty(value)) {
+                        qw.eq(key, value);
+                    }
+                }
+
+                IPage<AspectModelSubscription> page = new Page<>(pageNo, pageSize);
+                IPage<AspectModelSubscription> pageInfo = this.page(page, qw);
+
+                /*获取数字系统-模型列表*/
+                List<DigitalSystemDefinition> modelList = dtBuilderApi.getDigitalSystemModelList();
+                if (!CollectionUtils.isEmpty(modelList)) {
+                    Map<String, DigitalSystemDefinition> modelMap = modelList.stream().collect(Collectors.toMap(DigitalSystemDefinition::getId, v -> v));
+                    pageInfo.getRecords().forEach(v -> {
+                        DigitalSystemDefinition model = modelMap.get(v.getDigitalSystemCode());
+                        if (ObjectUtil.isNotEmpty(model)) {
+                            v.setSourceName(model.getShowName());
+                            v.setSourceType(model.getModelType().name());
+                        }
+                    });
+                }
+
+                PageInfo<AspectModelSubscription> result = PageInfo.page(pageInfo);
+                response = APIResponse.success(result);
+            }
+            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionPageList,自定义模型的事件订阅信息分页查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionPageList,自定义模型的事件订阅信息分页查询列表的异常:", e);
+        }
+        return response;
+    }
+
+    @Override
+    public APIResponse<AspectModelSubscription> getAspectModelSubscriptionDetailById(String id) {
+        APIResponse<AspectModelSubscription> response = new APIResponse<>();
+        try {
+            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionDetailById,自定义模型的事件订阅信息的详情的请求参数id为:{}", id);
+            AspectModelSubscription aspectModelSubscription = new AspectModelSubscription();
+            if (StrUtil.isNotBlank(id)) {
+                aspectModelSubscription = this.getById(id);
+            }
+            response = APIResponse.success(aspectModelSubscription);
+            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionDetailById,自定义模型的事件订阅信息的详情的请求参数id为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionDetailById,自定义模型的事件订阅信息的详情的请求异常,异常信息为:{}", e);
+            response = APIResponse.failure(1, e.getMessage());
+        }
+        return response;
+    }
+
+
+    @Override
+    public APIResponse saveOrUpdateAspectModelSubscription(AspectModelSubscription aspectModelSubscription) {
+        APIResponse response = new APIResponse();
+        try {
+            log.info("AspectModelSubscriptionServiceImpl.saveOrUpdateAspectModelSubscription,自定义模型的事件订阅信息新增或者修改的请求参数为:{}", JSONObject.toJSONString(aspectModelSubscription));
+            if (StrUtil.isNotBlank(aspectModelSubscription.getId())) {
+                boolean flag = this.saveOrUpdate(aspectModelSubscription);
+                if (flag) {
+                    response = APIResponse.success(0, "更新成功!");
+                } else {
+                    response = APIResponse.failure(1, "更新失败!");
+                }
+            } else {
+                boolean flag = this.saveOrUpdate(aspectModelSubscription);
+                if (flag) {
+                    response = APIResponse.success(0, "新增成功!");
+                } else {
+                    response = APIResponse.failure(1, "新增失败!");
+                }
+            }
+            log.info("AspectModelSubscriptionServiceImpl.saveOrUpdateAspectModelSubscription,自定义模型的事件订阅信息新增或者修改的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error("AspectModelSubscriptionServiceImpl.saveOrUpdateAspectModelSubscription,自定义模型的事件订阅信息新增或者修改的异常:", e);
+        }
+        return response;
+    }
+
+    @Override
+    public APIResponse deleteAspectModelSubscription(String ids) {
+        APIResponse response = new APIResponse();
+        try {
+            log.info("AspectModelSubscriptionServiceImpl.deleteAspectModelSubscription,自定义模型的事件订阅信息删除的请求参数为:{}", ids);
+            if (StrUtil.isNotBlank(ids)) {
+                List<String> idList = StrUtil.split(ids, ",");
+                boolean flag = this.removeByIds(idList);
+                if (flag) {
+                    response = APIResponse.success(0, "删除成功!");
+                } else {
+                    response = APIResponse.failure(1, "删除失败!");
+
+                }
+            }
+            log.info("AspectModelSubscriptionServiceImpl.deleteAspectModelSubscription,自定义模型的事件订阅信息删除的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error("AspectModelSubscriptionServiceImpl.deleteAspectModelSubscription,自定义模型的事件订阅信息删除异常:", e);
+        }
+        return response;
+    }
+
+
+}
