@@ -213,6 +213,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         Map methodParam = new HashMap();
                         methodParam.put("flowId", digitalThreadCode);
                         methodParam.put("twinId", twinId);
+                        methodParam.put("abilityId", projectCode);
                         methodParam.put("center", projectCode);
                         requestMap.put("params", JSON.toJSONString(methodParam));
                         log.info("初始化孪生体服务开始,url={},入参={}", url, JSON.toJSONString(requestMap));
@@ -276,6 +277,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         Map requestMap = new HashMap();
                         requestMap.put("flowId", digitalThreadEntity.getId());
                         requestMap.put("twinId", twinId);
+                        requestMap.put("abilityId", projectCode);
                         requestMap.put("method", "kunlun/digitalTwin/updateStatus");
                         requestMap.put("port", "7667");
                         requestMap.put("requestType", "POST");
@@ -339,7 +341,7 @@ public class ExecutorServiceImpl implements IExecutorService {
         entity.setReleaseState(LineStateEnum.OFF_LINE);
 
         this.digitalThreadMapper.updateById(entity);
-        //销毁孪生体服务
+        //调用慧康销毁孪生体服务
         this.destroyTwinService(entity);
     }
 
@@ -594,6 +596,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         Map methodParam = new HashMap();
                         methodParam.put("flowId", digitalThreadEntity.getId());
                         methodParam.put("twinId", taskEntity.getTwinBodyId());
+                        methodParam.put("abilityId", digitalThreadEntity.getProjectCode());
                         requestMap.put("params", JSON.toJSONString(methodParam));
                         log.info("销毁孪生体服务开始,url={},入参={}", url, JSON.toJSONString(requestMap));
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
