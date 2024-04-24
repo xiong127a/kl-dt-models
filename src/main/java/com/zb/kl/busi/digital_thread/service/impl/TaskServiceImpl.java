@@ -353,6 +353,8 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
             task.setProjectCode(projectCode);
             task.setUserId(userId);
             task.setUsername(username);
+            //可用状态：1-可用，注：此处若是false则工作流运行时不会生成任务实例
+            task.setFlag(FlagEnum.YES);
 
             taskLogEntity = new TaskLogEntity(task);
             taskLogEntity.setId(null);
