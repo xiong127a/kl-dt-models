@@ -369,13 +369,13 @@ resources:
 - name: DataSetUtils
   description: "DataSet utils"
   className: com.zb.kl.kldtcommons.resource.DataSetUtils
-- name: ScriptValidate
+- name: ScriptValidateUtils
   description: "Script-related services"
   className: com.zb.kl.kldtcommons.resource.ScriptValidateUtils
 - name: EncryptionServices
   description: "Encryption-related system services"
   className: com.zb.kl.kldtcommons.resource.EncryptionServices
-- name: HttpClient
+- name: HttpClientUtils
   description: "Http client services"
   className: com.zb.kl.kldtcommons.resource.HttpClientUtils
 #- name: EntityServices
