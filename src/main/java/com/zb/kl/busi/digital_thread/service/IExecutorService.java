@@ -1,6 +1,9 @@
 package com.zb.kl.busi.digital_thread.service;
 
+import com.zb.kl.common.enums.*;
 import com.zb.kl.kldtcommons.enums.*;
+import com.zb.kl.kldtcommons.enums.ComplementDependentMode;
+import com.zb.kl.kldtcommons.enums.ExecutionOrder;
 
 /**
  * @author: guo hao
@@ -51,5 +54,32 @@ public interface IExecutorService {
      * @param digitalThreadCode
      */
     void offlineDigitalThread(Long projectCode, Long digitalThreadCode);
+
+    /**
+     * 执行数字线程
+     * @param projectCode
+     * @param processDefinitionCode
+     * @param scheduleTime
+     * @param execType
+     * @param failureStrategy
+     * @param startNodeList
+     * @param taskDependType
+     * @param warningType
+     * @param warningGroupId
+     * @param runMode
+     * @param processInstancePriority
+     * @param workerGroup
+     * @param tenantCode
+     * @param environmentCode
+     * @param timeout
+     * @param expectedParallelismNumber
+     * @param dryRun
+     * @param testFlag
+     * @param complementDependentMode
+     * @param version
+     * @param allLevelDependent
+     * @param executionOrder
+     */
+    void startProcessInstance(long projectCode, long processDefinitionCode, String scheduleTime, CommandType execType, FailureStrategy failureStrategy, String startNodeList, TaskDependType taskDependType, WarningType warningType, Integer warningGroupId, RunMode runMode, Priority processInstancePriority, String workerGroup, String tenantCode, Long environmentCode, Integer timeout, String startParams, Integer expectedParallelismNumber, int dryRun, int testFlag, ComplementDependentMode complementDependentMode, Integer version, boolean allLevelDependent, ExecutionOrder executionOrder);
 
 }

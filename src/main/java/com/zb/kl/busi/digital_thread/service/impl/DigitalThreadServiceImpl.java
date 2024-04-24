@@ -149,7 +149,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             taskCodes.add(relation.getPostTaskCode());
         }
 
-        //任务节点
+        //任务节点定义
         List<TaskEntity> tasks = this.taskService.list(new LambdaQueryWrapper<TaskEntity>()
                 .in(TaskEntity::getCode, taskCodes));
 
@@ -227,8 +227,10 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             throw new GlobalException(ResponseEnum.DIGITAL_THREAD_NAME_EXIST, name);
         }
 
+        //生成任务节点定义
         List<TaskEntity> tasks = this.parseTaskDefinition(taskDefinitionJson);
 
+        //解析孪生体之间关系
         List<DigitalThreadTaskRelationEntity> relations = this.parseDigitalThreadTaskRelation(relationJson, tasks);
 
         DigitalThreadEntity entity = DigitalThreadEntity.builder()
@@ -752,13 +754,14 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
      * @param entity
      */
     private void saveOrUpdateDigitalThread(Long userId, String username, DigitalThreadEntity entity) {
+        //1.保存工作流
         DigitalThreadLogEntity lastLog = this.digitalThreadLogService.getDigitalThreadLastLogByCode(entity.getCode());
         int oldVersion = ObjectUtils.isEmpty(lastLog) ? IntegerEnum.SIGN_0.getCode() : lastLog.getVersion();
         entity.setOldVersion(oldVersion);
         entity.setVersion(oldVersion + IntegerEnum.SIGN_1.getCode());
-
         this.saveOrUpdate(entity);
 
+        //2.保存工作流日志
         DigitalThreadLogEntity digitalThreadLog = new DigitalThreadLogEntity(entity);
         digitalThreadLog.setId(null);
         digitalThreadLog.setOperator(userId);

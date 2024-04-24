@@ -12,14 +12,12 @@ import com.xxl.sso.core.user.XxlSsoUser;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
-import com.zb.kl.busi.digital_thread.vo.DigitalThreadDefinitionRequest;
-import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
-import com.zb.kl.busi.digital_thread.vo.DigitalThreadOnlineRequest;
-import com.zb.kl.busi.digital_thread.vo.DigitalThreadRequest;
+import com.zb.kl.busi.digital_thread.vo.*;
 import com.zb.kl.busi.digitaltwin.dto.DigitalTwinDefine;
 import com.zb.kl.busi.digitaltwin.dto.DigitalTwinParameters;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
+import com.zb.kl.common.enums.*;
 import com.zb.kl.kldtcommons.enums.*;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
@@ -29,6 +27,8 @@ import com.zb.kl.busi.digital_thread.service.ITaskInstanceService;
 import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.common.StringEnum;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.enums.ComplementDependentMode;
+import com.zb.kl.kldtcommons.enums.ExecutionOrder;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.util.CommonUtil;
 import com.zb.kl.util.DateTimeUtil;
@@ -76,10 +76,10 @@ public class ExecutorServiceImpl implements IExecutorService {
     private String releaseDigitalThreadUrl;
     @Value("${app.http.builder-revoke-digital-thread-url}")
     private String revokeDigitalThreadUrl;
-
     @Value("${app.http.builder-online-digital-thread-url}")
     private String onlineDigitalThreadUrl;
-
+    @Value("${app.http.dolphin-start-process-url}")
+    private String startDigitalThreadUrl;
     @Value("${app.http.builder-offline-digital-thread-url}")
     private String offlineDigitalThreadUrl;
 
@@ -558,6 +558,86 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         this.taskInstanceService.remove(new LambdaQueryWrapper<TaskInstanceEntity>()
                 .eq(TaskInstanceEntity::getDigitalThreadInstanceId, digitalThreadInstance.getId()));*/
+    }
+
+    /**
+     * 执行数字线程
+     *
+     * @param projectCode
+     * @param processDefinitionCode
+     * @param scheduleTime
+     * @param execType
+     * @param failureStrategy
+     * @param startNodeList
+     * @param taskDependType
+     * @param warningType
+     * @param warningGroupId
+     * @param runMode
+     * @param processInstancePriority
+     * @param workerGroup
+     * @param tenantCode
+     * @param environmentCode
+     * @param timeout
+     * @param expectedParallelismNumber
+     * @param dryRun
+     * @param testFlag
+     * @param complementDependentMode
+     * @param version
+     * @param allLevelDependent
+     * @param executionOrder
+     */
+    @Override
+    public void startProcessInstance(long projectCode, long processDefinitionCode, String scheduleTime, CommandType execType, FailureStrategy failureStrategy,
+         String startNodeList, TaskDependType taskDependType, WarningType warningType, Integer warningGroupId, RunMode runMode,
+         Priority processInstancePriority, String workerGroup, String tenantCode, Long environmentCode, Integer timeout,String startParams,
+         Integer expectedParallelismNumber, int dryRun, int testFlag, ComplementDependentMode complementDependentMode,
+         Integer version, boolean allLevelDependent, ExecutionOrder executionOrder) {
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        DigitalThreadEntity digitalThread = this.checkDigitalThread(processDefinitionCode);
+
+        // 启动多分
+        RestTemplate restTemplate;
+        try {
+            restTemplate = this.restTemplateBuilder.build();
+
+            DigitalThreadStartRequest request = DigitalThreadStartRequest.builder()
+                    .userId(user.getUserId())
+                    .username(user.getUsername())
+                    .projectCode(projectCode)
+                    .digitalThreadCode(processDefinitionCode)
+                    .timeout(timeout)
+                    .failureStrategy(failureStrategy)
+                    .startNodeList(startNodeList)
+                    .taskDependType(taskDependType)
+                    .warningType(warningType)
+                    .warningGroupId(warningGroupId)
+                    .runMode(runMode)
+                    .processInstancePriority(processInstancePriority)
+                    .workerGroup(workerGroup)
+                    .tenantCode(tenantCode)
+                    .environmentCode(environmentCode)
+                    .timeout(timeout)
+                    .startParams(startParams)
+                    .expectedParallelismNumber(expectedParallelismNumber)
+                    .dryRun(dryRun)
+                    .testFlag(testFlag)
+                    .complementDependentMode(complementDependentMode)
+                    .version(version)
+                    .allLevelDependent(allLevelDependent)
+                    .executionOrder(executionOrder)
+                    .build();
+
+            APIResponse response = restTemplate.postForObject(this.startDigitalThreadUrl, request, APIResponse.class);
+            if (ObjectUtils.isEmpty(response) || response.getFailed()) {
+                throw new GlobalException(ResponseEnum.DIGITAL_THREAD_START_FAILURE, digitalThread.getName());
+            }
+        } catch (GlobalException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_START_FAILURE, digitalThread.getName(), e);
+        }
     }
 
     /**
