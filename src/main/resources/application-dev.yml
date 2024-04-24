@@ -100,5 +100,5 @@ app:
 twin:
    builder-server-prefix: http://192.168.6.87:7887/builder
    link-info-prefix: http://192.168.6.104:7667/kunlun/dt/api/entity/
-   dolphin-server-prefix: http://localhost:12345/dolphinscheduler
+   dolphin-server-prefix: http://192.168.6.104:12345/dolphinscheduler
 

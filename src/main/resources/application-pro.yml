@@ -42,6 +42,8 @@ sso:
 
 # app config
 app:
+  dolphin:
+    token: 4a707fde9865025b85022c77d594b4e1
   http:
     #网关服务IP地址
     gatewayURL: http://192.168.6.104:8081

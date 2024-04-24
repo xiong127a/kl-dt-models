@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
@@ -15,8 +16,7 @@ import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.*;
 import com.zb.kl.busi.digitaltwin.dto.DigitalTwinDefine;
 import com.zb.kl.busi.digitaltwin.dto.DigitalTwinParameters;
-import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.Constent;
+import com.zb.kl.common.*;
 import com.zb.kl.common.enums.*;
 import com.zb.kl.kldtcommons.enums.*;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
@@ -24,8 +24,6 @@ import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
 import com.zb.kl.busi.digital_thread.mapper.TaskMapper;
 import com.zb.kl.busi.digital_thread.service.IExecutorService;
 import com.zb.kl.busi.digital_thread.service.ITaskInstanceService;
-import com.zb.kl.common.ResponseEnum;
-import com.zb.kl.common.StringEnum;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.enums.ComplementDependentMode;
 import com.zb.kl.kldtcommons.enums.ExecutionOrder;
@@ -37,6 +35,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
@@ -89,6 +90,8 @@ public class ExecutorServiceImpl implements IExecutorService {
     //执行引擎服务端口号
     @Value("${app.port.kl-dt-engine}")
     private String klDtEnginePort;
+    @Value("${app.dolphin.token}")
+    private String dolphinToken;
 
     /**
      * 发布：
@@ -587,13 +590,18 @@ public class ExecutorServiceImpl implements IExecutorService {
      * @param executionOrder
      */
     @Override
-    public void startProcessInstance(long projectCode, long processDefinitionCode, String scheduleTime, CommandType execType, FailureStrategy failureStrategy,
+    public APIResponse startProcessInstance(long projectCode, long processDefinitionCode, String scheduleTime, CommandType execType, FailureStrategy failureStrategy,
          String startNodeList, TaskDependType taskDependType, WarningType warningType, Integer warningGroupId, RunMode runMode,
          Priority processInstancePriority, String workerGroup, String tenantCode, Long environmentCode, Integer timeout,String startParams,
          Integer expectedParallelismNumber, int dryRun, int testFlag, ComplementDependentMode complementDependentMode,
          Integer version, boolean allLevelDependent, ExecutionOrder executionOrder) {
 
-        XxlSsoUser user = UserInfoUtil.getUser();
+        Long userId = null;
+        String username = "";
+        if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+            userId = UserInfoUtil.getUser().getUserId();
+            username = UserInfoUtil.getUser().getUsername();
+        }
 
         DigitalThreadEntity digitalThread = this.checkDigitalThread(processDefinitionCode);
 
@@ -603,11 +611,12 @@ public class ExecutorServiceImpl implements IExecutorService {
             restTemplate = this.restTemplateBuilder.build();
 
             DigitalThreadStartRequest request = DigitalThreadStartRequest.builder()
-                    .userId(user.getUserId())
-                    .username(user.getUsername())
+                    .userId(userId)
+                    .username(username)
                     .projectCode(projectCode)
                     .digitalThreadCode(processDefinitionCode)
                     .timeout(timeout)
+                    .scheduleTime(scheduleTime)
                     .failureStrategy(failureStrategy)
                     .startNodeList(startNodeList)
                     .taskDependType(taskDependType)
@@ -629,15 +638,25 @@ public class ExecutorServiceImpl implements IExecutorService {
                     .executionOrder(executionOrder)
                     .build();
 
-            APIResponse response = restTemplate.postForObject(this.startDigitalThreadUrl, request, APIResponse.class);
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.add(Constants.DOLPHIN_TOKEN, this.dolphinToken);
+            String body = this.objectMapper.writeValueAsString(request);
+            HttpEntity<String> requestEntity = new HttpEntity<>(body, headers);
+
+            APIResponse response = restTemplate.postForObject(this.startDigitalThreadUrl, requestEntity, APIResponse.class);
             if (ObjectUtils.isEmpty(response) || response.getFailed()) {
-                throw new GlobalException(ResponseEnum.DIGITAL_THREAD_START_FAILURE, digitalThread.getName());
+                log.info("启动数据线程失败,错误信息={}", response.getMsg());
+                //throw new GlobalException(ResponseEnum.DIGITAL_THREAD_START_FAILURE, digitalThread.getName());
+                return APIResponse.failure(response.getCode(), response.getMsg());
             }
-        } catch (GlobalException e) {
-            throw e;
         } catch (Exception e) {
-            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_START_FAILURE, digitalThread.getName(), e);
+            log.error("调用DS执行接口异常,e={}", e);
+            //throw new GlobalException(ResponseEnum.DIGITAL_THREAD_START_FAILURE, digitalThread.getName(), e);
+            return APIResponse.failure(-1, e.getMessage());
         }
+
+        return APIResponse.success("执行数字线程成功！");
     }
 
     /**

@@ -174,7 +174,7 @@ public class ExecutorController {
     })
     @PostMapping(value = "startProcessInstance")
     public APIResponse<Object> startProcessInstance(
-                                       @Parameter(name = "projectCode", description = "PROJECT_CODE", required = true) @PathVariable long projectCode,
+                                       @Parameter(name = "projectCode", required = true) long projectCode,
                                        @RequestParam(value = "processDefinitionCode") long processDefinitionCode,
                                        @RequestParam(value = "scheduleTime") String scheduleTime,
                                        @RequestParam(value = "failureStrategy") FailureStrategy failureStrategy,
@@ -200,13 +200,12 @@ public class ExecutorController {
 
         log.info("enter DigitalThreadController.offlineDigitalThread()");
 
-        this.executorService.startProcessInstance(projectCode, processDefinitionCode,
+        return this.executorService.startProcessInstance(projectCode, processDefinitionCode,
                 scheduleTime, execType, failureStrategy,
                 startNodeList, taskDependType, warningType, warningGroupId, runMode, processInstancePriority,
                 workerGroup, tenantCode, environmentCode, timeout, startParams, expectedParallelismNumber, dryRun,
                 testFlag, complementDependentMode, version, allLevelDependent, executionOrder);
 
-        return APIResponse.success();
     }
 
     @ApiOperation(value = "下线数字线程")
