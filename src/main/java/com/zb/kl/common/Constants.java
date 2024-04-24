@@ -32,4 +32,9 @@ public class Constants {
     @Value("${app.http.builder-digital-system-model-url}")
     public String digitalSystemModel;
 
+    /**
+     * session user
+     */
+    public static final String SESSION_USER = "session.user";
+
 }

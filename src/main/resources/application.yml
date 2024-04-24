@@ -121,6 +121,8 @@ app:
     # dolphin
     list-digital-thread-instance-page: ${twin.dolphin-server-prefix}/digitalThreadInstance/listDigitalThreadInstancePage
     list-task-instance-page: ${twin.dolphin-server-prefix}/taskInstance/listTaskInstancePage
+    # 执行数字线程
+    dolphin-start-process-url: ${twin.dolphin-server-prefix}/digitalThread/startProcessInstance
 
 out:
   url:
