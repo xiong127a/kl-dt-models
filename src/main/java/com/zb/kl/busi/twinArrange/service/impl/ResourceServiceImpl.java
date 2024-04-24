@@ -13,6 +13,7 @@ import org.yaml.snakeyaml.TypeDescription;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
 
+import javax.annotation.Resource;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Objects;
@@ -28,6 +29,9 @@ import java.util.Objects;
 @Slf4j
 @Service
 public class ResourceServiceImpl implements IResourceService {
+
+    @Resource
+    private ResourceParser resourceParser;
 
     public static ResourceCollections resourceCollections = null;
 
@@ -101,12 +105,17 @@ public class ResourceServiceImpl implements IResourceService {
         for(ResourceDefinition resource : resourceList()) {
             if(Objects.equals(resourceName, resource.getName())){
                 resourceDefinition = resource;
+                break;
             }
         }
-        
-        ResourceParser resourceParser = new ResourceParser();
-        Class<ResourceModel> resourceClass = (Class<ResourceModel>)resourceParser.forClazz(resourceDefinition.getClassName());
-        ResourceDefinition resource = resourceParser.createInternalShape(resourceClass);
+        if (resourceDefinition == null) {
+            return null;
+        }
+        ResourceDefinition resource = resourceParser.getCacheMap().get(resourceName);
+        if (resource == null) {
+            Class<ResourceModel> resourceClass = (Class<ResourceModel>) resourceParser.forClazz(resourceDefinition.getClassName());
+            resource = resourceParser.createInternalShape(resourceClass);
+        }
         return resource.getServices();
     }
 }
