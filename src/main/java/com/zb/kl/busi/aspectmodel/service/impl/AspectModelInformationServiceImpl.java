@@ -147,19 +147,17 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     String listModels = dtBuilderApi.getDigitalSystemModel(information.getDigitalSystemCode());
                     if (StrUtil.isNotBlank(listModels)) {
                         JSONObject ja = JSONObject.parseObject(listModels);
-                        if (!CollectionUtils.isEmpty(ja)) {
-                            String code = GetDataByObjectUtill.getStringToObject(ja, "code");
-                            String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
-                            if ("0".equals(code)) {
-                                JSONObject data = ja.getJSONObject("data");
-                                DigitalSystemDefinition digitalSystemDefinition = objectMapper.convertValue(data, DigitalSystemDefinition.class);
-                                if (Objects.nonNull(digitalSystemDefinition)) {
-                                    information.setSourceName(digitalSystemDefinition.getShowName());
-                                }
-                            } else {
-                                log.error("获取数字系统-模型详情失败:" + msg);
-                                throw new GlobalException(msg);
+                        String code = GetDataByObjectUtill.getStringToObject(ja, "code");
+                        String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
+                        if ("0".equals(code)) {
+                            JSONObject data = ja.getJSONObject("data");
+                            DigitalSystemDefinition digitalSystemDefinition = objectMapper.convertValue(data, DigitalSystemDefinition.class);
+                            if (Objects.nonNull(digitalSystemDefinition)) {
+                                information.setSourceName(digitalSystemDefinition.getShowName());
                             }
+                        } else {
+                            log.error("获取数字系统-模型详情失败:" + msg);
+                            throw new GlobalException(msg);
                         }
                     }
                 }
