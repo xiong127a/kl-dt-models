@@ -36,5 +36,6 @@ public class Constants {
      * session user
      */
     public static final String SESSION_USER = "session.user";
+    public static final String DOLPHIN_TOKEN = "token";
 
 }

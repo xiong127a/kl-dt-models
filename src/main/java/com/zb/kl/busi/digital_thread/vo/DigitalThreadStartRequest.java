@@ -41,6 +41,10 @@ public class DigitalThreadStartRequest extends DigitalThreadRequest {
 
     Integer timeout;
 
+    String scheduleTime;
+
+    CommandType execType;
+
     String startParams;
 
     Integer expectedParallelismNumber;

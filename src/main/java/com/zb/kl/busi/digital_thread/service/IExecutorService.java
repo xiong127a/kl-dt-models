@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.service;
 
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.enums.*;
 import com.zb.kl.kldtcommons.enums.*;
 import com.zb.kl.kldtcommons.enums.ComplementDependentMode;
@@ -80,6 +81,6 @@ public interface IExecutorService {
      * @param allLevelDependent
      * @param executionOrder
      */
-    void startProcessInstance(long projectCode, long processDefinitionCode, String scheduleTime, CommandType execType, FailureStrategy failureStrategy, String startNodeList, TaskDependType taskDependType, WarningType warningType, Integer warningGroupId, RunMode runMode, Priority processInstancePriority, String workerGroup, String tenantCode, Long environmentCode, Integer timeout, String startParams, Integer expectedParallelismNumber, int dryRun, int testFlag, ComplementDependentMode complementDependentMode, Integer version, boolean allLevelDependent, ExecutionOrder executionOrder);
+    APIResponse startProcessInstance(long projectCode, long processDefinitionCode, String scheduleTime, CommandType execType, FailureStrategy failureStrategy, String startNodeList, TaskDependType taskDependType, WarningType warningType, Integer warningGroupId, RunMode runMode, Priority processInstancePriority, String workerGroup, String tenantCode, Long environmentCode, Integer timeout, String startParams, Integer expectedParallelismNumber, int dryRun, int testFlag, ComplementDependentMode complementDependentMode, Integer version, boolean allLevelDependent, ExecutionOrder executionOrder);
 
 }

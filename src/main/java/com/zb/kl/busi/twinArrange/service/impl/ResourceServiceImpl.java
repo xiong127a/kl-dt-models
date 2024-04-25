@@ -5,7 +5,8 @@ import com.zb.kl.busi.twinArrange.service.IResourceService;
 import com.zb.kl.busi.twinArrange.vo.assistance.FunctionLibraryDocument;
 import com.zb.kl.busi.twinArrange.vo.assistance.ResourceCollections;
 import com.zb.kl.kldtcommons.metadata.ResourceDefinition;
-import com.zb.kl.kldtcommons.parser.ResourceParser;
+import com.zb.kl.kldtcommons.parser.InternalResourceParser;
+import com.zb.kl.kldtcommons.parser.managers.InternalResourceManager;
 import com.zb.kl.kldtcommons.skeleton.ResourceModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,7 +32,9 @@ import java.util.Objects;
 public class ResourceServiceImpl implements IResourceService {
 
     @Resource
-    private ResourceParser resourceParser;
+    private InternalResourceManager internalResourceManager;
+    @Resource
+    private InternalResourceParser internalResourceParser;
 
     public static ResourceCollections resourceCollections = null;
 
@@ -111,10 +114,10 @@ public class ResourceServiceImpl implements IResourceService {
         if (resourceDefinition == null) {
             return null;
         }
-        ResourceDefinition resource = resourceParser.getCacheMap().get(resourceName);
+        ResourceDefinition resource = internalResourceManager.get(resourceName);
         if (resource == null) {
-            Class<ResourceModel> resourceClass = (Class<ResourceModel>) resourceParser.forClazz(resourceDefinition.getClassName());
-            resource = resourceParser.createInternalShape(resourceClass);
+            Class<ResourceModel> resourceClass = (Class<ResourceModel>) internalResourceParser.forClazz(resourceDefinition.getClassName());
+            resource = internalResourceParser.createInternalShape(resourceClass);
         }
         return resource.getServices();
     }
