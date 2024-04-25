@@ -235,7 +235,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
 
         try {
             /*模型-服务列表*/
-            String result = dtBuilderApi.getModelServer(aspectModelService.getId());
+            String result = dtBuilderApi.getModelServer(Constent.ASPECT_MODEL);
 
             if (StrUtil.isNotBlank(result)) {
                 JSONObject ja = JSONObject.parseObject(result);

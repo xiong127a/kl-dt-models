@@ -748,7 +748,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             aspectModelService.setAmiId(id);
             List<ServiceDefinition> serviceDefinitionList = aspectModelServiceService.getAspectModelServiceList(aspectModelService);
             /*模型-服务列表(内置服务)*/
-            String result = dtBuilderApi.getModelServer(aspectModelService.getId());
+            String result = dtBuilderApi.getModelServer(Constent.ASPECT_MODEL);
             if (StrUtil.isNotBlank(result)) {
                 JSONObject ja = JSONObject.parseObject(result);
                 if (!CollectionUtils.isEmpty(ja)) {
