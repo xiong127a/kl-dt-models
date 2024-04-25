@@ -747,6 +747,28 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             AspectModelServiceEntity aspectModelService = new AspectModelServiceEntity();
             aspectModelService.setAmiId(id);
             List<ServiceDefinition> serviceDefinitionList = aspectModelServiceService.getAspectModelServiceList(aspectModelService);
+            /*模型-服务列表(内置服务)*/
+            String result = dtBuilderApi.getModelServer(aspectModelService.getId());
+            if (StrUtil.isNotBlank(result)) {
+                JSONObject ja = JSONObject.parseObject(result);
+                if (!CollectionUtils.isEmpty(ja)) {
+                    String code = GetDataByObjectUtill.getStringToObject(ja, "code");
+                    String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
+                    if ("0".equals(code)) {
+                        JSONObject data = ja.getJSONObject("data");
+                        if (ObjectUtil.isNotEmpty(data)) {
+                            AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
+                            List<ServiceDefinition> services = definition.getServices();   //获取服务列表
+                            if (!CollectionUtils.isEmpty(services)) {
+                                serviceDefinitionList.addAll(services);
+                            }
+                        }
+                    } else {
+                        log.error("请求‘模型-服务列表(内置服务)’失败原因为:" + msg);
+                        throw new GlobalException(msg);
+                    }
+                }
+            }
             aspectDefinition.setServices(serviceDefinitionList); //设置属性定义列表
 
             /*自定义模型订阅信息*/
