@@ -1,6 +1,5 @@
 package com.zb.kl.busi.twinArrange.service;
 
-import com.zb.kl.busi.twinArrange.vo.assistance.FunctionLibraryDocument;
 import com.zb.kl.kldtcommons.metadata.ResourceDefinition;
 import com.zb.kl.kldtcommons.metadata.ScriptFunctionLibraryDefinition;
 
