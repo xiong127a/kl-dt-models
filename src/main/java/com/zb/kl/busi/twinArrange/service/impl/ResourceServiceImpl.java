@@ -96,11 +96,7 @@ public class ResourceServiceImpl implements IResourceService {
 
     @Override
     public List<ResourceDefinition> resourceList() {
-
-        if (Objects.isNull(resourceCollections)) {
-            getResource();
-        }
-        return resourceCollections.getResources();
+        return new ArrayList<>(internalResourceManager.values());
     }
 
     @Override
