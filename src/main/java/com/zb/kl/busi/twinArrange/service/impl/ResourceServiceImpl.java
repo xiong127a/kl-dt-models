@@ -5,8 +5,10 @@ import com.zb.kl.busi.twinArrange.service.IResourceService;
 import com.zb.kl.busi.twinArrange.vo.assistance.FunctionLibraryDocument;
 import com.zb.kl.busi.twinArrange.vo.assistance.ResourceCollections;
 import com.zb.kl.kldtcommons.metadata.ResourceDefinition;
+import com.zb.kl.kldtcommons.metadata.ScriptFunctionLibraryDefinition;
 import com.zb.kl.kldtcommons.parser.InternalResourceParser;
 import com.zb.kl.kldtcommons.parser.managers.InternalResourceManager;
+import com.zb.kl.kldtcommons.parser.managers.InternalScriptFunctionLibraryManager;
 import com.zb.kl.kldtcommons.skeleton.ResourceModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,7 @@ import org.yaml.snakeyaml.constructor.Constructor;
 
 import javax.annotation.Resource;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -35,6 +38,8 @@ public class ResourceServiceImpl implements IResourceService {
     private InternalResourceManager internalResourceManager;
     @Resource
     private InternalResourceParser internalResourceParser;
+    @Resource
+    private InternalScriptFunctionLibraryManager internalScriptFunctionLibraryManager;
 
     public static ResourceCollections resourceCollections = null;
 
@@ -84,12 +89,8 @@ public class ResourceServiceImpl implements IResourceService {
     }
 
     @Override
-    public List<FunctionLibraryDocument> functionList() {
-        if (Objects.isNull(resourceCollections)) {
-            getResource();
-        }
-
-        return resourceCollections.getFunctionLibs();
+    public List<ScriptFunctionLibraryDefinition> functionList() {
+        return new ArrayList<>(internalScriptFunctionLibraryManager.values());
     }
 
 

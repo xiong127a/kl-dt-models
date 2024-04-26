@@ -15,354 +15,354 @@ version: 0.0.0.1
 functionLibs:
 - name: DateUtils
   className: com.zb.kl.kldtcommons.functions.DateUtilsLibrary
-  description: "Date utils library"
+  description: "Date utils library."
   functions:
   - name: difference
-    description: "Calculate the difference between two dates"
+    description: "Calculate the difference between two dates."
     parameters:
     - name: date1
-      description: "First date value"
+      description: "First date value."
       dataType: DATETIME
     - name: date2 
-      description: "Second date value"
+      description: "Second date value."
       dataType: DATETIME
     result:
       name: difference
       dataType: DOUBLE
-      description: "Difference in milliseconds (date1 - date2)"
+      description: "Difference in milliseconds (date1 - date2)."
   - name: dateMax
-    description: "Calculate the maximum of two dates"
+    description: "Calculate the maximum of two dates."
     parameters:
     - name: date1
-      description: "First date value"
+      description: "First date value."
       dataType: DATETIME
     - name: date2 
-      description: "Second date value"
+      description: "Second date value."
       dataType: DATETIME
     result:
       name: maxDate
       dataType: DOUBLE
-      description: "Maximum value of the two dates"
+      description: "Maximum value of the two dates."
   - name: dateMin
-    description: "Calculate the minimum of two dates"
+    description: "Calculate the minimum of two dates."
     parameters:
     - name: date1
-      description: "First date value"
+      description: "First date value."
       dataType: DATETIME
     - name: date2 
-      description: "Second date value"
+      description: "Second date value."
       dataType: DATETIME
     result:
       name: minDate
       dataType: DOUBLE
-      description: "Minimum value of the two dates"
+      description: "Minimum value of the two dates."
   - name: parseDate
-    description: "Parse a date using a specific format"
+    description: "Parse a date using a specific format."
     parameters:
     - name: stringDate
-      description: "String value to parse"
+      description: "String value to parse."
       dataType: STRING
     - name: dateFormat
-      description: "Date format"
+      description: "Date format."
       dataType: STRING
     result:
       name: dateValue
       dataType: DATETIME
-      description: "Parsed date value"
+      description: "Parsed date value."
   - name: format
-    description: "Format a date using a specific format"
+    description: "Format a date using a specific format."
     parameters:
     - name: dateValue
-      description: "Date value to format"
+      description: "Date value to format."
       dataType: DATETIME
     - name: dateFormat
-      description: "Date format"
+      description: "Date format."
       dataType: STRING
     result:
       name: formattedDate
       dataType: STRING
-      description: "Formatted date"
+      description: "Formatted date."
   - name: parseDateISO
-    description: "Parse a date using the ISO format"
+    description: "Parse a date using the ISO format."
     parameters:
     - name: stringDate
-      description: "String value to parse"
+      description: "String value to parse."
       dataType: STRING
     result:
       name: dateValue
       dataType: DATETIME
-      description: "Parsed date value"
+      description: "Parsed date value."
   - name: formatISO
-    description: "Format a date using the ISO format"
+    description: "Format a date using the ISO format."
     parameters:
     - name: dateValue
-      description: "Date value to format"
+      description: "Date value to format."
       dataType: DATETIME
     result:
       name: formattedDate
       dataType: STRING
-      description: "Formatted date"
+      description: "Formatted date."
   - name: getOffset
     description: "Gets the millisecond offset to add to UTC to get local time."
     parameters:
     - name: dateValue
-      description: "Date value to offset" 
+      description: "Date value to offset."
       dataType: DATETIME
     result:
       dataType: INT
-      description: "Offset in milliseconds"
+      description: "Offset in milliseconds."
       name: offset
   - name: addMilliseconds 
-    description: "Add (or subtract) a specified number of milliseconds to a date value"
+    description: "Add (or subtract) a specified number of milliseconds to a date value."
     parameters:
     - name: dateValue
-      description: "Date value"
+      description: "Date value."
       dataType: DATETIME
-    - name: amount"
-      description: "Amount to add"
+    - name: amount
+      description: "Amount to add."
       dataType: DOUBLE
     result:
       dataType: STRING
-      description: "Calculated date value"
+      description: "Calculated date value."
       name: calculatedDateValue
   - name: addSeconds
-    description: "Add (or subtract) a specified number of seconds to a date value"
+    description: "Add (or subtract) a specified number of seconds to a date value."
     parameters:
     - name: dateValue
-      description: "Date value"
+      description: "Date value."
       dataType: DATETIME
     - name: amount
-      description: "Amount to add"
+      description: "Amount to add."
       dataType: DOUBLE
     result: 
       dataType: STRING
-      description: "Calculated date value" 
+      description: "Calculated date value."
       name: calculatedDateValue
   - name: addMinutes
-    description: "Add (or subtract) a specified number of minutes to a date value"
+    description: "Add (or subtract) a specified number of minutes to a date value."
     parameters:
     - name: dateValue
-      description: "Date value"
+      description: "Date value."
       dataType: DATETIME
     - name: amount
-      description: "Amount to add"
+      description: "Amount to add."
       dataType: DOUBLE
     result: 
       dataType: STRING
-      description: "Calculated date value" 
+      description: "Calculated date value."
       name: calculatedDateValue
   - name: addHours
-    description: "Add (or subtract) a specified number of hours to a date value"
+    description: "Add (or subtract) a specified number of hours to a date value."
     parameters:
     - name: dateValue
-      description: "Date value"
+      description: "Date value."
       dataType: DATETIME
     - name: amount
-      description: "Amount to add"
+      description: "Amount to add."
       dataType: DOUBLE
     result: 
       dataType: STRING
-      description: "Calculated date value"
+      description: "Calculated date value."
       name: calculatedDateValue
   - name: addDays 
-    description: "Add (or subtract) a specified number of days to a date value"
+    description: "Add (or subtract) a specified number of days to a date value."
     parameters:
     - name: dateValue
-      description: "Date value"
+      description: "Date value."
       dataType: DATETIME
     - name: amount
-      description: "Amount to add"
+      description: "Amount to add."
       dataType: DOUBLE
     result:
       dataType: STRING
-      description: "Calculated date value" 
+      description: "Calculated date value."
       name: calculatedDateValue
   - name: addMonths
-    description: "Add (or subtract) a specified number of months to a date value"
+    description: "Add (or subtract) a specified number of months to a date value."
     parameters:
     - name: dateValue
-      description: "Date value"
+      description: "Date value."
       dataType: DATETIME
     - name: amount
-      description: "Amount to add" 
+      description: "Amount to add."
       dataType: DOUBLE
     result:
       dataType: STRING
-      description: "Calculated date value"
+      description: "Calculated date value."
       name: calculatedDateValue
   - name: addYears
-    description: "Add (or subtract) a specified number of years to a date value"
+    description: "Add (or subtract) a specified number of years to a date value."
     parameters:
     - name: dateValue
-      description: "Date value"
+      description: "Date value."
       dataType: DATETIME
     - name: amount
-      description: "Amount to add"
+      description: "Amount to add."
       dataType: DOUBLE
     result: 
       dataType: STRING
-      description: "Calculated date value"
+      description: "Calculated date value."
       name: calculatedDateValue
   - name: dayOfWeek
-    description: "Get the day of week for a given date (Monday = 1, Sunday = 7)"
+    description: "Get the day of week for a given date (Monday = 1, Sunday = 7)."
     parameters:
     - name: dateValue
-      description: "Date value"
+      description: "Date value."
       dataType: DATETIME
     result:
       dataType: DOUBLE
-      description: "Day of week"
+      description: "Day of week."
       name: dayOfWeek
   - name: dayOfYear
-    description: "Get the day of the year (0-366) for a given date"
+    description: "Get the day of the year (0-366) for a given date."
     parameters:
     - name: dateValue
-      description: "Date value"
+      description: "Date value."
       dataType: DATETIME
     result:
       dataType: DOUBLE
-      description: "Day of year"
+      description: "Day of year."
       name: dayOfYear
 - name: GeneralUtils
-  description: "General utils library"
+  description: "General utils library."
   className: com.zb.kl.kldtcommons.functions.GeneralUtilsLibrary
   functions:
   - name: md5 
-    description: "Generate a randomly generated UUID"
+    description: "Generate a randomly generated UUID."
     parameters:
     - name: data
-      description: "Data to digest"
+      description: "Data to digest."
       dataType: STRING
     result:
       dataType: STRING
-      description: "MD5 digest as a hex string"
+      description: "MD5 digest as a hex string."
       name: md5Str
   - name: uuid 
-    description: "Generate a randomly generated UUID"
+    description: "Generate a randomly generated UUID."
     parameters:
     result:
       dataType: STRING
-      description: "Unique identifier"
+      description: "Unique identifier."
       name: id
   - name: sleep
-    description: "Pause for a specified number of milliseconds"
+    description: "Pause for a specified number of milliseconds."
     parameters:
     result:
       dataType: INT
-      description: "Number of milliseconds"
+      description: "Number of milliseconds."
       name: milliseconds
   - name: formatNumber
-    description: "Format a number"
+    description: "Format a number."
     parameters:
     - name: value
-      description: "Value to format"
+      description: "Value to format."
       dataType: DOUBLE
     - name: format
-      description: "Format string"
+      description: "Format string."
       dataType: STRING
     result:
       dataType: STRING
-      description: "Formatted number"
+      description: "Formatted number."
       name: id
   - name: getHostIPAddress
-    description: "Get the IP address bound to a specific host name"
+    description: "Get the IP address bound to a specific host name."
     parameters:
     - name: name
-      description: "Host name"
+      description: "Host name."
       dataType: STRING
     result:
       dataType: STRING 
-      description: "IP Address" 
+      description: "IP Address."
       name: address
 - name: EncryptionUtils
-  description: "Encryption utils library"
+  description: "Encryption utils library."
   className: com.zb.kl.kldtcommons.functions.EncryptionUtilsLibrary
   functions:
   - name: encryptString
-    description: "Encrypt a string"
+    description: "Encrypt a string."
     parameters:
     - name: value
-      description: "String value"
+      description: "String value."
       dataType: STRING
     result:
       dataType: STRING
-      description: "Encrypted value"
+      description: "Encrypted value."
       name: encryptedValue
 #  - name: encryptPropertyValue
-#    description: "Encrypt a property value"
+#    description: "Encrypt a property value."
 #    parameters:
 #    - name: value
-#      description: "String value"
+#      description: "String value."
 #      dataType: STRING
 #    result:
 #      dataType: STRING
-#      description: "Encrypted value"
+#      description: "Encrypted value."
 #      name: encryptedValue
   - name: encryptStringWithSalt
-    description: "Encrypt a string with a user provided salt"
+    description: "Encrypt a string with a user provided salt."
     parameters:
     - name: slat
-      description: "Encryption salt (56 hex chars)"
+      description: "Encryption salt (56 hex chars)."
       dataType: STRING
     - name: value
-      description: "String value"
+      description: "String value."
       dataType: STRING
     result:
       dataType: STRING
-      description: "Encrypted value"
+      description: "Encrypted value."
       name: encryptedValue
   - name: decryptStringWithSalt
-    description: "Decrypt a string with a user provided salt"
+    description: "Decrypt a string with a user provided salt."
     parameters:
     - name: salt
-      description: "Encryption salt (56 hex chars)"
+      description: "Encryption salt (56 hex chars)."
       dataType: STRING
     - name: value
-      description: "String value"
+      description: "String value."
       dataType: STRING
     result:
       dataType: STRING
-      description: "Encrypted value"
+      description: "Encrypted value."
       name: encryptedValue
   - name: base64EncodeString
-    description: "Base 64 encode a string"
+    description: "Base 64 encode a string."
     parameters:
     - name: value
-      description: "String value"
+      description: "String value."
       dataType: STRING
     result:
       dataType: STRING
-      description: "Encoded value"
+      description: "Encoded value."
       name: encodedValue
   - name: base64DecodeString
-    description: "Base 64 decode a string"
+    description: "Base 64 decode a string."
     parameters:
     - name: value
-      description: "String value"
+      description: "String value."
       dataType: STRING
     result:
       dataType: STRING
-      description: "Decoded value"
+      description: "Decoded value."
       name: decodedValue
   - name: base64EncodeBytes 
-    description: "Base 64 encode bytes"
+    description: "Base 64 encode bytes."
     parameters:
     - name: value
-      description: "Array value"
+      description: "Array value."
       dataType: JSON
     result:
       dataType: STRING
-      description: "Encoded value"
+      description: "Encoded value."
       name: encodedValue
   - name: base64DecodeBytes
-    description: "Base 64 decode a string into a byte array"
+    description: "Base 64 decode a string into a byte array."
     parameters:
     - name: value
-      description: "String value"
+      description: "String value."
       dataType: STRING
     result:
       dataType: JSON
-      description: "Decoded value as JSON array"
+      description: "Decoded value as JSON array."
       name: decodedValue
 # Resources
 resources:

@@ -2,6 +2,7 @@ package com.zb.kl.busi.twinArrange.service;
 
 import com.zb.kl.busi.twinArrange.vo.assistance.FunctionLibraryDocument;
 import com.zb.kl.kldtcommons.metadata.ResourceDefinition;
+import com.zb.kl.kldtcommons.metadata.ScriptFunctionLibraryDefinition;
 
 import java.util.List;
 
@@ -11,7 +12,7 @@ public interface IResourceService {
      * 内置方法列表
      * @return 方法列表
      */
-    List<FunctionLibraryDocument> functionList();
+    List<ScriptFunctionLibraryDefinition> functionList();
 
     /**
      * 内置资源列表
