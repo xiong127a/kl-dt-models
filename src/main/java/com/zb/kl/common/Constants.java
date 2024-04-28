@@ -38,4 +38,8 @@ public class Constants {
     public static final String SESSION_USER = "session.user";
     public static final String DOLPHIN_TOKEN = "token";
 
+    //redis,存储初始化后的孪生体服务所在机器IP
+    public static final String DT_CLUSTER = "dt_gateway_cluster_";
+
+
 }

@@ -28,6 +28,7 @@ import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.enums.ComplementDependentMode;
 import com.zb.kl.kldtcommons.enums.ExecutionOrder;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtcommons.utils.RedisUtil;
 import com.zb.kl.util.CommonUtil;
 import com.zb.kl.util.DateTimeUtil;
 import lombok.RequiredArgsConstructor;
@@ -704,6 +705,8 @@ public class ExecutorServiceImpl implements IExecutorService {
                         log.error("销毁孪生体服务异常,e={}", e);
                     }
                 }
+                //删除网关中执行引擎和孪生体服务绑定关系
+                RedisUtil.hashDelete(Constants.DT_CLUSTER  + digitalThreadEntity.getCode(), taskEntity.getTwinBodyId());
             }
         } catch (Exception e) {
             log.error("销毁孪生体服务异常,e={}", e);
