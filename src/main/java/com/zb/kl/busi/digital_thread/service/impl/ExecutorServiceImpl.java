@@ -209,6 +209,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         String url = gatewayURL + "/gateway/invoke";
                         Map requestMap = new HashMap();
                         requestMap.put("flowId", digitalThreadCode);
+                        requestMap.put("processCode", digitalThreadCode);
                         requestMap.put("center", projectCode);
                         requestMap.put("twinId", twinId);
                         requestMap.put("method", "kunlun/digitalTwin/create");
@@ -690,6 +691,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         Map requestMap = new HashMap();
                         requestMap.put("flowId", digitalThreadEntity.getId());
                         requestMap.put("twinId", taskEntity.getTwinBodyId());
+                        requestMap.put("processCode", digitalThreadEntity.getCode());
                         requestMap.put("method", "kunlun/digitalTwin/destroy");
                         requestMap.put("port", "7667");
                         requestMap.put("requestType", "POST");
