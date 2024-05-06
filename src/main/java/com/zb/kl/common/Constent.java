@@ -22,6 +22,7 @@ public class Constent {
     public static final String REVOCATION="revocation";  //撤回操作
     public static final String RENEWAL="renewal";  //更新操作
     public static final String EDIT="edit";  //编辑操作
+    public static final String DETAIL="detail";  //查看模型详情操作
 
     public static final String PUBLISH_MSG = "发布";   //发布操作
     public static final String REVOCATION_MSG="撤回";  //撤回操作

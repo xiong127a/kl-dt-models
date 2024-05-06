@@ -9,6 +9,7 @@ import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import io.swagger.annotations.Api;
@@ -30,7 +31,7 @@ import java.util.List;
  * @since 2024-01-17 17:16:28
  */
 @Slf4j
-@Api(value = "自定义模型列表控制器",tags = "自定义模型列表控制器")
+@Api(value = "自定义模型列表控制器", tags = "自定义模型列表控制器")
 @RestController
 @RequestMapping("/aspectModelInformation")
 public class AspectModelInformationController {
@@ -39,138 +40,137 @@ public class AspectModelInformationController {
     private IAspectModelInformationService aspectModelInformationService;
 
 
-    @ApiOperation(value = "根据id查询自定义模型的详情",notes = "根据id查询自定义模型的详情")
+    @ApiOperation(value = "根据id查询自定义模型的详情", notes = "根据id查询自定义模型的详情")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60")
+            @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
     })
     @GetMapping(value = "/getModelAndPropertyDetailById")
-    public APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(@RequestParam("id") String id){
+    public APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(@RequestParam("id") String id) {
         log.info("AspectModelInformationController.getModelAndPropertyDetailById:根据id查询自定义模型的详情的请求参数为:{}", id);
-        APIResponse<AspectModelInformationRequest> response=new APIResponse<>();
-        response=aspectModelInformationService.getModelAndPropertyDetailById(id);
+        APIResponse<AspectModelInformationRequest> response = new APIResponse<>();
+        response = aspectModelInformationService.getModelAndPropertyDetailById(id);
         log.info("AspectModelInformationController.getModelAndPropertyDetailById:根据id查询自定义模型的详情的响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "自定义模型列表的分页查询列表",notes = "自定义模型列表的分页查询列表")
+    @ApiOperation(value = "自定义模型列表的分页查询列表", notes = "自定义模型列表的分页查询列表")
     @GetMapping(value = "/getAspectModelInformationPageList")
-    public APIResponse<PageInfo<AspectModelInformation>> getAspectModelInformationPageList(AspectModelInformationVo aspectModelInformation){
+    public APIResponse<PageInfo<AspectModelInformation>> getAspectModelInformationPageList(AspectModelInformationVo aspectModelInformation) {
         log.info("AspectModelInformationController.getAspectModelInformationPageList:自定义模型列表的分页查询列表请求参数为:{}", JSONObject.toJSONString(aspectModelInformation));
-        APIResponse<PageInfo<AspectModelInformation>> response=new APIResponse<>();
-        response=aspectModelInformationService.getAspectModelInformationPageList(aspectModelInformation);
+        APIResponse<PageInfo<AspectModelInformation>> response = new APIResponse<>();
+        response = aspectModelInformationService.getAspectModelInformationPageList(aspectModelInformation);
         log.info("AspectModelInformationController.getAspectModelInformationPageList:自定义模型列表的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "自定义模型列表的新增或者保存接口",notes = "自定义模型列表的新增或者保存接口")
+    @ApiOperation(value = "自定义模型列表的新增或者保存接口", notes = "自定义模型列表的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateAspectModelInformation")
-    public APIResponse saveOrUpdateAspectModelInformation(@RequestBody AspectModelInformationRequest aspectModelInformation){
+    public APIResponse saveOrUpdateAspectModelInformation(@RequestBody AspectModelInformationRequest aspectModelInformation) {
         log.info("AspectModelInformationController.saveOrUpdateAspectModelInformation:自定义模型列表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(aspectModelInformation));
-        APIResponse<List<AspectModelInformation>> response=new APIResponse<>();
-        response=aspectModelInformationService.saveOrUpdateAspectModelInformation(aspectModelInformation);
+        APIResponse<List<AspectModelInformation>> response = new APIResponse<>();
+        response = aspectModelInformationService.saveOrUpdateAspectModelInformation(aspectModelInformation);
         log.info("AspectModelInformationController.saveOrUpdateAspectModelInformation:自定义模型列表的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "自定义模型列表的删除接口",notes = "自定义模型列表的删除接口")
+    @ApiOperation(value = "自定义模型列表的删除接口", notes = "自定义模型列表的删除接口")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60")
+            @ApiImplicitParam(paramType = "query", name = "ids", value = "主键id,多个之间用逗号分隔", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
     })
     @GetMapping(value = "/deleteAspectModelInformation")
-    public APIResponse deleteAspectModelInformation(String ids){
+    public APIResponse deleteAspectModelInformation(String ids) {
         log.info("AspectModelInformationController.deleteAspectModelInformation:自定义模型列表的删除接口请求参数为:{}", ids);
-        APIResponse<List<AspectModelInformation>> response=new APIResponse<>();
-        response=aspectModelInformationService.deleteAspectModelInformation(ids);
+        APIResponse<List<AspectModelInformation>> response = new APIResponse<>();
+        response = aspectModelInformationService.deleteAspectModelInformation(ids);
         log.info("AspectModelInformationController.deleteAspectModelInformation:自定义模型列表的删除接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "根据id查询自定义模型列表的接口",notes = "根据id查询自定义模型列表的接口")
+    @ApiOperation(value = "根据id查询自定义模型列表的接口", notes = "根据id查询自定义模型列表的接口")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔(当id为空值时查询的全量的模型列表)",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60")
+            @ApiImplicitParam(paramType = "query", name = "ids", value = "主键id,多个之间用逗号分隔(当id为空值时查询的全量的模型列表)", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
     })
     @GetMapping(value = "/queryModelsByIds")
-    public APIResponse<List<AspectModelInformation>> queryModelsByIds(String ids){
+    public APIResponse<List<AspectModelInformation>> queryModelsByIds(String ids) {
         log.info("AspectModelInformationController.queryModelsByIds:自定义模型列表的查询接口请求参数为:{}", ids);
-        APIResponse<List<AspectModelInformation>> response=new APIResponse<>();
+        APIResponse<List<AspectModelInformation>> response = new APIResponse<>();
         List<AspectModelInformation> list = aspectModelInformationService.queryModelsByIds(ids);
-        response=APIResponse.success(list);
+        response = APIResponse.success(list);
         log.info("AspectModelInformationController.queryModelsByIds:自定义模型列表的查询接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "根据id查询自定义模型基本信息、属性、服务",notes = "根据id查询自定义模型基本信息、属性、服务")
+    @ApiOperation(value = "根据id查询自定义模型基本信息、属性、服务", notes = "根据id查询自定义模型基本信息、属性、服务")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60")
+            @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
     })
     @GetMapping(value = "/queryModelCombinationById")
-    public APIResponse<AspectDefinition> queryModelCombinationById(String id){
+    public APIResponse<AspectDefinition> queryModelCombinationById(String id) {
         log.info("AspectModelInformationController.queryModelsByIds:自定义模型列表的查询接口请求参数为:{}", id);
-        APIResponse<AspectDefinition> response=new APIResponse<>();
-        AspectDefinition modelled = aspectModelInformationService.modelCombination(id);
-        response=APIResponse.success(modelled);
+        APIResponse<AspectDefinition> response = new APIResponse<>();
+        AspectDefinition modelled = aspectModelInformationService.modelCombination(id, Constent.DETAIL);
+        response = APIResponse.success(modelled);
         log.info("AspectModelInformationController.queryModelsByIds:自定义模型列表的查询接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
 
-    @ApiOperation(value = "自定义模型列表的发布接口",notes = "自定义模型列表的发布接口")
+    @ApiOperation(value = "自定义模型列表的发布接口", notes = "自定义模型列表的发布接口")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60"),
-            @ApiImplicitParam(paramType = "query",name = "operateType",value = "操作类型: 发布:publish 、撤回:revocation 、更新:renewal ",dataType = "String",required = true,example = "publish")
+            @ApiImplicitParam(paramType = "query", name = "ids", value = "主键id,多个之间用逗号分隔", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60"),
+            @ApiImplicitParam(paramType = "query", name = "operateType", value = "操作类型: 发布:publish 、撤回:revocation 、更新:renewal ", dataType = "String", required = true, example = "publish")
     })
     @GetMapping(value = "/modelPublishOperate")
-    public APIResponse modelPublishOperate(String ids,String operateType){
-        log.info("AspectModelInformationController.modelPublishOperate:自定义模型列表的发布接口请求参数的id为:{},操作类型为:{}", ids,operateType);
-        APIResponse response=new APIResponse<>();
-        response=aspectModelInformationService.modelInformationPublishOrRevocation(ids,operateType);
+    public APIResponse modelPublishOperate(String ids, String operateType) {
+        log.info("AspectModelInformationController.modelPublishOperate:自定义模型列表的发布接口请求参数的id为:{},操作类型为:{}", ids, operateType);
+        APIResponse response = new APIResponse<>();
+        response = aspectModelInformationService.modelInformationPublishOrRevocation(ids, operateType);
         log.info("AspectModelInformationController.modelPublishOperate:自定义模型列表的发布接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
 
-
-    @ApiOperation(value = "服务查看接口",notes = "服务查看接口")
+    @ApiOperation(value = "服务查看接口", notes = "服务查看接口")
     @GetMapping(value = "/getAllServersPageList")
-    public APIResponse getAllServersPageList(AspectModelServersRequest request){
+    public APIResponse getAllServersPageList(AspectModelServersRequest request) {
         log.info("AspectModelInformationController.getAllServersPageList:服务查看接口请求参数的为:{}", JSONObject.toJSONString(request));
-        APIResponse response=new APIResponse<>();
-        response=aspectModelInformationService.getAllServersPageList(request);
+        APIResponse response = new APIResponse<>();
+        response = aspectModelInformationService.getAllServersPageList(request);
         log.info("AspectModelInformationController.getAllServersPageList:服务查看接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "根据模型id查询属性列表接口",notes = "根据模型id查询属性列表接口")
+    @ApiOperation(value = "根据模型id查询属性列表接口", notes = "根据模型id查询属性列表接口")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "id",value = "模型的id",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60"),
+            @ApiImplicitParam(paramType = "query", name = "id", value = "模型的id", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60"),
     })
     @GetMapping(value = "/getPropertyByModelId")
-    public APIResponse<List<AspectModelProperty>> getPropertyByModelId(String id){
+    public APIResponse<List<AspectModelProperty>> getPropertyByModelId(String id) {
         log.info("AspectModelInformationController.getPropertyByModelId:根据模型id查询属性列表接口请求参数的id为:{}", id);
-        APIResponse response=new APIResponse<>();
-        response=aspectModelInformationService.getPropertyByModelId(id);
+        APIResponse response = new APIResponse<>();
+        response = aspectModelInformationService.getPropertyByModelId(id);
         log.info("AspectModelInformationController.getPropertyByModelId:根据模型id查询属性列表接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
 
-    @ApiOperation(value = "模型列表",notes = "模型列表-包含内置模型和自定义模型")
+    @ApiOperation(value = "模型列表", notes = "模型列表-包含内置模型和自定义模型")
     @GetMapping(value = "/getAspectModelList")
-    public APIResponse<PageInfo<AspectModelInformation>> getAspectModelList(AspectModelInformationVo aspectModelInformation){
+    public APIResponse<PageInfo<AspectModelInformation>> getAspectModelList(AspectModelInformationVo aspectModelInformation) {
         log.info("AspectModelInformationController.getAspectModelList:模型列表的列表包含内置模型请求参数为:{}", JSONObject.toJSONString(aspectModelInformation));
-        APIResponse<PageInfo<AspectModelInformation>> response=new APIResponse<>();
-        response=APIResponse.success(aspectModelInformationService.getAspectModelList(aspectModelInformation));
+        APIResponse<PageInfo<AspectModelInformation>> response = new APIResponse<>();
+        response = APIResponse.success(aspectModelInformationService.getAspectModelList(aspectModelInformation));
         log.info("AspectModelInformationController.getAspectModelList:模型列表的列表包含内置模型响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
 
-    @ApiOperation(value = "数字系统-模型列表",notes = "数字系统-模型列表(数字系统选择)")
+    @ApiOperation(value = "数字系统-模型列表", notes = "数字系统-模型列表(数字系统选择)")
     @GetMapping(value = "/getDigitalSystemListModels")
-    public APIResponse getDigitalSystemListModels(){
+    public APIResponse getDigitalSystemListModels() {
         log.info("AspectModelInformationController.getAllServersPageList:服务查看接口请求参数的为:{}", "");
-        APIResponse response=new APIResponse<>();
-        response=aspectModelInformationService.getDigitalSystemListModels();
+        APIResponse response = new APIResponse<>();
+        response = aspectModelInformationService.getDigitalSystemListModels();
         log.info("AspectModelInformationController.getAllServersPageList:服务查看接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
