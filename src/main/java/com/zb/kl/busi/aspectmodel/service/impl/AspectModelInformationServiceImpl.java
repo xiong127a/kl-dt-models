@@ -608,14 +608,14 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     if (Constent.PUBLISH.equals(operateType)) {   //模型定义发布
                         qw.set(AspectModelInformation::getModelState, Constent.PUBLISH_FINISH_STATE); //已发布
                         msg = Constent.PUBLISH_MSG;
-                        aspectDefinition = modelCombination(id);   //此处需要给刘成组合成元数据的模型定义对象
+                        aspectDefinition = modelCombination(id, operateType);   //此处需要给刘成组合成元数据的模型定义对象
                     } else if (Constent.REVOCATION.equals(operateType)) {    //模型定义撤回
                         qw.set(AspectModelInformation::getModelState, Constent.REVOCATION_STATE); //已撤回
                         msg = Constent.REVOCATION_MSG;
                     } else if (Constent.RENEWAL.equals(operateType)) {  //更新
                         qw.set(AspectModelInformation::getModelState, Constent.PUBLISH_FINISH_STATE); //已发布
                         msg = Constent.RENEWAL_MSG;
-                        aspectDefinition = modelCombination(id);   //此处需要给刘成组合成元数据的模型定义对象
+                        aspectDefinition = modelCombination(id, operateType);   //此处需要给刘成组合成元数据的模型定义对象
                     }
                     if (ObjectUtil.isNotEmpty(aspectDefinition)) {
                         definitionList.add(aspectDefinition);
@@ -694,7 +694,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      * @return
      */
     @Override
-    public AspectDefinition modelCombination(String id) {
+    public AspectDefinition modelCombination(String id, String operate) {
         AspectDefinition aspectDefinition = new AspectDefinition();
         if (StrUtil.isNotBlank(id)) {
             AspectModelInformation information = this.getById(id);  //获取模型定义的基本信息
@@ -747,8 +747,12 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             AspectModelServiceEntity aspectModelService = new AspectModelServiceEntity();
             aspectModelService.setAmiId(id);
             List<ServiceDefinition> serviceDefinitionList = aspectModelServiceService.getAspectModelServiceList(aspectModelService);
-            /*模型-服务列表(内置服务)*/
-            String result = dtBuilderApi.getModelServer(Constent.ASPECT_MODEL);
+
+            String result = "";
+            if (Constent.DETAIL.equals(operate)) {
+                /*模型-服务列表(内置服务)*/
+                result = dtBuilderApi.getModelServer(Constent.ASPECT_MODEL);
+            }
             if (StrUtil.isNotBlank(result)) {
                 JSONObject ja = JSONObject.parseObject(result);
                 if (!CollectionUtils.isEmpty(ja)) {
