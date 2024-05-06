@@ -225,7 +225,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         requestMap.put("params", JSON.toJSONString(methodParam));
                         log.info("初始化孪生体服务开始,url={},入参={}", url, JSON.toJSONString(requestMap));
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
-                        log.info("初始化孪生体服务完成,出参={}", JSON.toJSONString(resultStr));
+                        log.info("初始化孪生体服务完成,出参={}", resultStr);
 
                     } catch (Exception e) {
                         log.error("初始化孪生体服务异常,e={}", e);
@@ -298,8 +298,6 @@ public class ExecutorServiceImpl implements IExecutorService {
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
                         log.info("更新孪生体服务状态完成,出参={}", JSON.toJSONString(resultStr));
 
-                        //TODO 将初始化后的孪生体服务IP放入redis中,该代码应该放在初始化孪生体服务成功后
-                        //redisUtil.hashPut(Const.DT_CLUSTER + digitalThreadCode, twinId, serverIP);
                     } catch (Exception e) {
                         log.error("更新孪生体服务状态异常,e={}", e);
                     }
@@ -676,10 +674,19 @@ public class ExecutorServiceImpl implements IExecutorService {
                 //孪生体类型节点时启动孪生体服务
                 if ("DIGITALTWIN".equalsIgnoreCase(taskEntity.getTaskType())){
                     String taskParams = taskEntity.getTaskParams();
+                    log.info("节点参数taskParams={}", JSON.toJSON(taskParams));
+                    //孪生体节点参数
+                    DigitalTwinParameters dtParameters = JSON.parseObject(taskParams, DigitalTwinParameters.class);
+                    //孪生体节点参数
+                    DigitalTwinDefine dtDefine = dtParameters.getDtDefine();
+                    //孪生体信息
+                    TwinningDefinition twinningDefinition = dtDefine.getTwin();
+                    //孪生体id
+                    String twinId = twinningDefinition.getId();
 
                     try {
                         /*requestMap.put("flowId", digitalThreadEntity.getId());
-                        requestMap.put("twinId", taskEntity.getTwinBodyId());
+                        requestMap.put("twinId", twinId);
                         String url = "http://192.168.6.104:7667/kunlun/digitalTwin/destroy";
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
                         log.info("销毁孪生体服务出参={}", resultStr);*/
@@ -689,26 +696,28 @@ public class ExecutorServiceImpl implements IExecutorService {
                         String url = gatewayURL + "/gateway/invoke";
                         Map requestMap = new HashMap();
                         requestMap.put("flowId", digitalThreadEntity.getId());
-                        requestMap.put("twinId", taskEntity.getTwinBodyId());
+                        requestMap.put("twinId", twinId);
                         requestMap.put("processCode", digitalThreadEntity.getCode());
-                        requestMap.put("method", "kunlun/digitalTwin/destroy");
+                        requestMap.put("abilityId", digitalThreadEntity.getProjectCode());
+                        requestMap.put("method", "kunlun/digitalTwin/destroyDigitalTwin");
                         requestMap.put("port", "7667");
                         requestMap.put("requestType", "POST");
                         Map methodParam = new HashMap();
                         methodParam.put("flowId", digitalThreadEntity.getId());
                         methodParam.put("processCode", digitalThreadEntity.getCode());
-                        methodParam.put("twinId", taskEntity.getTwinBodyId());
-                        methodParam.put("abilityId", digitalThreadEntity.getProjectCode());
+                        methodParam.put("twinId", twinId);
+
                         requestMap.put("params", JSON.toJSONString(methodParam));
                         log.info("销毁孪生体服务开始,url={},入参={}", url, JSON.toJSONString(requestMap));
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
-                        log.info("销毁孪生体服务完成,出参={}", JSON.toJSONString(resultStr));
+                        log.info("销毁孪生体服务完成,出参={}", resultStr);
                     } catch (Exception e) {
                         log.error("销毁孪生体服务异常,e={}", e);
                     }
+
+                    //删除网关中执行引擎和孪生体服务绑定关系
+                    RedisUtil.hashDelete(Constants.DT_CLUSTER  + digitalThreadEntity.getCode(), twinId);
                 }
-                //删除网关中执行引擎和孪生体服务绑定关系
-                RedisUtil.hashDelete(Constants.DT_CLUSTER  + digitalThreadEntity.getCode(), taskEntity.getTwinBodyId());
             }
         } catch (Exception e) {
             log.error("销毁孪生体服务异常,e={}", e);
