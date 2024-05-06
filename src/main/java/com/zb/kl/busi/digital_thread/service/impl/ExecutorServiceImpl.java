@@ -281,6 +281,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         String url = gatewayURL + "/gateway/invoke";
                         Map requestMap = new HashMap();
                         requestMap.put("flowId", digitalThreadEntity.getId());
+                        requestMap.put("processCode", digitalThreadEntity.getCode());
                         requestMap.put("twinId", twinId);
                         requestMap.put("abilityId", projectCode);
                         requestMap.put("method", "kunlun/digitalTwin/updateStatus");
@@ -288,6 +289,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         requestMap.put("requestType", "POST");
                         Map methodParam = new HashMap();
                         methodParam.put("flowId", digitalThreadEntity.getId());
+                        methodParam.put("processCode", digitalThreadEntity.getCode());
                         methodParam.put("twinId", twinId);
                         //孪生体状态:1-可用;2-不可用
                         methodParam.put("status", status);
@@ -549,11 +551,8 @@ public class ExecutorServiceImpl implements IExecutorService {
             throw new GlobalException(ResponseEnum.DIGITAL_THREAD_OFFLINE_FAILURE, digitalThread.getName());
         }
 
-        //销毁孪生体服务
-        //this.destroyTwinService(digitalThread);
         //更新孪生体服务状态为不可用
         this.updateTwinServiceStatus(digitalThread, Constent.TWIN_STATUS_N);
-
 
         digitalThread.setRunningState(RunningStateEnum.OFFLINE);
 
