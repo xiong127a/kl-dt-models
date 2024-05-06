@@ -205,7 +205,11 @@ public class ExecutorServiceImpl implements IExecutorService {
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
                         log.info("初始化孪生体服务完成,出参={}", resultStr);*/
 
-                        //网关调用
+                        /**
+                         * 网关调用
+                         * 入参={"twinId":"da1d10eadf5948fd9cabb8d0340c4210_12771259453344","method":"kunlun/digitalTwin/create","requestType":"POST","port":"7667","processCode":1174294953024,"params":"{\"twinId\":\"da1d10eadf5948fd9cabb8d0340c4210_12771259453344\",\"center\":12771259453344,\"abilityId\":12771259453344,\"flowId\":1174294953024}","flowId":1174294953024}
+                         * 结果={"msg":"请求成功！","code":0,"data":"{\"code\":100000,\"message\":\"Digital twin enabled completed !\"}","success":true,"failed":false}
+                         */
                         String url = gatewayURL + "/gateway/invoke";
                         Map requestMap = new HashMap();
                         requestMap.put("flowId", digitalThreadCode);
@@ -216,7 +220,8 @@ public class ExecutorServiceImpl implements IExecutorService {
                         requestMap.put("port", "7667");
                         requestMap.put("requestType", "POST");
                         Map methodParam = new HashMap();
-                        methodParam.put("flowId", digitalThreadCode);
+                        methodParam.put("flowId", digitalThreadEntity.getId());
+                        methodParam.put("processCode", digitalThreadCode);
                         methodParam.put("twinId", twinId);
                         methodParam.put("abilityId", projectCode);
                         methodParam.put("center", projectCode);
@@ -225,8 +230,10 @@ public class ExecutorServiceImpl implements IExecutorService {
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
                         log.info("初始化孪生体服务完成,出参={}", JSON.toJSONString(resultStr));
 
+
+
                         //TODO 将初始化后的孪生体服务IP放入redis中,该代码应该放在初始化孪生体服务成功后
-                        //redisUtil.hashPut(Const.DT_CLUSTER + String.valueOf(flowId), twinId, serverIP);
+                        //redisUtil.hashPut(Const.DT_CLUSTER + digitalThreadCode, twinId, serverIP);
                     } catch (Exception e) {
                         log.error("初始化孪生体服务异常,e={}", e);
                     }
@@ -297,7 +304,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         log.info("更新孪生体服务状态完成,出参={}", JSON.toJSONString(resultStr));
 
                         //TODO 将初始化后的孪生体服务IP放入redis中,该代码应该放在初始化孪生体服务成功后
-                        //redisUtil.hashPut(Const.DT_CLUSTER + String.valueOf(flowId), twinId, serverIP);
+                        //redisUtil.hashPut(Const.DT_CLUSTER + digitalThreadCode, twinId, serverIP);
                     } catch (Exception e) {
                         log.error("更新孪生体服务状态异常,e={}", e);
                     }
@@ -769,7 +776,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                     log.info("初始化孪生体服务完成,出参={}", JSON.toJSONString(resultStr));
 
                     //TODO 将初始化后的孪生体服务IP放入redis中,放在初始化孪生体服务成功后
-                    //redisUtil.hashPut(Const.DT_CLUSTER + String.valueOf(flowId), twinId, serverIP);
+                    //redisUtil.hashPut(Const.DT_CLUSTER + digitalThreadCode, twinId, serverIP);
                 } catch (Exception e) {
                     log.error("初始化孪生体服务异常,e={}", e);
                 }
