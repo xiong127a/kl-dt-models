@@ -3,7 +3,6 @@ package com.zb.kl.busi.aspectmodel.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -295,7 +294,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
         result.setName(service.getResponseName());
         result.setDescription(service.getDescription());
         result.setDataType(service.getResponseType());
-        definition.setResults(result);
+        definition.setResult(result);
         //definition.setOriginType(OriginType.UserDef);
         definition.setExtraInfos(JSONObject.parseObject(service.getExtraInfo(), Map.class));
         return definition;

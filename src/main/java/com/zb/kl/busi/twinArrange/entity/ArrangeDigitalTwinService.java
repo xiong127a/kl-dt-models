@@ -250,10 +250,10 @@ public class ArrangeDigitalTwinService implements Serializable {
         return serviceList.stream().map(service -> {
             ArrangeDigitalTwinService twinService = BeanUtil.copyProperties(service, ArrangeDigitalTwinService.class);
             twinService.setExternalService(ExternalServiceState.OUTSIDE.getCode());
-            if(Objects.nonNull(service.getResults())){
-                twinService.setResponseDescribe(service.getResults().getDescription());
-                twinService.setResponseName(service.getResults().getName());
-                twinService.setResponseType(service.getResults().getDataType());
+            if(Objects.nonNull(service.getResult())){
+                twinService.setResponseDescribe(service.getResult().getDescription());
+                twinService.setResponseName(service.getResult().getName());
+                twinService.setResponseType(service.getResult().getDataType());
             }
 
 
