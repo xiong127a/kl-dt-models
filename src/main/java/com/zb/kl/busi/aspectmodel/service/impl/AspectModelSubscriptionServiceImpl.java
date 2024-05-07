@@ -7,15 +7,19 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.norinrd.interfaces.api.CommonInterface;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelSubscription;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelSubscriptionVo;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelSubscriptionMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelSubscriptionService;
+import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
 import com.zb.kl.common.api.DtBuilderApi;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.metadata.DigitalSystemDefinition;
@@ -30,6 +34,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -59,6 +64,9 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
 
     @Resource
     private DtBuilderApi dtBuilderApi;
+
+    @Resource
+    public CommonInterface commonInterface;
 
     @Override
     public APIResponse<List<AspectModelSubscription>> getAspectModelSubscriptionList(AspectModelSubscription aspectModelSubscription) {
@@ -158,6 +166,12 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
         APIResponse response = new APIResponse();
         try {
             log.info("AspectModelSubscriptionServiceImpl.saveOrUpdateAspectModelSubscription,自定义模型的事件订阅信息新增或者修改的请求参数为:{}", JSONObject.toJSONString(aspectModelSubscription));
+
+            /*校验名称*/
+            checkName(aspectModelSubscription);
+
+            aspectModelSubscription.setUpdateTime(LocalDateTime.now());
+            aspectModelSubscription.setUpdateUserId(commonInterface.getUserId());
             if (StrUtil.isNotBlank(aspectModelSubscription.getId())) {
                 boolean flag = this.saveOrUpdate(aspectModelSubscription);
                 if (flag) {
@@ -166,6 +180,9 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
                     response = APIResponse.failure(1, "更新失败!");
                 }
             } else {
+                aspectModelSubscription.setId(IdUtil.simpleUUID());
+                aspectModelSubscription.setCreateTime(LocalDateTime.now());
+                aspectModelSubscription.setCreateUserId(commonInterface.getUserId());
                 boolean flag = this.saveOrUpdate(aspectModelSubscription);
                 if (flag) {
                     response = APIResponse.success(0, "新增成功!");
@@ -179,6 +196,17 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
             log.error("AspectModelSubscriptionServiceImpl.saveOrUpdateAspectModelSubscription,自定义模型的事件订阅信息新增或者修改的异常:", e);
         }
         return response;
+    }
+
+    private void checkName(AspectModelSubscription aspectModelSubscription) {
+        if (StrUtil.isNotBlank(aspectModelSubscription.getId())) {
+            LambdaQueryWrapper<AspectModelSubscription> qw = new LambdaQueryWrapper<>();
+            qw.eq(AspectModelSubscription::getSubscriptionName, aspectModelSubscription.getSubscriptionName());
+            List<AspectModelSubscription> aspectModelSubscriptions = this.list(qw);
+            if (!CollectionUtils.isEmpty(aspectModelSubscriptions)) {
+                throw new GlobalException("订阅名称已存在！");
+            }
+        }
     }
 
     @Override
