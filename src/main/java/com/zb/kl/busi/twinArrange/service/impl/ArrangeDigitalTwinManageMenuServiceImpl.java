@@ -1,9 +1,6 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
@@ -63,7 +60,6 @@ import com.zb.kl.kldtcommons.types.RelationshipType;
 import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.FileUtil;
 import com.zb.kl.util.UuidUtil;
-import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -777,7 +773,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         result.setName(service.getResponseName());
         result.setDescription(service.getDescription());
         result.setDataType(service.getResponseType());
-        definition.setResults(result);
+        definition.setResult(result);
         //definition.setOriginType(OriginType.UserDef);
         definition.setExtraInfos(JSONObject.parseObject(service.getExtraInfo(), Map.class));
         return definition;

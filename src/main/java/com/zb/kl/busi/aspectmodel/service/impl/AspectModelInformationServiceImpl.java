@@ -3,7 +3,6 @@ package com.zb.kl.busi.aspectmodel.service.impl;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -15,8 +14,6 @@ import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.aspectmodel.entity.*;
 import com.zb.kl.busi.aspectmodel.service.*;
 import com.zb.kl.busi.aspectmodel.vo.*;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinService;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinServiceInfo;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelInformationMapper;
 import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
 import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
@@ -43,7 +40,6 @@ import com.zb.util.http.Httpclient;
 import com.zb.util.util.collection.ListOperationUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -321,8 +317,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                         .name(v.getName())
                         .showName(v.getShowName())
                         .description(v.getDescription())
-                        .responseType(v.getResults().getDataType())
-                        .responseDescribe(v.getResults().getDescription())
+                        .responseType(v.getResult().getDataType())
+                        .responseDescribe(v.getResult().getDescription())
                         .build();
                 Date date = new Date(v.getTimestamp());
                 Instant instant = date.toInstant();
@@ -409,8 +405,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             .name(v.getName())
                             .showName(v.getShowName())    //todo 需要刘成添加字段后取消注释
                             .description(v.getDescription())
-                            .responseType(v.getResults().getDataType())
-                            .responseDescribe(v.getResults().getDescription())
+                            .responseType(v.getResult().getDataType())
+                            .responseDescribe(v.getResult().getDescription())
                             .build();
                     Date date = new Date(v.getTimestamp());
                     Instant instant = date.toInstant();
