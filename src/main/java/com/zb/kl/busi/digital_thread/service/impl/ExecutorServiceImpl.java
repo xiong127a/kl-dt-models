@@ -270,6 +270,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                     TwinningDefinition twinningDefinition = dtDefine.getTwin();
                     //孪生体id
                     String twinId = twinningDefinition.getId();
+                    String twinName = twinningDefinition.getName();
 
                     //String url = "http://" + hostIP + ":" + klDtEnginePort + "/demo/digitalTwin/create";
                     try {
@@ -296,6 +297,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         methodParam.put("flowId", digitalThreadEntity.getId());
                         methodParam.put("processCode", digitalThreadEntity.getCode());
                         methodParam.put("twinId", twinId);
+                        methodParam.put("twinName", twinName);
                         //孪生体状态:1-可用;2-不可用
                         methodParam.put("status", status);
                         requestParamDto.setParams(JSON.toJSONString(methodParam));
