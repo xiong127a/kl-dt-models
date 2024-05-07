@@ -151,7 +151,6 @@ public class AspectModelInformation implements Serializable {
     /**
      * 数字系统code
     */
-    @JsonIgnore
     @ApiModelProperty("数字系统code")
     @TableField("digital_system_code")
     private String digitalSystemCode;

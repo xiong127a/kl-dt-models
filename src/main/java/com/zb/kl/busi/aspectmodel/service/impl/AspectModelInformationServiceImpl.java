@@ -779,7 +779,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             /*获取数字系统-模型列表*/
             List<DigitalSystemDefinition> modelList = dtBuilderApi.getDigitalSystemModelList();
             if (!CollectionUtils.isEmpty(modelList)) {
-                Map<String, DigitalSystemDefinition> modelMap = modelList.stream().collect(Collectors.toMap(DigitalSystemDefinition::getId, v -> v));
+                Map<String, DigitalSystemDefinition> modelMap = modelList.stream().collect(Collectors.toMap(DigitalSystemDefinition::getCode, v -> v));
                 subscriptionList.forEach(v -> {
                     DigitalSystemDefinition model = modelMap.get(v.getDigitalSystemCode());
                     if (ObjectUtil.isNotEmpty(model)) {
@@ -796,7 +796,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     sub.setName(v.getSubscriptionName());
                     sub.setDescription(v.getDescription());
 
-                    sub.setSourceType(Enum.valueOf(ModelType.class, v.getSourceType()));
+                    sub.setSourceType(Enum.valueOf(ModelType.class, StrUtil.isNotBlank(v.getSourceType()) ? v.getSourceType() : ModelType.DigitalSystem.name()));
                     sub.setSourceEntity(v.getSourceName());
 
                     sub.setEnabled("1".equals(v.getEnabled()));
