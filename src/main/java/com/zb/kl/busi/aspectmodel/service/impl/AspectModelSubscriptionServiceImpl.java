@@ -173,7 +173,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
             aspectModelSubscription.setUpdateTime(LocalDateTime.now());
             aspectModelSubscription.setUpdateUserId(commonInterface.getUserId());
             if (StrUtil.isNotBlank(aspectModelSubscription.getId())) {
-                boolean flag = this.saveOrUpdate(aspectModelSubscription);
+                boolean flag = this.updateById(aspectModelSubscription);
                 if (flag) {
                     response = APIResponse.success(0, "更新成功!");
                 } else {
@@ -183,7 +183,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
                 aspectModelSubscription.setId(IdUtil.simpleUUID());
                 aspectModelSubscription.setCreateTime(LocalDateTime.now());
                 aspectModelSubscription.setCreateUserId(commonInterface.getUserId());
-                boolean flag = this.saveOrUpdate(aspectModelSubscription);
+                boolean flag = this.save(aspectModelSubscription);
                 if (flag) {
                     response = APIResponse.success(0, "新增成功!");
                 } else {
