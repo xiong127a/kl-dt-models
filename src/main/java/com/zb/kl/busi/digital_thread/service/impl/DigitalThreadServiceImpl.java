@@ -338,6 +338,9 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 projectCode, code, name, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
 
         XxlSsoUser user = UserInfoUtil.getUser();
+        log.info("当前");
+        Long userId = Optional.ofNullable(user).map(XxlSsoUser::getUserId).orElse(0L);
+        String userName = Optional.ofNullable(user).map(XxlSsoUser::getUsername).orElse("admin");
 
         // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
@@ -371,7 +374,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 .globalParams(globalParams)
                 .description(description).build();
 
-        this.updateDigitalThread(user.getUserId(), user.getUsername(), digitalThread, tasks, relations);
+        this.updateDigitalThread(userId, userName, digitalThread, tasks, relations);
 
         // todo 发布更新数字线程事件（第一版无事件 故跳过）
     }
