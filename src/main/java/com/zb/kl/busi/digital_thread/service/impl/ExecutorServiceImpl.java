@@ -11,7 +11,6 @@ import com.norinrd.interfaces.api.CommonInterface;
 import com.norinrd.interfaces.dto.UserDto;
 import com.xxl.sso.core.user.XxlSsoUser;
 import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.busi.digital_thread.dto.RequestParamDto;
 import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.*;
@@ -19,6 +18,7 @@ import com.zb.kl.busi.digitaltwin.dto.DigitalTwinDefine;
 import com.zb.kl.busi.digitaltwin.dto.DigitalTwinParameters;
 import com.zb.kl.common.*;
 import com.zb.kl.common.enums.*;
+import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.enums.*;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
@@ -212,9 +212,9 @@ public class ExecutorServiceImpl implements IExecutorService {
                         RequestParamDto requestParamDto = RequestParamDto.builder()
                                 .abilityId(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadCode)
-                                .flowId(digitalThreadEntity.getId())
                                 .twinId(twinId)
                                 .port("7667")
+                                .method("kunlun/digitalTwin/create")
                                 .method("kl-dt-engine/digitalTwin/create")
                                 .requestType("POST")
                                 .build();
@@ -286,9 +286,9 @@ public class ExecutorServiceImpl implements IExecutorService {
                         RequestParamDto requestParamDto = RequestParamDto.builder()
                                 .abilityId(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadCode)
-                                .flowId(digitalThreadEntity.getId())
                                 .twinId(twinId)
                                 .port("7667")
+                                .method("kunlun/digitalTwin/updateStatus")
                                 .method("kl-dt-engine/digitalTwin/updateStatus")
                                 .requestType("POST")
                                 .build();
@@ -597,10 +597,10 @@ public class ExecutorServiceImpl implements IExecutorService {
      */
     @Override
     public APIResponse startProcessInstance(long projectCode, long processDefinitionCode, String scheduleTime, CommandType execType, FailureStrategy failureStrategy,
-         String startNodeList, TaskDependType taskDependType, WarningType warningType, Integer warningGroupId, RunMode runMode,
-         Priority processInstancePriority, String workerGroup, String tenantCode, Long environmentCode, Integer timeout,String startParams,
-         Integer expectedParallelismNumber, int dryRun, int testFlag, ComplementDependentMode complementDependentMode,
-         Integer version, boolean allLevelDependent, ExecutionOrder executionOrder) {
+                                            String startNodeList, TaskDependType taskDependType, WarningType warningType, Integer warningGroupId, RunMode runMode,
+                                            Priority processInstancePriority, String workerGroup, String tenantCode, Long environmentCode, Integer timeout,String startParams,
+                                            Integer expectedParallelismNumber, int dryRun, int testFlag, ComplementDependentMode complementDependentMode,
+                                            Integer version, boolean allLevelDependent, ExecutionOrder executionOrder) {
 
         Long userId = null;
         String username = "";
@@ -704,9 +704,9 @@ public class ExecutorServiceImpl implements IExecutorService {
                         RequestParamDto requestParamDto = RequestParamDto.builder()
                                 .abilityId(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadEntity.getCode())
-                                .flowId(digitalThreadEntity.getId())
                                 .twinId(twinId)
                                 .port("7667")
+                                .method("kunlun/digitalTwin/destroyDigitalTwin")
                                 .method("kl-dt-engine/digitalTwin/destroyDigitalTwin")
                                 .requestType("POST")
                                 .build();
@@ -786,3 +786,4 @@ public class ExecutorServiceImpl implements IExecutorService {
     }
 
 }
+
