@@ -215,7 +215,6 @@ public class ExecutorServiceImpl implements IExecutorService {
                                 .twinId(twinId)
                                 .port("7667")
                                 .method("kunlun/digitalTwin/create")
-                                .method("kl-dt-engine/digitalTwin/create")
                                 .requestType("POST")
                                 .build();
 
@@ -289,7 +288,6 @@ public class ExecutorServiceImpl implements IExecutorService {
                                 .twinId(twinId)
                                 .port("7667")
                                 .method("kunlun/digitalTwin/updateStatus")
-                                .method("kl-dt-engine/digitalTwin/updateStatus")
                                 .requestType("POST")
                                 .build();
 
@@ -707,7 +705,6 @@ public class ExecutorServiceImpl implements IExecutorService {
                                 .twinId(twinId)
                                 .port("7667")
                                 .method("kunlun/digitalTwin/destroyDigitalTwin")
-                                .method("kl-dt-engine/digitalTwin/destroyDigitalTwin")
                                 .requestType("POST")
                                 .build();
 
