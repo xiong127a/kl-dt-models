@@ -410,11 +410,12 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
      */
     private void getOriginDigitalTwin(ArrangeDigitalTwinManageMenu digitalTwin) {
 
-        LambdaQueryWrapper<ArrangeDigitalTwinProperty> qwP = new LambdaQueryWrapper<>();
-        qwP.eq(ArrangeDigitalTwinProperty::getDtmmId, digitalTwin.getTwinId());
-        qwP.isNull(ArrangeDigitalTwinProperty::getAbilityId);
         //查询孪生体绑定的属性的信息
-        List<ArrangeDigitalTwinProperty> proList = arrangeDigitalTwinPropertyService.list(qwP);
+//        LambdaQueryWrapper<ArrangeDigitalTwinProperty> qwP = new LambdaQueryWrapper<>();
+//        qwP.eq(ArrangeDigitalTwinProperty::getDtmmId, digitalTwin.getTwinId());
+//        qwP.isNull(ArrangeDigitalTwinProperty::getAbilityId);
+//        List<ArrangeDigitalTwinProperty> proList = arrangeDigitalTwinPropertyService.list(qwP);
+        List<ArrangeDigitalTwinProperty> proList = arrangeDigitalTwinPropertyService.getArrangeDigitalTwinProperties(digitalTwin.getTwinId());
 
 
         //查询孪生体绑定的关系的信息
