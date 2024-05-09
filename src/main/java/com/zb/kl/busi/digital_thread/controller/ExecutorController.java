@@ -199,7 +199,12 @@ public class ExecutorController {
                                        @RequestParam(value = "executionOrder", required = false) ExecutionOrder executionOrder) {
 
         log.info("enter DigitalThreadController.offlineDigitalThread()");
-
+        /**
+         * 执行时不往DS传版本号,不传版本号时DS会查最新版本号运行
+         * 因为DS中一直只会存一份版本号,智平台撤销发布数字线程后会删除DS工作流，再发布时版本号又从1开始
+         * 只要不在DS中编辑工作流版本号会一直是1
+         */
+        version = null;
         return this.executorService.startProcessInstance(projectCode, processDefinitionCode,
                 scheduleTime, execType, failureStrategy,
                 startNodeList, taskDependType, warningType, warningGroupId, runMode, processInstancePriority,

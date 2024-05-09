@@ -11,7 +11,6 @@ import com.norinrd.interfaces.api.CommonInterface;
 import com.norinrd.interfaces.dto.UserDto;
 import com.xxl.sso.core.user.XxlSsoUser;
 import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.busi.digital_thread.dto.RequestParamDto;
 import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.*;
@@ -19,6 +18,7 @@ import com.zb.kl.busi.digitaltwin.dto.DigitalTwinDefine;
 import com.zb.kl.busi.digitaltwin.dto.DigitalTwinParameters;
 import com.zb.kl.common.*;
 import com.zb.kl.common.enums.*;
+import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.enums.*;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
@@ -212,7 +212,6 @@ public class ExecutorServiceImpl implements IExecutorService {
                         RequestParamDto requestParamDto = RequestParamDto.builder()
                                 .abilityId(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadCode)
-                                .flowId(digitalThreadEntity.getId())
                                 .twinId(twinId)
                                 .port("7667")
                                 .method("kunlun/digitalTwin/create")
@@ -270,6 +269,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                     TwinningDefinition twinningDefinition = dtDefine.getTwin();
                     //孪生体id
                     String twinId = twinningDefinition.getId();
+                    String twinName = twinningDefinition.getName();
 
                     //String url = "http://" + hostIP + ":" + klDtEnginePort + "/demo/digitalTwin/create";
                     try {
@@ -285,7 +285,6 @@ public class ExecutorServiceImpl implements IExecutorService {
                         RequestParamDto requestParamDto = RequestParamDto.builder()
                                 .abilityId(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadCode)
-                                .flowId(digitalThreadEntity.getId())
                                 .twinId(twinId)
                                 .port("7667")
                                 .method("kunlun/digitalTwin/updateStatus")
@@ -296,6 +295,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         methodParam.put("flowId", digitalThreadEntity.getId());
                         methodParam.put("processCode", digitalThreadEntity.getCode());
                         methodParam.put("twinId", twinId);
+                        methodParam.put("twinName", twinName);
                         //孪生体状态:1-可用;2-不可用
                         methodParam.put("status", status);
                         requestParamDto.setParams(JSON.toJSONString(methodParam));
@@ -595,10 +595,10 @@ public class ExecutorServiceImpl implements IExecutorService {
      */
     @Override
     public APIResponse startProcessInstance(long projectCode, long processDefinitionCode, String scheduleTime, CommandType execType, FailureStrategy failureStrategy,
-         String startNodeList, TaskDependType taskDependType, WarningType warningType, Integer warningGroupId, RunMode runMode,
-         Priority processInstancePriority, String workerGroup, String tenantCode, Long environmentCode, Integer timeout,String startParams,
-         Integer expectedParallelismNumber, int dryRun, int testFlag, ComplementDependentMode complementDependentMode,
-         Integer version, boolean allLevelDependent, ExecutionOrder executionOrder) {
+                                            String startNodeList, TaskDependType taskDependType, WarningType warningType, Integer warningGroupId, RunMode runMode,
+                                            Priority processInstancePriority, String workerGroup, String tenantCode, Long environmentCode, Integer timeout,String startParams,
+                                            Integer expectedParallelismNumber, int dryRun, int testFlag, ComplementDependentMode complementDependentMode,
+                                            Integer version, boolean allLevelDependent, ExecutionOrder executionOrder) {
 
         Long userId = null;
         String username = "";
@@ -702,7 +702,6 @@ public class ExecutorServiceImpl implements IExecutorService {
                         RequestParamDto requestParamDto = RequestParamDto.builder()
                                 .abilityId(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadEntity.getCode())
-                                .flowId(digitalThreadEntity.getId())
                                 .twinId(twinId)
                                 .port("7667")
                                 .method("kunlun/digitalTwin/destroyDigitalTwin")
@@ -784,3 +783,4 @@ public class ExecutorServiceImpl implements IExecutorService {
     }
 
 }
+
