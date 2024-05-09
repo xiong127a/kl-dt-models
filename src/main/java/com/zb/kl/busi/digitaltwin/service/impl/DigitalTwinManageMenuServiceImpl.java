@@ -402,16 +402,13 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                 String msg = "";
                 String type = "";
                 if (Constent.PUBLISH.equals(operateType)) {   //模型定义发布
-                    type = Constent.PUBLISH_FINISH_STATE;
-                    qw.set(DigitalTwinManageMenu::getTwinState, type); //已发布
+                    type = Constent.PUBLISH_FINISH_STATE;//已发布
                     msg = Constent.PUBLISH_MSG;
                 } else if (Constent.REVOCATION.equals(operateType)) {    //模型定义撤回
-                    type = Constent.REVOCATION_STATE;
-                    qw.set(DigitalTwinManageMenu::getTwinState, type); //已撤回
+                    type = Constent.REVOCATION_STATE;//已撤回
                     msg = Constent.REVOCATION_MSG;
                 } else if (Constent.RENEWAL.equals(operateType)) {  //更新
-                    type = Constent.PUBLISH_FINISH_STATE;
-                    qw.set(DigitalTwinManageMenu::getTwinState, type); //已发布
+                    type = Constent.PUBLISH_FINISH_STATE;//已发布
                     msg = Constent.RENEWAL_MSG;
                 } else if (Constent.EDIT.equals(operateType)) {  //编辑
                     if (!CollectionUtil.isEmpty(list)) {
@@ -425,10 +422,11 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                     } else {
                         type = Constent.UPDATE_STATE;
                     }
-                    qw.set(DigitalTwinManageMenu::getTwinState, type); //待更新
-                    qw.set(DigitalTwinManageMenu::getUpdateTime, LocalDateTime.now());
                     msg = Constent.EDIT_MSG;
+                    qw.set(DigitalTwinManageMenu::getUpdateTime, LocalDateTime.now());
                 }
+                qw.set(DigitalTwinManageMenu::getTwinState, type); //待更新
+
                 boolean flag = this.update(qw);
                 if (flag) {
                     if (!CollectionUtils.isEmpty(idList)) {
