@@ -418,7 +418,8 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                         for (DigitalTwinManageMenu v : list) {
                             if (!Constent.NO_PUBLISH_STATE.equals(v.getTwinState())) {
                                 type = Constent.UPDATE_STATE;
-                                break;
+                            } else {
+                                type = Constent.NO_PUBLISH_STATE;
                             }
                         }
                     } else {
