@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digitaltwin.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -390,34 +391,48 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
             log.info("DigitalTwinManageMenuServiceImpl.twinPublishOrRevocation,孪生体管理的树形菜单的发布的请求参数id为:{},操作类型:{}", ids, operateType);
             if (StrUtil.isNotBlank(ids)) {
                 List<String> idList = StrUtil.split(ids, ",");
+
+                LambdaQueryWrapper<DigitalTwinManageMenu> lqw = new LambdaQueryWrapper<>();
+                lqw.in(DigitalTwinManageMenu::getId, idList);
+                List<DigitalTwinManageMenu> list = this.list(lqw);
+
                 LambdaUpdateWrapper<DigitalTwinManageMenu> qw = new LambdaUpdateWrapper<>();
                 qw.in(DigitalTwinManageMenu::getId, idList);
-                String msg = "";
-                String type="";
-                    if (Constent.PUBLISH.equals(operateType)) {   //模型定义发布
-                        type=Constent.PUBLISH_FINISH_STATE;
-                        qw.set(DigitalTwinManageMenu::getTwinState, type); //已发布
-                        msg = Constent.PUBLISH_MSG;
-                    } else if (Constent.REVOCATION.equals(operateType)) {    //模型定义撤回
-                        type=Constent.REVOCATION_STATE;
-                        qw.set(DigitalTwinManageMenu::getTwinState, type); //已撤回
-                        msg = Constent.REVOCATION_MSG;
-                    } else if (Constent.RENEWAL.equals(operateType)) {  //更新
-                        type=Constent.PUBLISH_FINISH_STATE;
-                        qw.set(DigitalTwinManageMenu::getTwinState, type); //已发布
-                        msg = Constent.RENEWAL_MSG;
-                    } else if (Constent.EDIT.equals(operateType)) {  //编辑
-                        type=Constent.UPDATE_STATE;
-                        qw.set(DigitalTwinManageMenu::getTwinState, type); //待更新
-                        qw.set(DigitalTwinManageMenu::getUpdateTime, LocalDateTime.now());
-                        msg = Constent.EDIT_MSG;
-                    }
 
+                String msg = "";
+                String type = "";
+                if (Constent.PUBLISH.equals(operateType)) {   //模型定义发布
+                    type = Constent.PUBLISH_FINISH_STATE;
+                    qw.set(DigitalTwinManageMenu::getTwinState, type); //已发布
+                    msg = Constent.PUBLISH_MSG;
+                } else if (Constent.REVOCATION.equals(operateType)) {    //模型定义撤回
+                    type = Constent.REVOCATION_STATE;
+                    qw.set(DigitalTwinManageMenu::getTwinState, type); //已撤回
+                    msg = Constent.REVOCATION_MSG;
+                } else if (Constent.RENEWAL.equals(operateType)) {  //更新
+                    type = Constent.PUBLISH_FINISH_STATE;
+                    qw.set(DigitalTwinManageMenu::getTwinState, type); //已发布
+                    msg = Constent.RENEWAL_MSG;
+                } else if (Constent.EDIT.equals(operateType)) {  //编辑
+                    if (!CollectionUtil.isEmpty(list)) {
+                        for (DigitalTwinManageMenu v : list) {
+                            if (!Constent.NO_PUBLISH_STATE.equals(v.getTwinState())) {
+                                type = Constent.UPDATE_STATE;
+                                break;
+                            }
+                        }
+                    } else {
+                        type = Constent.UPDATE_STATE;
+                    }
+                    qw.set(DigitalTwinManageMenu::getTwinState, type); //待更新
+                    qw.set(DigitalTwinManageMenu::getUpdateTime, LocalDateTime.now());
+                    msg = Constent.EDIT_MSG;
+                }
                 boolean flag = this.update(qw);
                 if (flag) {
-                    if(!CollectionUtils.isEmpty(idList)){
+                    if (!CollectionUtils.isEmpty(idList)) {
                         String finalType = type;
-                        idList.forEach(v->{
+                        idList.forEach(v -> {
                             publishOrRevocation(v, finalType);  //此处发布或者撤回的时候，提供给孪生体元数据的模型
                         });
                     }
