@@ -84,4 +84,10 @@ public interface IArrangeDigitalTwinPropertyService extends IService<ArrangeDigi
      * @param abilityId 能力id
      */
     void crudList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinPropertyList, String twinId, String abilityId);
+
+    /**
+     * 根据孪生体id查询孪生体继承链属性信息
+     * @param dtmmId 孪生体id
+     */
+    List<ArrangeDigitalTwinProperty> getArrangeDigitalTwinProperties(String dtmmId);
 }

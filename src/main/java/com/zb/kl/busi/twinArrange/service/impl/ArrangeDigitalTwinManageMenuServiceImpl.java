@@ -410,11 +410,12 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
      */
     private void getOriginDigitalTwin(ArrangeDigitalTwinManageMenu digitalTwin) {
 
-        LambdaQueryWrapper<ArrangeDigitalTwinProperty> qwP = new LambdaQueryWrapper<>();
-        qwP.eq(ArrangeDigitalTwinProperty::getDtmmId, digitalTwin.getTwinId());
-        qwP.isNull(ArrangeDigitalTwinProperty::getAbilityId);
         //查询孪生体绑定的属性的信息
-        List<ArrangeDigitalTwinProperty> proList = arrangeDigitalTwinPropertyService.list(qwP);
+//        LambdaQueryWrapper<ArrangeDigitalTwinProperty> qwP = new LambdaQueryWrapper<>();
+//        qwP.eq(ArrangeDigitalTwinProperty::getDtmmId, digitalTwin.getTwinId());
+//        qwP.isNull(ArrangeDigitalTwinProperty::getAbilityId);
+//        List<ArrangeDigitalTwinProperty> proList = arrangeDigitalTwinPropertyService.list(qwP);
+        List<ArrangeDigitalTwinProperty> proList = arrangeDigitalTwinPropertyService.getArrangeDigitalTwinProperties(digitalTwin.getTwinId());
 
 
         //查询孪生体绑定的关系的信息
@@ -472,9 +473,20 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         //复制关系
         arrangeDigitalTwinRelationService.saveList(arrangeDigitalTwinManageMenu.getArrangeDigitalTwinRelationList(), arrangeDigitalTwinManageMenu.getTwinId());
 
+
+        updateDigitalTwinSyncState(arrangeDigitalTwinManageMenu);
+    }
+
+    /**
+     * 更新孪生体同步状态
+     */
+    private void updateDigitalTwinSyncState(ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
+        List<ArrangeDigitalTwinManageMenu> twinManageMenus = twinInheritanceChainDown(arrangeDigitalTwinManageMenu.getTwinId());
+        List<String> twinList = twinManageMenus.stream().map(ArrangeDigitalTwinManageMenu::getTwinId).collect(Collectors.toList());
+
         // update the arranged DigitalTwin syncState to unsync. add by wangxy
         LambdaUpdateWrapper<ArrangeDigitalTwinManageMenu> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.eq(ArrangeDigitalTwinManageMenu::getTwinId, arrangeDigitalTwinManageMenu.getTwinId());
+        updateWrapper.in(ArrangeDigitalTwinManageMenu::getTwinId, twinList);
         updateWrapper.isNotNull(ArrangeDigitalTwinManageMenu::getAbilityId);
         updateWrapper.set(ArrangeDigitalTwinManageMenu::getSyncState, ArrangeTwinSyncState.UNSYNC.getCode());
         boolean b = this.update(updateWrapper);
@@ -948,6 +960,29 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         for (ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu : list) {
             twinInheritanceChain(arrangeDigitalTwinManageMenu.getParentId(), data);
             data.add(arrangeDigitalTwinManageMenu);
+        }
+        return data;
+    }
+
+    public List<ArrangeDigitalTwinManageMenu> twinInheritanceChainDown(String twinId) {
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> lqw = new LambdaQueryWrapper<>();
+        lqw.eq(ArrangeDigitalTwinManageMenu::getTwinId, twinId);
+        lqw.isNull(ArrangeDigitalTwinManageMenu::getAbilityId);
+        List<ArrangeDigitalTwinManageMenu> list = this.list(lqw);
+        return twinInheritanceChainDown(twinId, list);
+    }
+
+    private List<ArrangeDigitalTwinManageMenu> twinInheritanceChainDown(String twinId, List<ArrangeDigitalTwinManageMenu> data) {
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getParentId, twinId);
+        wrapper.isNull(ArrangeDigitalTwinManageMenu::getAbilityId);
+        List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
+        if (CollectionUtils.isEmpty(list)) {
+            return data;
+        }
+        for (ArrangeDigitalTwinManageMenu adtmm : list) {
+            twinInheritanceChainDown(adtmm.getTwinId(), data);
+            data.add(adtmm);
         }
         return data;
     }

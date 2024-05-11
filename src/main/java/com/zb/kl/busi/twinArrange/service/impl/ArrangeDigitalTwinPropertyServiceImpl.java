@@ -116,42 +116,6 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
         this.remove(wrapper);
     }
 
-    @Override
-    public void updatePropertyList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinProperty, String arrangeTwinId,
-                                   String twinId, String abilityId) {
-        if (CollectionUtils.isEmpty(arrangeDigitalTwinProperty) || StringUtils.isEmpty(arrangeTwinId)) {
-            return;
-        }
-        deleteByArrangeTwinId(arrangeTwinId);
-
-        LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper2 = new LambdaQueryWrapper<>();
-        wrapper2.eq(ArrangeDigitalTwinProperty::getDtmmId, twinId);
-        wrapper2.isNull(ArrangeDigitalTwinProperty::getAbilityId);
-        List<ArrangeDigitalTwinProperty> list = this.list(wrapper2);
-
-        if (CollectionUtils.isEmpty(list)) {
-            return;
-        }
-        Map<String, String> nameMap = arrangeDigitalTwinProperty.stream()
-                .collect(Collectors.toMap(ArrangeDigitalTwinProperty::getName, ArrangeDigitalTwinProperty::getDigitalSystemId,
-                        (id1, id2) -> id2));
-        List<ArrangeDigitalTwinProperty> propertyList = list.stream()
-                .filter(property -> nameMap.containsKey(property.getName()))
-                .peek(property -> {
-                    property.setId(UuidUtil.getUuid());
-                    property.setArrangeTwinId(arrangeTwinId);
-
-                    //更新个人用户信息
-                    property.setUpdateUserId(commonInterface.getUserId());
-
-                    property.setUpdateTime(LocalDateTime.now());
-                    property.setDigitalSystemId(nameMap.get(property.getName()));
-                    property.setAbilityId(abilityId);
-                }).collect(Collectors.toList());
-        this.saveOrUpdateBatch(propertyList);
-
-    }
-
 
     @Override
     public void saveList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinPropertyList, String arrangeTwinId) {
@@ -183,12 +147,7 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
                 });
 //                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
 //                list = this.listByMap(columnMap);
-                List<String> twinIds = getInheritanceChainTwinIds(arrangeDigitalTwinProperty.getDtmmId());
-                LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
-                wrapper.in(ArrangeDigitalTwinProperty::getDtmmId, twinIds);
-                wrapper.isNull(ArrangeDigitalTwinProperty::getAbilityId);
-                wrapper.orderByDesc(ArrangeDigitalTwinProperty::getCreateTime);
-                list = this.list(wrapper);
+                list = getArrangeDigitalTwinProperties(arrangeDigitalTwinProperty.getDtmmId());
 
                 fillAspectName(list);
 
@@ -202,6 +161,27 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
         return response;
     }
 
+    /**
+     * 根据孪生体id查询孪生体继承链属性信息
+     * @param dtmmId 孪生体id
+     * @return 属性信息
+     */
+    public List<ArrangeDigitalTwinProperty> getArrangeDigitalTwinProperties(String dtmmId) {
+        List<ArrangeDigitalTwinProperty> list;
+        List<String> twinIds = getInheritanceChainTwinIds(dtmmId);
+        LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(ArrangeDigitalTwinProperty::getDtmmId, twinIds);
+        wrapper.isNull(ArrangeDigitalTwinProperty::getAbilityId);
+        wrapper.orderByDesc(ArrangeDigitalTwinProperty::getCreateTime);
+        list = this.list(wrapper);
+        return list;
+    }
+
+    /**
+     * 孪生体继承链
+     * @param twinId 孪生体id
+     * @return
+     */
     private List<String> getInheritanceChainTwinIds(String twinId) {
         List<ArrangeDigitalTwinManageMenu> arrangeDigitalTwinManageMenuList = arrangeDigitalTwinManageMenuService.twinInheritanceChain(twinId);
         return arrangeDigitalTwinManageMenuList.stream().map(ArrangeDigitalTwinManageMenu::getTwinId).collect(Collectors.toList());
@@ -253,6 +233,44 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
         fillAspectName(resultList);
 
         return resultList;
+    }
+
+    @Override
+    public void updatePropertyList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinProperty, String arrangeTwinId,
+                                   String twinId, String abilityId) {
+        if (CollectionUtils.isEmpty(arrangeDigitalTwinProperty) || StringUtils.isEmpty(arrangeTwinId)) {
+            return;
+        }
+        deleteByArrangeTwinId(arrangeTwinId);
+
+//        LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper2 = new LambdaQueryWrapper<>();
+//        wrapper2.eq(ArrangeDigitalTwinProperty::getDtmmId, twinId);
+//        wrapper2.isNull(ArrangeDigitalTwinProperty::getAbilityId);
+//        List<ArrangeDigitalTwinProperty> list = this.list(wrapper2);
+
+        List<ArrangeDigitalTwinProperty> list = getArrangeDigitalTwinProperties(twinId);
+
+        if (CollectionUtils.isEmpty(list)) {
+            return;
+        }
+        Map<String, String> nameMap = arrangeDigitalTwinProperty.stream()
+                .collect(Collectors.toMap(ArrangeDigitalTwinProperty::getName, ArrangeDigitalTwinProperty::getDigitalSystemId,
+                        (id1, id2) -> id2));
+        List<ArrangeDigitalTwinProperty> propertyList = list.stream()
+                .filter(property -> nameMap.containsKey(property.getName()))
+                .peek(property -> {
+                    property.setId(UuidUtil.getUuid());
+                    property.setArrangeTwinId(arrangeTwinId);
+
+                    //更新个人用户信息
+                    property.setUpdateUserId(commonInterface.getUserId());
+
+                    property.setUpdateTime(LocalDateTime.now());
+                    property.setDigitalSystemId(nameMap.get(property.getName()));
+                    property.setAbilityId(abilityId);
+                }).collect(Collectors.toList());
+        this.saveOrUpdateBatch(propertyList);
+
     }
 
     @Transactional(rollbackFor = {GlobalException.class})
