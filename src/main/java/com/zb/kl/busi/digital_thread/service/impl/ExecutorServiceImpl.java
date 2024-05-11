@@ -292,7 +292,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                                 .build();
 
                         Map methodParam = new HashMap();
-                        methodParam.put("flowId", digitalThreadEntity.getId());
+                        methodParam.put("abilityId", digitalThreadEntity.getProjectCode());
                         methodParam.put("processCode", digitalThreadEntity.getCode());
                         methodParam.put("twinId", twinId);
                         methodParam.put("twinName", twinName);
