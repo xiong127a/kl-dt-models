@@ -42,7 +42,7 @@ public interface IExecutorService {
      * @param testFlag
      * @param dryRun
      */
-    void onlineDigitalThread(Long projectCode, Long digitalThreadCode, Integer digitalThreadVersion, FailureStrategyEnum failureStrategy,
+    APIResponse onlineDigitalThread(Long projectCode, Long digitalThreadCode, Integer digitalThreadVersion, FailureStrategyEnum failureStrategy,
                              String scheduleTime, Integer testFlag, NoticeStrategyEnum noticeStrategy, String startNodeList,
                              Integer expectedParallelismNumber, String startParams, Integer timeout,  RunningTypeEnum runningType,
                              DependentTypeEnum dependentType, PriorityEnum instancePriority, String workerGroup, Integer warningGroupId,

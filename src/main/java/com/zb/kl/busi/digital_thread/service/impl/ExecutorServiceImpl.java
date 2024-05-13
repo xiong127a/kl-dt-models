@@ -18,6 +18,7 @@ import com.zb.kl.busi.digitaltwin.dto.DigitalTwinDefine;
 import com.zb.kl.busi.digitaltwin.dto.DigitalTwinParameters;
 import com.zb.kl.common.*;
 import com.zb.kl.common.enums.*;
+import com.zb.kl.kldtcommons.common.Response;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.enums.*;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
@@ -168,7 +169,7 @@ public class ExecutorServiceImpl implements IExecutorService {
      * 初始化孪生体服务：查找任务节点是孪生体的，创建孪生体服务
      * @param digitalThreadEntity
      */
-    private void initTwinService(DigitalThreadEntity digitalThreadEntity) {
+    private Response<Object> initTwinService(DigitalThreadEntity digitalThreadEntity) {
         try {
             //项目code
             Long projectCode = digitalThreadEntity.getProjectCode();
@@ -227,6 +228,17 @@ public class ExecutorServiceImpl implements IExecutorService {
                         requestParamDto.setParams(JSON.toJSONString(methodParam));
                         log.info("初始化孪生体服务开始,url={},入参={}", url, JSON.toJSON(requestParamDto));
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestParamDto));
+                        if (StrUtil.isNotEmpty(resultStr)) {
+                            APIResponse apiResponse = JSON.parseObject(resultStr, APIResponse.class);
+                            if (apiResponse.getCode() != 0) {
+                                return Response.failure("调用网关服务失败,失败原因：" + apiResponse.getMsg());
+                            }else{
+                                Response engineResult = JSON.parseObject(apiResponse.getData().toString(), Response.class);
+                                if (engineResult.getCode() != Response.COMMON_SUCCESS){
+                                    return Response.failure("调用执行引擎初始化孪生体失败,失败原因：" + engineResult.getMessage());
+                                }
+                            }
+                        }
                         log.info("初始化孪生体服务完成,出参={}", resultStr);
 
                     } catch (Exception e) {
@@ -238,6 +250,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             log.error("initTwinService异常,e={}", e);
             throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, digitalThreadEntity.getName(), e);
         }
+        return Response.success("初始化孪生体服务成功！");
     }
 
     /**
@@ -383,7 +396,7 @@ public class ExecutorServiceImpl implements IExecutorService {
      */
     @Override
     @Transactional
-    public void onlineDigitalThread(Long projectCode, Long digitalThreadCode, Integer digitalThreadVersion, FailureStrategyEnum failureStrategy,
+    public APIResponse onlineDigitalThread(Long projectCode, Long digitalThreadCode, Integer digitalThreadVersion, FailureStrategyEnum failureStrategy,
                                     String scheduleTime, Integer testFlag, NoticeStrategyEnum noticeStrategy, String startNodeList,
                                     Integer expectedParallelismNumber, String startParams, Integer timeout,  RunningTypeEnum runningType,
                                     DependentTypeEnum dependentType, PriorityEnum instancePriority, String workerGroup, Integer warningGroupId,
@@ -454,7 +467,10 @@ public class ExecutorServiceImpl implements IExecutorService {
         digitalThread.setRunningState(RunningStateEnum.RUNNING);
 
         //2.调慧康接口初始化孪生体服务
-        this.initTwinService(digitalThread);
+        Response initTwinServiceResponse = this.initTwinService(digitalThread);
+        if (initTwinServiceResponse.getCode() != Response.COMMON_SUCCESS){
+            return APIResponse.failure(-1, "调用执行引擎初始化孪生体服务失败,原因：" + initTwinServiceResponse.getMessage());
+        }
 
         this.digitalThreadMapper.updateById(digitalThread);
 
@@ -518,6 +534,7 @@ public class ExecutorServiceImpl implements IExecutorService {
         }
 
         this.taskInstanceService.saveBatch(taskInstances);*/
+        return APIResponse.success();
     }
 
     @Override

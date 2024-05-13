@@ -119,12 +119,11 @@ public class ExecutorController {
             complementDependentMode = ComplementDependentMode.OFF_MODE;
         }
 
-        this.executorService.onlineDigitalThread(projectCode, digitalThreadCode, digitalThreadVersion, failureStrategy,
+        return this.executorService.onlineDigitalThread(projectCode, digitalThreadCode, digitalThreadVersion, failureStrategy,
                 scheduleTime, testFlag, noticeStrategy, startNodeList, expectedParallelismNumber, startParams, timeout,
                 runningType, dependentType, instancePriority, workerGroup, warningGroupId, tenantCode, environmentCode,
                 dryRun, executionOrder, runModeEnum, complementDependentMode, allLevelDependent);
 
-        return APIResponse.success();
     }
 
     /**
