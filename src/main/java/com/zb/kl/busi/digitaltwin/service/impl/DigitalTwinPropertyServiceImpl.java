@@ -20,6 +20,7 @@ import com.zb.kl.busi.digitaltwin.vo.DigitalTwinPropertyDetailsVo;
 import com.zb.kl.busi.digitaltwin.vo.DigitalTwinPropertyVo;
 import com.zb.kl.busi.digitaltwin.mapper.DigitalTwinProperty2Mapper;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
+import com.zb.kl.common.api.DtBuilderApi;
 import com.zb.kl.util.DateUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.RequiredArgsConstructor;
@@ -28,10 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.common.APIResponse;
@@ -58,6 +56,8 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
 
     @Resource
     private  ObjectMapper objectMapper;
+    @Resource
+    DtBuilderApi dtBuilderApi;
 
     @Override
     public APIResponse<List<DigitalTwinProperty2>> getDigitalTwinPropertyList(DigitalTwinProperty2 digitalTwinProperty){
@@ -122,6 +122,7 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
                 IPage<DigitalTwinProperty2> page = new Page<>(pageNo, pageSize);
                 IPage<DigitalTwinProperty2> list = this.baseMapper.getPropertyPageList(page, digitalTwinProperty);
                 PageInfo<DigitalTwinProperty2> result = PageInfo.page(list);
+                fillInternalData(result);
                 response = APIResponse.success(result);
             }
             log.info("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyPageList,孪生体属性和孪生体关系的表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
@@ -130,6 +131,21 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
             log.error("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyPageList,孪生体属性和孪生体关系的表分页查询列表的异常:",e);
         }
         return response;
+    }
+
+    private void fillInternalData(PageInfo<DigitalTwinProperty2> result) {
+        for (DigitalTwinProperty2 element : result.getTotalList()) {
+            String internalDataResult = dtBuilderApi.getModelServer(element.getAspectId());
+            JSONObject internalDataObj = JSONObject.parseObject(internalDataResult);
+            int code = internalDataObj.getIntValue("code");
+            if (code == 0) {
+                JSONObject dataObj = internalDataObj.getJSONObject("data");
+                if (Objects.nonNull(dataObj)) {
+                    element.setModelName(dataObj.getString("name"));
+                    element.setModelShowName(dataObj.getString("showName"));
+                }
+            }
+        }
     }
 
     @Override
