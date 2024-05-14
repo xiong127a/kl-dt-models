@@ -220,11 +220,9 @@ public class ExecutorServiceImpl implements IExecutorService {
                                 .build();
 
                         Map methodParam = new HashMap();
-                        methodParam.put("flowId", digitalThreadEntity.getId());
+                        methodParam.put("abilityId", projectCode);
                         methodParam.put("processCode", digitalThreadCode);
                         methodParam.put("twinId", twinId);
-                        methodParam.put("abilityId", projectCode);
-                        methodParam.put("center", projectCode);
                         requestParamDto.setParams(JSON.toJSONString(methodParam));
                         log.info("初始化孪生体服务开始,url={},入参={}", url, JSON.toJSON(requestParamDto));
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestParamDto));
