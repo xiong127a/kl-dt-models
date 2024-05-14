@@ -300,7 +300,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
         if (ObjectUtil.isNotEmpty(definition)) {
             List<ServiceDefinition> services = definition.getServices();   //获取服务列表
-            serverInfoVoList = builderServerInfoVos(id, services, serverInfoVoList, OriginType.Builtin.name());
+            serverInfoVoList = builderServerInfoVos(ModelType.AspectModel.name(), services, serverInfoVoList, OriginType.Builtin.name());
         }
         return serverInfoVoList;
     }
