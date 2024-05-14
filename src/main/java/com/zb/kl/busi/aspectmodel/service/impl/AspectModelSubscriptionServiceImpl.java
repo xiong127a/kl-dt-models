@@ -204,7 +204,10 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
             qw.eq(AspectModelSubscription::getSubscriptionName, aspectModelSubscription.getSubscriptionName());
             List<AspectModelSubscription> aspectModelSubscriptions = this.list(qw);
             if (!CollectionUtils.isEmpty(aspectModelSubscriptions)) {
-                throw new GlobalException("订阅名称已存在！");
+                AspectModelSubscription subscription = aspectModelSubscriptions.get(0);
+                if (!subscription.getId().equals(aspectModelSubscription.getId())) {
+                    throw new GlobalException("订阅名称已存在！");
+                }
             }
         }
     }
