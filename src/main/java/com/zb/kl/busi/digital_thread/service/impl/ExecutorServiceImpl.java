@@ -725,10 +725,10 @@ public class ExecutorServiceImpl implements IExecutorService {
 
                         //服务参数
                         Map methodParam = new HashMap();
-                        methodParam.put("flowId", digitalThreadEntity.getId());
-                        methodParam.put("processCode", digitalThreadEntity.getCode());
                         methodParam.put("abilityId", digitalThreadEntity.getProjectCode());
+                        methodParam.put("processCode", digitalThreadEntity.getCode());
                         methodParam.put("twinId", twinId);
+                        methodParam.put("twinName", twinningDefinition.getName());
                         requestParamDto.setParams(JSON.toJSONString(methodParam));
                         log.info("销毁孪生体服务开始,url={},入参={}", url, JSON.toJSON(requestParamDto));
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestParamDto));
