@@ -989,4 +989,24 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         return APIResponse.success(dtBuilderApi.getDigitalSystemModelList());
     }
 
+    @Override
+    public APIResponse getDigitalSystemModel(String digitalSystemCode) {
+        /*获取数字系统详情*/
+        String listModels = dtBuilderApi.getDigitalSystemModel(digitalSystemCode);
+        if (StrUtil.isNotBlank(listModels)) {
+            JSONObject ja = JSONObject.parseObject(listModels);
+            String code = GetDataByObjectUtill.getStringToObject(ja, "code");
+            String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
+            if ("0".equals(code)) {
+                JSONObject data = ja.getJSONObject("data");
+                return APIResponse.success(objectMapper.convertValue(data, DigitalSystemDefinition.class));
+            } else {
+                log.error("获取数字系统-模型详情失败:" + msg);
+                throw new GlobalException(msg);
+            }
+        }
+
+        return APIResponse.success(new DigitalSystemDefinition());
+    }
+
 }

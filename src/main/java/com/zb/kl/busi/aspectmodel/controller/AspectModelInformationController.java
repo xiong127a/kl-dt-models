@@ -40,7 +40,7 @@ public class AspectModelInformationController {
     private IAspectModelInformationService aspectModelInformationService;
 
 
-    @ApiOperation(value = "根据id查询自定义模型的详情", notes = "根据id查询自定义模型的详情")
+    @ApiOperation(value = "根据id查询自定义模型(包含内置数字系统)的详情", notes = "根据id查询自定义模型的详情")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
     })
@@ -168,10 +168,25 @@ public class AspectModelInformationController {
     @ApiOperation(value = "数字系统-模型列表", notes = "数字系统-模型列表(数字系统选择)")
     @GetMapping(value = "/getDigitalSystemListModels")
     public APIResponse getDigitalSystemListModels() {
-        log.info("AspectModelInformationController.getAllServersPageList:服务查看接口请求参数的为:{}", "");
+        log.info("AspectModelInformationController.getDigitalSystemListModels:服务查看接口请求参数的为:{}", "");
         APIResponse response = new APIResponse<>();
         response = aspectModelInformationService.getDigitalSystemListModels();
-        log.info("AspectModelInformationController.getAllServersPageList:服务查看接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelInformationController.getDigitalSystemListModels:服务查看接口响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+
+    @ApiOperation(value = "数字系统-模型详情", notes = "数字系统-模型详情")
+
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "digitalSystemCode", value = "数字系统code", dataType = "String", required = true, example = "NOAH"),
+    })
+    @GetMapping(value = "/getDigitalSystemModel")
+    public APIResponse getDigitalSystemModel(String digitalSystemCode) {
+        log.info("AspectModelInformationController.getDigitalSystemModel:服务查看接口请求参数的为:{}", "");
+        APIResponse response = new APIResponse<>();
+        response = aspectModelInformationService.getDigitalSystemModel(digitalSystemCode);
+        log.info("AspectModelInformationController.getDigitalSystemModel:服务查看接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

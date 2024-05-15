@@ -102,5 +102,11 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
      */
     APIResponse getDigitalSystemListModels();
 
+    /**
+     * 数字系统-详情
+     * @return 数字系统-详情
+     */
+    APIResponse getDigitalSystemModel(String digitalSystemCode);
+
    
 }
