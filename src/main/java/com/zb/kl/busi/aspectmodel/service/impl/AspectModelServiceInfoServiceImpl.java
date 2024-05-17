@@ -174,7 +174,7 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
                 service.setId(UuidUtil.getUuid());
             }
             service.setServiceId(serviceId);
-            service.setExtraInfo(JSONObject.toJSONString(service.getExtraInfo()));
+            service.setExtraInfo(JSONObject.toJSONString(service.getExtraInfos()));
         });
         this.saveBatch(list);
     }
