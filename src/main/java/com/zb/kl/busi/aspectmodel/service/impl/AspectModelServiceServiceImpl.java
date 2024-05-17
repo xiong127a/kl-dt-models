@@ -20,6 +20,7 @@ import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceInfoService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceVo;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelServiceMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceService;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
 import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
 import com.zb.kl.common.api.DtBuilderApi;
 import com.zb.kl.exception.GlobalException;
@@ -29,6 +30,7 @@ import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
 import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -141,6 +143,16 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
             if (StrUtil.isNotBlank(id)) {
                 aspectModelService = this.getById(id);
             }
+
+            if (StringUtils.isNotEmpty(aspectModelService.getExtraInfo())) {
+                JSONObject json = JSONObject.parseObject(aspectModelService.getExtraInfo());
+                aspectModelService.setExtraInfos(json);
+            }
+            AspectModelServiceInfoEntity aspectModelServiceInfo = new AspectModelServiceInfoEntity();
+            aspectModelServiceInfo.setServiceId(id);
+            aspectModelService.setAspectModelServiceInfoEntities(aspectModelServiceInfoService.getAspectModelServiceInfoList(aspectModelServiceInfo).getData());
+
+
             response = APIResponse.success(aspectModelService);
             log.info("AspectModelServiceServiceImpl.getAspectModelServiceDetailById,自定义模型的服务定义表的详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
