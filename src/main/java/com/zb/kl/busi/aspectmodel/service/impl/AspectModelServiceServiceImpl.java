@@ -15,11 +15,13 @@ import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceEntity;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceInfoEntity;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelSubscription;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceInfoService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceVo;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelServiceMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceService;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
 import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
 import com.zb.kl.common.api.DtBuilderApi;
 import com.zb.kl.exception.GlobalException;
@@ -29,6 +31,7 @@ import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
 import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -141,6 +144,16 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
             if (StrUtil.isNotBlank(id)) {
                 aspectModelService = this.getById(id);
             }
+
+            if (StringUtils.isNotEmpty(aspectModelService.getExtraInfo())) {
+                JSONObject json = JSONObject.parseObject(aspectModelService.getExtraInfo());
+                aspectModelService.setExtraInfos(json);
+            }
+            AspectModelServiceInfoEntity aspectModelServiceInfo = new AspectModelServiceInfoEntity();
+            aspectModelServiceInfo.setServiceId(id);
+            aspectModelService.setAspectModelServiceInfoEntities(aspectModelServiceInfoService.getAspectModelServiceInfoList(aspectModelServiceInfo).getData());
+
+
             response = APIResponse.success(aspectModelService);
             log.info("AspectModelServiceServiceImpl.getAspectModelServiceDetailById,自定义模型的服务定义表的详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
@@ -228,8 +241,17 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
      */
     private void checkName(AspectModelServiceEntity aspectModelService) {
         String serviceName = aspectModelService.getName();
-        if (ObjectUtil.isNotEmpty(this.getOne(new LambdaQueryWrapper<AspectModelServiceEntity>().eq(AspectModelServiceEntity::getName, serviceName)))) {
-            throw new GlobalException("名称重复");
+        String serviceId = aspectModelService.getId();
+        if (StrUtil.isNotBlank(serviceId)) {
+            LambdaQueryWrapper<AspectModelServiceEntity> qw = new LambdaQueryWrapper<>();
+            qw.eq(AspectModelServiceEntity::getName, serviceName);
+            List<AspectModelServiceEntity> aspectModelServiceEntities = this.list(qw);
+            if (!CollectionUtils.isEmpty(aspectModelServiceEntities)) {
+                AspectModelServiceEntity aspectModelServiceEntity = aspectModelServiceEntities.get(0);
+                if (!aspectModelServiceEntity.getId().equals(serviceId)) {
+                    throw new GlobalException(1, "服务名称已存在！");
+                }
+            }
         }
 
         try {
@@ -250,7 +272,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                                 for (ServiceDefinition serviceDefinition : services) {
                                     String name = serviceDefinition.getName();
                                     if (StrUtil.isNotBlank(name) && name.equals(serviceName)) {
-                                        throw new GlobalException("内置服务名称重复.");
+                                        throw new GlobalException(1, "内置服务名称重复.");
                                     }
                                 }
                             }
@@ -270,7 +292,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
         propertyWrapper.eq(AspectModelProperty::getName, aspectModelService.getName());
         List<AspectModelProperty> twinPropertyList = aspectModelPropertyService.list(propertyWrapper);
         if (!CollectionUtils.isEmpty(twinPropertyList)) {
-            throw new GlobalException("服务名称和属性名称重复！");
+            throw new GlobalException(1, "服务名称和属性名称重复！");
         }
 
     }

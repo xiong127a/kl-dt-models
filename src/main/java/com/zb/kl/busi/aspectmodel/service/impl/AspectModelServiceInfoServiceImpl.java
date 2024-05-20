@@ -56,6 +56,12 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
                 });
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
+
+                list.forEach(info -> {
+                    JSONObject jsonObject = JSONObject.parseObject(info.getExtraInfo());
+                    info.setExtraInfos(jsonObject);
+                });
+
                 response = APIResponse.success(list);
             }
             log.info("AspectModelServiceInfoServiceImpl.getAspectModelServiceInfoList,自定义模型的服务实现表查询列表的响应参数为:{}", JSONObject.toJSONString(response));
