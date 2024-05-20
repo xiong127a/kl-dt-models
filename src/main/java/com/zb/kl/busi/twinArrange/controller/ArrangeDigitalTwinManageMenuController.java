@@ -11,6 +11,7 @@ import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
 import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
@@ -158,6 +159,9 @@ public class ArrangeDigitalTwinManageMenuController {
         log.info("ArrangeDigitalTwinManageMenuController.getPublishTwinDetail:已发布孪生体查询详情请求参数为twinId:{}, abilityId:{}， arrangeTwinId：{}", twinId, abilityId, arrangeTwinId);
         TwinningDefinition publishTwinDetail = arrangeDigitalTwinManageMenuService.getPublishTwinDetail(twinId, abilityId,arrangeTwinId);
         log.info("ArrangeDigitalTwinManageMenuController.getPublishTwinDetail:已发布孪生体查询详情响应参数为:{}", JSONObject.toJSONString(publishTwinDetail));
+        if (publishTwinDetail == null) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "该孪生体模型未发布或不存在！");
+        }
         return APIResponse.success(publishTwinDetail);
     }
 
