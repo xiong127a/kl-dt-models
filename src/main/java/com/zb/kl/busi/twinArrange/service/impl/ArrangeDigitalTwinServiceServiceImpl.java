@@ -19,11 +19,9 @@ import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
 import com.zb.kl.busi.twinArrange.enums.ArrangeTwinState;
 import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
+import com.zb.kl.busi.twinArrange.enums.ProcessTypeEnum;
 import com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinServiceMapper;
-import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
-import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
-import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceInfoService;
-import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
+import com.zb.kl.busi.twinArrange.service.*;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinServiceVo;
 import com.zb.kl.client.BuilderTwinClient;
 import com.zb.kl.common.APIResponse;
@@ -40,14 +38,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -79,6 +72,9 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
 
     @Autowired
     private BuilderTwinClient builderTwinClient;
+
+    @Resource
+    private RuleService ruleService;
 
     @Override
     public List<ServiceDefinition> getArrangeDigitalTwinServiceListAll(String twinId, String abilityId, String exclude) {
@@ -234,6 +230,19 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         }
 
         checkName(arrangeDigitalTwinService, arrangeTwin.getId());
+
+        /**
+         * DROOLS类型的需要解析成DROOLS的DRL语言
+         */
+        String processType = arrangeDigitalTwinService.getProcessType();
+        if (processType.equalsIgnoreCase(ProcessTypeEnum.DROOLS.getDesc())){
+            //生成规则drl内容
+            String drl = ruleService.generateDrl(arrangeDigitalTwinService);
+            if (StrUtil.isEmpty(drl)){
+                return APIResponse.failure(-1, "规则DRL内容生成失败！");
+            }
+            arrangeDigitalTwinService.setCode(drl);
+        }
 
 //        setExtraInfo(arrangeDigitalTwinService);
         arrangeDigitalTwinService.setExtraInfo(JSONObject.toJSONString(arrangeDigitalTwinService.getExtraInfos()));

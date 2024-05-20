@@ -183,6 +183,13 @@ public class ArrangeDigitalTwinService implements Serializable {
     private String code;
 
     /**
+     * 前端编排的规则json
+     */
+    @ApiModelProperty("前端编排的规则json")
+    @TableField("rule_json")
+    private String ruleJson;
+
+    /**
      * 代码语言类型
      */
     @ApiModelProperty("代码语言类型")
