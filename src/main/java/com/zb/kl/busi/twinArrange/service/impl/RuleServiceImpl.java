@@ -145,17 +145,18 @@ public class RuleServiceImpl implements RuleService {
             Map<String, String> prefixCheckMap = new HashMap<>();
             ruleText = this.generaRuleText(ruleTextDto);
 
+            //校验规则格式是否正确
+            APIResponse checkRes = this.checkRuleText(ruleText);
+            if (!checkRes.getCode().equals(ResponseCode.SUCCESS.getCode())) {
+                log.info("生成规则文本失败,ruleText={}", JSON.toJSON(ruleText), checkRes.getMsg());
+                return null;
+            }
+
             //2.保存规则文本，表rule_text
             ruleTextService.saveRuleText(ruleTextDto);
 
             //3.保存规则对象，表rule_text_object
             ruleTextObjectService.saveRuleObjects(ruleTextObjects, arrangeDigitalTwinService.getId());
-
-            //校验规则
-            APIResponse checkRes = this.checkRuleText(ruleText);
-            if (!checkRes.getCode().equals(ResponseCode.SUCCESS.getCode())) {
-                return null;
-            }
 
         } catch (Exception e) {
             log.error("generateDrl异常,e={}", e);
