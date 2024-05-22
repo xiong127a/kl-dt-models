@@ -36,6 +36,7 @@ import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceInfoService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
 import com.zb.kl.busi.twinArrange.service.IDigitalTwinEntityService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinManageMenuVo;
+import com.zb.kl.busi.twinArrange.vo.InstanceTwinQueryVo;
 import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
 import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.client.BuilderTwinClient;
@@ -569,11 +570,15 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
         if (CollectionUtils.isNotEmpty(list)) {
             Map<String, ArrangeDigitalTwinManageMenu> twinMap = list.stream().collect(Collectors.toMap(ArrangeDigitalTwinManageMenu::getTwinId, Function.identity(), (bean1, bean2) -> bean2));
+            InstanceTwinQueryVo instanceTwinQueryVo = new InstanceTwinQueryVo();
             arrangeDigitalTwinManageMenus.forEach(twin -> {
                 ArrangeDigitalTwinManageMenu twinManageMenu = twinMap.get(twin.getTwinId());
                 if (Objects.nonNull(twinManageMenu)) {
+                    instanceTwinQueryVo.setArrangeTwinId(twinManageMenu.getId());
+                    Long total = digitalTwinEntityService.findPage(instanceTwinQueryVo).getTotal();
                     twin.setArrangeState(twinManageMenu.getArrangeState());
                     twin.setArrangeTwinId(twinManageMenu.getId());
+                    twin.setEntityNum(total);
                 }
             });
         }

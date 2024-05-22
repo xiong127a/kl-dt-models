@@ -273,6 +273,11 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     private List<ArrangeDigitalTwinService> arrangeDigitalTwinServiceList;
 
 
+    @ApiModelProperty("孪生体实体数量")
+    @TableField(exist = false)
+    private Long entityNum;
+
+
     public static ArrangeDigitalTwinManageMenu fromTwinningDefinition(TwinningDefinition twinning){
         ArrangeDigitalTwinManageMenu twinManageMenu = BeanUtil.copyProperties(twinning, ArrangeDigitalTwinManageMenu.class);
         twinManageMenu.setArrangeDigitalTwinPropertyList(getPropertyList(twinning));
