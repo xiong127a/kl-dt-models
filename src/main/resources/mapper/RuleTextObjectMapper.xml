@@ -9,16 +9,17 @@
             <result property="operator" column="operator" jdbcType="VARCHAR"/>
             <result property="serviceId" column="service_id" jdbcType="BIGINT"/>
             <result property="ruleTextId" column="rule_text_id" jdbcType="BIGINT"/>
-            <result property="object" column="object" jdbcType="VARCHAR"/>
-            <result property="attribute" column="attribute" jdbcType="VARCHAR"/>
+            <result property="twinName" column="twin_name" jdbcType="VARCHAR"/>
+            <result property="propertyName" column="property_name" jdbcType="VARCHAR"/>
+            <result property="aspectPropName" column="aspect_prop_name" jdbcType="VARCHAR"/>
             <result property="objectType" column="object_type" jdbcType="VARCHAR"/>
             <result property="dateShowFormat" column="date_show_format" jdbcType="VARCHAR"/>
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,create_time,update_time,
+        id,create_time,update_time,twin_name,
         operator,service_id,rule_text_id,
-        object,attribute,object_type,date_show_format
+        property_name,aspect_prop_name,object_type,date_show_format
     </sql>
 
 </mapper>
