@@ -411,8 +411,9 @@ public class RuleServiceImpl implements RuleService {
             //变量
             RuleTextObject ruleTextObject = new RuleTextObject();
             expressionBuffer.append(valueTypes.getNodeCode());
-            ruleTextObject.setObject(valueTypes.getObjectName());
-            ruleTextObject.setAttribute(valueTypes.getFieldName());
+            ruleTextObject.setTwinName(valueTypes.getTwinName());
+            ruleTextObject.setPropertyName(valueTypes.getPropertyName());
+            ruleTextObject.setAspectPropName(valueTypes.getAspectPropName());
             ruleTextObject.setObjectType(valueTypes.getFieldType());
 
             /**
@@ -464,8 +465,9 @@ public class RuleServiceImpl implements RuleService {
             //变量
             RuleTextObject ruleTextObject = new RuleTextObject();
             expressionBuffer.append(valueTypes.getNodeCode());
-            ruleTextObject.setObject(valueTypes.getObjectName());
-            ruleTextObject.setAttribute(valueTypes.getFieldName());
+            ruleTextObject.setTwinName(valueTypes.getTwinName());
+            ruleTextObject.setPropertyName(valueTypes.getPropertyName());
+            ruleTextObject.setAspectPropName(valueTypes.getAspectPropName());
             ruleTextObject.setObjectType(valueTypes.getFieldType());
             //利用nodeCode唯一进行去重:nodeCode是【对象】_【字段】
             ruleTextObjectsMap.put(valueTypes.getNodeCode(), ruleTextObject);
@@ -523,14 +525,14 @@ public class RuleServiceImpl implements RuleService {
         //转换成Map：key=【对象_属性】,value=RuleTextObject
         Map<String,RuleTextObject> ruleTextObjectMap = null;
         if (!CollectionUtils.isEmpty(ruleTextObjectList)){
-            ruleTextObjectMap = ruleTextObjectList.stream().collect(Collectors.toMap(k -> k.getObject()+"_"+k.getAttribute(), Function.identity(), (entity1, entity2) -> entity1));
+            ruleTextObjectMap = ruleTextObjectList.stream().collect(Collectors.toMap(k -> k.getTwinName()+"_"+k.getPropertyName()+"_"+k.getAspectPropName(), Function.identity(), (entity1, entity2) -> entity1));
         }
 
         //处理参数声明declare,按照对象类型声明
         if (!CollectionUtils.isEmpty(ruleTextObjectList)){
             for (RuleTextObject r : ruleTextObjectList) {
                 //Param中参数都定义成String类型的，后台通过对象类型进行统一转换
-                paramDeclare.append(StringUtils.uncapitalize(r.getObject())).append("_").append(r.getAttribute()).append(": String ").append("\n\t");
+                paramDeclare.append(StringUtils.uncapitalize(r.getTwinName())).append("_").append(r.getPropertyName()).append("_").append(r.getAspectPropName()).append(": String ").append("\n\t");
                 //.append(": ").append(r.getObjectType()).append(" ").append("\n\t");
             }
         }
@@ -705,8 +707,9 @@ public class RuleServiceImpl implements RuleService {
         if (ruleTextObject == null){
             return expression;
         }
-        //【对象】_【字段】,对象首字母转成小写,大写会有取值问题
-        String objectAndField = StringUtils.uncapitalize(ruleTextObject.getObject()) + "_" + ruleTextObject.getAttribute();
+        //【孪生体名】_【属性面】_【属性】,对象首字母转成小写,大写会有取值问题
+        //String objectAndField = StringUtils.uncapitalize(ruleTextObject.getObject()) + "_" + ruleTextObject.getAttribute();
+        String objectAndField = StringUtils.uncapitalize(ruleTextObject.getTwinName()) + "_" + ruleTextObject.getPropertyName() + "_" + ruleTextObject.getAspectPropName();
         //要替换的字符串
         String objectAndFieldReplace = objectAndField;
         //对象类型:Date、String、Double
@@ -816,7 +819,8 @@ public class RuleServiceImpl implements RuleService {
 
                         //将a_b-c_d替换成DroolsUtil.dateRange(obj.params("a_b"),obj.params("c_d"))
                         //下一个【对象】_【字段】
-                        String nextObjectAndField = ruleTextObjectNext.getObject()+"_"+ruleTextObjectNext.getAttribute();
+                        //String nextObjectAndField = ruleTextObjectNext.getObject()+"_"+ruleTextObjectNext.getAttribute();
+                        String nextObjectAndField = ruleTextObjectNext.getTwinName()+"_"+ruleTextObjectNext.getPropertyName()+"_"+ruleTextObjectNext.getAspectPropName();
                         expression = expression.replaceAll(regex+"-", "DroolsUtil.dateRange(obj.params(\"" + objectAndFieldReplace + "\"),");
                         String regexNext = "\\b" + nextObjectAndField + "\\b";
                         expression = expression.replaceAll(regexNext, "obj.params(\"" + nextObjectAndField + "\"))");

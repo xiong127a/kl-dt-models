@@ -51,14 +51,19 @@ public class RuleTextObject implements Serializable {
     private Long ruleTextId;
 
     /**
-     * 对象
+     * 孪生体名字
      */
-    private String object;
+    private String twinName;
 
     /**
-     * 对象属性
+     * 属性面
      */
-    private String attribute;
+    private String propertyName;
+
+    /**
+     * 属性
+     */
+    private String aspectPropName;
 
     /**
      * 对象类型,String、Double、Date等
