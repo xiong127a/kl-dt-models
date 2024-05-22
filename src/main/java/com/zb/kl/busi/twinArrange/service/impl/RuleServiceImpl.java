@@ -9,10 +9,12 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zb.kl.busi.twinArrange.dto.rule.*;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
-import com.zb.kl.busi.twinArrange.entity.RuleText;
-import com.zb.kl.busi.twinArrange.entity.RuleTextObject;
+import com.zb.kl.kldtcommons.common.Constant;
+import com.zb.kl.kldtcommons.entity.rule.RuleText;
+import com.zb.kl.kldtcommons.entity.rule.RuleTextObject;
 import com.zb.kl.busi.twinArrange.enums.DroolsUtilEnum;
 import com.zb.kl.busi.twinArrange.enums.RuleConditionTypeEnum;
 import com.zb.kl.busi.twinArrange.enums.RuleConditionTypeZwEnum;
@@ -20,7 +22,9 @@ import com.zb.kl.busi.twinArrange.service.RuleService;
 import com.zb.kl.busi.twinArrange.service.RuleTextObjectService;
 import com.zb.kl.busi.twinArrange.service.RuleTextService;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constants;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.kldtcommons.utils.RedisUtil;
 import com.zb.kl.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -98,6 +102,7 @@ public class RuleServiceImpl implements RuleService {
     public String generateDrl(ArrangeDigitalTwinService arrangeDigitalTwinService) {
         String ruleText = null;
         try {
+            String serviceId  = arrangeDigitalTwinService.getId();
             String ruleJson = arrangeDigitalTwinService.getRuleJson();
             //条件项
             List<RuleText> ruleTextConditions = new ArrayList<>();
@@ -156,7 +161,16 @@ public class RuleServiceImpl implements RuleService {
             ruleTextService.saveRuleText(ruleTextDto);
 
             //3.保存规则对象，表rule_text_object
-            ruleTextObjectService.saveRuleObjects(ruleTextObjects, arrangeDigitalTwinService.getId());
+            ruleTextObjectService.saveRuleObjects(ruleTextObjects, serviceId);
+
+            //将规则关联的属性添加redis缓存
+            List<RuleTextObject> ruleTextObjectList = ruleTextObjectService.list(Wrappers.lambdaQuery(RuleTextObject.class)
+                    .eq(RuleTextObject::getServiceId, serviceId));
+            //先根据规则集id删除相关数据再添加
+            RedisUtil.delete(Constant.RULE_PROPERTY_RELATION.concat(serviceId));
+            for (RuleTextObject ruleTextObject : ruleTextObjectList) {
+                RedisUtil.leftPush(Constant.RULE_PROPERTY_RELATION.concat(serviceId), JSONUtil.toJsonStr(ruleTextObject));
+            }
 
         } catch (Exception e) {
             log.error("generateDrl异常,e={}", e);
