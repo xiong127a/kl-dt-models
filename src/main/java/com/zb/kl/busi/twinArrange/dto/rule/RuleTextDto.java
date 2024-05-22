@@ -1,8 +1,8 @@
 package com.zb.kl.busi.twinArrange.dto.rule;
 
 import com.zb.kl.busi.digital_thread.entity.BaseEntity;
-import com.zb.kl.busi.twinArrange.entity.RuleText;
-import com.zb.kl.busi.twinArrange.entity.RuleTextObject;
+import com.zb.kl.kldtcommons.entity.rule.RuleText;
+import com.zb.kl.kldtcommons.entity.rule.RuleTextObject;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

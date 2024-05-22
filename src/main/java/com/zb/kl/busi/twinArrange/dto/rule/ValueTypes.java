@@ -31,17 +31,17 @@ public class ValueTypes {
     @ApiModelProperty(value = "字典值,valueType为dict时取", example = "DroolsUtil.utcDate()")
     private String nodeValue;
 
-    @ApiModelProperty(value = "对象", example = "flightplan")
-    private String objectName;
-
-    @ApiModelProperty(value = "对象名称", example = "飞行计划")
-    private String objectNameDesc;
-
-    @ApiModelProperty(value = "字段", example = "AirlineICAO")
-    private String fieldName;
-
     @ApiModelProperty(value = "字段描述", example = "三字码")
     private String fieldNameDesc;
+
+    @ApiModelProperty(value = "孪生体名称", example = "ck_0409_aa")
+    private String twinName;
+
+    @ApiModelProperty(value = "属性面", example = "flightPath")
+    private String propertyName;
+
+    @ApiModelProperty(value = "属性", example = "height")
+    private String aspectPropName;
 
     @ApiModelProperty(value = "字段类型:String、Double、Date", example = "String")
     private String fieldType;

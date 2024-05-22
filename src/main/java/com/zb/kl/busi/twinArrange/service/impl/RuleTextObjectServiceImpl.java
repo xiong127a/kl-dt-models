@@ -4,7 +4,7 @@ import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zb.kl.busi.twinArrange.entity.RuleTextObject;
+import com.zb.kl.kldtcommons.entity.rule.RuleTextObject;
 import com.zb.kl.busi.twinArrange.mapper.RuleTextObjectMapper;
 import com.zb.kl.busi.twinArrange.service.RuleTextObjectService;
 import org.springframework.stereotype.Service;
@@ -31,18 +31,21 @@ public class RuleTextObjectServiceImpl extends ServiceImpl<RuleTextObjectMapper,
      */
     @Override
     public void saveRuleObjects(List<RuleTextObject> ruleTextObjects, String serviceId){
+        try {
+            //先通过规则id删除旧规则对象
+            LambdaQueryWrapper<RuleTextObject> deleteRuleTextWrapper = Wrappers.lambdaQuery();
+            deleteRuleTextWrapper.eq(RuleTextObject::getServiceId, serviceId);
+            ruleTextObjectMapper.delete(deleteRuleTextWrapper);
 
-        //先通过规则id删除旧规则对象
-        LambdaQueryWrapper<RuleTextObject> deleteRuleTextWrapper = Wrappers.lambdaQuery();
-        deleteRuleTextWrapper.eq(RuleTextObject::getServiceId, serviceId);
-        ruleTextObjectMapper.delete(deleteRuleTextWrapper);
-
-        //批量插入
-        ruleTextObjects.forEach(r -> {
-            r.setId(IdUtil.getSnowflakeNextId());
-            r.setServiceId(serviceId);
-        });
-        this.saveBatch(ruleTextObjects);
+            //批量插入
+            ruleTextObjects.forEach(r -> {
+                r.setId(IdUtil.getSnowflakeNextId());
+                r.setServiceId(serviceId);
+            });
+            this.saveBatch(ruleTextObjects);
+        } catch (Exception e) {
+            log.error("saveRuleObjects异常,e={}", e);
+        }
     }
 
 }

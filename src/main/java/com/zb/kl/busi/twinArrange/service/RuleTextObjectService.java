@@ -1,7 +1,7 @@
 package com.zb.kl.busi.twinArrange.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.zb.kl.busi.twinArrange.entity.RuleTextObject;
+import com.zb.kl.kldtcommons.entity.rule.RuleTextObject;
 
 import java.util.List;
 

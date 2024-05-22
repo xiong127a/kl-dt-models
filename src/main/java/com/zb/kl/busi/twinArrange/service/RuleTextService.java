@@ -3,7 +3,7 @@ package com.zb.kl.busi.twinArrange.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.busi.twinArrange.entity.RuleText;
+import com.zb.kl.kldtcommons.entity.rule.RuleText;
 import com.zb.kl.busi.twinArrange.dto.rule.RuleTextDto;
 
 /**
