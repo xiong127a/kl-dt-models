@@ -1,10 +1,13 @@
 package com.zb.kl.common;
 
+import org.apache.ibatis.type.Alias;
+
 /**
  * @author: guo hao
  * @date: 2024/1/22 9:56
  * @description: integer enum
  */
+@Alias("integerEnum2")
 public enum IntegerEnum {
 
     SIGN_0(0, "0"),

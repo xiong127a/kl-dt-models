@@ -1,10 +1,13 @@
 package com.zb.kl.common;
 
+import org.apache.ibatis.type.Alias;
+
 /**
  * @author: guo hao
  * @date: 2024/1/16 11:01
  * @description: string enum
  */
+@Alias("stringEnum2")
 public enum StringEnum {
 
     SIGN_0(",", "逗号"),
