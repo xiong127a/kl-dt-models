@@ -49,17 +49,17 @@ public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityM
             LambdaQueryWrapper<DigitalTwinEntity> wrapper = new LambdaQueryWrapper<>();
 
             if (StringUtils.isNotEmpty(vo.getAbilityId())) {
-                wrapper.eq(DigitalTwinEntity::getCapacityCenterId, vo.getAbilityId());
+                wrapper.eq(DigitalTwinEntity::getCapacityCenterCode, vo.getAbilityId());
             }
             if (StringUtils.isNotEmpty(vo.getName())) {
-                wrapper.like(DigitalTwinEntity::getDigitalTwinEntityShowName, vo.getName());
+                wrapper.like(DigitalTwinEntity::getEntityName, vo.getName());
             }
             if (StringUtils.isNotEmpty(vo.getArrangeTwinId())) {
-                wrapper.eq(DigitalTwinEntity::getDigitalTwinId, vo.getArrangeTwinId());
+                wrapper.eq(DigitalTwinEntity::getTwinId, vo.getArrangeTwinId());
             } else if (StringUtils.isNotEmpty(vo.getTwinId()) && StringUtils.isNotEmpty(vo.getAbilityId())) {
                 ArrangeDigitalTwinManageMenu arrangeTwin = menuService.findArrangeTwinByTwinId(vo.getTwinId(), vo.getAbilityId());
                 if (Objects.nonNull(arrangeTwin)) {
-                    wrapper.eq(DigitalTwinEntity::getDigitalTwinId, arrangeTwin.getId());
+                    wrapper.eq(DigitalTwinEntity::getTwinId, arrangeTwin.getId());
 
                 } else {
                     return new PageInfo<>(new ArrayList<>(), 0L, 0L, pageNo, pageSize);
@@ -80,7 +80,7 @@ public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityM
     public Long instanceTwinCount(List<String> arrangeTwinIdList) {
         LambdaQueryWrapper<DigitalTwinEntity> wrapper = new LambdaQueryWrapper<>();
         if (CollectionUtils.isNotEmpty(arrangeTwinIdList)) {
-            wrapper.in(DigitalTwinEntity::getDigitalTwinId, arrangeTwinIdList);
+            wrapper.in(DigitalTwinEntity::getTwinId, arrangeTwinIdList);
         }
         return this.count(wrapper);
     }
