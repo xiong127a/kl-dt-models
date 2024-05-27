@@ -14,12 +14,13 @@
             <result property="aspectPropName" column="aspect_prop_name" jdbcType="VARCHAR"/>
             <result property="objectType" column="object_type" jdbcType="VARCHAR"/>
             <result property="dateShowFormat" column="date_show_format" jdbcType="VARCHAR"/>
+            <result property="itemRange" column="item_range" jdbcType="VARCHAR"/>
     </resultMap>
 
     <sql id="Base_Column_List">
         id,create_time,update_time,twin_name,
         operator,service_id,rule_text_id,
-        property_name,aspect_prop_name,object_type,date_show_format
+        property_name,aspect_prop_name,object_type,date_show_format,item_range
     </sql>
 
 </mapper>

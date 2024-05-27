@@ -108,7 +108,7 @@ public class RuleServiceImpl implements RuleService {
             List<RuleText> ruleTextConditions = new ArrayList<>();
             //结果项
             List<RuleText> ruleTextResults = new ArrayList<>();
-            //规则用到的对象:ruleTextObjectsMap用来遍历前端json中对象去重,最后转成ruleTextObjects
+            //规则用到的对象:ruleTextObjectsMap用来遍历前端json中对象去重,最后转成ruleTextObjects,key为【孪生体名称】_【属性面】_【属性】
             Map<String, RuleTextObject> ruleTextObjectsMap = new HashMap<>();
             List<RuleTextObject> ruleTextObjects = new ArrayList<>();
 
@@ -161,6 +161,7 @@ public class RuleServiceImpl implements RuleService {
             ruleTextService.saveRuleText(ruleTextDto);
 
             //3.保存规则对象，表rule_text_object
+            //arrangeDigitalTwinService.getExtraInfos().put("drools_rule_text_obj", )
             ruleTextObjectService.saveRuleObjects(ruleTextObjects, serviceId);
 
             //将规则关联的属性添加redis缓存
@@ -171,6 +172,11 @@ public class RuleServiceImpl implements RuleService {
             for (RuleTextObject ruleTextObject : ruleTextObjectList) {
                 RedisUtil.leftPush(Constant.RULE_PROPERTY_RELATION.concat(serviceId), JSONUtil.toJsonStr(ruleTextObject));
             }
+
+            JSONObject extraInfos = arrangeDigitalTwinService.getExtraInfos();
+            //规则用到的属性
+            extraInfos.put("drools_rule_text_obj", JSON.toJSON(ruleTextObjectsMap));
+            log.info("extraInfos={}", JSON.toJSON(extraInfos));
 
         } catch (Exception e) {
             log.error("generateDrl异常,e={}", e);
@@ -197,7 +203,7 @@ public class RuleServiceImpl implements RuleService {
             if (CollUtil.isNotEmpty(child.getChildren())){
                 List<RuleText> ruleTextConditionsTmp = new ArrayList<>();
                 //有子项时继续处理
-                dealChildren2(ruleTextConditionsTmp, true, ruleTextObjectsMap, child.getChildren(), child);
+                dealChildren2(ruleTextConditionsTmp, true, ruleTextObjectsMap, child.getChildren(), child, "when");
 
                 if (CollUtil.isNotEmpty(ruleTextConditionsTmp)){
                     RuleText firstRuleText = ruleTextConditionsTmp.get(0);
@@ -225,12 +231,12 @@ public class RuleServiceImpl implements RuleService {
                     if ("parenthesisValue".equalsIgnoreCase(valueTypes1.getValueTypeMode())){
                         leftExpressionBuffer.append("(");
                         for (ValueTypes valueTypes1Child : valueTypes1.getChildren()) {
-                            dealValueTypes(valueTypes1Child, leftExpressionBuffer, true, ruleTextObjectsMap);
+                            dealValueTypes(valueTypes1Child, leftExpressionBuffer, true, ruleTextObjectsMap, "when");
                         }
                         leftExpressionBuffer.append(")");
                     }else{
                         //无括号情况
-                        dealValueTypes(valueTypes1, leftExpressionBuffer, true, ruleTextObjectsMap);
+                        dealValueTypes(valueTypes1, leftExpressionBuffer, true, ruleTextObjectsMap, "when");
                     }
                 }
                 ruleText.setLeftExpression(leftExpressionBuffer.toString());
@@ -244,12 +250,12 @@ public class RuleServiceImpl implements RuleService {
                     if ("parenthesisValue".equalsIgnoreCase(valueTypes2.getValueTypeMode())){
                         rightExpressionBuffer.append("(");
                         for (ValueTypes valueTypes2Child : valueTypes2.getChildren()) {
-                            dealValueTypes(valueTypes2Child, rightExpressionBuffer, true, ruleTextObjectsMap);
+                            dealValueTypes(valueTypes2Child, rightExpressionBuffer, true, ruleTextObjectsMap, "when");
                         }
                         rightExpressionBuffer.append(")");
                     }else{
                         //无括号情况
-                        dealValueTypes(valueTypes2, rightExpressionBuffer, true, ruleTextObjectsMap);
+                        dealValueTypes(valueTypes2, rightExpressionBuffer, true, ruleTextObjectsMap, "when");
                     }
                 }
             }
@@ -289,7 +295,7 @@ public class RuleServiceImpl implements RuleService {
             for (ValueTypes valueTypes1 : valueTypes1List) {
                 //左侧值,不用解析变量,只存key
                 StringBuffer leftExpressionBuffer = new StringBuffer();
-                dealValueTypes(valueTypes1, leftExpressionBuffer, false, ruleTextObjectsMap);
+                dealValueTypes(valueTypes1, leftExpressionBuffer, true, ruleTextObjectsMap, "then");
                 ruleText.setLeftExpression(leftExpressionBuffer.toString());
 
                 //连接符,结果项赋值都是=,注意值比较是==,then里面只有赋值,没有比较
@@ -302,7 +308,7 @@ public class RuleServiceImpl implements RuleService {
                     if ("parenthesisValue".equalsIgnoreCase(valueTypes1Child.getValueTypeMode())){
                         rightExpressionBuffer.append("(");
                         for (ValueTypes valueTypes1ChildChild : valueTypes1Child.getChildren()) {
-                            dealValueTypes(valueTypes1ChildChild, rightExpressionBuffer, true, ruleTextObjectsMap);
+                            dealValueTypes(valueTypes1ChildChild, rightExpressionBuffer, true, ruleTextObjectsMap, "then");
                         }
                         rightExpressionBuffer.append(")");
                         //操作符(+、-、*、/、>、>=、<、<=)不为空时要累加
@@ -311,7 +317,7 @@ public class RuleServiceImpl implements RuleService {
                             rightExpressionBuffer.append(valueTypes1Child.getOperatorLabel());
                         }
                     }else{
-                        dealValueTypes(valueTypes1Child, rightExpressionBuffer, true, ruleTextObjectsMap);
+                        dealValueTypes(valueTypes1Child, rightExpressionBuffer, true, ruleTextObjectsMap, "then");
                     }
                 }
                 ruleText.setRightExpression(rightExpressionBuffer.toString());
@@ -328,8 +334,10 @@ public class RuleServiceImpl implements RuleService {
      * @param ruleTextObjectsMap
      * @param childrenList
      * @param ruleJsonNode
+     * @param whenThenFlag 条件结果项标志:when-条件;then-结果
      */
-    private void dealChildren2(List<RuleText> ruleTextConditions, Boolean flag, Map<String ,RuleTextObject> ruleTextObjectsMap, List<RuleJsonNode> childrenList,RuleJsonNode ruleJsonNode) {
+    private void dealChildren2(List<RuleText> ruleTextConditions, Boolean flag, Map<String ,RuleTextObject> ruleTextObjectsMap,
+                               List<RuleJsonNode> childrenList,RuleJsonNode ruleJsonNode, String whenThenFlag) {
         //递归结束条件
         if (CollUtil.isEmpty(childrenList)){
             return;
@@ -340,7 +348,7 @@ public class RuleServiceImpl implements RuleService {
             if (CollUtil.isNotEmpty(child.getChildren())){
                 List<RuleText> ruleTextConditionsTmp = new ArrayList<>();
                 //有子项时递归处理
-                dealChildren2(ruleTextConditionsTmp, flag, ruleTextObjectsMap, child.getChildren(), child);
+                dealChildren2(ruleTextConditionsTmp, flag, ruleTextObjectsMap, child.getChildren(), child, whenThenFlag);
 
                 if (CollUtil.isNotEmpty(ruleTextConditionsTmp)){
                     RuleText firstRuleText = ruleTextConditionsTmp.get(0);
@@ -368,12 +376,12 @@ public class RuleServiceImpl implements RuleService {
                     if ("parenthesisValue".equalsIgnoreCase(valueTypes1.getValueTypeMode())){
                         leftExpressionBuffer.append("(");
                         for (ValueTypes valueTypes1Child : valueTypes1.getChildren()) {
-                            dealValueTypes(valueTypes1Child, leftExpressionBuffer, flag, ruleTextObjectsMap);
+                            dealValueTypes(valueTypes1Child, leftExpressionBuffer, flag, ruleTextObjectsMap, whenThenFlag);
                         }
                         leftExpressionBuffer.append(")");
                     }else{
                         //无括号情况
-                        dealValueTypes(valueTypes1, leftExpressionBuffer, flag, ruleTextObjectsMap);
+                        dealValueTypes(valueTypes1, leftExpressionBuffer, flag, ruleTextObjectsMap, whenThenFlag);
                     }
                 }
                 ruleText.setLeftExpression(leftExpressionBuffer.toString());
@@ -387,12 +395,12 @@ public class RuleServiceImpl implements RuleService {
                     if ("parenthesisValue".equalsIgnoreCase(valueTypes2.getValueTypeMode())){
                         rightExpressionBuffer.append("(");
                         for (ValueTypes valueTypes2Child : valueTypes2.getChildren()) {
-                            dealValueTypes(valueTypes2Child, rightExpressionBuffer, flag, ruleTextObjectsMap);
+                            dealValueTypes(valueTypes2Child, rightExpressionBuffer, flag, ruleTextObjectsMap, whenThenFlag);
                         }
                         rightExpressionBuffer.append(")");
                     }else{
                         //无括号情况
-                        dealValueTypes(valueTypes2, rightExpressionBuffer, flag, ruleTextObjectsMap);
+                        dealValueTypes(valueTypes2, rightExpressionBuffer, flag, ruleTextObjectsMap, whenThenFlag);
                     }
                 }
             }
@@ -411,13 +419,14 @@ public class RuleServiceImpl implements RuleService {
      * @param expressionBuffer
      * @param flag 是否解析变量:true-是;false-否
      * @param ruleTextObjectsMap
+     * @param whenThenFlag 条件项还是结果项：when-条件项;then-结果项
      */
-    private void dealValueTypes(ValueTypes valueTypes, StringBuffer expressionBuffer, Boolean flag, Map<String, RuleTextObject> ruleTextObjectsMap) {
+    private void dealValueTypes(ValueTypes valueTypes, StringBuffer expressionBuffer, Boolean flag, Map<String, RuleTextObject> ruleTextObjectsMap, String whenThenFlag) {
         //下级还有括号就递归处理
         if ("parenthesisValue".equalsIgnoreCase(valueTypes.getValueTypeMode())) {
             expressionBuffer.append("(");
             for (ValueTypes valueTypesChild : valueTypes.getChildren()) {
-                dealValueTypes(valueTypesChild, expressionBuffer, flag, ruleTextObjectsMap);
+                dealValueTypes(valueTypesChild, expressionBuffer, flag, ruleTextObjectsMap, whenThenFlag);
             }
             expressionBuffer.append(")");
         }
@@ -429,6 +438,7 @@ public class RuleServiceImpl implements RuleService {
             ruleTextObject.setPropertyName(valueTypes.getPropertyName());
             ruleTextObject.setAspectPropName(valueTypes.getAspectPropName());
             ruleTextObject.setObjectType(valueTypes.getFieldType());
+            ruleTextObject.setItemRange(whenThenFlag);
 
             /**
              * 是否要解析对象,then里面key不需要,value需要,key为alermObject：
@@ -785,17 +795,17 @@ public class RuleServiceImpl implements RuleService {
          * 替换时要注意要\b全词匹配,用正则匹配后面不为_的,如test_a_b和test_a都有test_a，不能将test_a_b替换成obj.params("test_a")_b
          */
         String regex = "\\b" + objectAndField + "\\b";
-        switch (objectType) {
-            case "String":
+        switch (objectType.toLowerCase()) {
+            case "string":
                 expression = expression.replaceAll(regex, "obj.params(\"" + objectAndFieldReplace + "\")");
                 break;
-            case "Integer":
+            case "integer":
                 expression = expression.replaceAll(regex, "DroolsUtil.parseInt(obj.params(\"" + objectAndFieldReplace + "\"))");
                 break;
-            case "Double":
+            case "double":
                 expression = expression.replaceAll(regex, "DroolsUtil.parseDouble(obj.params(\"" + objectAndFieldReplace + "\"))");
                 break;
-            case "Date":
+            case "date":
                 //TODO 结果项中的“&&”号是字符串拼接,字符串拼接里默认没有运算,目前也不支持拼接里运算
                 if ("then".equalsIgnoreCase(whenOrthen) && expression.contains("&&")){
                     //expression = expression.replaceAll(regex, "obj.params(\"" + objectAndFieldReplace + "\")");

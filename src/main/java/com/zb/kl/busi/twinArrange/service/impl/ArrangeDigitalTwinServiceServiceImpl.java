@@ -31,6 +31,7 @@ import com.zb.kl.common.PageInfo;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtcommons.types.DataType;
 import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
@@ -243,6 +244,9 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
                 return APIResponse.failure(-1, "规则DRL内容生成失败！");
             }
             arrangeDigitalTwinService.setCode(drl);
+            arrangeDigitalTwinService.setResponseName("result");
+            arrangeDigitalTwinService.setResponseType(DataType.NOTHING.friendlyName());
+
         }
 
 //        setExtraInfo(arrangeDigitalTwinService);
