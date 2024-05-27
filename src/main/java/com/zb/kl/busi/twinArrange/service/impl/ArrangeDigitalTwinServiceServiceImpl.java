@@ -137,6 +137,10 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
             }
 
             LambdaQueryWrapper<ArrangeDigitalTwinService> wrapper = new LambdaQueryWrapper<>();
+            //类型不为空时，加上类型查询
+            if (StrUtil.isNotEmpty(processType)){
+                wrapper.eq(ArrangeDigitalTwinService::getProcessType, processType);
+            }
             wrapper.eq(ArrangeDigitalTwinService::getTwinId, twinId);
             wrapper.eq(ArrangeDigitalTwinService::getAbilityId, abilityId);
             wrapper.orderByDesc(ArrangeDigitalTwinService::getCreateTime);
