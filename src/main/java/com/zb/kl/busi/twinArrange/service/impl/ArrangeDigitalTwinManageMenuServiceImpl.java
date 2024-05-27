@@ -101,6 +101,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     @Autowired
     private ArrangeDigitalTwinManageMenuMapper arrangeDigitalTwinManageMenuMapper;
 
+    @Resource
     private IArrangeDigitalTwinPropertyService arrangeDigitalTwinPropertyService;
 
     @Autowired
