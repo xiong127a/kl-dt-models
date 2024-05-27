@@ -468,4 +468,41 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
 
     }
 
+    @Override
+    public APIResponse<PageInfo<ArrangeDigitalTwinService>> getRuleServicePageList(ArrangeDigitalTwinServiceVo arrangeDigitalTwinService) {
+        APIResponse<PageInfo<ArrangeDigitalTwinService>> response = new APIResponse<>();
+        try {
+            log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServicePageList,孪生体编排服务表分页查询列表的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
+            if (ObjectUtil.isNotEmpty(arrangeDigitalTwinService)) {
+                QueryWrapper<ArrangeDigitalTwinService> qw = new QueryWrapper<>();
+                Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinService, new TypeReference<Map<String, Object>>() {
+                });
+                String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
+                current = StrUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
+                String size = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_SIZE_KEY);
+                size = StrUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
+                long pageNo = Long.parseLong(current); //开始页
+                long pageSize = Long.parseLong(size);  //每页显示多少条
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
+                for (Map.Entry<String, Object> mp : columnMap.entrySet()) {
+                    String key = mp.getKey();
+                    Object value = mp.getValue();
+                    if (ObjectUtil.isNotEmpty(value)) {
+                        qw.eq(key, value);
+                    }
+                }
+
+                IPage<ArrangeDigitalTwinService> page = new Page<>(pageNo, pageSize);
+                IPage<ArrangeDigitalTwinService> pageInfo = this.page(page, qw);
+                PageInfo<ArrangeDigitalTwinService> result = PageInfo.page(pageInfo);
+                response = APIResponse.success(result);
+            }
+            log.info("ArrangeDigitalTwinServiceServiceImpl.getRuleServicePageList,孪生体编排服务表分页查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            log.error("ArrangeDigitalTwinServiceServiceImpl.getRuleServicePageList,孪生体编排服务表分页查询列表的异常:", e);
+        }
+        return response;
+    }
+
+
 }

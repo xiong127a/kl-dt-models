@@ -34,6 +34,9 @@ public class ArrangeDigitalTwinServiceVo implements Serializable {
     @ApiModelProperty("能力中心id")
     private String abilityId;
 
+    @ApiModelProperty("服务类型")
+    private String processType;
+
     @ApiModelProperty("名称")
     private String name;
 

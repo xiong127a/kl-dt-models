@@ -117,4 +117,13 @@ public class ArrangeDigitalTwinServiceController {
         log.info("ArrangeDigitalTwinServiceController.updateExternalService:孪生体编排服务对外服务保存接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
+
+    @ApiOperation(value = "孪生体规则服务的分页查询列表", notes = "孪生体规则服务的分页查询列表")
+    @GetMapping(value = "/getRuleServicePageList")
+    public APIResponse<PageInfo<ArrangeDigitalTwinService>> getRuleServicePageList(ArrangeDigitalTwinServiceVo arrangeDigitalTwinService) {
+        log.info("ArrangeDigitalTwinServiceController.getRuleServicePageList:孪生体编排服务表的分页查询列表请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
+        APIResponse<PageInfo<ArrangeDigitalTwinService>> response = arrangeDigitalTwinServiceService.getRuleServicePageList(arrangeDigitalTwinService);
+        log.info("ArrangeDigitalTwinServiceController.getRuleServicePageList:孪生体编排服务表的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
 }

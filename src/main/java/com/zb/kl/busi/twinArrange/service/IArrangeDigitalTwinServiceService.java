@@ -96,5 +96,10 @@ public interface IArrangeDigitalTwinServiceService extends IService<ArrangeDigit
      */
     APIResponse<Void> updateExternalService(String ids);
 
-   
+    /**
+     * 查询规则服务列表
+     * @param arrangeDigitalTwinService
+     * @return
+     */
+    APIResponse<PageInfo<ArrangeDigitalTwinService>> getRuleServicePageList(ArrangeDigitalTwinServiceVo arrangeDigitalTwinService);
 }
