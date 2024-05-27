@@ -1,7 +1,7 @@
 package com.zb.kl.busi.twinArrange.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.zb.kl.kldtcommons.entity.rule.RuleText;
+import com.zb.kl.kldtcommons.rule.RuleText;
 
 /**
 * @author Lenovo

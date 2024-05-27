@@ -50,23 +50,24 @@ public class ArrangeDigitalTwinServiceController {
 
     @ApiOperation(value = "孪生体编排服务表的查询列表", notes = "孪生体编排服务表的查询列表")
     @GetMapping(value = "/getArrangeDigitalTwinServiceList")
-    public APIResponse<List<ArrangeDigitalTwinService>> getArrangeDigitalTwinServiceList(String twinId, String abilityId) {
+    public APIResponse<List<ArrangeDigitalTwinService>> getArrangeDigitalTwinServiceList(String processType, String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServiceList:孪生体编排服务表的查询列表请求参数为:twinId：{}, abilityId{}：", twinId, abilityId);
-        APIResponse<List<ArrangeDigitalTwinService>> response = APIResponse.success(arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceList(twinId, abilityId));
+        APIResponse<List<ArrangeDigitalTwinService>> response = APIResponse.success(arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceList(processType, twinId, abilityId));
         log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServiceList:孪生体编排服务表的查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
     @ApiOperation(value = "孪生体编排服务表的查询列表2", notes = "孪生体编排服务表的查询列表-包含父节点已发布的孪生体服务")
     @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "processType", value = "类型", dataType = "String", required = true, example = "10"),
             @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体id", dataType = "String", required = true, example = "10"),
             @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "10"),
             @ApiImplicitParam(paramType = "query", name = "exclude", value = "排除的服务名称,多个之间用逗号分隔", dataType = "String", required = true, example = "10,11")
     })
     @GetMapping(value = "/getArrangeDigitalTwinServiceListAll")
-    public APIResponse<List<ServiceDefinition>> getArrangeDigitalTwinServiceListAll(String twinId, String abilityId, String exclude) {
+    public APIResponse<List<ServiceDefinition>> getArrangeDigitalTwinServiceListAll(String processType, String twinId, String abilityId, String exclude) {
         log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServiceListAll:孪生体编排服务表的查询列表请求参数为:twinId：{}, abilityId{}, exclude:{}", twinId, abilityId, exclude);
-        APIResponse<List<ServiceDefinition>> response = APIResponse.success(arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceListAll(twinId, abilityId, exclude));
+        APIResponse<List<ServiceDefinition>> response = APIResponse.success(arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceListAll(processType, twinId, abilityId, exclude));
         log.info("ArrangeDigitalTwinServiceController.getArrangeDigitalTwinServiceListAll:孪生体编排服务表的查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }

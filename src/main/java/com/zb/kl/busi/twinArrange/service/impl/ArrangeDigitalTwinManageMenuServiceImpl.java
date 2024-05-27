@@ -101,7 +101,6 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     @Autowired
     private ArrangeDigitalTwinManageMenuMapper arrangeDigitalTwinManageMenuMapper;
 
-    @Autowired
     private IArrangeDigitalTwinPropertyService arrangeDigitalTwinPropertyService;
 
     @Autowired
@@ -668,7 +667,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
         ArrangeDigitalTwinService service = new ArrangeDigitalTwinService();
         service.setArrangeTwinId(arrangeTwin.getId());
-        List<ArrangeDigitalTwinService> serviceList = arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceList(twinId, abilityId);
+        List<ArrangeDigitalTwinService> serviceList = arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceList(null, twinId, abilityId);
         if (CollectionUtils.isNotEmpty(serviceList)) {
             twin.setServiceImplementations(getServiceImplementationDefinition(serviceList));
             twin.setServices(getServiceDefinition(serviceList));
@@ -1068,9 +1067,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     }
 
     @Override
-    public void twinExport(HttpServletRequest request, HttpServletResponse response, String twinId, String abilityId) {
+    public void twinExport(HttpServletRequest request, HttpServletResponse response, String processType, String twinId, String abilityId) {
         ArrangeDigitalTwinManageMenu arrangeTwin = findArrangeTwinById(twinId, abilityId);
-        List<ArrangeDigitalTwinService> serviceList = arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceList(twinId, abilityId);
+        List<ArrangeDigitalTwinService> serviceList = arrangeDigitalTwinServiceService.getArrangeDigitalTwinServiceList(processType, twinId, abilityId);
         List<String> serviceIdList = serviceList.stream().map(ArrangeDigitalTwinService::getId).collect(Collectors.toList());
         Map<String, List<ArrangeDigitalTwinServiceInfo>> serviceInfoMap = arrangeDigitalTwinServiceInfoService.getServiceInfoByServiceIds(serviceIdList);
         serviceList.forEach(service -> service.setArrangeDigitalTwinServiceInfoList(serviceInfoMap.get(service.getId())));

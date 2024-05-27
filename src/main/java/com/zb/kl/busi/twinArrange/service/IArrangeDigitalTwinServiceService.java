@@ -34,7 +34,7 @@ public interface IArrangeDigitalTwinServiceService extends IService<ArrangeDigit
      * @param abilityId 能力id
      * @return
      */
-    List<ArrangeDigitalTwinService> getArrangeDigitalTwinServiceList(String twinId, String abilityId);
+    List<ArrangeDigitalTwinService> getArrangeDigitalTwinServiceList(String processType, String twinId, String abilityId);
 
 
     /**
@@ -44,7 +44,7 @@ public interface IArrangeDigitalTwinServiceService extends IService<ArrangeDigit
      * @param exclude 列表排除的
      * @return 服务列表
      */
-    List<ServiceDefinition> getArrangeDigitalTwinServiceListAll(String twinId, String abilityId, String exclude);
+    List<ServiceDefinition> getArrangeDigitalTwinServiceListAll(String processType, String twinId, String abilityId, String exclude);
 
     /**
      * 新增或者更新

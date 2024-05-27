@@ -79,11 +79,11 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
     private RuleService ruleService;
 
     @Override
-    public List<ServiceDefinition> getArrangeDigitalTwinServiceListAll(String twinId, String abilityId, String exclude) {
+    public List<ServiceDefinition> getArrangeDigitalTwinServiceListAll(String processType, String twinId, String abilityId, String exclude) {
         if (StringUtils.isEmpty(twinId) || StringUtils.isEmpty(abilityId)) {
             return new ArrayList<>();
         }
-        List<ArrangeDigitalTwinService> arrangeDigitalTwinServiceList = getArrangeDigitalTwinServiceList(twinId, abilityId);
+        List<ArrangeDigitalTwinService> arrangeDigitalTwinServiceList = getArrangeDigitalTwinServiceList(processType, twinId, abilityId);
         ArrangeDigitalTwinManageMenu twin = arrangeDigitalTwinManageMenuService.findArrangeTwinByTwinId2(twinId, abilityId);
         List<ServiceDefinition> serviceDefinition = arrangeDigitalTwinManageMenuService.getServiceDefinition(arrangeDigitalTwinServiceList);
 
@@ -128,7 +128,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
 
 
     @Override
-    public List<ArrangeDigitalTwinService> getArrangeDigitalTwinServiceList(String twinId, String abilityId) {
+    public List<ArrangeDigitalTwinService> getArrangeDigitalTwinServiceList(String processType, String twinId, String abilityId) {
         List<ArrangeDigitalTwinService> list = new ArrayList<>();
         try {
             log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServiceList,孪生体编排服务表查询列表的请求参数为:twinId：{}，abilityId：{}", twinId, abilityId);

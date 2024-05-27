@@ -1,12 +1,11 @@
 package com.zb.kl.busi.twinArrange.dto.rule;
 
 import com.zb.kl.busi.digital_thread.entity.BaseEntity;
-import com.zb.kl.kldtcommons.entity.rule.RuleText;
-import com.zb.kl.kldtcommons.entity.rule.RuleTextObject;
+import com.zb.kl.kldtcommons.rule.RuleText;
+import com.zb.kl.kldtcommons.rule.RuleTextObject;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-
 import java.util.Date;
 import java.util.List;
 

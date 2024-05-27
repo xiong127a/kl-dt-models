@@ -246,13 +246,14 @@ public class ArrangeDigitalTwinManageMenuController {
 
     @ApiOperation(value = "孪生体导出", notes = "孪生体导出")
     @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "processType", value = "类型", dataType = "String", required = true, example = "10"),
             @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
             @ApiImplicitParam(paramType = "query", name = "abilityId", value = "所在能力中心", dataType = "String", required = true, example = "10")
     })
     @GetMapping(value = "/twinExport")
-    public void twinExport(HttpServletRequest request, HttpServletResponse response, String twinId, String abilityId) {
+    public void twinExport(HttpServletRequest request, HttpServletResponse response, String processType, String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.twinExport:twinId:{}, abilityId:{}", twinId, abilityId);
-        arrangeDigitalTwinManageMenuService.twinExport(request, response, twinId, abilityId);
+        arrangeDigitalTwinManageMenuService.twinExport(request, response, processType, twinId, abilityId);
     }
 
     @ApiOperation(value = "数字系统列表", notes = "数字系统列表")

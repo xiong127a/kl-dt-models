@@ -25,9 +25,14 @@
 
     <dependencies>
         <!-- 公共实体 -->
-        <dependency>
+        <!--<dependency>
             <groupId>com.zb.kl</groupId>
             <artifactId>kl-dt-commons</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>-->
+        <dependency>
+            <groupId>com.zb.kl</groupId>
+            <artifactId>kl-dt-base</artifactId>
             <version>0.0.1-SNAPSHOT</version>
         </dependency>
         <dependency>

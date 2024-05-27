@@ -1,10 +1,10 @@
 package com.zb.kl.busi.twinArrange.service;
 
+
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.zb.kl.kldtcommons.entity.rule.RuleTextObject;
+import com.zb.kl.kldtcommons.rule.RuleTextObject;
 
 import java.util.List;
-
 
 /**
 * @description 针对表【rule_text_object(规则文本数据项)】的数据库操作Service

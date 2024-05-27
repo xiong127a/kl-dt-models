@@ -6,8 +6,8 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.busi.twinArrange.mapper.RuleTextMapper;
 import com.zb.kl.busi.twinArrange.service.RuleTextService;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.kldtcommons.entity.rule.RuleText;
 import com.zb.kl.busi.twinArrange.dto.rule.RuleTextDto;
+import com.zb.kl.kldtcommons.rule.RuleText;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

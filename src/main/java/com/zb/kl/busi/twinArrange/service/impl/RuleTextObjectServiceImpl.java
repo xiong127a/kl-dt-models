@@ -4,9 +4,9 @@ import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zb.kl.kldtcommons.entity.rule.RuleTextObject;
 import com.zb.kl.busi.twinArrange.mapper.RuleTextObjectMapper;
 import com.zb.kl.busi.twinArrange.service.RuleTextObjectService;
+import com.zb.kl.kldtcommons.rule.RuleTextObject;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
