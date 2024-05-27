@@ -1,0 +1,210 @@
+package com.zb.kl.busi.aspectmodel.service.impl;
+
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
+import com.zb.kl.busi.aspectmodel.mapper.AspectModelTypeMapper;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
+import com.zb.kl.busi.aspectmodel.vo.AspectModelTypeVo;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.PageInfo;
+import com.zb.util.ObjectValue.GetDataByObjectUtill;
+import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.units.qual.A;
+import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import com.xxl.sso.core.util.UserInfoUtil;
+import com.zb.kl.common.Constent;
+import org.springframework.util.CollectionUtils;
+
+/**
+ * <p>
+ * 自定义模型的树形菜单 服务实现类
+ * </p>
+ *
+ * @author hhw
+ * @since 2024-01-17 14:34:00
+ */
+@Slf4j
+@Service
+public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMapper, AspectModelType> implements IAspectModelTypeService {
+
+    @Autowired
+    private  ObjectMapper objectMapper;
+
+    public static int orderNum=0;
+
+    @Override
+    public APIResponse<List<AspectModelType>> getAspectModelTypeList(String name){
+        APIResponse<List<AspectModelType>> response=new APIResponse<>();
+        try{
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表的请求参数为:{}",name);
+            List<AspectModelType> list=new ArrayList<>();
+            LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
+            if(StrUtil.isNotEmpty(name)){
+                qw.like(AspectModelType::getName,name);
+            }
+            qw.orderByAsc(AspectModelType::getOrderNum);
+            list = this.list(qw);
+            response=APIResponse.success(list);
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表异常:",e);
+        }
+        return response;
+    }
+
+    @Override
+    public APIResponse<AspectModelType> getAspectModelTypeDetailsById(String id) {
+        APIResponse<AspectModelType> response=new APIResponse<>();
+        try{
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,自定义模型的查看的请求参数id为:{}",id);
+            AspectModelType modelType = this.getById(id);
+            response=APIResponse.success(modelType);
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,自定义模型的查看的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            response=APIResponse.failure(1,e.getMessage());
+            log.error("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,自定义模型的查看的异常信息为:{}",e);
+        }
+        return response;
+    }
+
+    @Override
+    public APIResponse<PageInfo<AspectModelType>> getAspectModelTypePageList(AspectModelTypeVo aspectModelType){
+        APIResponse<PageInfo<AspectModelType>> response=new APIResponse<>();
+        try{
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypePageList,自定义模型的树形菜单分页查询列表的请求参数为:{}",JSONObject.toJSONString(aspectModelType));
+            if(ObjectUtil.isNotEmpty(aspectModelType)){
+                QueryWrapper<AspectModelType> qw=new QueryWrapper<>();
+                Map<String, Object> map = objectMapper.convertValue(aspectModelType, new TypeReference<Map<String, Object>>() {
+                });
+                String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
+                current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
+                String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
+                size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
+                Long pageNo = Long.parseLong(current); //开始页
+                Long pageSize = Long.parseLong(size);  //每页显示多少条
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                for(Map.Entry<String,Object> mp:columnMap.entrySet()){
+                    String key = mp.getKey();
+                    Object value= mp.getValue();
+                    if(ObjectUtil.isNotEmpty(value)){
+                        qw.like(key,value);
+                    }
+                }
+                qw.orderByAsc("order_num");
+                IPage<AspectModelType> page = new Page<>(pageNo, pageSize);
+                IPage<AspectModelType> pageInfo = this.page(page, qw);
+                PageInfo<AspectModelType> result = PageInfo.page(pageInfo);
+                response=APIResponse.success(result);
+            }
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypePageList,自定义模型的树形菜单分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("AspectModelTypeServiceImpl.getAspectModelTypePageList,自定义模型的树形菜单分页查询列表的异常:",e);
+        }
+        return response;
+    }
+
+    @Override
+    public APIResponse saveOrUpdateAspectModelType(AspectModelType aspectModelType){
+        APIResponse response=new APIResponse();
+        try{
+            log.info("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的请求参数为:{}",JSONObject.toJSONString(aspectModelType));
+            if(StrUtil.isNotBlank(aspectModelType.getId())){
+                String name = aspectModelType.getName();
+                LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
+                qw.eq(AspectModelType::getName,name);
+                List<AspectModelType> list = this.list(qw);
+                List<AspectModelType> result = list.stream().filter(v -> !v.getId().equals(aspectModelType.getId())).collect(Collectors.toList());
+                if(result.size()>0){
+                    response = APIResponse.failure(1, "模型分类名称已经存在,请重新输入!");
+                }else {
+                    aspectModelType.setUpdateTime(LocalDateTime.now());
+                    if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                        aspectModelType.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                    }
+                    boolean flag = this.saveOrUpdate(aspectModelType);
+                    if(flag){
+                        response= APIResponse.success(0,"更新成功!",aspectModelType.getId());
+                    }else {
+                        response=APIResponse.failure(1,"更新失败!");
+                    }
+                }
+            }else {
+                String name = aspectModelType.getName();
+                LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
+                qw.eq(AspectModelType::getName,name);
+                List<AspectModelType> list = this.list(qw);
+
+                if(!CollectionUtils.isEmpty(list)){
+                    response = APIResponse.failure(1, "模型分类名称已经存在,请重新输入!");
+                }else {
+                    String id = IdUtil.simpleUUID();
+                    String order = aspectModelType.getOrderNum();
+                    int num=StrUtil.isNotBlank(order)?Integer.parseInt(order):orderNum++;
+                    aspectModelType.setModel(Constent.ASPECT_MODEL_TYPE);
+                    aspectModelType.setOrderNum(String.valueOf(num));
+                    aspectModelType.setId(id);
+                    aspectModelType.setCreateTime(LocalDateTime.now());
+                    if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                        aspectModelType.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                    }
+                    boolean flag = this.saveOrUpdate(aspectModelType);
+                    if(flag){
+                        response=APIResponse.success(0,"新增成功!",id);
+                    }else {
+                        response=APIResponse.failure(1,"新增失败!");
+                    }
+                }
+            }
+            log.info("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的异常:",e);
+        }
+        return response;
+    }
+
+    @Override
+    public APIResponse deleteAspectModelType(String ids) {
+        APIResponse response=new APIResponse();
+        try{
+            log.info("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除的请求参数为:{}",ids);
+            if(StrUtil.isNotBlank(ids)){
+                List<String> idList = StrUtil.split(ids, ",");
+                boolean flag = this.removeByIds(idList);
+                if(flag){
+                    response=APIResponse.success(0,"删除成功!");
+                }else {
+                    response=APIResponse.failure(1,"删除失败!");
+
+                }
+            }
+            log.info("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除异常:",e);
+        }
+        return response;
+    }
+}

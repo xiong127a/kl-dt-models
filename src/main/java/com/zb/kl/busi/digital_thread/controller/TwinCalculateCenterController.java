@@ -1,0 +1,87 @@
+package com.zb.kl.busi.digital_thread.controller;
+
+import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
+import com.zb.kl.busi.digital_thread.service.ITwinCalculateCenterService;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.PageInfo;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+/**
+ * @author: guo hao
+ * @date: 2024/1/19 9:59
+ * @description: 孪生计算中心 controller
+ */
+@Slf4j
+@Api(tags = "孪生计算中心")
+@RestController
+@RequestMapping("/twinCalculateCenter")
+@RequiredArgsConstructor
+public class TwinCalculateCenterController {
+
+    private final ITwinCalculateCenterService twinCalculateCenterService;
+
+    @ApiOperation(value = "分页查询孪生计算中心列表")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "currentPage", value = "当前页（默认 1）", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "pageSize", value = "页面大小（默认 10）", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "searchContent", value = "查询内容", paramType = "query", dataType = "String")
+    })
+    @PostMapping("/listTwinCalculateCenterPage")
+    public APIResponse<PageInfo<TwinCalculateCenterEntity>> listTwinCalculateCenterPage(@RequestParam("currentPage") Long currentPage,
+                                                                                        @RequestParam("pageSize") Long pageSize,
+                                                                                        @RequestParam(value = "searchContent", required = false) String searchContent) {
+        log.info("enter TwinCalculateCenterController.listTwinCalculateCenterPage()");
+
+        return APIResponse.success(this.twinCalculateCenterService.listTwinCalculateCenterPage(currentPage, pageSize, searchContent));
+    }
+
+    @ApiOperation(value = "获取孪生计算中心详情")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "id", value = "孪生计算中心 id", paramType = "query", dataType = "Long")
+    })
+    @PostMapping("/getTwinCalculateCenter")
+    public APIResponse<TwinCalculateCenterEntity> getTwinCalculateCenter(@RequestParam("id") Long id) {
+        log.info("enter TwinCalculateCenterController.getTwinCalculateCenter()");
+
+        return APIResponse.success(this.twinCalculateCenterService.getTwinCalculateCenter(id));
+    }
+
+    @ApiOperation(value = "新增孪生计算中心")
+    @PostMapping("/addTwinCalculateCenter")
+    public APIResponse<Object> addTwinCalculateCenter(@RequestBody TwinCalculateCenterEntity entity) {
+        log.info("enter TwinCalculateCenterController.addTwinCalculateCenter()");
+
+        this.twinCalculateCenterService.addTwinCalculateCenter(entity);
+
+        return APIResponse.success();
+    }
+
+    @ApiOperation(value = "删除孪生计算中心")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "id", value = "孪生计算中心 id", paramType = "query", dataType = "Long")
+    })
+    @PostMapping("/deleteTwinCalculateCenter")
+    public APIResponse<Object> deleteTwinCalculateCenter(@RequestParam("id") Long id) {
+        log.info("enter TwinCalculateCenterController.deleteTwinCalculateCenter()");
+
+        this.twinCalculateCenterService.deleteTwinCalculateCenter(id);
+
+        return APIResponse.success();
+    }
+
+    @ApiOperation(value = "更新孪生计算中心")
+    @PostMapping("/updateTwinCalculateCenter")
+    public APIResponse<Object> updateTwinCalculateCenter(@RequestBody TwinCalculateCenterEntity entity) {
+        log.info("enter TwinCalculateCenterController.updateTwinCalculateCenter()");
+
+        this.twinCalculateCenterService.updateTwinCalculateCenter(entity);
+
+        return APIResponse.success();
+    }
+}

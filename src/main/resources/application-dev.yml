@@ -3,26 +3,108 @@ spring:
     dynamic: # 多数据源配置
       datasource:
         master:
-          url: jdbc:mysql://10.10.97.67:4000/runmonitor_data?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+          url: jdbc:mysql://192.168.5.163:3306/kl_dt_models?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
           driver-class-name: com.mysql.cj.jdbc.Driver
           username: root
-          password: Jd2022@597
-        dcdgdatainstance: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
-          url: jdbc:mysql://10.10.97.67:4000/dcdgdatainstance?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+          password: Jd2019
+        slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
+          url: jdbc:mysql://192.168.5.163:3306/kl_dt_models?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
           driver-class-name: com.mysql.cj.jdbc.Driver
           username: root
-          password: Jd2022@597
+          password: Jd2019
   redis:
+    database: 2
+    password: 'zb@123'
+    timeout: 3000
     cluster:
-      nodes: 10.10.97.66:6379,10.10.97.66:6380,10.10.97.66:6381
+      nodes:
+        - 192.168.5.160:6379
+        - 192.168.5.160:6380
+        - 192.168.5.161:6379
+        - 192.168.5.161:6380
+        - 192.168.5.162:6379
+        - 192.168.5.162:6380
     jedis:
       pool:
-        enabled: true
         max-active: 100
+        max-wait: -1
         max-idle: 20
-        min-idle: 5
-    password: Gh@5792022
-    timeout: 1000
+        min-idle: 8
 
 #swagger 开关（生产系统请关闭）
 swagger-show: true
+
+# 单点登录client端配置
+sa-token:
+  sso:
+    # 是否是从单点登录1.0兼容而来，默认false
+    compatible: false
+    #auth-url: http://192.168.1.176:8001/index.html
+    auth-url: http://192.168.1.176/sso/index.html
+    server-url: http://192.168.1.176:9009/sso-server/
+    servicecode: kl_intelligence_platform
+    public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCTvafiUkrl+7qUdVBt7uhUtaO/wjgiySRtqj7gcpqYlBqDelXhOsNdZUCuyzas1/rrdOmQ7jyKgjy04DGZbPhiCJ3CU/DLD3dE9zwwoDsQw+eRVOrlnphkV2SKM5iouMuis3+WVKRdj4vX0vqIPS9ZIAgHM7mr0ig8Hma2rjiBrQIDAQAB
+    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs" ]
+    # 前端不同域 + 后端不同 Redis（server端的redis和业务接入的client端的redis不同）	需要打开此开关，使用Http请求获取会话
+    # 若此处设置为false，下述两处redis的配置同单点登录server不是同一个的话，会报错！！！最常见的就是登陆成功，显示token无效
+    isHttp: true
+  # 是否打印启动成功标志
+  is-print: false
+  #是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录) =-1
+  isConcurrent: true
+  #在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token)
+  isShare: false
+  # 是否使用redis存储信息，默认false使用内存来存储信息，true使用spring redis存储信息（请配置spring redis），
+  # 若配置下述alone-redis，则使用下述alone-redis存储信息（不必再配置spring redis）。
+  redis-enabled: true
+  alone-redis:
+    nodes: 192.168.5.160:6379,192.168.5.161:6379,192.168.5.162:6379
+    password: zb@123
+    port: 6379
+    database: 1
+    connect-timeout: 10s
+    lettuce:
+      pool:
+        max-active: 200
+        max-wait: -1ms
+        max-idle: 10
+        min-idle: 0
+
+# 单点登录配置
+#sso:
+#  client:
+#    serverurl: http://192.168.1.174:8443/dc-sso-server
+#    servicecode: KLIL
+#    redirect: '--'
+#    mypublishurl:
+#    serverurl4-local:
+#    active: false #单点登录开关
+#    excludedpaths: ${excludedpaths},/user/login  #不需要单点登录拦截的接口地址 请不要删除
+#    logoutpath: /user/logout
+#    changepassword: /changepassword
+
+# app config
+app:
+  http:
+    builder-release-digital-thread-url: http://localhost:7887/builder/executor/releaseDigitalThread
+    builder-online-digital-thread-url: http://localhost:7887/builder/executor/onlineDigitalThread
+    builder-twin-body-tree-url: http://localhost:7887/builder/twinning/listModels
+    builder-save-project-url: http://localhost:7887/builder/project/saveProject                           #保存项目
+    builder-find-project-page-url: http://localhost:7887/builder/project/findProjectPage                  #查询项目列表
+    builder-twinning-release-url: http://localhost:7887/builder/twinning/release                         #发布孪生体
+    builder-twinning-detail-url: http://localhost:7887/builder/twinning/getModelById                     #孪生体详情
+    #网关服务IP地址
+    gatewayURL: http://192.168.6.104:8081
+  # 各服务端口
+  port:
+    # 执行引擎服务
+    kl-dt-engine: 7667
+
+twin:
+   builder-server-prefix: http://192.168.6.87:7887
+   link-info-prefix: http://192.168.6.104:7667/kunlun/dt/api/entity/
+out:
+  url:
+    modelDefinetion: ${twin.builder-server-prefix}/builder/aspect/release  #此处需要调用刘成的元数据模型的传输接口
+    modelServerUrl:  ${twin.builder-server-prefix}/builder/aspect/getBuiltinModelById   #此处需要调用刘成的获取服务对应模型的接口
+    twinServerUrl:   ${twin.builder-server-prefix}/builder/twinning/getBuiltinModelById   #Todo此处需要调用刘成的获取服务对应的孪生体的接口(此处需要刘成提供接口)

@@ -1,0 +1,3019 @@
+version: 1.6.1
+segments:
+
+# Control Flow
+- category: Control Flow
+  segments:
+  - name: if
+    description: if
+    i18n:
+    - lang: en
+      description: if
+    - lang: zh
+      description: |
+        说明：
+        使用 if 语句来规定假如条件为 true 时被执行的JavaScript代码块。
+
+        语法：
+        if (条件) {
+          如果条件为 true 时执行的代码
+        } 
+
+        实例：
+        如果时间早于21点，则向日志中打印“Hello, world.”问候。
+        if (hour < 21) {
+
+          logger.info("Hello, world.");
+        }
+    segment: |
+      if (true) {
+
+      }
+  - name: if/else
+    description: if/else
+    i18n:
+    - lang: en
+      description: if/else
+    - lang: zh
+      description: |
+        说明：
+        使用 else 语句来规定假如条件为 false 时被执行的JavaScript代码块。
+
+        语法：
+        if (条件) {
+          如果条件为 true 时执行的代码
+        } else {
+          如果条件为 false 时执行的代码
+        }
+
+        实例：
+        如果时间早于21点，则向日志中打印“Hello, world.”问候。否则打印“Good evening.”
+        if (hour > 21) {
+
+          logger.info("Hello, world.");
+        } else {
+
+          logger.info("Good evening.");
+        }
+    segment: |
+      if (true) {
+
+      } else {
+
+      }
+  - name: try/catch
+    description: try/catch
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        try 语句允许您定义一个代码块，以便在执行时检测错误。
+        catch 语句允许你定义一个要执行的代码块，如果 try 代码块中发生错误时该代码将被执行。
+
+        语法：
+        try {
+
+          供检测的代码块, 这些代码执行时可能发生错误。
+        } catch(err) {
+
+          处理错误的代码块
+        } 
+
+        实例：
+        throw 语句允许您创建自定义错误。
+        我们根据临时变量,使用throw模拟创建不同的自定义错误，
+        在catch中捕捉错误信息并将它输出到调试日志中。
+
+        var arg = "假设我们声明了一个临时变量";
+        try { 
+
+          if (arg == "") {
+
+            throw "空的";
+          }
+
+          if (isNaN(arg)) {
+
+            throw "不是数字";
+          }
+
+          x = Number(arg); //将参数强转为数字类型
+          if (x < 5) {
+
+            throw  "太小";
+          }
+
+          if (x > 10) {
+
+            throw "太大";
+          }
+        } catch(err) {
+
+          logger.error("输入是：" + err);
+        }
+    segment: |
+      try {
+
+      } catch(err) {
+
+      }
+
+#Logger
+- category: Logger
+  segments:
+  - name: debug
+    description: Debug Log
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        代码执行至插入位置时，向Script日志中输出Debug(调试)级别的调试日志。
+        输出日志可在[资源管理]->[日志查询]模块中查询。
+
+        语法：
+        logger.debug( msg );
+
+        参数：
+        msg  参数为String类型，需要在Script日志中输出的日志内容。
+
+        实例：
+        logger.debug("Logs a message CharSequence with the DEBUG level.");
+    segment: |
+      logger.debug("");
+  - name: info
+    description: Info Log
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        代码执行至插入位置时，向Script日志中输出info(信息)级别的调试日志。
+        输出日志可在[资源管理]->[日志查询]模块中查询。
+
+        语法：
+        logger.info( msg );
+
+        参数：
+        msg  参数为String类型，需要在Script日志中输出的日志内容。
+
+        实例：
+        logger.info("Logs a message CharSequence with the INFO level.");
+
+    segment: |
+      logger.info("");
+  - name: warn
+    description: Warning Log
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        代码执行至插入位置时，向Script日志中输出warn(告警)级别的调试日志。
+        输出日志可在[资源管理]->[日志查询]模块中查询。
+
+        语法：
+        logger.warn( msg );
+
+        参数：
+        msg  参数为String类型，需要在Script日志中输出的日志内容。
+
+        实例：
+        logger.warn("Logs a message CharSequence with the WARN level.");
+
+    segment: |
+      logger.warn("");
+  - name: error
+    description: Error Log
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        代码执行至插入位置时，向Script日志中输出error(错误)级别的调试日志。
+        输出日志可在[资源管理]->[日志查询]模块中查询。
+
+        语法：
+        logger.error( msg );
+
+        参数：
+        msg  参数为String类型，需要在Script日志中输出的日志内容。
+
+        实例：
+        logger.error("Logs a message CharSequence with the ERROR level.");
+    segment: |
+      logger.error("");
+
+#String Functions
+- category: String Functions
+  segments:
+  - name: length
+    description: |
+      Returns value of length property for string
+      /**
+       * String.length
+       * @returns value of length property for string
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        length是字符串的一个属性，用于返回字符串的字符长度.
+
+        语法：
+        stringObject.length
+
+        返回值：
+        返回值为Number类型，返回该字符串的字符数。
+
+        实例：
+        var txt = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        var sln = txt.length; //此时sln的值为26
+    segment: |
+      var str = "";
+      var len = str.length;
+  - name: charAt
+    description: |
+      Returns string representing the char at the given position
+      /**
+       * String.prototype.charAt (pos)
+       * @param pos  {NUMBER} position in string
+       * @returns {STRING} string representing the char at the given position
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        charAt()方法返回字符串对象中指定索引处的字符。
+
+        语法：
+        stringObject.charAt( pos )
+
+        参数：
+        pos  该参数为Number类型，指定的索引位置，从0开始。 
+
+        返回值：
+        返回值为String类型，其返回值为字符串对象指定索引处的字符。
+        如果指定的索引超出字符串的有效长度范围，则返回空字符串""。
+
+        实例：
+        var str = "HELLO, WORLD";
+        var res = str.charAt(0);            //res 的值为 H
+    segment: |
+      var str = "";
+      var ch = str.charAt(0);
+  - name: charCodeAt
+    description: |
+      Returns number representing charcode at position
+      /**
+       * String.prototype.charCodeAt (pos)
+       * @param pos  {NUMBER} position in string
+       * @returns {NUMBER} number representing charcode at position
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        charCodeAt() 方法返回返回一个整数，该整数表示String对象中指定索引处的字符的Unicode编码。
+
+        语法：
+        stringObject.charCodeAt( pos )
+
+        参数：
+        pos  该参数为Number类型，指定的索引位置，从0开始。 
+
+        返回值：
+        返回值为Number类型，其返回值表示字符串对象指定索引处的字符的Unicode编码。
+        如果指定的索引超出字符串的有效长度范围，则返回NaN。
+
+        实例：
+        var str = "HELLO WORLD";
+        var res = str.charCodeAt(0);         //res 的值为 72
+    segment: |
+      var str = "";
+      var code = str.charCodeAt(0);
+  - name: indexOf
+    description: |
+      Returns position of first match or -1
+      /**
+       * String.prototype.indexOf (search, [ pos ])
+       * @param search {STRING} string to search for
+       * @param pos    {NUMBER} position to start search
+       * @returns {NUMBER} position of first match or -1
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        indexOf() 方法用于查找子字符串在当前字符串中第一次出现的位置。
+
+        语法：
+        stringObject.indexOf( search [, pos ] )
+
+        参数：
+        search  参数为String类型，需要查找的子字符串。
+        pos     可选参数，为Number类型，在当前字符串中查找的起始索引，默认为0。
+
+        返回值：
+        返回值为Number类型，返回子字符串在当前字符串中第一次查找到的起始位置(索引)。
+        如果没有找到，则返回-1。
+
+        实例：
+        var str = "The full name of China is the People's Republic of China.";
+        var pos = str.indexOf("China"); // pos 的值为 17
+    segment: |
+      var str = "";
+      var pos = str.indexOf("");
+  - name: lastIndexOf
+    description: |
+      Returns last position of match or -1
+      /**
+       * String.prototype.lastIndexOf (search, [ pos ])
+       * @param search {STRING} string to search for
+       * @param pos    {NUMBER} position to start search
+       * @returns {NUMBER} last position of match or -1
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        lastIndexOf() 方法将从后向前(从右往左)搜索子字符串，并返回子字符串第一次出现的位置。
+        由于是从后向前搜索，第一次出现的位置就是该子字符串在当前字符串中最后一次出现的位置。
+
+        语法：
+        stringObject.lastIndexOf( search [, pos ] )
+
+        参数：
+        search 必选参数，String类型，需要查找的子字符串。
+
+        pos    可选参数，Number类型，在当前字符串中查找的起始索引，默认为stringObject.length - 1。
+               如果提供了 pos 参数，则从指定的索引从后向前搜索。
+               如果省略了 pos 参数，则从字符串的末尾开始从后向前搜索。
+               如果 pos 参数为负，则将 pos 视为零。
+               如果 pos 比最大字符位置索引还大，则将它视为可能的最大索引(即字符串的末尾：stringObject.length - 1)。
+
+        返回值：
+        返回值为Number类型，返回子字符串在当前字符串中最后一次出现的起始位置(索引)。
+        如果没有找到，则返回-1。
+
+        实例：
+        var str = "The full name of China is the People's Republic of China.";
+        var pos = str.lastIndexOf("China", 50); // pos 的值为 17
+    segment: |
+      var str = "";
+      var pos = str.lastIndexOf("");
+  - name: substring
+    description: |
+      Returns substring given start and end indexes
+      /**
+       * String.prototype.substring (start, end)
+       * @param start {NUMBER} start position of substring
+       * @param end   {NUMBER} end position of substring
+       * @returns {STRING} substring given start and end indexes
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        substring() 方法用于返回当前字符串中一个连续的片段。
+
+        语法：
+        stringObject.substring( start, end )
+
+        参数：
+        start Number类型，指向字符串指定部分的开头的索引。
+        end   可选，Number类型，指向字符串指定部分的结尾的索引(不包括该索引)。
+        注意：1.该方法的参数顺序是不固定的，该函数将自动使用 start 和 end 中较小的值作为起始索引，较大的值作为结尾索引。
+            2.如果参数 start 或 end 为负数或NaN，则将其置为0。
+            3.如果start == end，则不会复制任何字符，返回空字符串。
+
+        返回值：
+        返回值为String类型，返回当前字符串索引 [start, end) 之间的连续字符所组成的字符串
+        (此处两个参数中较小的值充当start，较大的值充当end)。
+
+        实例：
+        var str = "Apple, Banana, Mango";
+        var res = str.substring(7,13); // res 结果为 "Banana"
+    segment: |
+      var str = "";
+      var res = str.substring(0, 1);
+  - name: substr
+    description: |
+      Returns substring given start and length of section
+      /**
+       * String.prototype.substr (start, length)
+       * @param start  {NUMBER} start position
+       * @param length {NUMBER} length of section
+       * @returns {STRING} substring given start and length of section
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        substr() 用于返回当前字符串中一个连续的片段。
+
+        语法：
+        stringObject.substr( start [, length ] )
+
+        参数：
+        start   Number类型，指向字符串指定部分的开头的索引。
+                如果start为负，则将其视为stringObject.length + start。
+
+        length  可选，Number类型, 返回的子字符串片段中包含的字符数。
+                如果length为负数或0，则不会复制任何字符，返回空字符串。
+                如果省略了length参数，则一直复制到字符串的结尾。
+
+        返回值：
+        返回值为String类型，返回当前字符串从索引start开始的连续length个字符所组成的字符串。
+
+        实例：
+        var str = "Apple, Banana, Mango";
+        var res = str.substr(-5, 3); // res 结果为 "Man"
+        var res = str.substr(-5); // res 结果为 "Mango"
+    segment: |
+      var str = "";
+      var res = str.substr(0, 1);
+  - name: slice
+    description: |
+      Returns sliced out substring
+      /**
+       * String.prototype.slice (start, end)
+       * @param start {NUMBER} start position for slice
+       * @param end   {NUMBER} end position for slice
+       * @returns {STRING} sliced out substring
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        slice() 方法用于返回当前字符串中一个连续的片段。
+
+        语法：
+        stringObject.slice( start [, end] )
+
+        参数：
+        start Number类型，指向字符串指定部分的开头的索引。
+              如果start为负，则将其视为length + start，此处length为字符串的长度。
+
+        end   可选，Number类型，指向字符串指定部分的结尾的索引(不包括该索引)，默认到字符串的结尾。
+              如果end为负，则将其视为length + end，此处length为字符串的长度。
+              如果省略end，则将一直提取到字符串的结尾。
+              如果end小于等于start，则不会复制任何字符，返回空字符串。
+
+        返回值：
+        返回值为String类型，返回当前字符串索引 [start, end) 之间的连续字符所组成的字符串。
+
+        实例：
+        var str = "Apple, Banana, Mango";
+        var res = str.slice(-13,-7); // res 结果为 "Banana"
+    segment: |
+      var str = "";
+      var res = str.slice(0, 1);
+  - name: trim
+    description: |
+      Returns string trimmed from whitespace
+      /**
+       * String.prototype.trim ( )
+       * @returns {STRING} string trimmed from whitespace
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        trim() 方法用于删除字符串两端的空白符。
+
+        语法：
+        stringObject.trim()
+
+        返回值：
+        返回值为String类型，返回已经完成删除两端的空白符的字符串。
+
+        实例：
+        var str = "       Hello, World!        ";
+        var res = str.trim(); // res 结果为 "Hello, World!"
+    segment: |
+      var str = "";
+      var res = str.trim();
+  - name: toUpperCase
+    description: |
+      Returns string to upper case
+      /**
+       * String.prototype.toUpperCase ( )
+       * @returns {STRING} string to upper case
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        通过 toUpperCase() 将当前字符串中的所有字母转为大写，并返回转换后的字符串。
+        该函数基于常规的Unicode大小写映射进行转换。
+        
+        语法：
+        stringObject.toUpperCase()
+
+        返回值：
+        返回值为String类型，返回已经完成大写转换的字符串。
+
+        实例：
+        var str = "Hello, World!";
+        var res = str.toUpperCase();  // res 结果为 "HELLO, WORLD!"
+    segment: |
+      var str = "";
+      var res = str.toUpperCase();
+  - name: toLowerCase
+    description: |
+      Returns string to lower case
+      /**
+       * String.prototype.toLowerCase ( )
+       * @returns {STRING} string to lower case
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        通过 toLowerCase() 将当前字符串的所有字母转为小写，并返回转换后的字符串。
+        该函数基于常规的Unicode大小写映射进行转换。。
+        
+        语法：
+        stringObject.toLowerCase()
+
+        返回值：
+        返回值为String类型，返回已经完成小写转换的字符串。
+
+        实例：
+        var str = "Hello, World!";
+        var res = str.toLowerCase();  // res 结果为 "hello, world!"
+    segment: |
+      var str = "";
+      var res = str.toLowerCase();
+  - name: split
+    description: |
+      Returns array object in which splits have been placed
+      /**
+       * String.prototype.split (separator, [ limit ])
+       * @param separator {STRING} separator for split
+       * @param limit     {NUMBER} limit for splits
+       * @returns {ARRAY} array object in which splits have been placed
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        可以通过 split() 方法使用指定分隔符分割字符串，并返回分割后的若干个子字符串组成的数组。
+
+        语法：
+        stringObject.split( [separator] [, limit ] )
+
+        参数：
+        separator 可选，指定的正则表达式模式的RegExp对象的实例。也可以是字符串。
+                  如果参数separator是字符串，则split()函数将直接根据该字符串进行分割，而不会试图转换为正则表达式。
+                  如果不指定separator参数或指定为为空字符串("")，那么stringObject中的每个字符之间都会被分割。
+
+        limit     可选，限制返回的数组中的元素个数的最大值，超过限制的数组元素将被舍弃。
+                  如果指定了limit参数，此函数返回的数组最多包含limit个元素。
+                  如果参数limit为负数，则该参数将被忽略掉。
+                  如果省略了limit，则split()函数不会考虑长度，直到分割完毕为止.
+                  如果limit为0，则返回空的数组。
+
+        返回值：
+        1.返回值为Array类型，返回完成分割后的子字符串数组。子字符串中不会包含separator本身。
+        2.如果stringObject中不存在separator参数的匹配，则返回只包含原字符串的数组。
+
+        实例：
+        var str = "Apple, Banana, Mango";
+        var res = str.split(); // res 结果为 ["Apple, Banana, Mango"]
+        var res = str.split(","); // res 结果为 ["Apple", "Banana", "Mango"]
+        var res = str.split(",", 2); // res 结果为 ["Apple", "Banana"]
+        var res = str.split(",", 0); // res 结果为 []
+        var res = str.split(",", -1); // res 结果为 ["Apple", "Banana", "Mango"]
+    segment: |
+      var str = "";
+      var arr = str.split("");
+  - name: concat
+    description: |
+      Returns concatenated string
+      /**
+       * String.prototype.concat (string1, string2, ...)
+       * @param args {STRING} list of string to concatenate
+       * @returns {STRING} concatenated string
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        concat() 方法将当前字符串与指定字符串进行拼接，并返回拼接后的字符串。。
+        
+        语法：
+        stringObject.concat( str1 [, str2 [, str... ]] )
+
+        参数：
+        str1 指定的拼接字符串1。
+        str2 可选，指定的拼接字符串2。
+        str3 可选，指定的拼接字符串3。
+
+        返回值：
+        返回值为String类型，其返回值为拼接后的字符串。
+        该函数作用等同于运算符+，例如：str.concat(str1, str2)等同于str + str1 + str2。
+
+        实例：
+        var str1 = "Hello";
+        var str2 = "World";
+        var res = str1.concat(",", str2); // res 结果为 "Hello,World"
+    segment: |
+      var str1 = "", str2 = "";
+      var str3 = str1.concat(str2);
+  - name: match
+    description: |
+      Returns array of regexp matches
+      /**
+       * String.prototype.match (regexp)
+       * @param regexp {REGEXP} regexp expression
+       * @returns {ARRAY} array of regexp matches
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        match() 方法用于使用指定的正则表达式模式在当前字符串中进行匹配查找，并返回数组形式的查找结果。
+
+        语法：
+        stringObject.match( regExp )
+
+        参数：
+        regExp 包含正则表达式模式的RegExp对象的实例。也可以是包含正则表达式模式的变量名或字符串。
+        
+        返回值：
+        返回值为Array类型，其返回数组的成员取决于指定的正则表达式模式是否设有全局标志g。
+        如果参数regExp没有全局标志g，则match()函数只查找第一个匹配，并返回包含查找结果的数组。
+        如果查找不到匹配返回null
+
+        实例：
+        var str = "The rain in SPAIN stays mainly in the plain";
+        var res = text.match("ain")    // 返回数组 [ain]
+        var res = text.match(/ain/g)    // 返回数组 [ain, ain, ain]
+    segment: |
+      var str = "", regexp = /\w+/;
+      var res = str.match(regexp);
+  - name: replace
+    description: |
+      Returns string after replacement
+      /**
+       * String.prototype.replace (searchValue, replaceValue)
+       * @param searchValue  {STRING} item to replace
+       * @param replaceValue {STRING} item to replace it with
+       * @returns {STRING} string after replacement
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        replace() 函数用于使用指定字符串替换当前字符串中匹配指定正则表达式模式的子字符串，并返回完成替换后的字符串。
+        
+        语法：
+        stringObject.replace( searchValue, replaceValue )
+
+        参数：
+        searchValue  指定的正则表达式模式的RegExp对象的实例。也可以是字符串。
+                     如果参数searchValue是字符串，则函数将直接根据该字符串进行精确匹配，而不会试图转换为正则表达式，并且只替换第一个匹配到的子字符串。
+        replaceValue 用于替换的字符串。
+
+        返回值：
+        replace() 方法的返回值为String类型，返回完成替换操作的字符串, 并且不会改变调用它的字符串。
+                  如果查找不到参数search对应的匹配，则不进行任何替换，直接返回原字符串的副本。
+        
+        实例：
+        var str = "Code123Player34Code456";
+        // 将第一个字符串"Code"替换为"HERE"(字符串直接精确替换，且只会替换第一个)
+        var res = str.replace("Code", "HERE"); // HERE123Player34Code456
+
+        // 将所有字符串"Code"替换为"HERE"(正则中包含 ig 标识，标识不区分大小写且全局替换)
+        var res = str.replace(/code/ig", "HERE"); // HERE123Player34HERE456
+    segment: |
+      var str = "", searchValue = "", replaceValue = "";
+      var res = str.replace(searchValue, replaceValue);
+  - name: search
+    description: |
+      Returns offset where match occurred
+      /**
+       * String.prototype.search (string)
+       * @param string  {STRING} string to search for
+       * @returns {NUMBER} offset where match occurred
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        search() 函数使用指定的正则表达式查找指定子字符串在当前字符串中第一次出现的位置下标，下标取值从0开始.
+
+        语法：
+        stringObject.search( regExp )
+
+        参数：
+        regExp 包含正则表达式模式的RegExp对象的实例。也可以是包含正则表达式模式的变量名或字符串。
+               如果参数regExp不是正则表达式对象(RegExp)，而是字符串类型，则search()先将该字符串传递给RegExp的构造函数，将其转换为一个RegExp对象。
+
+        返回值：
+        search() 方法返回值为Number类型，返回匹配到的子字符串距当前字符串开头的偏移量(即位置下标)。
+                 函数如果没有查找到任何匹配，则返回-1。
+
+        实例：
+        var str = "Please locate where 'locate' occurs!";
+        var res = str.search("locate")     // 返回 7
+
+        var str = "Code123Player34Code456";
+        // 查找2个连续数字的第一次出现
+        var res = str.search("\\d{2}"); // 4
+        // 查找不到匹配返回-1
+        var res = str.search(/player/); // -1
+        // 查找"player"(正则中带标志i，不区分大小写)
+        var res = str.search(/player/i); // 7
+    segment: |
+      var str = "";
+      var pos = str.search("");
+
+#Number Functions
+- category: Number Functions
+  segments:
+  - name: toString
+    description: |
+      Returns string representation of this Number in the given radix
+      /**
+       * Number.prototype.toString ( [ radix ] )
+       * @param radix {NUMBER} radix to use for string conversion
+       * @returns {STRING} string representation of this Number in the given radix
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        toString() 方法以字符串返回数值，所有数字方法可用于任意类型的数字(字面量、变量或表达式)
+
+        语法：
+        numberObject.toString( [ radix ] )
+
+        参数：
+        radix 可选参数，参数radix支持 [2, 36] 之间的整数。例如：参数值为2，则表示二进制；为8，则表示八进制；为16，则表示十六进制。
+              如果省略参数radix，则默认为10(十进制)。
+
+        返回值：
+        toString()函数的返回值为String类型，返回该数字指定进制形式的字符串。
+
+        实例：
+        var x = 123;
+        var res = x.toString();            // 从变量 x 返回 "123"
+        var res = (123).toString();        // 从文本 123 返回 "123"
+        var res = (100 + 23).toString();   // 从表达式 100 + 23 返回 "123"
+    segment: |
+      var num = 0;
+      var str = num.toString();
+  - name: toFixed
+    description: |
+      Returns number in decimal fixed point notation
+      /**
+       * Number.prototype.toFixed (fractionDigits)
+       * @param fractionDigits {NUMBER} how many digits should be after the decimal point, 0 if undefined
+       * @returns {NUMBER} number in decimal fixed point notation
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        方法可把 Number 类型数据四舍五入为指定小数位数的数字。
+        但是其四舍五入的规则与数学中的规则不同，使用的是银行家舍入规则：所谓银行家舍入法，其实质是一种四舍六入五取偶（又称四舍六入五留双）法.
+        具体规则简单来说就是：四舍六入五考虑，五后非零就进一，五后为零看奇偶，五前为偶应舍去，五前为奇要进一。
+
+        语法：
+        numberObject.toFixed( [ fractionalDigits ] )
+
+        参数：
+        fractionalDigits 可选参数，如果没有提供fractionDigits参数或其参数值为undefined，则fractionDigits参数将默认为0。
+                         如果提供了参数，则参数fractionDigits必须介于 [0, 20] 之间，否则将报错。
+                         如果数字本身的小数位数多于参数fractionDigits，则根据第fractionDigits + 1位小数上的值通过银行家舍入法进行四舍五入。
+
+        返回值：
+        toFixed()函数的返回值为String类型，返回该数字以定点表示法的表示形式。
+        该字符串形式的数字的小数点之后包含fractionDigits位数字，如果位数不足，则以0进行填充。
+
+        实例：
+        var num = 12.245;
+        var res = num.toFixed(); // res 结果为 12
+        var res = num.toFixed(1); // res 结果为 12.2
+        var res = num.toFixed(2); // res 结果为 12.24
+        var res = num.toFixed(4); // res 结果为 12.2450
+    segment: |
+      var num = 0.100;
+      var res = num.toFixed(0);
+  - name: toPrecision
+    description: |
+      Returns number in decimal exponentiation notation or decimal fixed notation depending on precision
+      /**
+       * Number.prototype.toPrecision (precision)
+       * @param precision {NUMBER} use {precision - 1} digits after the significand's decimal point
+       * @returns {STRING} number in decimal exponentiation notation or decimal fixed notation depending on precision
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        toPrecision()函数返回一个字符串，该字符串以以指数记数法或定点记数法来表示当前数值。
+
+        语法：
+        numberObject.toPrecision( [ precision ] )
+
+        参数：
+        precision 可选参数，如果没有提供precision参数或其值为undefined，则将转而调用toString()方法进行处理。
+                  如果提供了参数，则参数precision必须介于 [1, 21] 之间，否则将报错。
+                  如果数字的有效位数大于precision，将会根据第precision + 1位的有效数字进行四舍五入。
+        注意：【有效数字的位数】是从数字第一个不为0的数(包括整数部分和小数部分)开始计算的位数。
+
+        返回值：
+        toPrecision()函数的返回值为String类型，返回该数字以指数计数法或定点表示法的表示形式。如果该数字的有效位数小于precision位，则在小数部分填充相应位数的0。
+        如果参数precision大于等于数字整数部分的位数，则返回值将采用定点表示法；否则将采用指数计数法。
+
+        实例：
+        var num = 423.536;
+        // 调用的是toString()方法
+        var res = num.toPrecision(); // 423.536
+
+        var num = 562345.12456;
+        // 由于整数部分有6位，要求只有3位有效数字，必须采用指数计数法才能表示。
+        var res = num.toPrecision(3); // 5.62e+5
+
+        var num = -2651.10;
+        整数部分有4位，要求的有效数字为4位，采用定点表示法
+        var res = num.toPrecision(4); // -2651
+    segment: |
+      var num = 0.100;
+      var str = num.toPrecision();
+  - name: Number
+    description: |
+      Returns number converted from an object
+      /**
+       * Number (object)
+       * @param object {ANY} any object
+       * @returns {NUMBER} number converted from an object
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        用于结合new关键字构造一个表示数值的Number对象, 或者将其它数据类型转换为Number数据类型的原始数值。
+
+        语法：
+        1.充当Number对象的构造函数使用，用于结合new关键字构造一个表示数值的Number对象。
+          new Number( [ value ] )
+        2.当作普通函数使用，将其它数据类型转换为Number数据类型的原始数值。简而言之，这是一个类型转换函数。
+          Number( [ value ] )
+        3.获取日期(Date)对象的毫秒值
+          Number(dateObject) 
+
+        参数：
+        value 可选参数, 可以是任意类型表示数字的任意值，默认为 0。
+              如果参数value无法正常转换为数字，则返回NaN。
+
+        返回值：
+        1.如果Number()函数被当做Number对象的构造函数来使用，则以new关键字构造一个新的Number对象(Number类型)。该Number对象表示参数所指定的数值。
+        2.如果Number()函数被当作普通函数使用，则返回转换后的Number数据类型的数值。
+        注意：Number对象的数据类型为【Object】，我们可以通过typeof运算符进行查看，其结果是"object"。
+
+        实例：
+        // 1.构造新的Number对象
+        var numObj1 = new Number( 5 ); // 5
+        var numObj2 = new Number( "5.3" ); // 5.3
+        var numObj3 = new Number( ); // 0
+        var numObj4 = new Number( "CodePlayer" ); // NaN
+
+        // 2.将数据转换为Number数据类型(是原始数值，不是Number对象)
+        var num1 = Number( 5 ); // 5
+        var num2 = Number( "5.3" ); // 5.3
+        var num3 = Number( ); // 0
+        var num4 = Number( "CodePlayer" ); // NaN
+
+        // 3.用于获取Date对象的自1970 年 1 月 1 日的毫秒数。
+        var ms = Number(new Date("2019-04-15"));    // 返回 1506729600000
+    segment: |
+      var param = "";
+      var num = Number(param);
+  - name: parseInt
+    description: |
+      Returns numeric type representing string contents as an int
+      /**
+       * parseInt (string, rad)
+       * @param string {STRING} string to parse
+       * @param rad    {NUMBER} radix
+       * @returns {NUMBER} numeric type representing string contents as an int
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        parseInt() 函数可解析一个字符串，并返回一个整数。
+
+        语法：
+        parseInt(string, [radix])
+        
+        参数：
+        string 必选，待被解析的字符串。
+        radix  可选，表示要解析的数字的基数。该值介于 2 ~ 36 之间。
+               如果省略该参数或其值为 0，则数字将以 10 为基础来解析。如果它以 “0x” 或 “0X” 开头，将以 16 为基数。
+               如果该参数小于 2 或者大于 36，则 parseInt() 将返回 NaN。
+
+        返回值：
+        返回解析后的数字。
+        注意：只解析以数字开头的部分数字字符串(非数字部分字符串在转换过程中会被去除);
+        
+        实例：
+        var res = parseInt("10");         // 返回 10
+        var res = parseInt("10.33");      // 返回 10
+        var res = parseInt("10 20 30");   // 返回 10
+        var res = parseInt("10 years");   // 返回 10
+        var res = parseInt("years 10");   // 返回 NaN
+    segment: |
+      var str = "", radix = 16;
+      var num = parseInt(str, radix);
+  - name: parseFloat
+    description: |
+      Returns numeric type representing string contents
+      /**
+       * parseFloat (string)
+       * @param string {STRING} string to parse
+       * @returns {NUMBER} numeric type representing string contents
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        parseInt() 函数可解析一个字符串，并返回一个浮点数。
+
+        语法：
+        parseFloat(string)
+        
+        参数：
+        string 必选，待被解析的字符串。
+
+        返回值：
+        返回解析后的浮点数。
+        注意：1.解析以数字开头的部分数字字符串(非数字部分字符串在转换过程中会被去除);
+            2.parseFloat()只接受一个参数，且仅能处理10进制字符串;
+            3.字符串参数中的第一个小数点是有效的，而第二个小数点就是无效的了，因此它后面的字符串将被忽略;
+            4.4.4.4.如果字符串包含的是一个可解析为整数的数（没有小数点，或者小数点后面都是零），parseFloat()会返回整数;
+        
+        实例：
+        var res1 = parseFloat("1234blue");    //1234
+        var res2 = parseFloat("0xA");         //0
+        var res3 = parseFloat("0908.5");      //908.5
+        var res4 = parseFloat("3.125e7");     //31250000
+        var res5 = parseFloat("123.45.67")    //123.45
+        var res6 = parseFloat("")             //NaN
+        var res7 = parseFloat("num123")       //NaN
+    segment: |
+      var str = "";
+      var num = parseFloat(str);
+
+#Array Functions
+- category: Array Functions
+  segments:
+  - name: toString
+    description: |
+      Returns string representation of array
+      /**
+       * Array.prototype.toString ( )
+       * @returns {STRING} string representation of array
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        toString() 方法用于将当前对象以字符串(逗号分隔)的形式返回。
+
+        语法：
+        array.toString()
+
+        返回值：
+        返回值为String类型。返回当前数组对象的字符串形式。
+
+        实例：
+        var fruits = ["Banana", "Orange", "Apple", "Mango"];
+        var res = fruits.toString(); // Banana,Orange,Apple,Mango
+    segment: |
+      var arr = [];
+      var str = arr.toString();
+  - name: join
+    description: |
+      Returns string representation after join
+      /**
+       * Array.prototype.join (separator)
+       * @param separator {STRING} element separator
+       * @returns {STRING} string representation after join
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        join() 方法返回一个字符串，该字符串由当前数组的所有元素，并且元素之间以指定的分隔符连接起来所组成。
+
+        语法：
+        array.join( separator )
+
+        参数：
+        separator 该参数为String类型，指定元素之间的分隔符。
+
+        返回值：
+        返回值为String类型，返回由数组中的所有元素依次拼接，并且数组之间以指定的分隔符进行分割的字符串。
+        如果数组中没有元素，将返回空字符串。
+
+        实例：
+        var fruits = ["Banana", "Orange","Apple", "Mango"];
+        var res = fruits.join("*"); // Banana*Orange*Apple*Mango
+        var res = fruits.join(""); // BananaOrangeAppleMango
+    segment: |
+      var arr = [], separator = "";
+      var str = arr.join(separator);
+  - name: push
+    description: |
+      Returns array length after push
+      /**
+       * Array.prototype.push (args...)
+       * @param args {ANY} arguments to push
+       * @returns {NUMBER} array length after push
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        push() 方法用于向当前数组的添加一个或多个元素，并返回新的数组长度。新的元素将会依次添加到数组的末尾。
+
+        语法：
+        array.push( item1 [,items... ] )
+
+        参数：
+        item1 该参数可以是任意类型，添加到当前数组末尾处的元素。
+
+        items 可选参数，可以是任意类型，要添加到当前数组末尾处的其他项，可以有多个。
+              如果添加的元素类型为数组类型(Array)，仍然会被当作一个元素看待，只是这个元素是数组类型而已。
+
+        返回值：
+        返回值为Number类型，返回添加元素后的数组长度。
+        当向数组中添加新的元素时，数组的length属性也会随之改变。一般而言，数组的length属性将会加N(N为添加的元素个数)。
+
+        实例：
+        var fruits = ["Banana", "Orange", "Apple", "Mango"];
+        var res =  fruits.push("Kiwi");   //  res 的值是 5
+    segment: |
+      var arr = [], str = "";
+      var len = arr.push(str);
+  - name: pop
+    description: |
+      Removes and returns the last element in array
+      /**
+       * Array.prototype.pop ()
+       * @returns {ANY} the last element in array
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        pop() 方法用于从当前数组中移除最后一个元素，并返回移除的元素。
+
+        语法：
+        array.pop()
+
+        返回值：
+        返回值为任意类型，返回被移除的元素。如果该数组为空(没有任何元素)，则返回undefined。
+        由于本函数会移除数组中的最后一个元素，数组的length属性也会随之改变(如果数组中有元素的话)，一般而言，数组的length属性将会减1。
+
+        实例：
+        var fruits = ["Banana", "Orange", "Apple", "Mango"];
+        var res = fruits.pop();      // res 的值是 "Mango"
+    segment: |
+      var arr = [];
+      arr.pop();
+  - name: shift
+    description: |
+      Removes and returns the first element in array
+      /**
+       * Array.prototype.shift ()
+       * @returns {ANY} the first element in array
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        shift() 方法用于从当前数组中移除第一个元素, 同时将所有其他元素“位移”到更低的索引，并返回移除的元素。
+
+        语法：
+        array.shift()
+
+        返回值：
+        返回值为任意类型，返回被移除的元素。如果该数组为空(没有任何元素)，则返回undefined。
+        由于本函数会移除数组中的第一个元素，数组的length属性也会随之改变(如果数组中有元素的话)，一般而言，数组的length属性将会减1。
+
+        实例：
+        var fruits = ["Banana", "Orange", "Apple", "Mango"];
+        var res = fruits.shift(); // 返回 "Banana"
+    segment: |
+      var arr = [];
+      arr.shift();
+  - name: unshift
+    description: |
+      Returns array length after unshift
+      /**
+       * Array.prototype.unshift (item1, item2, ...)
+       * @param items {ANY} items for unshift
+       * @returns {NUMBER} array length after unshift
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        unshift() 方法用于向当前数组的开头位置插入一个或多个指定的元素，同时“反向位移”旧元素, 并返回插入后的数组长度。
+
+        语法：
+        array.unshift( item1 [,items... ] )
+
+        参数：
+        item1 该参数可以是任意类型，添加到当前数组末尾处的元素。
+
+        items 可选参数，可以是任意类型，要添加到当前数组末尾处的其他项，可以有多个。
+              如果添加的元素类型为数组类型(Array)，仍然会被当作一个元素看待，只是这个元素是数组类型而已。
+
+        返回值：
+        返回值为Number类型，返回插入元素后的当前数组的长度。
+
+        实例：
+        var fruits = ["Banana", "Orange", "Apple", "Mango"];
+        var res = fruits.unshift("Lemon");    // res 的值为 5
+    segment: |
+      var arr = [], str = "";
+      var len = arr.unshift(str);
+  - name: splice
+    description: |
+      Removes and replaces elements in array
+      /**
+       * Array.prototype.splice (start, deleteCount, item1, item2, ...)
+       * @param start       {NUMBER} index of starting element
+       * @param deleteCount {NUMBER} how many elements to remove
+       * @param items       {ANY} items to insert into the array
+       * @returns {ARRAY} the removed elements
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        splice() 方法用于从当前数组中移除一部分连续的元素。
+        如有必要，还可以在所移除元素的位置上插入一个或多个新的元素。
+        该函数以数组形式返回从当前数组中被移除的元素。
+
+        语法：
+        array.splice( start, deleteCount [,items... ] )
+
+        参数：
+        start        该参数为Number类型，用于设置数组中移除元素操作的起点索引，从0开始。
+                     如果start为负，则将其视为length + start，此处length为数组的长度。
+                     如果start >= length，则不会移除任何元素，返回一个空数组。
+
+        deleteCount  该参数为Number类型，用于设置需要移除的元素个数。
+                     如果deleteCount为0或负数，则不会移除任何元素，并返回一个空数组。
+
+        items        可选参数，可以是任意类型，设置要添加到数组中元素被移除位置的新元素，可以有多个。
+                     如果参数items为数组类型(Array)，仍会被当作一个元素看待，插入到当前数组中。
+
+        返回值：
+        返回值为Array类型，返回从当前数组中被移除的元素所组成的新的数组。
+
+        实例：
+        var fruits = ["Banana", "Orange", "Apple", "Mango"];
+
+        // 操作完成后fruits数组为：["Banana", "Orange", "Lemon", "Kiwi", "Apple", "Mango"]
+        var res = fruits.splice(2, 0, "Lemon", "Kiwi"); // res 结果为[]
+
+        // 操作完成后fruits数组为：["Banana", "Orange", "Lemon", "Kiwi"]
+        var res = fruits.splice(2, 2, "Lemon", "Kiwi"); // res 结果为["Apple", "Mango"]
+    segment: |
+      var arr1 = [];
+      var arr2 = arr1.splice(0, 0, "", "");
+  - name: concat
+    description: |
+      Returns a new concatenated array
+      /**
+       * Array.prototype.concat (array1, array2, ...)
+       * @param arrays {ARRAY} arrays to concat with the array
+       * @returns {ARRAY} a new concatenated array
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        concat() 方法用于将当前数组和任何其他项合并(拼接)成为一个新数组。
+
+        语法：
+        array.concat( item1 [,items... ] )
+
+        参数：
+        item1 该参数可以是任意类型，添加到当前数组末尾处的元素。
+        items 可选参数，可以是任意类型，要添加到当前数组末尾处的其他项，可以有多个。
+        注意：1. 如果参数为数组类型(Array)，则将该参数数组中的所有元素依次拼接到当前数组的末尾;
+            2. 如果是其他类型，则将其本身作为元素添加到当前数组的末尾处。
+
+
+        返回值：
+        返回值为Array类型，返回由当前数组和任何其他项组合而成的新数组。
+        如果当前数组中的元素是对象引用，则在返回的连接后的新数组中仍然是以对象引用的形式存在，并不会创建一个等同的对象。
+        该方法并不会更改Array对象本身，其本身并不会添加对应的元素，只有函数的返回值才是添加元素后的新数组。
+
+        实例：
+        var arr1 = ["Emma", "Isabella"];
+        var arr2 = ["Jacob", "Michael", "Ethan"];
+        var arr3 = ["Joshua", "Daniel"];
+        
+        var res = arr1.concat(arr2);   // ["Emma", "Isabella", "Jacob", "Michael", "Ethan"]
+        var res = arr1.concat("Sinba");   // ["Emma", "Isabella", "Sinba"]
+        
+        //如果参数为数组类型, 则将该参数数组中的所有元素依次拼接到当前数组的末尾
+        var res = arr1.concat(arr2, arr3);   // ["Emma", "Isabella", "Jacob", "Michael", "Ethan", "Joshua", "Daniel"]
+
+        //参数类型可以是不同类型
+        var res = arr1.concat(arr2, "Sinba");   // ["Emma", "Isabella", "Jacob", "Michael", "Ethan", "Sinba"]
+    segment: |
+      var arr1 = [], arr2 = [];
+      var arr3 = arr1.concat(arr2);
+  - name: slice
+    description: |
+      Returns sliced array
+      /**
+       * Array.prototype.slice (start, [ end ])
+       * @param start {NUMBER} start of slice (inclusive)
+       * @param end   {NUMBER} end of slice (optional, exclusive)
+       * @returns {ARRAY} sliced array
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        slice() 方法返回当前数组的一部分(连续的一段，以数组的形式返回)。
+
+        语法：
+        array.slice( start [, end ] )
+
+        参数：
+        start 该参数为Number类型，一个指向数组指定部分的开头的索引。
+              如果start为负，则将其视为length + start，此处length为数组的长度。
+
+        end   可选参数，为Number类型，一个指向数组指定部分的结尾的索引。
+              该函数会一直复制到end所指示的元素，但是不包括该元素。
+              如果end为负，就将其视为length + end，此处length为数组的长度。
+              如果省略end，则将一直提取到数组的结尾(即end = length)。
+              如果end <= start，则不会将任何元素复制到新数组中，返回一个空数组。
+
+        返回值：
+        返回值为Array类型，返回包含当前数组中索引start到索引end(不包括索引end)的部分元素的新数组。
+        当前数组对象本身不会有任何改变。
+
+        实例：
+        var fruits = ["Banana", "Orange", "Lemon", "Apple", "Mango"];
+        var res = fruits.slice(1); // ["Orange", "Lemon", "Apple", "Mango"]
+        var res = fruits.slice(1, 3); // ["Orange", "Lemon"]
+    segment: |
+      var arr1 = [];
+      var arr2 = arr1.slice(0, 1);
+  - name: reverse
+    description: |
+      Returns reversed array
+      /**
+       * Array.prototype.reverse ()
+       * @returns {ARRAY} reversed array
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        reverse() 方法用于将当前数组的元素顺序全部反转，并返回元素顺序反转后的数组。
+
+        语法：
+        array.reverse()
+
+        返回值：
+        返回值为Array类型，返回元素顺序被反转后的数组对象。
+        该方法并不创建新的Array对象，直接在当前对象上进行反转操作。
+        如果数组是不连续的，reverse()函数将在数组中创建元素，这些元素将填充数组中的间隙。所创建的这些元素的值全部未定义。
+
+        实例：
+        var fruits = ["Banana", "Orange", "Apple"];
+        fruits.reverse(); //此时fruits顺序为：["Apple", "Orange", "Banana"]
+
+        // 不连续的数组reverse()操作实例
+        var array = [ ];
+        array[2] = "Hello World";
+        array[4] = "张三"; 
+        array.reverse(); //此时array为 ["张三",,"Hello World",,]
+
+    segment: |
+      var arr1 = [];
+      var arr2 = arr1.reverse();
+  - name: filter
+    description: |
+      Returns filtered array
+      /**
+       * Array.prototype.filter (callbackfn)
+       * @param callbackfn  {FUNCTION} callback function per element
+       * @returns {ARRAY} filtered array
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        filter() 方法用于创建一个新的数组，新数组中的元素是通过检查指定数组中符合条件的所有元素。
+
+        语法：
+        array.filter(function(value, index, arr))
+
+        参数：
+        function(value, index, arr)  该参数为Function类型，指定对每个数组元素调用一次函数;
+                                     该回调函数可以接收3个参数，分别为： 当前元素(value), 当前元素索引(index, 可选), 数组本身(arr, 可选);
+                                     当回调函数仅使用 value 参数时，可以省略索引和数组参数。
+
+        返回值：
+        返回新数组，包含了符合条件的所有元素。如果没有符合条件的元素则返回空数组。
+
+        实例：
+        var array = [32, 33, 16, 40];
+        var res = array.filter(function(value){
+
+          return value >= 19;
+        }); //res 结果为 [32, 33, 40]
+    segment: |
+      var arr1 = [];
+      var arr2 = arr1.filter(function(currentValue,index,arr){});
+  - name: forEach
+    description: |
+      Traverses array
+      /**
+       * Array.prototype.forEach (callbackfn)
+       * @param callbackfn  {FUNCTION} callback function per element
+       * @returns undefined
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        forEach() 方法为每个数组元素调用一次函数（回调函数）。
+
+        语法：
+        array.forEach(function(value, index, arr))
+
+        参数：
+        function(value, index, arr)  该参数为Function类型，指定对每个数组元素调用一次函数;
+                                     该回调函数可以接收3个参数，分别为： 当前元素(value), 当前元素索引(index, 可选), 数组本身(arr, 可选);
+                                     当回调函数仅使用 value 参数时，可以省略索引和数组参数。
+
+        实例：
+        //遍历数组，将数组中每一个元素都加1
+        var array = [45, 4, 9, 16, 25];
+        array.forEach(function(value, index, arr) {
+            arr[index] = value + 1; 
+        });
+        var res = array.toString() // 此时res的值为 46,5,10,17,26
+    segment: |
+      var arr = [];
+      arr.forEach(function(value, index, arr){});
+  - name: map
+    description: |
+      Returns array with elements transformed by map function
+      /**
+       * Array.prototype.map (callbackfn)
+       * @param callbackfn  {FUNCTION} callback function per element
+       * @returns {ARRAY} array with elements transformed by map function
+       */
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        map() 方法按照原始数组元素顺序依次处理元素, 并返回一个新数组，数组中的元素为原始数组元素调用函数处理后的值。
+
+        语法：
+        array.map(function(value, index, arr))
+
+        参数：
+        function(value, index, arr)  该参数为Function类型，指定对每个数组元素调用一次函数;
+                                     该回调函数可以接收3个参数，分别为： 当前元素(value), 当前元素索引(index, 可选), 数组本身(arr, 可选);
+                                     当回调函数仅使用 value 参数时，可以省略索引和数组参数。
+
+        返回值：
+        返回一个新数组，数组中的元素为原始数组元素调用函数处理后的返回值。
+
+        实例：
+        var array = [4, 9, 20];
+        var res = array.map(function(value) {
+            return value * 2;
+        }  // res 返回值为 [8, 18, 40]
+    segment: |
+      var arr1 = [];
+      var arr2 = arr1.map(function(currentValue,index,arr){});
+
+#DateTime functions
+- category: DateTime Functions
+  segments:
+  - name: getFullYear
+    description: Returns year
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        getFullYear() 方法用于使用当地时间返回当前Date对象中的年份值。也就是"年月日"中"年"的数值。
+                      例如：2013年7月15日，就返回2013；公元前123年5月12日，就返回-123。
+
+        语法：
+        date.getFullYear()
+
+        返回值：
+        返回值为Number类型，返回当前Date对象的年份值。
+
+        实例：
+        var date = new Date();
+        var res = date.getFullYear(); //以四位数字形式返回当前日期年份
+    segment: |
+      var date = new Date();
+      date.getFullYear();
+  - name: getMonth
+    description: Returns month (0-11)
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        getMonth() 方法用于使用当地时间返回当前Date对象中的月份值。也就是"年月日"中"月"的数值。
+                   例如：2008年8月15日，就返回7；2013年1月30日，就返回0。
+
+        语法：
+        date.getMonth()
+
+        返回值：
+        返回值为Number类型，返回当前Date对象的月份值。该值介于 [0, 11] 之间。
+        其中，0 ~ 11 分别表示 1月至12月。
+
+        实例：
+        var date = new Date();
+        var res = date.getMonth(); // 返回当前的月份
+    segment: |
+      var date = new Date();
+      date.getMonth();
+  - name: getDate
+    description: Returns date (1-31)
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        getDate() 方法用于使用当地时间返回当前Date对象中一个月第几天的值。也就是"年份-月份-日期"中"日期"的数值。
+        例如：2013年7月15日，就返回15。
+
+        语法：
+        date.getDate();
+
+        返回值：
+        返回值为Number类型，返回当前Date对象的日期值。该值介于 [1, 31] 之间。
+
+        实例：
+        定义一个当前时间的Date对象(当前日期为2022-04-13)
+        var date = new Date();
+        var res = date.getDate(); // 13
+    segment: |
+      var date = new Date();
+      date.getDate();
+  - name: getDay
+    description: Returns day (0-6)
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        getDay() 方法用于使用当地时间返回当前Date对象中该天的星期值。
+        例如：2013年7月15日(星期一)，就返回1；2013年7月21日(星期日)，就返回0。
+
+        语法：
+        date.getDay()
+
+        返回值：
+        返回值为Number类型，返回当前Date对象的星期值。该值介于 [0, 6] 之间。
+        其中，0 表示星期日，1 ~ 6 分别表示星期一至星期六。
+
+        实例：
+        var date = new Date(2022, 4, 13);
+        var res = date.getDay(); // 3
+    segment: |
+      var date = new Date();
+      date.getDay();
+  - name: getHours
+    description: Returns hour (0-23)
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        getHours()函数用于使用当地时间返回当前Date对象中的小时值。也就是"年月日 时分秒"中"时"的数值。
+        例如："2013年7月15日 18:12:59"，就返回18；"2014年7月7日 00:23:42"，就返回0。
+
+        语法：
+        date.getHours()
+
+        返回值：
+        返回值为Number类型，返回当前Date对象的小时值。该值介于 [0, 23] 之间。
+
+        实例：
+        var date = new Date(2022, 4, 13, 12, 11, 59, 230);
+        var res = date.getHours(); // 12
+    segment: |
+      var date = new Date();
+      date.getHours();
+  - name: getMinutes
+    description: Returns minute (0-59)
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        getMinutes()函数用于使用当地时间返回当前Date对象中的分钟值。也就是"年月日 时分秒"中"分"的数值。
+
+        语法：
+        date.getMinutes()
+
+        返回值：
+        返回值为Number类型，返回当前Date对象的分钟值。该值介于 [0, 59] 之间。
+
+        实例：
+        var date = new Date(2022, 4, 13, 12, 11, 59, 230);
+        var res = date.getMinutes(); // 11
+    segment: |
+      var date = new Date();
+      date.getMinutes();
+  - name: getSeconds
+    description: Returns second (0-59)
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        getSeconds() 方法用于使用当地时间返回当前Date对象中的秒值。也就是"年月日 时分秒"中"秒"的数值。
+        例如：2022年4月13日 15:23:56，就返回56。
+
+        语法：
+        date.getSeconds()
+
+        返回值：
+        返回值为Number类型，返回当前Date对象的秒值。该值介于 [0, 59] 之间。
+
+        实例：
+        var date = new Date(2022, 4, 13, 12, 11, 59, 230);
+        var res = date.getSeconds(); // 59
+    segment: |
+      var date = new Date();
+      date.getSeconds();
+  - name: getTime
+    description: Returns time in milliseconds
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        getTime() 方法用于使用当地时间返回当前Date对象中的时间值。
+                  该时间值表示从1970年1月1日午夜开始，到当前Date对象时，所经过的毫秒数，以格林威治时间为准。
+
+        语法：
+        date.getTime()
+
+        返回值：
+        返回值为Number类型，返回当前Date对象所表示的时间距1970年1月1日午夜的毫秒数。
+
+        实例：
+        // 定义一个"1970-01-01 08:00:00 000"的Date对象
+        // 由于当前环境为北京GMT+8时区，所以与GMT有8个小时的差值
+        var date = new Date(1970, 0, 1, 8);
+        var res = date.getTime(); // 0
+    segment: |
+      var date = new Date();
+      date.getTime();
+  - name: setFullYear
+    description: |
+      Sets year of Date Object
+      date.setFullYear(year:NUMBER[, month:NUMBER[, day:NUMBER]])
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        setFullYear()函数用于基于当地时间设置当前Date对象的年份值。也就是"年月日"中"年"的数值。
+        setFullYear()函数还可同时设置月份值和日期值。
+
+        语法：
+        date.setFullYear( year [, month [, day]] )
+
+        参数：
+        year   该参数为Number类型，用于指定年份值。
+        month  可选参数，Number类型，用于指定月份值。
+        day    可选参数，Number类型，用于指定日期值。
+        注意：1.参数month、day可以超出常规的0 ~ 11、1 ~ 31的取值范围，也可以为负数，Date对象内部会自动计算并转换为对应的日期。
+            2.如果需要设置 day 参数，就必须设置 month 参数。
+            3.参数 month 的值比实际月份小1。
+
+        返回值：
+        该方法没有返回值(或者说，返回值为undefined)。
+
+        实例：
+        var date = new Date(2022, 4, 13, 13, 11, 43);
+        date.setFullYear(2012); // 2012年4月13日 13:11:43
+        date.setFullYear(2013, 5); // 2013年6月13日 13:11:43
+        date.setFullYear(2014, 6, 14); // 2014年6月14日 13:11:43
+    segment: |
+      var date = new Date();
+
+      date.setFullYear(2019, 0, 1);
+  - name: setMonth
+    description: Sets month of Date Object (0-11)
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        setMonth() 方法用于基于当地时间设置当前Date对象中的月份值。也就是"年月日"中"月"的数值;
+                   该函数还可同时设置日期值。
+
+        语法：
+        date.setMonth( month[, day ] )
+
+        参数：
+        month  Number类型，用于指定月份值。
+        day    可选参数，Number类型，用于指定日期值。
+        注意：1.该函数的所有参数都可以超出常规取值范围, 并且都可以为负数;
+            2.例如, 参数month可以超出常规的0 ~ 11的取值范围；参数dateValue可以超出常规的1 ~ 31的取值范围;
+              超出取值范围时, Date对象内部会自动计算并转换为相应的日期。
+            3.参数 month 的值比实际月份小1。
+
+
+        返回值：
+        该方法没有返回值(或者说，返回值为undefined)。
+
+        实例：
+        var date = new Date(2022, 4, 13, 13, 11, 43);
+        date.setMonth(0); //2022年1月13日 13:11:43
+    segment: |
+      var date = new Date();
+
+      // setMonth(month:NUMBER (0-11))
+      date.setMonth(0);
+  - name: setDate
+    description: Sets date of Date Object (1-31)
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        setDate()函数用于使用当地时间设置当前Date对象中一个月第几天的值。也就是"年份-月份-日期"中"日期"的数值。
+
+        语法：
+        date.setDate( day )
+
+        参数：
+        day   Number类型，用于指定日期值。
+              参数可以超出常规的1 ~ 31日期范围，也可以为负数，Date对象内部会自动转换为对应的日期。
+
+        返回值：
+        该方法没有返回值(或者说，返回值为undefined)。
+
+        实例：
+        var date = new Date(2022, 4, 13, 13, 11, 43);
+        date.setDate(22); //2022年5月22日 13:11:43
+    segment: |
+      var date = new Date();
+
+      // setDate(day:NUMBER (1-31))
+      date.setDate(1);
+  - name: setHours
+    description: Sets hour of Date Object (0-23)
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        setHours() 方法用于基于当地时间设置当前Date对象中的小时值。也就是"年月日 时分秒"中"时"的数值。
+                   该方法还可同时设置分钟值和秒值以及毫秒值。
+
+        语法：
+        date.setHours( hours[, minutes[, seconds[, milliseconds ]]] )
+
+        参数：
+        hours          该参数为Number类型，指定的小时值, 取值范围[0, 23]。
+        minutes        可选参数，该参数为Number类型，指定的分钟值, 取值范围[0, 59]。
+        seconds        可选参数，该参数为Number类型，指定的秒值, 取值范围[0, 59]。
+        milliseconds   可选参数，该参数为Number类型，指定的毫秒值，取值范围[0, 999]。
+        注意：1.如果提供了指定的可选参数，就必须同时提供位于该参数之前的所有可选参数。
+              2.所有参数都可以超出常规取值范围, 并且都可以为负数。Date对象内部会自动计算并转换为相应的日期。
+
+        返回值：
+        该方法没有返回值(或者说，返回值为undefined)。
+
+        实例：
+        var date = new Date(2022, 3, 14, 13, 11, 43);
+        date.setHours(23); //2022年3月14日 23:11:43
+        date.setHours(23, 59); //2022年3月14日 23:59:43
+        date.setHours(23, 59, 59); //2022年3月14日 23:59:59
+    segment: |
+      var date = new Date();
+
+      // setHours(hour:NUMBER (0-23))
+      date.setHours(0);
+  - name: setMinutes
+    description: Sets minute of Date Object (0-59)
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        setMinutes() 方法用于基于当地时间设置当前Date对象中的分钟值。也就是"年月日 时分秒"中"分"的数值。
+                     该方法还可同时设置秒值和毫秒值。
+
+        语法：
+        date.setMinutes( minutes[, seconds[, milliseconds ]] )
+
+        参数：
+        minutes        该参数为Number类型，指定的分钟值, 取值范围[0, 59]。
+        seconds        可选参数，该参数为Number类型，指定的秒值, 取值范围[0, 59]。
+        milliseconds   可选参数，该参数为Number类型，指定的毫秒值，取值范围[0, 999]。
+        注意：1.如果提供了指定的可选参数，就必须同时提供位于该参数之前的所有可选参数。
+              2.所有参数都可以超出常规取值范围, 并且都可以为负数。Date对象内部会自动计算并转换为相应的日期。
+
+        返回值：
+        该方法没有返回值(或者说，返回值为undefined)。
+
+        实例：
+        var date = new Date(2022, 3, 14, 13, 11, 43);
+        date.setMinutes(59); //2022年3月14日 13:59:43
+        date.setMinutes(59, 59); //2022年3月14日 13:59:59
+        date.setMinutes(59, 59, 888); //2022年3月14日 13:59:59 888
+    segment: |
+      var date = new Date();
+
+      // setMinutes(min:NUMBER (0-59))
+      date.setMinutes(0);
+  - name: setSeconds
+    description: Sets second of Date Object (0-59)
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        setSeconds() 方法用于基于当地时间设置当前Date对象中的秒值。也就是"年月日 时分秒"中"秒"的数值。
+                     该方法还可同时设置毫秒值。
+
+        语法：
+        date.setSeconds( seconds[, milliseconds ] )
+
+        参数：
+        seconds        该参数为Number类型，指定的秒值, 取值范围[0, 59]。
+        milliseconds   可选参数，该参数为Number类型，指定的毫秒值，取值范围[0, 999]。
+        注意：所有参数都可以超出常规取值范围, 并且都可以为负数。Date对象内部会自动计算并转换为相应的日期。
+
+        返回值：
+        该方法没有返回值(或者说，返回值为undefined)。
+
+        实例：
+        var date = new Date(2022, 3, 14, 13, 11, 43);
+        date.setSeconds(59); //2022年3月14日 13:11:59
+
+        var date = new Date(2022, 3, 14, 13, 11, 43);
+        date.setSeconds(-13); //2022年3月14日 13:10:47
+
+        var date = new Date(2022, 3, 14, 13, 11, 43);
+        date.setSeconds(59, 888); //2022年3月14日 13:11:59 888
+    segment: |
+      var date = new Date();
+
+      // setSeconds(sec:NUMBER (0-59))
+      date.setSeconds(0);
+  - name: setTime
+    description: Sets value of Date Object with milliseconds
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        setTime() 方法用于设置当前Date对象中的日期和时间值。该方法通过指定时间距1970年1月1日午夜的毫秒数，来设置当前Date对象表示该时间。
+
+        语法：
+        date.setTime( milliseconds )
+
+        参数：
+        milliseconds   该参数为Number类型，指定的毫秒值，该值表示自UTC 1970年1月1日午夜之后经过的毫秒数。
+                       参数milliseconds可以为负值，用于表示1970年以前的日期。
+                       使用setTime()方法对日期和时间所进行的设置与时区无关。
+
+        返回值：
+        该方法没有返回值(或者说，返回值为undefined)。
+
+        实例：
+        var date = new Date();
+        date.setTime(120000000000); //1973年10月21日 5:20:00 0
+    segment: |
+      var date = new Date();
+
+      // setTime(millisec:NUMBER)
+      date.setTime(0);
+
+# Math Functions
+- category: Math Functions
+  segments:
+  - name: ceil
+    description: Returns the smallest integer value that is not less than x
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        Math.ceil()函数用于返回大于或等于指定数字的最小整数，一般称为向上取整。
+
+        语法：
+        Math.ceil( number )
+
+        参数：
+        number  该参数为Number类型，用于指定需要向上取整的数值。
+
+        返回值：
+        返回值为Number类型。返回大于或等于参数number的最小整数。
+        如果参数不是数值类型，或无法转换为数字，则返回NaN。
+
+        实例：
+        var res = Math.ceil(6.4);     // 返回 7
+        var res = Math.ceil(-6.4);     // 返回 -6
+    segment: |
+      var num1 = 0;
+
+      // ceil(num:NUMBER):NUMBER
+      var num2 = Math.ceil(num1);
+  - name: floor
+    description: Returns the greatest integer value that is not greater than x
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        Math.floor()函数用于返回小于或等于指定数字的最大整数，一般称为向下取整。
+
+        语法：
+        Math.floor( number )
+
+        参数：
+        number  该参数为Number类型，用于指定需要向下取整的数值。
+
+        返回值：
+        返回值为Number类型。返回小于或等于参数number的最大整数。
+        如果参数不是数值类型，或无法转换为数字，则返回NaN。
+
+        实例：
+        Math.floor(2.7);    // 返回 2
+        Math.floor(-2.7);    // 返回 -3
+    segment: |
+      var num1 = 0;
+
+      // floor(num:NUMBER):NUMBER
+      var num2 = Math.floor(num1);
+  - name: round
+    description: Returns the integer value that is closest to x
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        Math.round()函数用于返回将指定的数进行四舍五入后的整数。
+
+        语法：
+        Math.round( number )
+
+        参数：
+        number  该参数为Number类型，用于指定需要向四舍五入的数值。
+
+        返回值：
+        返回值为Number类型。返回将指定的数进行四舍五入后的整数。
+        如果number的小数部分大于等于0.5，则返回大于number的最小整数；
+        如果number的小数部分小于0.5，则返回小于或等于number的最大整数。
+
+        实例：
+        var res = Math.round( 1.512 ); // 2 
+        var res = Math.round( -2.345 ); // -2 
+        var res = Math.round( 109 ); // 109
+    segment: |
+      var num1 = 0;
+
+      // round(num:NUMBER):NUMBER
+      var num2 = Math.round(num1);
+  - name: random
+    description: Returns a Number value with positive sign, greater than or equal to 0 but less than 1
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        Math.random()函数用于返回介于 0 到 1 之间的伪随机数(不包括 1)。
+
+        语法：
+        Math.random()
+
+        返回值：
+        返回值为Number类型。返回值介于 [0, 1) 之间。
+        由于该函数模拟随机数的生成，因此每次调用该函数的结果极有可能不同。
+
+        实例：
+        var res = Math.random(); // 0.1596990793477744
+    segment: |
+      // random():NUMBER (0-1)
+      var num = Math.random();
+  - name: max
+    description: Returns the largest of the values list
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        Math.max()函数用于返回一个或多个数中最大的数。
+
+        语法：
+        Math.max( [ num1 [, nums...] ] )
+
+        参数：
+        num1  可选参数，指定需要比较的数
+        nums  可选参数，指定需要比较的数, 可以有多个
+
+        返回值：
+        返回值为Number类型。返回所有参数中最大的数。
+        如果没有传入任何参数，则返回负的无穷大(-Infinity)；
+        如果参数中存在为NaN的值，则返回NaN。
+
+        实例：
+        var res = Math.max( 2 ); // 2
+        var res = Math.max( -1, 2.1, 10.5, 7 ); // 10.5
+        var res = Math.max( "张三", 10, 5 ); // NaN
+
+    segment: |
+      // max(num1:NUMBER, num2:NUMBER, num3:NUMBER ...)
+      var num = Math.max(0, 1);
+  - name: min
+    description: Returns the smallest of the values list
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        Math.min()函数用于返回一个或多个数中最小的数。
+
+        语法：
+        Math.min( [ num1 [, nums...] ] )
+
+        参数：
+        num1  可选参数，指定需要比较的数
+        nums  可选参数，指定需要比较的数, 可以有多个
+
+        返回值：
+        返回值为Number类型。返回所有参数中最小的数。
+        如果没有传入任何参数，则返回负的无穷大(-Infinity)；
+        如果参数中存在为NaN的值，则返回NaN。
+
+        实例：
+        var res = Math.min( 2 ); // 2
+        var res = Math.min( -1, 2.1, 10.5, 7 ); // -1
+        var res = Math.min( "张三", 10, 5 ); // NaN
+    segment: |
+      // min(num1:NUMBER, num2:NUMBER, num3:NUMBER ...)
+      var num = Math.min(0, 1);
+
+# DataSet
+- category: DataSet
+  segments:
+  - name: Create Empty DataSet
+    description: Creates an empty DataSet
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        创建一个新的DataSet实例，返回的是一个不包含任何的表头(schema)和数据(data)的空DataSet.
+
+        语法：
+        Resources["DataSetUtils"].createDataSet()
+
+        返回值：
+        返回的是一个不包含任何的表头(schema)和数据(data)的空DataSet实例。
+
+        实例：
+        var emptyDataset = Resources["DataSetUtils"].createDataSet();
+    segment: |
+      // result: DATASET
+      var dataset = Resources["DataSetUtils"].createDataSet();
+  - name: Create Empty DataSet With Schema
+    description: Creates an Empty DataSet with Schema from JSON Object Params
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        创建一个包含若干数据表列的DataSet实例，返回的是一个包含的表头(schema)信息, 但没有任何数据(data)的DataSet实例.
+
+        语法：
+        Resources["DataSetUtils"].fromJSON( jsonData )
+
+        参数：
+        jsonData  该参数是一个JSON对象，对象中应包含一个名为“schema”的键，该键对应的值是一个包含若干数据表列（field）定义信息的JSON数组。
+                  每一个定义数据表列定义的JSON对象包含四个键值对：
+                  1. name     必要字段，String类型，用于指定数据表列（filed）的名称。
+                  2. dataType 必要字段，String类型，用于指定数据表列（filed）的数据类型。
+                  3. STRING   可选字段，String类型，用于指定数据表列（filed）的描述信息。
+                  4. order    可选字段，Number类型，用于指定数据表列（filed）的排列顺序正整数, 数据表列将按照该字段正序排列展示。
+                              默认是0，当该顺序重复时，重复的列将按照列表的字典序进行排列。
+
+        返回值：
+        返回的是一个包含任何的表头(schema)但没有任何数据(data)的DataSet
+
+        实例：
+        var jsonData = {
+          schema: [
+            {name: "YOURFIELDNAME1", dataType: "STRING", description: "", order: 0},
+            {name: "YOURFIELDNAME2", dataType: "INT", description: "", order: 1},
+            {name: "YOURFIELDNAMEN", dataType: "STRING", description: "", order: 2}
+          ]
+        };
+
+        var dataset = Resources["DataSetUtils"].fromJSON({json: jsonData});
+    segment: |
+      var jsonData = {
+        schema: [
+          {name: "YOURFIELDNAME1", dataType: "STRING", description: "", order: 0},
+          {name: "YOURFIELDNAME2", dataType: "INT", description: "", order: 1},
+          {name: "YOURFIELDNAMEN", dataType: "STRING", description: "", order: 2}
+        ]
+      };
+
+      // result: DATASET
+      var dataset = Resources["DataSetUtils"].fromJSON({json: jsonData});
+  - name: Create DataSet With Data
+    description: Creates an DataSet from JSON Object Params
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        创建一个包含完整的DataSet实例，返回的是一个包含的表头(schema)信息和若干行数据(data)的DataSet实例.
+
+        语法：
+        Resources["DataSetUtils"].fromJSON( jsonData )
+
+        参数：
+        jsonData  该参数是一个JSON对象，对象中应应包含两个键值对。
+                  a.名为“schema”的键，该键对应的值是一个包含若干数据表列（field）定义信息的JSON数组。
+                        每一个定义数据表列(field)定义的JSON对象包含四个键值对：
+                        1. name     必要字段，String类型，用于指定数据表列（filed）的名称。
+                        2. dataType 必要字段，String类型，用于指定数据表列（filed）的数据类型。
+                        3. STRING   可选字段，String类型，用于指定数据表列（filed）的描述信息。
+                        4. order    可选字段，Number类型，用于指定数据表列（filed）的排列顺序正整数, 数据表列将按照该字段正序排列展示。
+                                    默认是0，当该顺序重复时，重复的列将按照列表的字典序进行排列。
+                  b.名为“data”的键，该键对应的值是一个包含若干数据行（row）对象的JSON数组。
+                        每一个数据行(row)都是一个包含若干键值对的JSON对象；
+                        每一个键值对表示数据表的一个单元格，它的键是该列的列名，值为该列的值。
+                        如果数据行中的键值对的键在表头中未定义，则该键值对将被自动抛弃。
+                        如果数据行中的键值对的值与在表头中定义的数据类型不符，将会抛出异常信息。
+
+        返回值：
+        返回的是一个包含的表头(schema)信息和若干行数据(data)的DataSet实例.
+
+        实例：
+        var jsonData = {
+          schema: [
+            {name: "YOURFIELDNAME1", dataType: "STRING", description: "", order: 0},
+            {name: "YOURFIELDNAME2", dataType: "INT", description: "", order: 1},
+            {name: "YOURFIELDNAMEN", dataType: "STRING", description: "", order: 2}
+          ],
+          data: [
+            {YOURFIELDNAME1: "value1", YOURFIELDNAME2: 1, YOURFIELDNAMEN: "col1-3"},
+            {YOURFIELDNAME1: "value2", YOURFIELDNAME2: 2, YOURFIELDNAMEN: "col2-3"},
+          ]
+        };
+
+        // result: DATASET
+        var dataset = Resources["DataSetUtils"].fromJSON({json: jsonData});
+    segment: |
+      var jsonData = {
+        schema: [
+          {name: "YOURFIELDNAME1", dataType: "STRING", description: "", order: 0},
+          {name: "YOURFIELDNAME2", dataType: "INT", description: "", order: 1},
+          {name: "YOURFIELDNAMEN", dataType: "STRING", description: "", order: 2}
+        ],
+        data: [
+          {YOURFIELDNAME1: "value1", YOURFIELDNAME2: 1, YOURFIELDNAMEN: "col1-3"},
+          {YOURFIELDNAME1: "value2", YOURFIELDNAME2: 2, YOURFIELDNAMEN: "col2-3"},
+        ]
+      };
+
+      // result: DATASET
+      var dataset = Resources["DataSetUtils"].fromJSON({json: jsonData});
+  - name: Iterate Schema
+    description: Iterates fields in the shema of DataSet
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        遍历一个DataSet的列信息。
+        
+        语法：
+        var schemas = yourdatadet.dataSchema.fields;
+        for (var fieldname in schemas) {
+
+          //您的遍历处理代码;
+        }
+
+        实例：
+        var schemas = yourdatadet.dataSchema.fields;
+        for (var fieldname in schemas) {
+
+          logger.info(fieldname); //将列名逐列输出到Script日志
+        }
+    segment: |
+      var schemas = yourdatadet.dataSchema.fields;
+      for (var fieldname in schemas) {
+
+          //logger.info(fieldname);
+      }
+  - name: Iterate Data
+    description: Iterates rows in DataSet
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        遍历一个DataSet的所有数据。
+        
+        语法：
+        var rowCounts = yourdataset.rows.length;
+        for (var idx = 0; idx < rowCounts; idx++) {
+
+          //您的遍历处理代码;
+        }
+
+        实例：
+        var rowCounts = yourdataset.rows.length;
+        for (var idx = 0; idx < rowCounts; idx++) {
+
+          var row = yourdataset.rows[idx];  //获取当前数据行对象
+          var value1 = row.yourfieldname;   //获取当前行某列数据的值, 方式1
+          var value2 = row[yourfieldname2]; //获取当前行某列数据的值, 方式2
+        }
+    segment: |
+      var rowCounts = yourdataset.rows.length;
+      for (var idx = 0; idx < rowCounts; idx++) {
+
+          var row = yourdataset.rows[idx];
+          //var value1 = row.yourfieldname;
+          //var value2 = row[yourfieldname2];
+
+      }
+  - name: Add Field Definition
+    description: Adds a field definition
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        为当前的DataSet对象添加新列，如果同名列已存在，将会替换旧的列定义信息。
+
+        语法：
+        yourdataset.addField(newfield)
+
+        参数：
+        newfield  该参数是一个JSON对象，包含四个键值对：
+                  1. name     必要字段，String类型，用于指定数据表列（filed）的名称。
+                  2. dataType 必要字段，String类型，用于指定数据表列（filed）的数据类型。
+                  3. STRING   可选字段，String类型，用于指定数据表列（filed）的描述信息。
+                  4. order    可选字段，Number类型，用于指定数据表列（filed）的排列顺序正整数, 数据表列将按照该字段正序排列展示。
+                              默认是0，当该顺序与现有列定义重复时，重复的列将按照列表的字典序进行排列。
+
+        返回值：
+        该方法无返回值。
+
+        实例：
+        var newfield = {
+          name: 'YOURFIELDNAME' /* STRING */,
+          dataType: 'YOURFIELDTYPE' /* STRING */,
+          order: 0 /* INT */
+        };
+
+        yourdataset.addField(newfield);
+    segment: |
+      var newfield = {
+          name: 'YOURFIELDNAME' /* STRING */,
+          dataType: 'YOURFIELDTYPE' /* STRING */,
+          order: 0 /* INT */
+      };
+
+      yourdataset.addField(newfield);
+  - name: Remove Field Definition
+    description: Removes the field definition based on the passed in field name
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        删除当前的DataSet对象指定的列，该列的数据也将同时被清理。
+
+        语法：
+        yourdataset.removeField( fieldName )
+
+        参数：
+        fieldName  必要字段，String类型，用于指定待删除列（filed）的名称。
+                   如果删除不存在的列，该方法会正常执行，并且不会对当前Dataset做任何处理。
+
+        返回值：
+        该方法无返回值。
+
+        实例：
+        yourdataset.removeField("removeFieldName");
+    segment: |
+      yourdataset.removeField("YOURFIELDNAME");
+  - name: Add Row
+    description: Adds a row to DataSet
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        为DataSet新添加一行数据。
+
+        语法：
+        yourDataSet.addRow( rowJson )
+
+        参数：
+        rowJson  必要字段，该参数应是一个JSON对象，DataSet每一个数据行(row)都是一个包含若干键值对的JSON对象；
+                 每一个键值对表示数据表的一个单元格，它的键是该列的列名，值为该列对应的值。
+                 如果数据行中的键值对的键在表头中未定义，则该键值对将被自动抛弃。
+                 如果数据行中的键值对的值与在表头中定义的数据类型不符，将会抛出异常信息。
+
+        返回值：
+        该方法无返回值。
+
+        实例：
+        var rowObject = {
+          fieldname1: "sinba",
+          fieldname2: 2,
+          fieldnameN: false
+        };
+
+        yourDataSet.addRow(rowObject);
+    segment: |
+      var yourObject = {
+          fieldname1: "value1",
+          fieldname2: "value2",
+          fieldnameN: "valueN"
+      };
+
+      yourDataSet.addRow(yourObject);
+  - name: Get Row
+    description: Returns the row object based on the passed in index
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        获取当前的DataSet对象指定某一行的数据。
+
+        语法：
+        yourDataSet.getRow( rowIndex )
+
+        参数：
+        rowIndex  可选字段，该参数为Number类型，必须是0或正整数，用于指定要获取行的行号，行号从0开始计数；
+                  默认为 0，如果未设置该参数，则默认返回第一行数据。
+                  如果行号大于DataSet的数据总行数，将返回null
+
+        返回值：
+        指定行的所有数据。
+
+        实例：
+        var row = yourDataSet.getRow(10);
+        var value1 = row.field1; //结果为第11行，列名为 field 列的值
+    segment: |
+      var row = yourDataSet.getRow(rowIndex);
+      //var value1 = row.yourfieldname;
+  - name: Remove Row
+    description: Removes the row object based on the passed in index
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        删除当前的DataSet对象指定某一行的数据。
+
+        语法：
+        yourDataSet.removeRow(rowIndex)
+
+        参数：
+        rowIndex  必选字段，该参数为Number类型，必须是0或正整数，用于指定要删除行的行号，行号从0开始计数；
+                  删除成功后，DataSet中剩余行的行号将逐一递减。
+                  如果行号大于DataSet的数据总行数，该操作将执行异常。
+
+        返回值：
+        无
+
+        实例：
+        yourDataSet.removeRow(10); //删除第11行的数据
+    segment: |
+      yourDataSet.removeRow(rowIndex);
+  - name: Remove All Rows
+    description: Removes all rows in DataSet
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        清空当前的DataSet对象的所有数据, 该操作不会对表头产生任何影响。
+
+        语法：
+        yourDataSet.removeAllRows()
+
+        返回值：
+        无
+
+        实例：
+        yourDataSet.removeAllRows();
+    segment: |
+      yourDataSet.removeAllRows();
+  - name: Get Row Count
+    description: Returns the total number of rows in a DataSet
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        获取当前的DataSet对象数据的总行数。
+
+        语法：
+        yourDataSet.rowCount()
+
+        返回值：
+        返回值为Number类型，当表中没有数据时，返回0 
+
+        实例：
+        var res = yourDataSet.rowCount();
+    segment: |
+      var rowCount = yourDataSet.rowCount();
+  - name: Reverse
+    description: Reverses rows in DataSet
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        reverse()方法用于将当前DataSet的所有数据行顺序全部反转。
+        例如，执行该操作后，数据表原来的第一行数据将被反转成为最后一行。
+
+        语法：
+        yourDataSet.reverse()
+
+        返回值：
+        无
+
+        实例：
+        yourDataSet.reverse();
+    segment: |
+      yourDataSet.reverse();
+  - name: Sort
+    description: Sorts rows in DataSet
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        对当前的DataSet对象使用指定的列进行重排序。该操作不会删除数据表中的任何一行数据，只影响数据行的排列顺序
+
+        语法：
+        yourDataSet.sort( sortArg )
+
+        参数：
+        sortArg  必选字段，该参数是一个JSON对象，它应包含2个键值对；
+                 1. name      必要字段，String类型，用于指定数据表排序列（filed）的名称。
+                 2. ascending 可选字段，Boolean类型，用于指定是否按正排排序。默认是true
+
+        返回值：
+        无
+
+        实例：
+        var sort = {
+          name: 'file1',
+          ascending: false
+        };
+
+        yourDataSet.sort(sort); //按照 file1 列，倒序排列所有行
+    segment: |
+      var sort = {
+          name: 'yourwantsortfieldname' /* STRING */,
+          ascending: true /* BOOLEAN, default is true */
+      };
+      yourDataSet.sort(sort);
+  - name: Filter
+    description: Finds rows in DataSet by value filter
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        按照过滤条件过滤当前的DataSet对象的所有数据行，只保留符合条件的行，不符合条件的行将被清理。
+        该操作不会对表头产生任何影响, 并且过滤后剩余数据的排列顺序不变。
+        
+        语法：
+        yourDataSet.filter( filterArg )
+
+        参数：
+        filterArg  必选字段，该参数是一个JSON对象，它应包含若干键值对；
+                 1. 每个键值对表示一个过滤条件，键是过滤条件列（filed）的名称，值表示过滤条件.
+                 2. 每一个键值对表示的过滤条件，均表示为：当列（键表示的列名）的值等于值时保留该行，否则清理掉改行。
+                 3. 当有多个键值对时，表示为：当同时满足所有条件时，保留该行，否则清理掉改行。
+
+        返回值：
+        无
+
+        实例：
+        var filter = {
+          field1: "value1",
+          field3: true
+        };
+
+        yourDataSet.filter(filter); //保留所有field1列的值等于“value1” 并且field3列的值是true的行
+    segment: |
+      var filter = {
+          fieldname1: "value1",
+          fieldname2: "value2",
+          fieldnameN: "valueN",
+      };
+
+      yourDataSet.filter(filter);
+  - name: Delete
+    description: Deletes rows in DataSet by value filter
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        按照条件过滤当前的DataSet对象的所有数据行，符合条件的行将被删除，不符合条件的行将保留。
+        该操作不会对表头产生任何影响, 并且过滤后剩余数据的排列顺序不变。
+        
+        语法：
+        yourDataSet.filter( filterArg )
+
+        参数：
+        filterArg  必选字段，该参数是一个JSON对象，它应包含若干键值对；
+                 1. 每个键值对表示一个过滤条件，键是过滤条件列（filed）的名称，值表示过滤条件.
+                 2. 每一个键值对表示的过滤条件，均表示为：当列（键表示的列名）的值等于值时删除该行，否则保留改行。
+                 3. 当有多个键值对时，表示为：当同时满足所有条件时，删除该行，否则保留改行。
+
+        返回值：
+        无
+
+        实例：
+        var filter = {
+          field1: "value1",
+          field3: true
+        };
+
+        yourDataSet.delete(filter); //所有field1列的值等于“value1” 并且field3列的值是true的行将被删除
+
+    segment: |
+      var filter = {
+          fieldname1: "value1",
+          fieldname2: "value2",
+          fieldnameN: "valueN",
+      };
+
+      var deltetCount = yourDataSet.delete(filter);
+  - name: toJSON
+    description: Converts a DataSet to a JSON object
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        将当前的DataSet对象转换成JSON对象。
+
+        语法：
+        yourDataSet.toJSON()
+
+        返回值：
+        返回值为是一个JSON对象，返回当前DataSet对象转换成的JSON对象
+
+        实例：
+        var res = yourDataSet.toJSON();
+    segment: |
+      yourDataSet.toJSON();
+  - name: fromJSON
+    description: Creates a DataSet from a JSON object with shema and data
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        fromJSON()方法是toJSON()方法的逆操作，用于将toJSON()转化成的JSON对象，转换成为一个DataSet对象。
+
+        语法：
+        Resources["DataSetUtils"].fromJSON( jsonObj )
+
+        参数：
+        jsonObj  必选字段，该参数为JSON对象，该对象应由DataSet的toJSON()方法生成；
+
+        返回值：
+        返回一个DataSet实例。
+
+        实例：
+        var params = {
+          json: undefined /* JSON */
+        };
+
+        // result: DATASET
+        var dataset = Resources["DataSetUtils"].fromJSON(params);
+    segment: |
+      var params = {
+          json: undefined /* JSON */
+      };
+
+      // result: DATASET
+      var dataset = Resources["DataSetUtils"].fromJSON(params);
+  - name: Paginate Dataset
+    description: you can paginate a dataset, filter, sort, and select some columns from it.
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        paginateFilter()方法用于获取Dataset的分页数据，类似数据表的分页查询功能，支持过滤<建议优先在入参dataset过滤>
+        
+        补充说明：
+        Dataset数据存于内存，Paginate Dataset需要遍历、组装数据，有一定的资源消耗。如入参dataset数据量较大，建议先对入参dataset进行数据过滤。 |
+        该代码片段和应用设计器中的分页插件配合使用时，必选参数pageNumber、pageSize、dataset请务必添加。
+        
+        语法：
+        Resources["DataSetUtils"].paginateFilter(params)
+        var params = {
+          pageNumber: pageNumber /* { INT } Page number，default 1. */,
+          columns: columns /* { STRING_ARRAY } select columns . All columns default. */,
+          pageSize: pageSize /* { INT } Pagination size， default 500. */,
+          dataset: dataset/* { DATASET } Data set to filter */,
+          querys: querys /* { JSON } Query Parameter for Query Services */
+        };
+            
+        参数：
+        params:
+        pageNumber  必选字段，该参数为INT类型，分页页码
+        pageSize  必选字段，该参数为INT类型，分页大小
+        columns 可选字段，STRING_ARRAY类型，过滤后要返回的schema字段
+        querys 可选字段，JSON类型，过滤条件
+        dataset 必选字段，Dataset类型，源dataset
+        
+        返回值：
+        返回一个DataSet实例，其表头信息(Schema) 如下：
+            +-----------------+----------+---------------------------------------------+
+            |       列名      |  类型     |        说明                                |
+            +-----------------+----------+---------------------------------------------+
+            | pageNumber     | INT      | 分页下标                                     |
+            +-----------------+----------+---------------------------------------------+
+            | pageSize       | INT      | 分页大小                                     |
+            +-----------------+----------+---------------------------------------------+
+            | total          | INT      | 总条数                                       |
+            +-----------------+----------+---------------------------------------------+
+            | pageData       | DATASET  | 分页后的单页结果                             |
+            +-----------------+----------+---------------------------------------------+
+        
+        实例：
+        var params = {
+        	pageNumber: pageNumber /* { INT } Page number，default 1. */,
+        	columns: columns /* { STRING_ARRAY } select columns . All columns default. */,
+        	pageSize: pageSize /* { INT } Pagination size， default 500. */,
+        	dataset: dataset/* { DATASET } Data set to filter */,
+        	querys: querys /* { JSON } Query Parameter for Query Services */
+        };
+
+        // result: { DATASET } DataSet utils
+        var result = Resources["DataSetUtils"].paginateFilter(params);
+
+    segment: |
+      var params = {
+          pageNumber: pageNumber /* { INT } Page number，default 1. */,
+          columns: columns /* { STRING_ARRAY } select columns . All columns default. */,
+          pageSize: pageSize /* { INT } Pagination size， default 500. */,
+          dataset: dataset/* { DATASET } Data set to filter */,
+          querys: querys /* { JSON } Query Parameter for Query Services */
+      };
+      
+      // result: DATASET
+      var result = Resources["DataSetUtils"].paginateFilter(params);
+# Query parameter
+- category: Query Parameter
+  segments:
+  - name: createQueryParamListWithAND
+    description: Creates an ordered list of QueryParam which will be evaluated with an AND operator
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该方法及后续属于Query Parameter类别的辅助代码，主要目的都是为了辅助构建查询参数。
+        构建的查询参数对象可用于内置物服务QueryMultiPropertyHistory() 和 QueryPropertyHistory()作为【query】参数。
+
+        该方法用于新建一个复合查询条件列表对象(QueryParamList)，该列表对象允许使用addQueryParam()方法(见后续)，添加一个或多个的单值条件(QueryParam)或复合条件列表；
+        这个复合查询列表中的所有查询条件都将以【and (并且)】 运算符连接。
+        
+        语法：
+        Resources["QueryParamUtils"].createQueryParamListWithAND()
+
+        参数：
+        无。
+
+        返回值：
+        返回一个复合查询条件列表对象(QueryParamList), 对象中所包含的所有查询条件都是以【and (并且) 】运算符连接。
+
+        实例：
+        //下面的例子创建了一个 ( gender = "male" and age <= 18 )的复合查询条件
+        //查询符合 (男性并且年龄不大于18岁) 条件的记录
+        var queryParamList = Resources["QueryParamUtils"].createQueryParamListWithAND();
+
+        var equalQueryParam = createEqualQueryParam("gender", "male"); //创建单值条件(见后续), gender = "male"
+        queryParamList.addQueryParam(equalQueryParam); //将单值条件 equalQueryParam 添加至当前复合条件列表集合中
+
+        var leQueryParam = createLessEqualQueryParam("age", 18); //创建单值条件(见后续), age <= 18
+        queryParamList.addQueryParam(leQueryParam); //将单值条件 leQueryParam 添加至当前复合条件列表集合中
+    segment: |
+      // queryParamList: QueryParamList
+      var queryParamList = Resources["QueryParamUtils"].createQueryParamListWithAND();
+  - name: createQueryParamListWithOR
+    description: Creates an ordered list of filters which will be evaluated with an OR operator
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该方法及后续属于Query Parameter类别的辅助代码，主要目的都是为了辅助构建查询参数。
+        构建的查询参数对象可用于内置物服务QueryMultiPropertyHistory() 和 QueryPropertyHistory()作为【query】参数。
+
+        该方法用于新建一个复合查询条件列表对象(QueryParamList)，该列表对象允许使用addQueryParam()方法(见后续)，添加一个或多个的单值条件(QueryParam)或复合条件列表；
+        这个复合查询列表中的所有查询条件都将以【or (或者)】 运算符连接。
+        
+        语法：
+        Resources["QueryParamUtils"].createQueryParamListWithOR()
+
+        参数：
+        无。
+
+        返回值：
+        返回一个复合查询条件列表对象(QueryParamList), 对象中所包含的所有查询条件都是以【[or (或者)】 运算符连接。
+
+        实例：
+        //下面的例子创建了一个 ( gender = "male" or age <= 18 )的复合查询条件
+        //查询符合 (男性或者年龄不大于18岁) 条件的记录
+        var queryParamList = Resources["QueryParamUtils"].createQueryParamListWithOR();
+
+        var equalQueryParam = createEqualQueryParam("gender", "male"); //创建单值条件(见后续), gender = "male"
+        queryParamList.addQueryParam(equalQueryParam); //将单值条件 equalQueryParam 添加至当前复合条件列表集合中
+
+        var leQueryParam = createLessEqualQueryParam("age", 18); //创建单值条件(见后续), age <= 18
+        queryParamList.addQueryParam(leQueryParam); //将单值条件 leQueryParam 添加至当前复合条件列表集合中
+    segment: |
+      // queryParamList: QueryParamList
+      var queryParamList = Resources["QueryParamUtils"].createQueryParamListWithOR();
+  - name: createEmptyQueryParam
+    description: Creates an empty QueryParam and add sorter
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该方法用于创建一个不包含任何条件查询参数对象，该对象主要用于仅对查询结果进行排序的场景。
+        也就是说，可以使用该方法创建的【无条件】参数对象，并调用该对象的addSorter()方法（见后续介绍）添加结果排序参数，
+        即可完成仅需对查询结果进行排序的场景需求。
+
+        语法：
+        Resources["QueryParamUtils"].createEmptyQueryParam()
+
+        参数：
+        无
+
+        返回值：
+        返回不包含任何条件查询参数对象(QueryParam)，请注意返回的是一个单值条件对象，不能够再调用addQueryParam()方法；
+
+        实例：
+        // 创建一个不包含任何条件，只对结果进行排序的例子
+        var queryParam = Resources["QueryParamUtils"].createEmptyQueryParam(); //创建一个不包含任何条件查询参数对象
+        queryParamORqueryParamList.addSorter("age", false); //添加按照 age 列降序排列条件
+    segment: |
+      // queryParam: QueryParam
+      var queryParam = Resources["QueryParamUtils"].createEmptyQueryParam();
+  - name: addQueryParam
+    description: |
+      Adds a QueryParam or QueryParamList to a QueryParamList
+      //addQueryParam(subQueryParam: QueryParam or QueryParamList)
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该方法用于向复合条件列表对象追加新的查询条件(追加的查询条件可以是单值条件，也可以是复合条件列表)。
+        该方法仅允许复合条件列表对象(QueryParamList)调用，单值条件对象(QueryParam)调用此方法时将出现错误。
+
+        语法：
+        queryParamList.addQueryParam(subQueryParam)
+
+        参数：
+        subQueryParam  待追加的新查询条件对象，以是单值条件，也可以是复合条件列表对象。
+                       追加查询条件是有序的，默认添加至当前复合条件列表的末尾。
+
+        返回值：
+        无
+
+        实例：
+        var queryParamList = Resources["QueryParamUtils"].createQueryParamListWithAND();
+        queryParamList.addQueryParam(subQueryParam);
+    segment: |
+      queryParamList.addQueryParam(subQueryParam);
+  - name: addSorter
+    description: |
+      Adds a sorter to a QueryParam or QueryParamList
+      // addSorter(field: STRING, ascending: BOOLEAN)
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该方法用于为查询条件对象（包括单值条件和多值条件列表）添加排序条件。
+        该方法可以被查询条件对象多次调用，如果列名相同时表示覆盖排序规则，列名不同时进行联合排序。
+
+        语法：
+        queryParamORqueryParamList.addSorter(field, ascending)
+
+        参数：
+        field     必要字段，String类型，用于指定数据表排序列（filed）的名称。
+        ascending 必要字段，Boolean类型，用于指定是否按正排排序。默认是true
+
+        返回值：
+        无
+
+        实例：
+        // 创建一个不包含任何条件，只对结果进行排序的例子
+        var queryParam = Resources["QueryParamUtils"].createEmptyQueryParam(); //创建一个不包含任何条件查询参数对象
+        queryParam.addSorter("age", false); //添加按照 age 列降序排列条件
+    segment: |
+      queryParamORqueryParamList.addSorter(field, ascending);
+  - name: createEqualQueryParam
+    description: |
+      Creates a QueryParam with an Equal To operator
+      // createEqualQueryParam(field: STRING, value: Type same as field) : QueryParam
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该函数用于创建一个表示【等于】的单值查询条件对象(QueryParam)。
+
+        语法：
+        createEqualQueryParam(field, value);
+
+        参数：
+        field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+        value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的对比值。
+
+        返回值：
+        该函数返回一个表示【等于】的单值查询条件对象(QueryParam)。
+
+        实例：
+        var equalQueryParam = createEqualQueryParam("age", 18); // age = 18
+        var equalQueryParam = createEqualQueryParam("name", "sinba"); // name = "sinba"
+    segment: |
+      var equalQueryParam = createEqualQueryParam(field, value);
+  - name: createNotEqualQueryParam
+    description: |
+      Creates a QueryParam with a Not Equal To operator
+      // createNotEqualQueryParam(field: STRING, value: Type same as field) : QueryParam
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该函数用于创建一个表示【不等于】的单值查询条件对象(QueryParam)。
+
+        语法：
+        createNotEqualQueryParam(field, value);
+
+        参数：
+        field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+        value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的对比值。
+
+        返回值：
+        该函数返回一个表示【不等于】的单值查询条件对象(QueryParam)。
+
+        实例：
+        var neEqualQueryParam = createNotEqualQueryParam("age", 18); // age != 18
+        var neEqualQueryParam = createNotEqualQueryParam("name", "sinba"); // name != "sinba"
+    segment: |
+      var neEqualQueryParam = createNotEqualQueryParam(field, value);
+  - name: createGreaterThenQueryParam
+    description: |
+      Creates a QueryParam with a Greater Than operator
+      // createGreaterThenQueryParam(field: STRING, value: Type same as field) : QueryParam
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该函数用于创建一个表示【大于】的单值查询条件对象(QueryParam)。
+
+        语法：
+        createGreaterThenQueryParam(field, value);
+
+        参数：
+        field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+        value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的对比值。
+
+        返回值：
+        该函数返回一个表示【大于】的单值查询条件对象(QueryParam)。
+
+        实例：
+        var gtEqualQueryParam = createGreaterThenQueryParam("age", 18); // age > 18
+    segment: |
+      var gtEqualQueryParam = createGreaterThenQueryParam(field, value);
+  - name: createLessThenQueryParam
+    description: |
+      Creates a QueryParam with a Less Than operator
+      // createLessThenQueryParam(field: STRING, value: Type same as field) : QueryParam
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该函数用于创建一个表示【小于】的单值查询条件对象(QueryParam)。
+
+        语法：
+        createLessThenQueryParam(field, value);
+
+        参数：
+        field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+        value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的对比值。
+
+        返回值：
+        该函数返回一个表示【小于】的单值查询条件对象(QueryParam)。
+
+        实例：
+        var ltQueryParam = createLessThenQueryParam("age", 18); // age < 18
+    segment: |
+      var ltQueryParam = createLessThenQueryParam(field, value);
+  - name: createGreaterEqualQueryParam
+    description: |
+      Creates a QueryParam with a Greater Than or Equal To operator
+      // createGreaterEqualQueryParam(field: STRING, value: Type same as field) : QueryParam
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该函数用于创建一个表示【大于或者等于】的单值查询条件对象(QueryParam)。
+
+        语法：
+        createGreaterEqualQueryParam(field, value);
+
+        参数：
+        field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+        value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的对比值。
+
+        返回值：
+        该函数返回一个表示【大于或者等于】的单值查询条件对象(QueryParam)。
+
+        实例：
+        var geQueryParam = createGreaterEqualQueryParam("age", 18); // age >= 18
+    segment: |
+      var geQueryParam = createGreaterEqualQueryParam(field, value);
+  - name: createLessEqualQueryParam
+    description: |
+      Creates a QueryParam with a Less Than or Equal To operator
+      // createLessEqualQueryParam(field: STRING, value: Type same as field) : QueryParam
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该函数用于创建一个表示【小于或者等于】的单值查询条件对象(QueryParam)。
+
+        语法：
+        createLessEqualQueryParam(field, value);
+
+        参数：
+        field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+        value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的对比值。
+
+        返回值：
+        该函数返回一个表示【小于或者等于】的单值查询条件对象(QueryParam)。
+
+        实例：
+        var leQueryParam = createLessEqualQueryParam("age", 18); // age <= 18
+    segment: |
+      var leQueryParam = createLessEqualQueryParam(field, value);
+  - name: createBetweenQueryParam
+    description: |
+      Creates a QueryParam represents values Between min value and max value
+      // createBetweenQueryParam(field: STRING, minValue: NUMBER, maxValue: NUMBER) : QueryParam
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该函数用于创建一个表示【介于两个值限定范围之间】的单值查询条件对象(QueryParam)。
+
+        语法：
+        createBetweenQueryParam(field, minValue, maxValue);
+
+        参数：
+        field        必要字段，String类型，用于指定查询条件的列（filed）的名称。
+        minValue     可选字段，任意数据类型(应和指定的列数据类型一致)，用于指定区间条件的最小值（包含）。
+        maxValue     可选字段，任意数据类型(应和指定的列数据类型一致)，用于指定区间条件的最大值（包含）。
+
+        返回值：
+        该函数返回一个表示【介于两个值限定范围之间】的单值查询条件对象(QueryParam), 
+        即返回指定列的值在[minValue, maxValue]之间的所有行。
+
+        实例：
+        var betweenQueryParam = createBetweenQueryParam("age", 6, 18); // 6 <= age <= 18
+    segment: |
+      var betweenQueryParam = createBetweenQueryParam(field, minValue, maxValue);
+  - name: createNotBetweenQueryParam
+    description: |
+      Creates a QueryParam represents values Not Between min value and max value
+      // createNotBetweenQueryParam(field: STRING, minValue: NUMBER, maxValue: NUMBER) : QueryParam
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该函数用于创建一个表示【不介于两个值限定范围之间】的单值查询条件对象(QueryParam)。
+
+        语法：
+        createNotBetweenQueryParam(field, minValue, maxValue);
+
+        参数：
+        field        必要字段，String类型，用于指定查询条件的列（filed）的名称。
+        minValue     可选字段，任意数据类型(应和指定的列数据类型一致)，用于指定区间条件的最小值（不包含）。
+        maxValue     可选字段，任意数据类型(应和指定的列数据类型一致)，用于指定区间条件的最大值（不包含）。
+
+        返回值：
+        该函数返回一个表示【不介于两个值限定范围之间】的单值查询条件对象(QueryParam), 
+        即返回指定列的值不在[minValue, maxValue]范围内的所有行。
+
+        实例：
+        var notBetweenQueryParam = createNotBetweenQueryParam("age", 6, 18); // age < 6 或者 age > 18
+    segment: |
+      var notBetweenQueryParam = createNotBetweenQueryParam(field, minValue, maxValue);
+  - name: createInQueryParam
+    description: |
+      Creates a QueryParam represents values In the given array
+      // createInQueryParam(field: STRING, values: value array, Type same as field) : QueryParam
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该函数用于创建一个表示【值在指定集合中】的单值查询条件对象(QueryParam)。
+
+        语法：
+        createInQueryParam(field, valueAry);
+
+        参数：
+        field        必要字段，String类型，用于指定查询条件的列（filed）的名称。
+        valueAry     必选字段，Array类型，数组中的元素可以是任意数据类型(应和指定的列数据类型一致)，用于指定值的集合。
+
+        返回值：
+        该函数返回一个表示【值在指定集合中】的单值查询条件对象(QueryParam), 
+        即返回指定列的值在指定集合内的所有行。
+
+        实例：
+        var inQueryParam = createInQueryParam("age", [20, 40, 60]); // age = 20 或者 age = 40 或者 age = 60
+    segment: |
+      var inQueryParam = createInQueryParam(field, [value1, vaule2, valueN]);
+  - name: createNotInQueryParam
+    description: |
+      Creates a QueryParam represents values Not In the given array
+      // createNotInQueryParam(field: STRING, values: value array, Type same as field) : QueryParam
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该函数用于创建一个表示【值不在指定集合中】的单值查询条件对象(QueryParam)。
+
+        语法：
+        createInQueryParam(field, valueAry);
+
+        参数：
+        field        必要字段，String类型，用于指定查询条件的列（filed）的名称。
+        valueAry     必选字段，Array类型，数组中的元素可以是任意数据类型(应和指定的列数据类型一致)，用于指定值的集合。
+
+        返回值：
+        该函数返回一个表示【值不在指定集合中】的单值查询条件对象(QueryParam), 
+        即返回指定列的值不在指定集合内的所有行。
+
+        实例：
+        var notInQueryParam = createNotInQueryParam("age", [20, 40, 60]); // age != 20 并且 age != 40 并且 age != 60
+    segment: |
+      var notInQueryParam = createNotInQueryParam(field, [value1, vaule2, valueN]);
+  - name: createLikeQueryParam
+    description: |
+      Creates a QueryParam represents values Like the given value
+      // createLikeQueryParam(field: STRING, value: STRING) : QueryParam
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该函数用于创建一个表示【值类似于】的单值查询条件对象(QueryParam)。
+        例如，查询某个字段中包含指定字符的数据，这时就需要使用like条件来匹配数据。
+
+        语法：
+        createInQueryParam(field, value);
+
+        参数：
+        field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+        value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的字符串或匹配模式。
+                  该值接受类sql的like语句参数, 对比时大小写敏感。
+
+        返回值：
+        该函数返回一个表示【值类似于】的单值查询条件对象(QueryParam), 
+        即返回指定列的值匹配指定模式的所有行。
+
+        实例：
+        var likeQueryParam = createLikeQueryParam("name", "Li%"); //以Li为前缀
+        var likeQueryParam = createLikeQueryParam("name", "%sun%"); //包含 sun 字符
+    segment: |
+      var likeQueryParam = createLikeQueryParam(field, value);
+  - name: createNotLikeQueryParam
+    description: |
+      Creates a QueryParam represents values Not Like the given value
+      // createNotLikeQueryParam(field: STRING, value: STRING) : QueryParam
+    i18n:
+    - lang: zh
+      description: |
+        说明：
+        该函数用于创建一个表示【值不类似于】的单值查询条件对象(QueryParam)。
+        例如，查询某个字段中不包含指定字符的数据，这时就需要使用like条件来匹配数据。
+
+        语法：
+        createNotLikeQueryParam(field, value);
+
+        参数：
+        field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+        value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的字符串或匹配模式。
+                  该值接受类sql的like语句参数, 对比时大小写敏感。
+
+        返回值：
+        该函数返回一个表示【不值类似于】的单值查询条件对象(QueryParam), 
+        即返回指定列的值不能匹配指定模式的所有行。
+
+        实例：
+        var notLikeQueryParam = createNotLikeQueryParam("name", "Li%"); // 不以Li为前缀
+        var notLikeQueryParam = createNotLikeQueryParam("name", "%sun%"); // 不包含 sun 字符
+    segment: |
+      var notLikeQueryParam = createNotLikeQueryParam(field, value);

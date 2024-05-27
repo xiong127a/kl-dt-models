@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zb.kl.busi.twinArrange.mapper.ArrangeDigitalTwinManageMenuMapper">
+
+    <select id="selectTwinCount" resultType="java.lang.Integer">
+        SELECT count(*)
+        from arrange_digital_twin_manage_menu
+        WHERE
+        (twin_state = 3 or twin_id in (SELECT twin_id FROM arrange_digital_twin_manage_menu a where a.ability_id = #{abilityId}))
+        and ability_id is null
+        <if test="name != null and name != ''">
+        and name like CONCAT('%',#{name},'%')
+        </if>
+    </select>
+    <select id="selectTwinList" resultType="com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu">
+        SELECT *
+        from arrange_digital_twin_manage_menu
+        WHERE
+        (twin_state = 3 or twin_id in (SELECT twin_id FROM arrange_digital_twin_manage_menu a where a.ability_id = #{abilityId}))
+        and ability_id is null
+        <if test="name != null and name != ''">
+            and name like CONCAT('%',#{name},'%')
+        </if>
+        limit #{start}, #{pageSize}
+    </select>
+</mapper>

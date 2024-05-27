@@ -31,3 +31,17 @@ build/
 
 ### VS Code ###
 .vscode/
+/target/
+
+logs/
+.idea/
+### JRebel ###
+**/rebel.xml
+
+/*.json
+/*.xml
+.mvn/
+mvnw
+mvnw.cmd
+.DS_Store
+/.m5/

@@ -5,13 +5,15 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
-@MapperScan(basePackages = {"com.zb.kl.busi.demo.mapper"})
+@MapperScan(basePackages = {"com.zb.kl.busi.**.mapper","com.zb.kl.**.mapper"})
+//@EnableSsoClient
 @SpringBootApplication
 @EnableSwagger2
 public class KlDtModelsApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(KlDtModelsApplication.class, args);
+        System.out.println("模型定义编排启动成功！！！！--------------");
     }
 
 }

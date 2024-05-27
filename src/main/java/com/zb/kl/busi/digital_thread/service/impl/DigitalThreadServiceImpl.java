@@ -1,0 +1,997 @@
+package com.zb.kl.busi.digital_thread.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xxl.sso.core.user.XxlSsoUser;
+import com.xxl.sso.core.util.UserInfoUtil;
+import com.zb.kl.busi.digital_thread.entity.*;
+import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
+import com.zb.kl.kldtcommons.enums.LineStateEnum;
+import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
+import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
+import com.zb.kl.busi.digital_thread.service.IDigitalThreadLogService;
+import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
+import com.zb.kl.busi.digital_thread.service.IDigitalThreadTaskRelationService;
+import com.zb.kl.busi.digital_thread.service.ITaskService;
+import com.zb.kl.busi.digital_thread.vo.*;
+import com.zb.kl.common.*;
+import com.zb.kl.exception.GlobalException;
+import com.zb.kl.util.CodeGenerateUtil;
+import com.zb.kl.util.DateTimeUtil;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.IOUtils;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.ObjectUtils;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.BufferedOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * @author: guo hao
+ * @date: 2024/1/10 11:26
+ * @description: 数字线程 service impl
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, DigitalThreadEntity> implements IDigitalThreadService {
+
+    private final DigitalThreadMapper digitalThreadMapper;
+
+    private final DigitalThreadInstanceMapper digitalThreadInstanceMapper;
+
+    private final IDigitalThreadLogService digitalThreadLogService;
+
+    private final ITaskService taskService;
+
+    private final IDigitalThreadTaskRelationService digitalThreadTaskRelationService;
+
+    private final ObjectMapper objectMapper;
+
+    private final RestTemplateBuilder restTemplateBuilder;
+
+    @Value("${app.http.builder-twin-body-tree-url}")
+    private String twinBodyTreeUrl;
+
+    @Override
+    public PageInfo<DigitalThreadEntity> listDigitalThreadPage(Long projectCode, Long currentPage, Long pageSize, String searchContent) {
+        log.info("enter DigitalThreadServiceImpl.listDigitalThreadPage() projectCode = {} currentPage = {} pageSize = {} searchContent = {}",
+                projectCode, currentPage, pageSize, searchContent);
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
+
+        LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
+        if (StringUtils.hasText(searchContent)) {
+            wrapper.like(DigitalThreadEntity::getName, searchContent);
+        }
+
+        IPage<DigitalThreadEntity> page = new Page<>(currentPage, pageSize);
+        IPage<DigitalThreadEntity> result = this.digitalThreadMapper.selectPage(page, wrapper);
+
+        // todo 根据 codes 获取数字线程定时任务并填充定时任务上线状态（第一版无定时任务 故跳过）
+
+        String globalParams;
+        List<PropertyVo> globalParamList;
+        Map<String, String> globalParamMap;
+        for (DigitalThreadEntity entity : result.getRecords()) {
+            if ((globalParams = entity.getGlobalParams()).length() < 3) {
+                continue;
+            }
+
+            try {
+                globalParamList = this.objectMapper.readValue(globalParams, new TypeReference<List<PropertyVo>>() {});
+            } catch (JsonProcessingException e) {
+                log.error(ResponseEnum.PARSE_ERROR.getZhMsg(), e);
+                continue;
+            }
+
+            globalParamMap = new HashMap<>();
+            for (PropertyVo vo : globalParamList) {
+                if (!StringUtils.hasText(vo.getProp()) || !StringUtils.hasText(vo.getValue())) {
+                    continue;
+                }
+                globalParamMap.put(vo.getProp(), vo.getValue());
+            }
+
+            entity.setGlobalParamList(globalParamList);
+            entity.setGlobalParamMap(globalParamMap);
+        }
+
+        return PageInfo.page(result);
+    }
+
+    @Override
+    public DigitalThreadInfoVo getDigitalThread(Long projectCode, Long code) {
+        log.info("enter DigitalThreadServiceImpl.getDigitalThread() projectCode = {} code = {}", projectCode, code);
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
+
+        DigitalThreadEntity entity = this.checkDigitalThread(code);
+        //任务节点之间关系
+        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.list(new LambdaQueryWrapper<DigitalThreadTaskRelationEntity>()
+                .eq(DigitalThreadTaskRelationEntity::getDigitalThreadCode, entity.getCode())
+                .eq(DigitalThreadTaskRelationEntity::getDigitalThreadVersion, entity.getVersion()));
+
+        Set<Long> taskCodes = new HashSet<>();
+        for (DigitalThreadTaskRelationEntity relation : relations) {
+            if (relation.getPreTaskCode() > 0) {
+                taskCodes.add(relation.getPreTaskCode());
+            }
+            taskCodes.add(relation.getPostTaskCode());
+        }
+
+        //任务节点
+        List<TaskEntity> tasks = this.taskService.list(new LambdaQueryWrapper<TaskEntity>()
+                .in(TaskEntity::getCode, taskCodes));
+
+        return DigitalThreadInfoVo.builder()
+                .digitalThread(entity)
+                .relations(relations)
+                .tasks(tasks)
+                .build();
+    }
+
+    @Override
+    public List<DigitalThreadVo> listDigitalThread(Long projectCode, String name) {
+        log.info("enter DigitalThreadServiceImpl.listDigitalThread() projectCode = {} name = {}", projectCode, name);
+
+        LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(DigitalThreadEntity::getProjectCode, projectCode);
+
+        if (StringUtils.hasText(name)) {
+            wrapper.like(DigitalThreadEntity::getName, name);
+        }
+
+        List<DigitalThreadEntity> list = this.digitalThreadMapper.selectList(wrapper);
+
+        DigitalThreadVo vo;
+        List<DigitalThreadVo> digitalThreads = new ArrayList<>();
+        for (DigitalThreadEntity entity : list) {
+            if (entity.getProjectCode() == 0 || entity.getCode() == 0 || !StringUtils.hasText(entity.getName())) {
+                continue;
+            }
+
+            vo = DigitalThreadVo.builder()
+                    .id(entity.getId())
+                    .projectCode(entity.getProjectCode())
+                    .code(entity.getCode())
+                    .name(entity.getName())
+                    .build();
+
+            digitalThreads.add(vo);
+        }
+
+        return digitalThreads;
+    }
+
+    @Override
+    @Transactional
+    public void addDigitalThread(Long projectCode, String name, String taskDefinitionJson, String relationJson, String locations,
+                                 ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description) {
+        log.info("enter DigitalThreadServiceImpl.addDigitalThread() projectCode = {} name = {} taskDefinitionJson = {} " +
+                "relationJson = {} locations = {} executionType = {} timeout = {} globalParams = {} otherParamsJson = {} description = {}",
+                projectCode, name, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
+
+        DigitalThreadEntity digitalThread = this.getDigitalThreadByProjectCodeAndName(projectCode, name);
+        if (!ObjectUtils.isEmpty(digitalThread)) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_NAME_EXIST, name);
+        }
+
+        List<TaskEntity> tasks = this.parseTaskDefinition(taskDefinitionJson);
+
+        List<DigitalThreadTaskRelationEntity> relations = this.parseDigitalThreadTaskRelation(relationJson, tasks);
+
+        DigitalThreadEntity entity = DigitalThreadEntity.builder()
+                .projectCode(projectCode)
+                .userId(user.getUserId())
+                .username(user.getUsername())
+                .code(CodeGenerateUtil.getInstance().genCode())
+                .name(name)
+                .executionType(executionType)
+                .timeout(timeout)
+                .locations(locations)
+                .globalParams(globalParams)
+                .description(description)
+                .build();
+
+        this.saveDigitalThread(entity, tasks, relations);
+
+        // todo 发布创建数字线程事件（第一版无事件 故跳过）
+    }
+
+    @Override
+    @Transactional
+    public void deleteDigitalThread(Long projectCode, Long code) {
+        log.info("enter DigitalThreadServiceImpl.deleteDigitalThread() projectCode = {} code = {}", projectCode, code);
+
+        Long userId = UserInfoUtil.getUser().getUserId();
+
+        // todo 根据孪生能力中心 code 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
+
+        DigitalThreadEntity entity = this.checkDigitalThread(code);
+
+        if (!userId.equals(entity.getUserId())) {
+            throw new GlobalException(ResponseEnum.CURRENT_USER_NO_PERMISSIONS, userId);
+        }
+
+        this.checkDigitalThreadState(entity, true);
+
+        // todo 根据 code 获取其对应定时任务 并检查定时任务是否上线 若未上线则删除（第一版无定时任务 故跳过）
+
+        this.digitalThreadMapper.deleteById(entity.getId());
+
+        this.digitalThreadLogService.remove(new LambdaQueryWrapper<DigitalThreadLogEntity>()
+                .eq(DigitalThreadLogEntity::getCode, code));
+
+        Set<Long> taskCodes = this.digitalThreadTaskRelationService.deleteRelationByCodeAndVersion(code, entity.getVersion());
+
+        this.taskService.deleteTaskByCodes(taskCodes);
+
+        // todo 删除数字线程实例 删除任务实例
+    }
+
+    @Override
+    @Transactional
+    public void batchDeleteDigitalThread(Long projectCode, String codes) {
+        log.info("enter DigitalThreadServiceImpl.batchDeleteDigitalThread() projectCode = {} codes = {}", projectCode, codes);
+
+        Long userId = UserInfoUtil.getUser().getUserId();
+
+        // todo 根据孪生能力中心 code 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
+
+        String[] strings;
+        if (ObjectUtils.isEmpty(strings = codes.split(StringEnum.SIGN_0.getCode()))) {
+            throw new GlobalException(ResponseEnum.DATA_INVALID, codes);
+        }
+
+        Set<Long> digitalThreadCodes = Arrays.stream(strings).map(Long::parseLong).collect(Collectors.toSet());
+        List<DigitalThreadEntity> digitalThreads = this.listDigitalThreadByCodes(digitalThreadCodes);
+
+        Set<Long> deleteCodes = new HashSet<>();
+        Map<Long, Integer> codeVersions = new HashMap<>();
+        for (DigitalThreadEntity digitalThread : digitalThreads) {
+            if (!userId.equals(digitalThread.getUserId())) {
+                log.error(ResponseEnum.CURRENT_USER_NO_PERMISSIONS.getZhMsg());
+                continue;
+            }
+
+            if (!this.checkDigitalThreadState(digitalThread, false)) {
+                log.error(ResponseEnum.DIGITAL_THREAD_IS_ALREADY_ONLINE.getZhMsg());
+                continue;
+            }
+
+            deleteCodes.add(digitalThread.getCode());
+            codeVersions.put(digitalThread.getCode(), digitalThread.getVersion());
+        }
+
+        this.digitalThreadMapper.delete(new LambdaQueryWrapper<DigitalThreadEntity>()
+                .in(DigitalThreadEntity::getCode, deleteCodes));
+
+        this.digitalThreadLogService.remove(new LambdaQueryWrapper<DigitalThreadLogEntity>()
+                .in(DigitalThreadLogEntity::getCode, deleteCodes));
+
+        Set<Long> taskCodes = this.digitalThreadTaskRelationService.deleteBatchRelationByDigitalThreadCodeAndVersion(codeVersions);
+
+        this.taskService.deleteTaskByCodes(taskCodes);
+
+        // todo 删除数字线程实例 删除任务实例
+    }
+
+    @Override
+    @Transactional
+    public void updateDigitalThread(Long projectCode, Long code, String name, String taskDefinitionJson, String relationJson, String locations,
+                                    ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description) {
+        log.info("enter DigitalThreadServiceImpl.updateDigitalThread() projectCode = {} code = {} name = {} taskDefinitionJson = {} " +
+                        "relationJson = {} locations = {} executionType = {} timeout = {} globalParams = {} otherParamsJson = {} description = {}",
+                projectCode, code, name, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
+
+        DigitalThreadEntity entity = this.checkDigitalThread(code);
+
+        if (LineStateEnum.ON_LINE.equals(entity.getReleaseState())) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_IS_ALREADY_ONLINE, entity.getName());
+        }
+
+        if (!entity.getName().equals(name)) {
+            DigitalThreadEntity historyEntity = this.getDigitalThreadByProjectCodeAndName(projectCode, name);
+            if (!ObjectUtils.isEmpty(historyEntity)) {
+                throw new GlobalException(ResponseEnum.DIGITAL_THREAD_NAME_EXIST, name);
+            }
+        }
+
+        List<TaskEntity> tasks = this.parseTaskDefinition(taskDefinitionJson);
+
+        List<DigitalThreadTaskRelationEntity> relations = this.parseDigitalThreadTaskRelation(relationJson, tasks);
+
+        DigitalThreadEntity digitalThread = DigitalThreadEntity.builder()
+                .id(entity.getId())
+                .projectCode(entity.getProjectCode())
+                .userId(entity.getUserId())
+                .username(entity.getUsername())
+                .code(code)
+                .name(name)
+                .executionType(executionType)
+                .timeout(timeout)
+                .locations(locations)
+                .globalParams(globalParams)
+                .description(description).build();
+
+        this.updateDigitalThread(user.getUserId(), user.getUsername(), digitalThread, tasks, relations);
+
+        // todo 发布更新数字线程事件（第一版无事件 故跳过）
+    }
+
+    @Override
+    @Transactional
+    public void batchCopyDigitalThread(Long projectCode, String codes, Long targetProjectCode) {
+        log.info("enter DigitalThreadServiceImpl.batchCopyDigitalThread() projectCode = {} codes = {} targetProjectCode = {}",
+                projectCode, codes, targetProjectCode);
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        // todo 校验当前孪生能力中心、目标孪生能力中心权限（目前无孪生能力中心 故跳过）
+
+        String[] strings;
+        if (ObjectUtils.isEmpty(strings = codes.split(StringEnum.SIGN_0.getCode()))) {
+            throw new GlobalException(ResponseEnum.DATA_INVALID, codes);
+        }
+
+        Set<Long> digitalThreadCodes = Arrays.stream(strings).map(Long::parseLong).collect(Collectors.toSet());
+        List<DigitalThreadEntity> digitalThreads = this.listDigitalThreadByCodes(digitalThreadCodes);
+
+        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.listRelationByDigitalThreadCodes(digitalThreadCodes);
+
+        Set<Long> taskCodes = new HashSet<>();
+        List<DigitalThreadTaskRelationEntity> digitalThreadTaskRelations;
+        Map<Long, List<DigitalThreadTaskRelationEntity>> relationMap = new HashMap<>();
+        for (DigitalThreadTaskRelationEntity relation : relations) {
+            if (relation.getPreTaskCode() > IntegerEnum.SIGN_0.getCode()) {
+                taskCodes.add(relation.getPreTaskCode());
+            }
+            taskCodes.add(relation.getPostTaskCode());
+
+            if (CollectionUtils.isEmpty(digitalThreadTaskRelations = relationMap.get(relation.getDigitalThreadCode()))) {
+                digitalThreadTaskRelations = new ArrayList<>();
+            }
+
+            digitalThreadTaskRelations.add(relation);
+            relationMap.put(relation.getDigitalThreadCode(), digitalThreadTaskRelations);
+        }
+
+        List<TaskEntity> tasks = this.taskService.list(new LambdaQueryWrapper<TaskEntity>()
+                .in(TaskEntity::getCode, taskCodes));
+        if (CollectionUtils.isEmpty(tasks)) {
+            throw new GlobalException(ResponseEnum.DATA_INVALID, taskCodes);
+        }
+
+        Map<Long, TaskEntity> taskMap = tasks.stream()
+                .collect(Collectors.toMap(TaskEntity::getCode, Function.identity(), (oldValue, newValue) -> oldValue));
+
+        Set<Long> digitalThreadTaskCodes;
+        List<TaskEntity> digitalThreadTasks;
+        Map<Long, List<TaskEntity>> digitalThreadTaskMap = new HashMap<>();
+        for (Map.Entry<Long, List<DigitalThreadTaskRelationEntity>> entry : relationMap.entrySet()) {
+            if (CollectionUtils.isEmpty(digitalThreadTasks = digitalThreadTaskMap.get(entry.getKey()))) {
+                digitalThreadTasks = new ArrayList<>();
+            }
+
+            digitalThreadTaskCodes = new HashSet<>();
+
+            TaskEntity task;
+            for (DigitalThreadTaskRelationEntity relation : entry.getValue()) {
+                if (ObjectUtils.isEmpty(task = taskMap.get(relation.getPostTaskCode()))
+                        || digitalThreadTaskCodes.contains(relation.getPostTaskCode())) {
+                    continue;
+                }
+                digitalThreadTasks.add(task);
+                digitalThreadTaskCodes.add(relation.getPostTaskCode());
+            }
+
+            digitalThreadTaskMap.put(entry.getKey(), digitalThreadTasks);
+        }
+
+        DigitalThreadData data = new DigitalThreadData();
+        for (DigitalThreadEntity digitalThread : digitalThreads) {
+            this.buildDigitalThreadData(targetProjectCode, user.getUserId(), user.getUsername(), digitalThread,
+                    digitalThreadTaskMap.get(digitalThread.getCode()), relationMap.get(digitalThread.getCode()), data,
+                    StringEnum.COPY.getCode());
+        }
+
+        this.saveBatch(data);
+    }
+
+    @Override
+    public void exportDigitalThread(Long projectCode, String codes, HttpServletResponse response) {
+        log.info("enter DigitalThreadServiceImpl.exportDigitalThread() projectCode = {} codes = {}", projectCode, codes);
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        // todo 校验当前孪生能力中心、目标孪生能力中心权限（目前无孪生能力中心 故跳过）
+
+        String[] strings;
+        if (ObjectUtils.isEmpty(strings = codes.split(StringEnum.SIGN_0.getCode()))) {
+            throw new GlobalException(ResponseEnum.DATA_INVALID, codes);
+        }
+
+        Set<Long> digitalThreadCodes = Arrays.stream(strings).map(Long::parseLong).collect(Collectors.toSet());
+        List<DigitalThreadEntity> digitalThreads = this.listDigitalThreadByCodes(digitalThreadCodes);
+
+        List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.listRelationByDigitalThreadCodes(digitalThreadCodes);
+
+        Set<Long> taskCodes = new HashSet<>();
+        Set<Long> digitalThreadTaskCodes;
+        List<DigitalThreadTaskRelationEntity> digitalThreadTaskRelations;
+        Map<Long, Set<Long>> taskCodeMap = new HashMap<>();
+        Map<Long, List<DigitalThreadTaskRelationEntity>> relationMap = new HashMap<>();
+        for (DigitalThreadTaskRelationEntity relation : relations) {
+            if (CollectionUtils.isEmpty(digitalThreadTaskCodes = taskCodeMap.get(relation.getDigitalThreadCode()))) {
+                digitalThreadTaskCodes = new HashSet<>();
+            }
+
+            if (relation.getPreTaskCode() > IntegerEnum.SIGN_0.getCode()) {
+                digitalThreadTaskCodes.add(relation.getPreTaskCode());
+                taskCodes.add(relation.getPreTaskCode());
+            }
+
+            digitalThreadTaskCodes.add(relation.getPostTaskCode());
+            taskCodes.add(relation.getPostTaskCode());
+
+            taskCodeMap.put(relation.getDigitalThreadCode(), digitalThreadTaskCodes);
+
+            if (CollectionUtils.isEmpty(digitalThreadTaskRelations = relationMap.get(relation.getDigitalThreadCode()))) {
+                digitalThreadTaskRelations = new ArrayList<>();
+            }
+
+            digitalThreadTaskRelations.add(relation);
+            relationMap.put(relation.getDigitalThreadCode(), digitalThreadTaskRelations);
+        }
+
+        List<TaskEntity> tasks = this.taskService.list(new LambdaQueryWrapper<TaskEntity>()
+                .in(TaskEntity::getCode, taskCodes));
+        if (CollectionUtils.isEmpty(tasks)) {
+            throw new GlobalException(ResponseEnum.DATA_INVALID);
+        }
+
+        Map<Long, TaskEntity> taskMap = tasks.stream().collect(Collectors.toMap(TaskEntity::getCode, Function.identity()));
+
+        DigitalThreadInfoVo vo;
+        List<TaskEntity> digitalThreadTasks = new ArrayList<>();
+        List<DigitalThreadInfoVo> digitalThreadInfos = new ArrayList<>();
+        for (DigitalThreadEntity digitalThread : digitalThreads) {
+            if (CollectionUtils.isEmpty(taskCodeMap.get(digitalThread.getCode()))) {
+                continue;
+            }
+
+            TaskEntity task;
+            for (Long taskCode : taskCodeMap.get(digitalThread.getCode())) {
+                if (ObjectUtils.isEmpty(task = taskMap.get(taskCode))) {
+                    continue;
+                }
+                digitalThreadTasks.add(task);
+            }
+
+            vo = DigitalThreadInfoVo.builder()
+                    .digitalThread(digitalThread)
+                    .tasks(digitalThreadTasks)
+                    .relations(relationMap.get(digitalThread.getCode()))
+                    .build();
+
+            digitalThreadInfos.add(vo);
+        }
+
+        this.downloadDigitalThread(digitalThreadInfos, response);
+    }
+
+    @Override
+    public void importDigitalThread(Long projectCode, MultipartFile file) {
+        log.info("enter DigitalThreadServiceImpl.importDigitalThread() projectCode = {}", projectCode);
+
+        XxlSsoUser user = UserInfoUtil.getUser();
+
+        // todo 根据孪生能力中心 code 校验权限（当前无孪生能力中心 故跳过）
+
+        String json;
+        if (!StringUtils.hasText(json = this.fileToString(file))) {
+            throw new GlobalException(ResponseEnum.DATA_INVALID, json);
+        }
+
+        List<DigitalThreadInfoVo> digitalThreadInfos;
+        try {
+            digitalThreadInfos = this.objectMapper.readValue(json, new TypeReference<List<DigitalThreadInfoVo>>() {});
+        } catch (Exception e) {
+            throw new GlobalException(ResponseEnum.PARSE_ERROR, json);
+        }
+
+        DigitalThreadData data = new DigitalThreadData();
+        for (DigitalThreadInfoVo digitalThread : digitalThreadInfos) {
+            this.buildDigitalThreadData(projectCode, user.getUserId(), user.getUsername(), digitalThread.getDigitalThread(),
+                    digitalThread.getTasks(), digitalThread.getRelations(), data, StringEnum.IMPORT.getCode());
+        }
+
+        this.saveBatch(data);
+    }
+
+    @Override
+    public Object twinBodyTree() {
+        log.info("enter DigitalThreadServiceImpl.twinBodyTree()");
+
+        APIResponse response;
+
+        try {
+
+            response = this.restTemplateBuilder.build().postForObject(this.twinBodyTreeUrl, null, APIResponse.class);
+
+            if (ObjectUtils.isEmpty(response) || response.getFailed()) {
+                log.error("Failed to post twin-body-tree-url {}!", this.twinBodyTreeUrl);
+                return null;
+            }
+
+            return response.getData();
+        } catch (Exception e) {
+            log.error("Failed to post twin-body-tree-url {}!", this.twinBodyTreeUrl);
+            return null;
+        }
+    }
+
+    /**
+     * 批量保存
+     * @param data
+     */
+    private void saveBatch(DigitalThreadData data) {
+        if (!CollectionUtils.isEmpty(data.getDigitalThreads())) {
+            this.saveBatch(data.getDigitalThreads());
+        }
+
+        if (!CollectionUtils.isEmpty(data.getDigitalThreadLogs())) {
+            this.digitalThreadLogService.saveBatch(data.getDigitalThreadLogs());
+        }
+
+        this.taskService.saveBatch(data.getTasks(), data.getTaskLogs());
+
+        this.digitalThreadTaskRelationService.saveBatch(data.getRelations(), data.getRelationLogs());
+    }
+
+    /**
+     * 构建数字线程数据
+     * @param projectCode
+     * @param userId
+     * @param username
+     * @param digitalThread
+     * @param tasks
+     * @param relations
+     * @param data
+     * @param suffix
+     */
+    private void buildDigitalThreadData(Long projectCode, Long userId, String username, DigitalThreadEntity digitalThread,
+                                        List<TaskEntity> tasks, List<DigitalThreadTaskRelationEntity> relations,
+                                        DigitalThreadData data, String suffix) {
+        Long newTaskCode;
+        TaskLogEntity taskLog;
+        List<TaskEntity> addTasks = data.getTasks();
+        List<TaskLogEntity> addTaskLogs = data.getTaskLogs();
+        Map<Long, Long> taskCodeMap = new HashMap<>(tasks.size());
+        for (TaskEntity task : tasks) {
+            newTaskCode = CodeGenerateUtil.getInstance().genCode();
+            taskCodeMap.put(task.getCode(), newTaskCode);
+
+            task.setId(null);
+            task.setProjectCode(projectCode);
+            task.setCode(newTaskCode);
+            task.setVersion(IntegerEnum.SIGN_1.getCode());
+            task.setCreateTime(null);
+            task.setUpdateTime(null);
+            addTasks.add(task);
+
+            taskLog = new TaskLogEntity(task);
+            taskLog.setOperator(userId);
+            taskLog.setModifyBy(username);
+            addTaskLogs.add(taskLog);
+        }
+
+        data.setTasks(addTasks);
+        data.setTaskLogs(addTaskLogs);
+
+        digitalThread.setId(null);
+        digitalThread.setProjectCode(projectCode);
+        digitalThread.setCode(CodeGenerateUtil.getInstance().genCode());
+        digitalThread.setUserId(userId);
+        digitalThread.setUsername(username);
+        digitalThread.setName(this.generateName(digitalThread.getName(), suffix));
+        digitalThread.setVersion(IntegerEnum.SIGN_1.getCode());
+        digitalThread.setReleaseState(LineStateEnum.OFF_LINE);
+        digitalThread.setCreateTime(null);
+        digitalThread.setUpdateTime(null);
+
+        List<TaskLocationVo> taskLocations;
+        if (StringUtils.hasText(digitalThread.getLocations())) {
+            try {
+                taskLocations = this.objectMapper.readValue(digitalThread.getLocations(), new TypeReference<List<TaskLocationVo>>() {});
+
+                for (TaskLocationVo location : taskLocations) {
+                    location.setTaskCode(taskCodeMap.get(location.getTaskCode()));
+                }
+
+                digitalThread.setLocations(this.objectMapper.writeValueAsString(taskLocations));
+            } catch (Exception e) {
+                log.error(ResponseEnum.PARSE_ERROR.getZhMsg());
+                return;
+            }
+        }
+
+        data.getDigitalThreads().add(digitalThread);
+
+        DigitalThreadLogEntity digitalThreadLog = new DigitalThreadLogEntity(digitalThread);
+        digitalThreadLog.setOperator(userId);
+        digitalThreadLog.setModifyBy(username);
+        data.getDigitalThreadLogs().add(digitalThreadLog);
+
+        DigitalThreadTaskRelationLogEntity relationLog;
+        List<DigitalThreadTaskRelationEntity> digitalThreadTaskRelations = data.getRelations();
+        List<DigitalThreadTaskRelationLogEntity> digitalThreadTaskRelationLogs = data.getRelationLogs();
+        for (DigitalThreadTaskRelationEntity relation : relations) {
+            relation.setId(null);
+            relation.setProjectCode(projectCode);
+            relation.setDigitalThreadCode(digitalThread.getCode());
+            relation.setDigitalThreadVersion(digitalThread.getVersion());
+            relation.setCreateTime(null);
+            relation.setUpdateTime(null);
+
+            if (relation.getPreTaskCode() > 0) {
+                relation.setPreTaskCode(taskCodeMap.get(relation.getPreTaskCode()));
+                relation.setPreTaskVersion(IntegerEnum.SIGN_1.getCode());
+            }
+
+            relation.setPostTaskCode(taskCodeMap.get(relation.getPostTaskCode()));
+            relation.setPostTaskVersion(IntegerEnum.SIGN_1.getCode());
+
+            digitalThreadTaskRelations.add(relation);
+
+            relationLog = new DigitalThreadTaskRelationLogEntity(relation);
+            relationLog.setOperator(userId);
+            relationLog.setModifyBy(username);
+            digitalThreadTaskRelationLogs.add(relationLog);
+        }
+
+        data.setRelations(digitalThreadTaskRelations);
+        data.setRelationLogs(digitalThreadTaskRelationLogs);
+
+        // todo 复制定时任务（第一版无定时任务 故跳过）
+    }
+
+    /**
+     * 更新数字线程
+     * @param userId
+     * @param username
+     * @param entity
+     * @param tasks
+     * @param relations
+     */
+    private void updateDigitalThread(Long userId, String username, DigitalThreadEntity entity, List<TaskEntity> tasks,
+                                     List<DigitalThreadTaskRelationEntity> relations) {
+
+        this.saveOrUpdateDigitalThread(userId, username, entity);
+
+        this.taskService.saveOrUpdateTaskBatch(entity.getUserId(), entity.getUsername(), entity.getProjectCode(), tasks);
+
+        this.digitalThreadTaskRelationService.saveRelation(userId, username, entity, tasks, relations);
+    }
+
+    /**
+     * 保存数字线程定义
+     * @param entity
+     * @param tasks
+     * @param relations
+     */
+    private void saveDigitalThread(DigitalThreadEntity entity, List<TaskEntity> tasks, List<DigitalThreadTaskRelationEntity> relations) {
+
+        this.saveOrUpdateDigitalThread(entity.getUserId(), entity.getUsername(), entity);
+
+        this.taskService.saveOrUpdateTaskBatch(entity.getUserId(), entity.getUsername(), entity.getProjectCode(), tasks);
+
+        this.digitalThreadTaskRelationService.saveRelation(entity.getUserId(), entity.getUsername(), entity, tasks, relations);
+    }
+
+    /**
+     * 保存或更新数字线程
+     * @param userId
+     * @param username
+     * @param entity
+     */
+    private void saveOrUpdateDigitalThread(Long userId, String username, DigitalThreadEntity entity) {
+        DigitalThreadLogEntity lastLog = this.digitalThreadLogService.getDigitalThreadLastLogByCode(entity.getCode());
+        int oldVersion = ObjectUtils.isEmpty(lastLog) ? IntegerEnum.SIGN_0.getCode() : lastLog.getVersion();
+        entity.setOldVersion(oldVersion);
+        entity.setVersion(oldVersion + IntegerEnum.SIGN_1.getCode());
+
+        this.saveOrUpdate(entity);
+
+        DigitalThreadLogEntity digitalThreadLog = new DigitalThreadLogEntity(entity);
+        digitalThreadLog.setId(null);
+        digitalThreadLog.setOperator(userId);
+        digitalThreadLog.setModifyBy(username);
+
+        this.digitalThreadLogService.save(digitalThreadLog);
+    }
+
+    /**
+     * 校验数字线程
+     * @param code
+     * @return
+     */
+    private DigitalThreadEntity checkDigitalThread(Long code) {
+        DigitalThreadEntity entity = this.digitalThreadMapper.selectOne(new LambdaQueryWrapper<DigitalThreadEntity>()
+                .eq(DigitalThreadEntity::getCode, code));
+
+        if (ObjectUtils.isEmpty(entity)) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_DEFINITION_NOT_EXIST, code);
+        }
+
+        return entity;
+    }
+
+    /**
+     * 校验数字线程状态
+     * @param entity
+     * @param isThrowException
+     * @return
+     */
+    private boolean checkDigitalThreadState(DigitalThreadEntity entity, boolean isThrowException) {
+        if (LineStateEnum.ON_LINE.equals(entity.getReleaseState())) {
+            if (isThrowException) {
+                throw new GlobalException(ResponseEnum.DIGITAL_THREAD_IS_ALREADY_ONLINE, entity.getName());
+            } else {
+                return false;
+            }
+        }
+
+        List<DigitalThreadInstanceEntity> digitalThreadInstances = this.digitalThreadInstanceMapper
+                .selectList(new LambdaQueryWrapper<DigitalThreadInstanceEntity>()
+                .eq(DigitalThreadInstanceEntity::getDigitalThreadCode, entity.getCode())
+                .in(DigitalThreadInstanceEntity::getState, Constent.INCOMPLETE_STATE));
+        if (!CollectionUtils.isEmpty(digitalThreadInstances) && isThrowException) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_IS_RUNNING, entity.getName());
+        }
+
+        // todo 校验是否有其它数字线程在引用 momo
+
+        return true;
+    }
+
+    /**
+     * 解析数字线程任务关系信息
+     * @param digitalThreadTaskRelationJson
+     * @param tasks
+     * @return
+     */
+    private List<DigitalThreadTaskRelationEntity> parseDigitalThreadTaskRelation(String digitalThreadTaskRelationJson, List<TaskEntity> tasks) {
+        try {
+            List<DigitalThreadTaskRelationEntity> digitalThreadTaskRelations = this.objectMapper.readValue(digitalThreadTaskRelationJson,
+                    new TypeReference<List<DigitalThreadTaskRelationEntity>>() {});
+            if (CollectionUtils.isEmpty(digitalThreadTaskRelations)) {
+                throw new GlobalException(ResponseEnum.DATA_INVALID);
+            }
+
+            boolean hasHeadNode = false;
+            Long preTaskCode, postTaskCode;
+            Set<Long> headRelation;
+            Set<Long> relationTaskCodes = new HashSet<>();
+            for (DigitalThreadTaskRelationEntity relation : digitalThreadTaskRelations) {
+                if (ObjectUtils.isEmpty(postTaskCode = relation.getPostTaskCode()) || postTaskCode <= 0) {
+                    throw new GlobalException(ResponseEnum.DATA_INVALID, digitalThreadTaskRelationJson);
+                }
+
+                relationTaskCodes.add(postTaskCode);
+
+                if (!ObjectUtils.isEmpty(preTaskCode = relation.getPreTaskCode()) && preTaskCode > 0) {
+                    relationTaskCodes.add(preTaskCode);
+                    continue;
+                }
+
+                hasHeadNode = true;
+
+                headRelation = new HashSet<>();
+
+                this.checkAcyclic(postTaskCode, headRelation, digitalThreadTaskRelations);
+            }
+
+            Set<Long> taskCodes = tasks.stream().map(TaskEntity::getCode).collect(Collectors.toSet());
+
+            if (!hasHeadNode) {
+                throw new GlobalException(ResponseEnum.DATA_INVALID, digitalThreadTaskRelationJson);
+            }
+
+            if (taskCodes.size() != relationTaskCodes.size() || taskCodes.containsAll(relationTaskCodes)) {
+                throw new GlobalException(ResponseEnum.DATA_INVALID, digitalThreadTaskRelationJson);
+            }
+
+            return digitalThreadTaskRelations;
+        } catch (GlobalException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new GlobalException(ResponseEnum.REQUEST_PARAMETER_INVALID, e, digitalThreadTaskRelationJson);
+        }
+    }
+
+    /**
+     * 解析任务定义信息
+     * @param taskDefinitionJson
+     * @return
+     */
+    private List<TaskEntity> parseTaskDefinition(String taskDefinitionJson) {
+        try {
+            List<TaskEntity> tasks = this.objectMapper.readValue(taskDefinitionJson, new TypeReference<List<TaskEntity>>() {});
+            if (CollectionUtils.isEmpty(tasks)) {
+                throw new GlobalException(ResponseEnum.DATA_INVALID);
+            }
+
+            for (TaskEntity task : tasks) {
+                // todo 校验任务参数 momo
+            }
+
+            return tasks;
+        } catch (GlobalException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new GlobalException(ResponseEnum.REQUEST_PARAMETER_INVALID, e, taskDefinitionJson);
+        }
+    }
+
+    /**
+     * 校验 DAG
+     * @param preTaskCode
+     * @param currentPath
+     * @param relations
+     */
+    private void checkAcyclic(Long preTaskCode, Set<Long> currentPath, List<DigitalThreadTaskRelationEntity> relations) {
+        if (CollectionUtils.isEmpty(relations)) {
+            return;
+        }
+
+        Long postTaskCode;
+        for (DigitalThreadTaskRelationEntity relation : relations) {
+            if (ObjectUtils.isEmpty(postTaskCode = relation.getPostTaskCode()) || postTaskCode <= 0) {
+                continue;
+            }
+
+            if (!preTaskCode.equals(relation.getPreTaskCode())) {
+                continue;
+            }
+
+            if (currentPath.contains(postTaskCode)) {
+                throw new GlobalException(ResponseEnum.DIGITAL_THREAD_NODE_HAS_LOOP);
+            }
+
+            currentPath.add(postTaskCode);
+
+            this.checkAcyclic(postTaskCode, currentPath, relations);
+        }
+    }
+
+    /**
+     * 根据数字线程 codes 获取数字线程
+     * @param digitalThreadCodes
+     * @return
+     */
+    private List<DigitalThreadEntity> listDigitalThreadByCodes(Set<Long> digitalThreadCodes) {
+        List<DigitalThreadEntity> digitalThreads = this.digitalThreadMapper.selectList(new LambdaQueryWrapper<DigitalThreadEntity>()
+                .in(DigitalThreadEntity::getCode, digitalThreadCodes));
+        if (CollectionUtils.isEmpty(digitalThreads)) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_DEFINITION_NOT_EXIST, digitalThreadCodes);
+        }
+
+        return digitalThreads;
+    }
+
+    /**
+     * 根据孪生能力中心 code 和名称获取数字线程
+     * @param projectCode
+     * @param name
+     * @return
+     */
+    private DigitalThreadEntity getDigitalThreadByProjectCodeAndName(Long projectCode, String name) {
+        return this.digitalThreadMapper.selectOne(new LambdaQueryWrapper<DigitalThreadEntity>()
+                .eq(DigitalThreadEntity::getProjectCode, projectCode)
+                .eq(DigitalThreadEntity::getName, name));
+    }
+
+    /**
+     * 自动生成名称
+     * @param originalName
+     * @param suffix
+     * @return
+     */
+    private String generateName(String originalName, String suffix) {
+        StringBuilder name = new StringBuilder();
+        if (originalName.contains(StringEnum.SIGN_3.getCode())) {
+            name.append(originalName.split(StringEnum.SIGN_3.getCode())[0]);
+        } else {
+            name.append(originalName);
+        }
+
+        return name.append(StringEnum.SIGN_3.getCode())
+                .append(suffix)
+                .append(StringEnum.SIGN_3.getCode())
+                .append(DateTimeUtil.generateTimestamp(null, DateTimeUtil.FORMATTER_1)).toString();
+    }
+
+    /**
+     * 下载数字线程文件
+     * @param list
+     * @param response
+     */
+    private void downloadDigitalThread(List<DigitalThreadInfoVo> list, HttpServletResponse response) {
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        ServletOutputStream out = null;
+        BufferedOutputStream buff = null;
+        try {
+            out = response.getOutputStream();
+            buff = new BufferedOutputStream(out);
+            buff.write(this.objectMapper.writeValueAsString(list).getBytes(StandardCharsets.UTF_8));
+            buff.flush();
+            buff.close();
+        } catch (IOException e) {
+            throw new GlobalException(ResponseEnum.DOWNLOAD_ERROR);
+        } finally {
+            if (!ObjectUtils.isEmpty(buff)) {
+                try {
+                    buff.close();
+                } catch (IOException e) {
+                    log.error("Failed to close buff!", e);
+                }
+            }
+            if (!ObjectUtils.isEmpty(out)) {
+                try {
+                    out.close();
+                } catch (IOException e) {
+                    log.error("Failed to close out!", e);
+                }
+            }
+        }
+    }
+
+    /**
+     * 文件转 string
+     * @param file
+     * @return
+     */
+    private String fileToString(MultipartFile file) {
+        try (InputStream inputStream = file.getInputStream()) {
+            return IOUtils.toString(inputStream, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            log.error("Failed to read file!", e);
+            return null;
+        }
+    }
+
+}
