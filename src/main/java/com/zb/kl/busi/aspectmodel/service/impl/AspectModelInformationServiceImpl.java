@@ -776,14 +776,14 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             qwSubscription.eq(AspectModelSubscription::getAmiId, id);
             List<AspectModelSubscription> subscriptionList = subscriptionService.list(qwSubscription);   //获取自定义模型订阅信息
 
-            /*获取数字系统-模型列表*/
+            /*获取数字系统列表*/
             List<DigitalSystemDefinition> modelList = dtBuilderApi.getDigitalSystemModelList();
             if (!CollectionUtils.isEmpty(modelList)) {
                 Map<String, DigitalSystemDefinition> modelMap = modelList.stream().collect(Collectors.toMap(DigitalSystemDefinition::getCode, v -> v));
                 subscriptionList.forEach(v -> {
                     DigitalSystemDefinition model = modelMap.get(v.getDigitalSystemCode());
                     if (ObjectUtil.isNotEmpty(model)) {
-                        v.setSourceName(model.getShowName());
+                        v.setSourceName(model.getName());
                         v.setSourceType(model.getModelType().name());
                     }
                 });
