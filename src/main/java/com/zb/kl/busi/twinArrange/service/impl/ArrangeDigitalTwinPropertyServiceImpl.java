@@ -291,12 +291,15 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
             if (propertyMap.containsKey(twinProperty.getTwinPropertyId())) {
                 ArrangeDigitalTwinProperty property = propertyMap.get(twinProperty.getTwinPropertyId());
                 String digitalSystemId = property.getDigitalSystemId();
+                String arrangeTwinId = property.getArrangeTwinId();
                 String id = property.getId();
                 BeanUtil.copyProperties(twinProperty, property);
                 property.setId(id);
                 property.setUpdateUserId(commonInterface.getUserId());
                 property.setUpdateTime(LocalDateTime.now());
                 property.setDigitalSystemId(digitalSystemId);
+                property.setAbilityId(abilityId);
+                property.setArrangeTwinId(arrangeTwinId);
                 saveOrUpdateList.add(property);
             } else {
                 twinProperty.setId(UuidUtil.getUuid());
