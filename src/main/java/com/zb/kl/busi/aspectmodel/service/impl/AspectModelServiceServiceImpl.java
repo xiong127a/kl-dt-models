@@ -284,7 +284,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                 }
             }
         } catch (Exception e) {
-            throw new GlobalException("调用内置服务列表接口失败.");
+            throw new GlobalException(1, "调用内置服务列表接口失败.");
         }
 
         //校验是否和属性重名
