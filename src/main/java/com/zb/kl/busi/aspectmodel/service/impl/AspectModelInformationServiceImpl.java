@@ -39,6 +39,7 @@ import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import com.zb.util.util.collection.ListOperationUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -779,7 +780,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             /*获取数字系统列表*/
             List<DigitalSystemDefinition> modelList = dtBuilderApi.getDigitalSystemModelList();
             if (!CollectionUtils.isEmpty(modelList)) {
-                Map<String, DigitalSystemDefinition> modelMap = modelList.stream().collect(Collectors.toMap(DigitalSystemDefinition::getCode, v -> v));
+                Map<String, DigitalSystemDefinition> modelMap = modelList.stream().filter(v -> StringUtils.isNotBlank(v.getCode())).collect(Collectors.toMap(DigitalSystemDefinition::getCode, v -> v));
                 subscriptionList.forEach(v -> {
                     DigitalSystemDefinition model = modelMap.get(v.getDigitalSystemCode());
                     if (ObjectUtil.isNotEmpty(model)) {
