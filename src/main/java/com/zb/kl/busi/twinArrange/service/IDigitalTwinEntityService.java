@@ -32,4 +32,11 @@ public interface IDigitalTwinEntityService extends IService<DigitalTwinEntity> {
      */
     Long instanceTwinCount(List<String> arrangeTwinIdList);
 
+    /**
+     * 删除孪生体实体
+     *
+     * @param id
+     * @return
+     */
+    boolean deleteEntityCode(String id);
 }

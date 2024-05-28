@@ -10,7 +10,9 @@ import com.zb.kl.busi.twinArrange.service.IDigitalTwinEntityService;
 import com.zb.kl.busi.twinArrange.vo.InstanceTwinQueryVo;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.common.Constant;
 import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
+import com.zb.kl.kldtcommons.utils.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -83,5 +85,31 @@ public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityM
             wrapper.in(DigitalTwinEntity::getTwinId, arrangeTwinIdList);
         }
         return this.count(wrapper);
+    }
+
+    @Override
+    public boolean deleteEntityCode(String id) {
+        try {
+            DigitalTwinEntity twinEntity = getById(id);
+
+            String entityCode = twinEntity.getEntityCode();
+
+            //remove already created entityCode of cache
+            RedisUtil.setDelete(Constant.DIGITAL_TWIN_ENTITY_ID, entityCode);
+
+            //remove dbEntityCode mapping entityCode relation
+            RedisUtil.delete(entityCode);
+
+            //remove entityData of cache
+            RedisUtil.delete(Constant.DIGITAL_TWIN_ENTITY_PRE + twinEntity.getTwinCode() + ":" + twinEntity.getDigitalSystemEntityId());
+
+            removeById(id);
+
+            return true;
+        } catch (Exception e) {
+            log.error("Delete entityCode [{}] error !", id, e);
+
+            throw new RuntimeException(String.format("Delete entityCode [%s] error !", id));
+        }
     }
 }

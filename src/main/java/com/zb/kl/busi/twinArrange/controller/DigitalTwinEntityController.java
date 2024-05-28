@@ -43,10 +43,11 @@ public class DigitalTwinEntityController {
     @ApiOperation(value = "根据实体id删除实体",notes = "根据实体id删除实体")
     @GetMapping(value = "/deleteById")
     public APIResponse<Boolean> deleteById(String id){
-        //todo redis cache need remove
         log.info("InstanceTwinController.deleteById:根据实体id删除实体请求参数:id:{}",  id);
-        APIResponse<Boolean> response = APIResponse.success(digitalTwinEntityService.removeById(id));
-        log.info("InstanceTwinController.findPage:查询孪生体实体列表响应参数:{}", JSONObject.toJSONString(response));
+
+        APIResponse<Boolean> response = APIResponse.success(digitalTwinEntityService.deleteEntityCode(id));
+
+        log.info("InstanceTwinController.deleteById:删除孪生体实体响应结果:{}", JSONObject.toJSONString(response));
         return response;
     }
 
