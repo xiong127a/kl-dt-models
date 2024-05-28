@@ -71,7 +71,7 @@ public class DtBuilderApi {
     public String getDigitalSystemListModels() {
         String url = constants.digitalSystemListModels;
         String result = httpclient().postJSON(url, null);
-        log.info("DtBuild‘数字系统-模型列表’接口Url:{},返回结果:{}", url, result);
+        log.info("DtBuild‘获取数字系统列表’接口Url:{},返回结果:{}", url, result);
         return result;
     }
 
@@ -81,13 +81,13 @@ public class DtBuilderApi {
     public String getDigitalSystemModel(String id) {
         String url = constants.digitalSystemModel;
         String result = httpclient().get(url + "?id=" + id);
-        log.info("DtBuild‘数字系统-模型列表’接口Url:{},返回结果:{}", url, result);
+        log.info("DtBuild‘获取数字模型详情’接口Url:{},返回结果:{}", url, result);
         return result;
     }
 
 
     public List<DigitalSystemDefinition> getDigitalSystemModelList() {
-        /*获取数字系统-模型列表*/
+        /*获取数字模型列表*/
         String listModels = getDigitalSystemListModels();
 
         if (StrUtil.isNotBlank(listModels)) {
@@ -101,7 +101,7 @@ public class DtBuilderApi {
                         return data.toJavaList(DigitalSystemDefinition.class);
                     }
                 } else {
-                    log.error("获取数字系统-模型列表失败:" + msg);
+                    log.error("获取数字模型列表失败:" + msg);
                     throw new GlobalException(msg);
                 }
             }
