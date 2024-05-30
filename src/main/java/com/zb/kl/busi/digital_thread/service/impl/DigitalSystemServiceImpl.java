@@ -227,13 +227,23 @@ public class DigitalSystemServiceImpl extends ServiceImpl<DigitalSystemMapper, D
      * @return
      */
     private ConnectionParam buildConnectionParam(DigitalSystemEntity entity) {
-        return ConnectionParam.builder()
-                .name(entity.getName())
-                .dbType(entity.getType())
-                .host(entity.getHost())
-                .port(entity.getPort())
-                .username(entity.getUsername())
-                .other(entity.getOther())
-                .build();
+        ConnectionParam connectionParam = new ConnectionParam();
+        connectionParam.setName(entity.getName());
+        connectionParam.setDbType(entity.getType());
+        connectionParam.setHost(entity.getHost());
+        connectionParam.setPort(entity.getPort());
+        connectionParam.setUsername(entity.getUsername());
+        connectionParam.setOther(entity.getOther());
+
+//        return ConnectionParam.builder()
+//                .name(entity.getName())
+//                .dbType(entity.getType())
+//                .host(entity.getHost())
+//                .port(entity.getPort())
+//                .username(entity.getUsername())
+//                .other(entity.getOther())
+//                .build();
+
+        return connectionParam;
     }
 }
