@@ -1,7 +1,7 @@
 package com.zb.kl.busi.aspectmodel.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceInfoEntity;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceEntity;
 
 
 /**
@@ -12,6 +12,6 @@ import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceInfoEntity;
  * @author hhw
  * @since 2024-04-18 10:37:13
  */
-public interface AspectModelServiceInfoMapper extends BaseMapper<AspectModelServiceInfoEntity>{
+public interface AspectModelServiceInfoMapper extends BaseMapper<AspectModelServiceEntity>{
 
 }
