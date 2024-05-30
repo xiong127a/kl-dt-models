@@ -6,8 +6,8 @@ server:
 
 spring:
   profiles:
-#   active : dev
-   active : dam
+   active : dev
+#   active : dam
   jackson:
     time-zone: GMT+8
     date-format: "yyyy-MM-dd HH:mm:ss"

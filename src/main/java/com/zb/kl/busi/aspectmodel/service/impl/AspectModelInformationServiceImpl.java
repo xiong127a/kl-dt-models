@@ -640,7 +640,6 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             response = APIResponse.failure(1, msg + "失败!");
                         }
                     } else {
-                        msg = "调用发布接口失败!";
                         response = APIResponse.failure(1, msg);
                     }
 //                        });

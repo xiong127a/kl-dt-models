@@ -39,6 +39,7 @@ sa-token:
   sso:
     # 是否是从单点登录1.0兼容而来，默认false
     compatible: false
+    # 是否启用SSO单点登录模式，默认true
     active: true
     #auth-url: http://192.168.1.176:8001/index.html
     auth-url: http://192.168.1.176/sso/index.html
