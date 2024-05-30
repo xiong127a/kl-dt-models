@@ -1,5 +1,6 @@
 package com.zb.kl.busi.aspectmodel.service.impl;
 
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -22,6 +23,7 @@ import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
 import com.zb.kl.busi.digitaltwin.vo.ServerLinkInfoVo;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constants;
@@ -290,7 +292,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      * @param id
      */
     private List<ServerInfoVo> modelService(JSONObject data, String id) {
-        AspectModelServiceEntity aspectModelService = new AspectModelServiceEntity();
+        AspectModelServiceImplEntity aspectModelService = new AspectModelServiceImplEntity();
         aspectModelService.setAmiId(id);
         List<ServerInfoVo> serverInfoVoList = new ArrayList<>();
         /*自定义模型服务信息*/
@@ -694,124 +696,180 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     public AspectDefinition modelCombination(String id, String operate) {
         AspectDefinition aspectDefinition = new AspectDefinition();
         if (StrUtil.isNotBlank(id)) {
-            AspectModelInformation information = this.getById(id);  //获取模型定义的基本信息
-
-            if (ObjectUtil.isNotEmpty(information)) {
-                aspectDefinition.setId(id);
-                aspectDefinition.setName(information.getName());
-                aspectDefinition.setShowName(information.getShowName()); //显示名称
-                aspectDefinition.setDescription(information.getDescription());
-                aspectDefinition.setCategory(information.getCategory());
-                aspectDefinition.setModelType(ModelType.AspectModel);
-                aspectDefinition.setOriginType(OriginType.UserDef);
-                aspectDefinition.setLastModifiedTimestamp(information.getLastModifiedTimestamp());
-                aspectDefinition.setVersion(information.getVersion());
-
-            }
-
-            LambdaQueryWrapper<AspectModelProperty> qw = new LambdaQueryWrapper<>();
-            qw.eq(AspectModelProperty::getAmiId, id);
-            qw.orderByAsc(AspectModelProperty::getOrdinal);
-            List<AspectModelProperty> list = propertyService.list(qw);   //获取属性定义的列表
-            //属性定义列表
-            if (!CollectionUtils.isEmpty(list)) {
-                List<PropertyDefinition> propertyDefinitionList = list.stream().filter(v -> ObjectUtil.isNotEmpty(v)).map(v -> {
-                    PropertyDefinition pro = new PropertyDefinition();
-                    pro.setName(v.getName());
-                    pro.setDescription(v.getDescription());
-                    pro.setDataType(v.getDataType());
-                    pro.setOrder(v.getOrdinal());
-                    pro.setIsLocalOnly(true);
-                    pro.setIsLogged(true);
-                    pro.setIsPersistent(true);
-                    pro.setIsReadOnly(true);
-                    pro.setIsPrivate(true);
-
-//                    //拓展信息的对象
-                    ExtraInfo extraInfo = ExtraInfo.builder()
-                            .maxLength(Integer.parseInt(v.getDataLength()))
-                            .build();
-                    Map<String, Object> extraInfoMap = objectMapper.convertValue(extraInfo, Map.class);
-                    pro.setExtraInfos(extraInfoMap);
-                    pro.setExtraInfoCollection(new ExtraInfoCollection());
-                    return pro;
-                }).collect(Collectors.toList());
-
-                aspectDefinition.setProperties(propertyDefinitionList); //设置属性定义列表
-            }
-
+            /*自定义模型基本信息*/
+            getModelInformation(id, aspectDefinition);
+            /*自定义模型属性信息*/
+            getModelProperty(id, aspectDefinition);
             /*自定义模型服务信息*/
-            AspectModelServiceEntity aspectModelService = new AspectModelServiceEntity();
-            aspectModelService.setAmiId(id);
-            List<ServiceDefinition> serviceDefinitionList = aspectModelServiceService.getAspectModelServiceList(aspectModelService);
-
-            String result = "";
             if (Constent.DETAIL.equals(operate)) {
-                /*模型-服务列表(内置服务)*/
-                result = dtBuilderApi.getModelServer(Constent.ASPECT_MODEL);
+                getModelServiceDetail(id, aspectDefinition);
+            } else {
+                getModelService(id, aspectDefinition);
             }
-            if (StrUtil.isNotBlank(result)) {
-                JSONObject ja = JSONObject.parseObject(result);
-                if (!CollectionUtils.isEmpty(ja)) {
-                    String code = GetDataByObjectUtill.getStringToObject(ja, "code");
-                    String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
-                    if ("0".equals(code)) {
-                        JSONObject data = ja.getJSONObject("data");
-                        if (ObjectUtil.isNotEmpty(data)) {
-                            AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
-                            List<ServiceDefinition> services = definition.getServices();   //获取服务列表
-                            if (!CollectionUtils.isEmpty(services)) {
-                                serviceDefinitionList.addAll(services);
-                            }
+            /*自定义模型订阅信息*/
+            getModelSubscription(id, aspectDefinition);
+        }
+
+        return aspectDefinition;
+    }
+
+
+    /**
+     * 自定义模型订阅
+     */
+    private void getModelSubscription(String id, AspectDefinition aspectDefinition) {
+        /*自定义模型订阅信息*/
+        LambdaQueryWrapper<AspectModelSubscription> qwSubscription = new LambdaQueryWrapper<>();
+        qwSubscription.eq(AspectModelSubscription::getAmiId, id);
+        List<AspectModelSubscription> subscriptionList = subscriptionService.list(qwSubscription);   //获取自定义模型订阅信息
+
+        /*获取数字系统列表*/
+        List<DigitalSystemDefinition> modelList = dtBuilderApi.getDigitalSystemModelList();
+        if (!CollectionUtils.isEmpty(modelList)) {
+            Map<String, DigitalSystemDefinition> modelMap = modelList.stream().filter(v -> StringUtils.isNotBlank(v.getCode())).collect(Collectors.toMap(DigitalSystemDefinition::getCode, v -> v));
+            subscriptionList.forEach(v -> {
+                DigitalSystemDefinition model = modelMap.get(v.getDigitalSystemCode());
+                if (ObjectUtil.isNotEmpty(model)) {
+                    v.setSourceName(model.getName());
+                    v.setSourceType(model.getModelType().name());
+                }
+            });
+        }
+
+        //订阅列表
+        if (!CollectionUtils.isEmpty(subscriptionList)) {
+            List<SubscriptionDefinition> subscriptionDefinitionList = subscriptionList.stream().filter(ObjectUtil::isNotEmpty).map(v -> {
+                SubscriptionDefinition sub = new SubscriptionDefinition();
+                sub.setName(v.getSubscriptionName());
+                sub.setDescription(v.getDescription());
+
+                sub.setSourceType(Enum.valueOf(ModelType.class, StrUtil.isNotBlank(v.getSourceType()) ? v.getSourceType() : ModelType.DigitalSystem.name()));
+                sub.setSourceEntity(v.getSourceName());
+
+                sub.setEnabled("1".equals(v.getEnabled()));
+                Map<String, Object> map = new HashMap<>();
+                map.put("code", v.getCode());
+                sub.setExtraInfos(map);
+                return sub;
+            }).collect(Collectors.toList());
+
+            aspectDefinition.setSubscriptions(subscriptionDefinitionList); //设置订阅信息列表
+        }
+    }
+
+    /**
+     * 自定义模型服务信息-更新发布
+     */
+    private void getModelService(String id, AspectDefinition aspectDefinition) {
+        /*自定义模型服务信息*/
+        AspectModelServiceImplEntity aspectModelService = new AspectModelServiceImplEntity();
+        aspectModelService.setAmiId(id);
+        List<AspectModelServiceImplEntity> serviceImplList = aspectModelServiceService.getAspectModelServiceImplEntityList(aspectModelService);
+
+        if (org.apache.commons.collections4.CollectionUtils.isNotEmpty(serviceImplList)) {
+            aspectDefinition.setServiceImplementations(aspectModelServiceService.getServiceImplementationDefinition(serviceImplList));
+            aspectDefinition.setServices(aspectModelServiceService.getServiceDefinition(serviceImplList));
+        }
+    }
+
+    /**
+     * 自定义模型服务信息-查看详情
+     */
+    private void getModelServiceDetail(String id, AspectDefinition aspectDefinition) {
+        /*自定义模型服务信息*/
+        AspectModelServiceImplEntity aspectModelService = new AspectModelServiceImplEntity();
+        aspectModelService.setAmiId(id);
+        List<ServiceDefinition> serviceDefinitionList = aspectModelServiceService.getAspectModelServiceList(aspectModelService);
+
+        /*模型-服务列表(内置服务)*/
+        String result = dtBuilderApi.getModelServer(Constent.ASPECT_MODEL);
+        if (StrUtil.isNotBlank(result)) {
+            JSONObject ja = JSONObject.parseObject(result);
+            if (!CollectionUtils.isEmpty(ja)) {
+                String code = GetDataByObjectUtill.getStringToObject(ja, "code");
+                String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
+                if ("0".equals(code)) {
+                    JSONObject data = ja.getJSONObject("data");
+                    if (ObjectUtil.isNotEmpty(data)) {
+                        AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
+                        List<ServiceDefinition> services = definition.getServices();   //获取服务列表
+                        if (!CollectionUtils.isEmpty(services)) {
+                            serviceDefinitionList.addAll(services);
                         }
-                    } else {
-                        log.error("请求‘模型-服务列表(内置服务)’失败原因为:" + msg);
-                        throw new GlobalException(msg);
                     }
+                } else {
+                    log.error("请求‘模型-服务列表(内置服务)’失败原因为:" + msg);
+                    throw new GlobalException(msg);
                 }
             }
-            aspectDefinition.setServices(serviceDefinitionList); //设置属性定义列表
+        }
 
-            /*自定义模型订阅信息*/
-            LambdaQueryWrapper<AspectModelSubscription> qwSubscription = new LambdaQueryWrapper<>();
-            qwSubscription.eq(AspectModelSubscription::getAmiId, id);
-            List<AspectModelSubscription> subscriptionList = subscriptionService.list(qwSubscription);   //获取自定义模型订阅信息
 
-            /*获取数字系统列表*/
-            List<DigitalSystemDefinition> modelList = dtBuilderApi.getDigitalSystemModelList();
-            if (!CollectionUtils.isEmpty(modelList)) {
-                Map<String, DigitalSystemDefinition> modelMap = modelList.stream().filter(v -> StringUtils.isNotBlank(v.getCode())).collect(Collectors.toMap(DigitalSystemDefinition::getCode, v -> v));
-                subscriptionList.forEach(v -> {
-                    DigitalSystemDefinition model = modelMap.get(v.getDigitalSystemCode());
-                    if (ObjectUtil.isNotEmpty(model)) {
-                        v.setSourceName(model.getName());
-                        v.setSourceType(model.getModelType().name());
-                    }
-                });
-            }
+        aspectDefinition.setServices(serviceDefinitionList); //设置属性定义列表
+    }
 
-            //订阅列表
-            if (!CollectionUtils.isEmpty(subscriptionList)) {
-                List<SubscriptionDefinition> subscriptionDefinitionList = subscriptionList.stream().filter(ObjectUtil::isNotEmpty).map(v -> {
-                    SubscriptionDefinition sub = new SubscriptionDefinition();
-                    sub.setName(v.getSubscriptionName());
-                    sub.setDescription(v.getDescription());
+    /**
+     * 自定义模型基本信息
+     */
+    private void getModelInformation(String id, AspectDefinition aspectDefinition) {
+        AspectModelInformation information = this.getById(id);  //获取模型定义的基本信息
 
-                    sub.setSourceType(Enum.valueOf(ModelType.class, StrUtil.isNotBlank(v.getSourceType()) ? v.getSourceType() : ModelType.DigitalSystem.name()));
-                    sub.setSourceEntity(v.getSourceName());
-
-                    sub.setEnabled("1".equals(v.getEnabled()));
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("code", v.getCode());
-                    sub.setExtraInfos(map);
-                    return sub;
-                }).collect(Collectors.toList());
-
-                aspectDefinition.setSubscriptions(subscriptionDefinitionList); //设置订阅信息列表
-            }
+        if (ObjectUtil.isNotEmpty(information)) {
+            aspectDefinition.setId(id);
+            aspectDefinition.setName(information.getName());
+            aspectDefinition.setShowName(information.getShowName()); //显示名称
+            aspectDefinition.setDescription(information.getDescription());
+            aspectDefinition.setCategory(information.getCategory());
+            aspectDefinition.setModelType(ModelType.AspectModel);
+            aspectDefinition.setOriginType(OriginType.UserDef);
+            aspectDefinition.setLastModifiedTimestamp(information.getLastModifiedTimestamp());
+            aspectDefinition.setVersion(information.getVersion());
 
         }
-        return aspectDefinition;
+    }
+
+    /**
+     * 自定义模型属性
+     */
+    private void getModelProperty(String id, AspectDefinition aspectDefinition) {
+        LambdaQueryWrapper<AspectModelProperty> qw = new LambdaQueryWrapper<>();
+        qw.eq(AspectModelProperty::getAmiId, id);
+        qw.orderByAsc(AspectModelProperty::getOrdinal);
+        List<AspectModelProperty> list = propertyService.list(qw);   //获取属性定义的列表
+        //属性定义列表
+        if (!CollectionUtils.isEmpty(list)) {
+            List<PropertyDefinition> propertyDefinitionList = list.stream().filter(v -> ObjectUtil.isNotEmpty(v)).map(v -> {
+                PropertyDefinition pro = new PropertyDefinition();
+                pro.setName(v.getName());
+                pro.setDescription(v.getDescription());
+                pro.setDataType(v.getDataType());
+                pro.setOrder(v.getOrdinal());
+                pro.setIsLocalOnly(true);
+                pro.setIsLogged(true);
+                pro.setIsPersistent(true);
+                pro.setIsReadOnly(true);
+                pro.setIsPrivate(true);
+
+//                    //拓展信息的对象 去掉长度解析
+//                    ExtraInfo extraInfo = ExtraInfo.builder()
+//                            .maxLength(Integer.parseInt(v.getDataLength()))
+//                            .build();
+
+                ExtraInfo extraInfo = new ExtraInfo();
+                Object dataLength;
+                if (null != (dataLength = (v.getDataLength())) && StrUtil.isNumeric(Convert.toStr(dataLength))) {
+                    extraInfo.setMaxLength(Integer.parseInt(Convert.toStr(dataLength)));
+                }
+
+                Map<String, Object> extraInfoMap = objectMapper.convertValue(extraInfo, Map.class);
+                pro.setExtraInfos(extraInfoMap);
+                pro.setExtraInfoCollection(new ExtraInfoCollection());
+                return pro;
+            }).collect(Collectors.toList());
+
+
+            aspectDefinition.setProperties(propertyDefinitionList); //设置属性定义列表
+        }
     }
 
     /**
@@ -878,13 +936,13 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             qw.in(AspectModelProperty::getAmiId, pIds);
                             propertyService.remove(qw); //批量删除属性信息
 
-                            LambdaUpdateWrapper<AspectModelServiceEntity> qws = new LambdaUpdateWrapper<>();
-                            qws.in(AspectModelServiceEntity::getAmiId, pIds);
-                            List<AspectModelServiceEntity> aspectModelServiceList = serviceService.list(qws);
+                            LambdaUpdateWrapper<AspectModelServiceImplEntity> qws = new LambdaUpdateWrapper<>();
+                            qws.in(AspectModelServiceImplEntity::getAmiId, pIds);
+                            List<AspectModelServiceImplEntity> aspectModelServiceList = serviceService.list(qws);
                             if (!CollectionUtils.isEmpty(aspectModelServiceList)) {
-                                List<String> serviceIds = aspectModelServiceList.stream().map(AspectModelServiceEntity::getId).collect(Collectors.toList());
-                                LambdaUpdateWrapper<AspectModelServiceInfoEntity> qwsi = new LambdaUpdateWrapper<>();
-                                qwsi.in(AspectModelServiceInfoEntity::getServiceId, serviceIds);
+                                List<String> serviceIds = aspectModelServiceList.stream().map(AspectModelServiceImplEntity::getId).collect(Collectors.toList());
+                                LambdaUpdateWrapper<AspectModelServiceEntity> qwsi = new LambdaUpdateWrapper<>();
+                                qwsi.in(AspectModelServiceEntity::getServiceId, serviceIds);
                                 serviceService.removeByIds(serviceIds); //批量删除服务定义信息
                                 serviceInfoService.remove(qwsi); //批量删除服务实现信息
                             }

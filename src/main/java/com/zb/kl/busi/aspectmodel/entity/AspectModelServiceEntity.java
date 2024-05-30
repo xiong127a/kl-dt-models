@@ -1,29 +1,26 @@
 package com.zb.kl.busi.aspectmodel.entity;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinServiceInfo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * <p>
- * 自定义模型的服务定义表对象
+ * 自定义模型的服务实现表对象
  * </p>
  *
  * @author hhw
- * @since 2024-04-17 15:24:38
+ * @since 2024-04-18 10:37:13
  */
 @Data
-@TableName("aspect_model_service")
-@ApiModel(value = "自定义模型的服务定义表对象", description = "自定义模型的服务定义表对象")
+@TableName("aspect_model_service_info")
+@ApiModel(value = "自定义模型的服务实现表对象", description = "自定义模型的服务实现表对象")
 public class AspectModelServiceEntity implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -36,65 +33,37 @@ public class AspectModelServiceEntity implements Serializable {
     @TableId("id")
     private String id;
 
-    @ApiModelProperty("自定义模型id")
-    @TableField("ami_id")
-    private String amiId;
-
     /**
-     * 名称
+     * 服务定义表的主键id
      */
 
-    @ApiModelProperty("名称")
+    @ApiModelProperty("服务定义表的主键id")
+    @TableField("service_id")
+    private String serviceId;
+
+    /**
+     * 参数名称
+     */
+
+    @ApiModelProperty("参数名称")
     @TableField("name")
     private String name;
 
     /**
-     * 请求地址的前缀(例如:http://10.11.3.14/kl-special/specialDisposition/)
+     * 参数说明
      */
 
-    @ApiModelProperty("请求地址的前缀(例如:http://10.11.3.14/kl-special/specialDisposition/)")
-    @TableField("url_prefix")
-    private String urlPrefix;
-
-    /**
-     * 显示名称
-     */
-
-    @ApiModelProperty("显示名称")
-    @TableField("show_name")
-    private String showName;
-
-    /**
-     * 服务描述
-     */
-
-    @ApiModelProperty("服务描述")
+    @ApiModelProperty("参数说明")
     @TableField("description")
     private String description;
 
     /**
-     * 响应名称
+     * 字段类型
      */
 
-    @ApiModelProperty("响应名称")
-    @TableField("response_name")
-    private String responseName;
-
-    /**
-     * 响应类型
-     */
-
-    @ApiModelProperty("响应类型")
-    @TableField("response_type")
-    private String responseType;
-
-    /**
-     * 响应描述
-     */
-
-    @ApiModelProperty("响应描述")
-    @TableField("response_describe")
-    private String responseDescribe;
+    @ApiModelProperty("字段类型")
+    @TableField("data_type")
+    private String dataType;
 
     /**
      * 创建时间
@@ -129,36 +98,36 @@ public class AspectModelServiceEntity implements Serializable {
     private String updateUserId;
 
     /**
-     * 接口的请求方法，例如: GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS,TRACE
+     * 示例
      */
 
-    @ApiModelProperty("接口的请求方法，例如: GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS,TRACE")
-    @TableField("request_method")
-    private String requestMethod;
+    @ApiModelProperty("示例")
+    @TableField("example_data")
+    private String exampleData;
 
     /**
-     * 类型: 1:自定义模型 2:孪生体服务 3:其他
+     * 请求参数类型: params:请求参数 headers:请求头 body:请求体
      */
 
-    @ApiModelProperty("类型: 1:自定义模型 2:孪生体服务 3:其他")
+    @ApiModelProperty("请求参数类型: params:请求参数 headers:请求头 body:请求体")
+    @TableField("request_type")
+    private String requestType;
+
+    /**
+     * 类型: 1:自定义模型 2:孪生体服务
+     */
+
+    @ApiModelProperty("类型: 1:自定义模型 2:孪生体服务")
     @TableField("model")
     private String model;
 
     /**
-     * 代码
+     * 备注
      */
 
-    @ApiModelProperty("代码")
-    @TableField("code")
-    private String code;
-
-    /**
-     * 辅助代码类型
-     */
-
-    @ApiModelProperty("辅助代码类型")
-    @TableField("process_type")
-    private String processType;
+    @ApiModelProperty("备注")
+    @TableField("remark")
+    private String remark;
 
     /**
      * 额外信息
@@ -167,22 +136,6 @@ public class AspectModelServiceEntity implements Serializable {
     @ApiModelProperty("额外信息")
     @TableField("extra_info")
     private String extraInfo;
-
-
-    /**
-     * 额外信息
-     */
-    @ApiModelProperty("额外信息")
-    @TableField(exist = false)
-    private JSONObject extraInfos;
-
-    /**
-     * 对外服务，1：是，2不是
-     */
-
-    @ApiModelProperty("对外服务，1：是，2不是")
-    @TableField("external_service")
-    private Integer externalService;
 
     /**
      * 能力id
@@ -200,11 +153,5 @@ public class AspectModelServiceEntity implements Serializable {
     @TableField("delete_flag")
     private String deleteFlag;
 
-    /**
-     * 自定义模型的服务请求参数 list
-     */
-    @ApiModelProperty("自定义模型服务请求参数 list")
-    @TableField(exist = false)
-    private List<AspectModelServiceInfoEntity> aspectModelServiceInfoEntities;
 
 }
