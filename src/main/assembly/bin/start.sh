@@ -1,7 +1,7 @@
 #!/bin/bash
 DEPLOY_DIR=`pwd`
-SERVER_NAME='zb-kl-configs'
-active_flag=prod
+SERVER_NAME='kl-dt-models'
+active_flag=dev
 # jar名称
 JAR_NAME=$SERVER_NAME'.jar'
 echo "$JAR_NAME"
@@ -33,6 +33,8 @@ STDOUT_FILE=$LOGS_DIR/stdout.log
 
 JAVA_OPTS=" -Djava.awt.headless=true -Djava.net.preferIPv4Stack=true "
 JAVA_DEBUG_OPTS=""
+#JAVA_DEBUG_OPTS=" -Xdebug -Xnoagent -Djava.compiler=NONE -Xrunjdwp:transport=dt_socket,address=8000,server=y,suspend=n "
+JAVA_DEBUG_OPTS=" -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:8000 "
 if [ "$1" = "debug" ]; then
     JAVA_DEBUG_OPTS=" -Xdebug -Xnoagent -Djava.compiler=NONE -Xrunjdwp:transport=dt_socket,address=8000,server=y,suspend=n "
 fi
@@ -45,13 +47,15 @@ fi
 JAVA_MEM_OPTS=""
 BITS=`java -version 2>&1 | grep -i 64-bit`
 if [ -n "$BITS" ]; then
-    JAVA_MEM_OPTS=" -XX:+PrintClassHistogram -XX:+UseG1GC -XX:+UseStringDeduplication -Xms2G -Xmx4G "
+    #JAVA_MEM_OPTS=" -XX:+PrintClassHistogram -XX:+UseG1GC -XX:+UseStringDeduplication -Xms2G -Xmx4G "
+    JAVA_MEM_OPTS=" -XX:+PrintClassHistogram -XX:+UseZGC -XX:+UseStringDeduplication -Xms2G -Xmx4G "
 else
     JAVA_MEM_OPTS=" -server -Xms1g -Xmx1g -XX:PermSize=256m -XX:SurvivorRatio=2 -XX:+UseParallelGC "
 fi
 
 #CONFIG_FILES=" -Dlogging.path=$LOGS_DIR -Dlogging.config=$CONF_DIR/logback-config.xml -Dspring.config.location=classpath:/,$CONF_DIR/bootstrap.yml "
 CONFIG_FILES=""
+CONFIG_FILES=" -Dlogging.path=$LOGS_DIR -Dlogging.config=$CONF_DIR/logback-spring.xml -Dspring.config.location=classpath:/,$CONF_DIR/application.yml "
 echo -e "Starting the $SERVER_NAME ..."
 nohup java $JAVA_OPTS $JAVA_MEM_OPTS $JAVA_DEBUG_OPTS $JAVA_JMX_OPTS $CONFIG_FILES -jar  -Dspring.profiles.active=$active_flag    $DEPLOY_DIR/lib/$JAR_NAME > $STDOUT_FILE 2>&1 &
 
