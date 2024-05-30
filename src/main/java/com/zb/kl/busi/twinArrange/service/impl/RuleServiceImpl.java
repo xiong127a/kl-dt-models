@@ -175,7 +175,7 @@ public class RuleServiceImpl implements RuleService {
 
             JSONObject extraInfos = new JSONObject();
             //规则用到的属性
-            extraInfos.put("drools_rule_text_obj", JSON.toJSON(ruleTextObjectsMap));
+            extraInfos.putAll(ruleTextObjectsMap);
             arrangeDigitalTwinService.setExtraInfos(extraInfos);
             log.info("extraInfos={}", JSON.toJSON(extraInfos));
 
