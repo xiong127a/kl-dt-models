@@ -13,17 +13,19 @@ spring:
           username: MODEL
           password: MODEL
   redis:
+    host: 192.168.4.120
+    port: 6379
     database: 2
-    password: 'zb@123'
+    password: zb@123
     timeout: 3000
-    cluster:
-      nodes:
-        - 192.168.5.160:6379
-        - 192.168.5.160:6380
-        - 192.168.5.161:6379
-        - 192.168.5.161:6380
-        - 192.168.5.162:6379
-        - 192.168.5.162:6380
+#    cluster:
+#      nodes:
+#        - 192.168.5.160:6379
+#        - 192.168.5.160:6380
+#        - 192.168.5.161:6379
+#        - 192.168.5.161:6380
+#        - 192.168.5.162:6379
+#        - 192.168.5.162:6380
     jedis:
       pool:
         max-active: 100
@@ -39,10 +41,11 @@ sa-token:
   sso:
     # 是否是从单点登录1.0兼容而来，默认false
     compatible: false
+    # 是否启用单点登录
     active: true
-    #auth-url: http://192.168.1.176:8001/index.html
-    auth-url: http://192.168.1.176/sso/index.html
-    server-url: http://192.168.1.176:9009/sso-server/
+    auth-url: http://192.168.4.121:30041/index.html
+#    auth-url: http://192.168.4.121/sso/index.html
+    server-url: http://192.168.4.121:9009/sso-server/
     servicecode: kl_intelligence_platform
     public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCTvafiUkrl+7qUdVBt7uhUtaO/wjgiySRtqj7gcpqYlBqDelXhOsNdZUCuyzas1/rrdOmQ7jyKgjy04DGZbPhiCJ3CU/DLD3dE9zwwoDsQw+eRVOrlnphkV2SKM5iouMuis3+WVKRdj4vX0vqIPS9ZIAgHM7mr0ig8Hma2rjiBrQIDAQAB
     exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs",
@@ -60,9 +63,10 @@ sa-token:
   # 若配置下述alone-redis，则使用下述alone-redis存储信息（不必再配置spring redis）。
   redis-enabled: true
   alone-redis:
-    nodes: 192.168.5.160:6379,192.168.5.161:6379,192.168.5.162:6379
-    password: zb@123
+#    nodes: 192.168.5.160:6379,192.168.5.161:6379,192.168.5.162:6379
+    host: 192.168.4.120
     port: 6379
+    password: zb@123
     database: 1
     connect-timeout: 10s
     lettuce:
@@ -72,34 +76,20 @@ sa-token:
         max-idle: 10
         min-idle: 0
 
-# 单点登录配置
-#sso:
-#  client:
-#    serverurl: http://192.168.1.174:8443/dc-sso-server
-#    servicecode: KLIL
-#    redirect: '--'
-#    mypublishurl:
-#    serverurl4-local:
-#    active: false #单点登录开关
-#    excludedpaths: ${excludedpaths},/user/login  #不需要单点登录拦截的接口地址 请不要删除
-#    logoutpath: /user/logout
-#    changepassword: /changepassword
-
 # app config
 app:
   dolphin:
     token: 4a707fde9865025b85022c77d594b4e1
   http:
     #网关服务IP地址
-    gatewayURL: http://192.168.6.104:8081/kl-dt-gateway
+    gatewayURL: http://192.168.4.122:8081/kl-dt-gateway
   # 各服务端口
   port:
     # 执行引擎服务
     kl-dt-engine: 7667
 
 twin:
-   builder-server-prefix: http://192.168.6.87:7887/builder
-   link-info-prefix: http://192.168.6.104:7667/kunlun/dt/api/entity/
-   #dolphin-server-prefix: http://192.168.6.104:12345/dolphinscheduler
-   dolphin-server-prefix: http://127.0.0.1:12345/dolphinscheduler
+   builder-server-prefix: http://192.168.4.122:7887/builder
+   link-info-prefix: http://192.168.4.122:7667/kunlun/dt/api/entity/
+   dolphin-server-prefix: http://192.168.4.122:12345/dolphinscheduler
 
