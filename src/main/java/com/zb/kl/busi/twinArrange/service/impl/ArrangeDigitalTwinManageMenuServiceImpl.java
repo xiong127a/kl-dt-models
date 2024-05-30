@@ -54,10 +54,7 @@ import com.zb.kl.kldtcommons.metadata.RelationshipDefinition;
 import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
 import com.zb.kl.kldtcommons.metadata.ServiceImplementationDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
-import com.zb.kl.kldtcommons.types.DataType;
-import com.zb.kl.kldtcommons.types.MemberType;
-import com.zb.kl.kldtcommons.types.ModelType;
-import com.zb.kl.kldtcommons.types.RelationshipType;
+import com.zb.kl.kldtcommons.types.*;
 import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.FileUtil;
 import com.zb.kl.util.UuidUtil;
@@ -766,6 +763,10 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         definition.setProcessType(service.getProcessType());
         Map<String, Object> map = new HashMap<>();
         map.put("code", service.getCode());
+        //drools规则时，将规则用到的属性放到drools_rule_text_obj,规则执行时用
+        if (ProcessType.DROOLS.name().equalsIgnoreCase(service.getProcessType())){
+            map.put("drools_rule_text_obj", service.getExtraInfo());
+        }
         definition.setExtraInfos(map);
         return definition;
     }

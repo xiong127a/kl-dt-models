@@ -1,5 +1,6 @@
 package com.zb.kl.busi.aspectmodel.service.impl;
 
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -858,6 +859,23 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 pro.setExtraInfoCollection(new ExtraInfoCollection());
                 return pro;
             }).collect(Collectors.toList());
+//                    //拓展信息的对象 去掉长度解析
+//                    ExtraInfo extraInfo = ExtraInfo.builder()
+//                            .maxLength(Integer.parseInt(v.getDataLength()))
+//                            .build();
+
+                    ExtraInfo extraInfo = new ExtraInfo();
+
+                    Object dataLength;
+                    if (null != (dataLength = (v.getDataLength())) && StrUtil.isNumeric(Convert.toStr(dataLength))){
+                        extraInfo.setMaxLength(Integer.parseInt(Convert.toStr(dataLength)));
+                    }
+
+                    Map<String, Object> extraInfoMap = objectMapper.convertValue(extraInfo, Map.class);
+                    pro.setExtraInfos(extraInfoMap);
+                    pro.setExtraInfoCollection(new ExtraInfoCollection());
+                    return pro;
+                }).collect(Collectors.toList());
 
             aspectDefinition.setProperties(propertyDefinitionList); //设置属性定义列表
         }

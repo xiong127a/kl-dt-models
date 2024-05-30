@@ -173,9 +173,10 @@ public class RuleServiceImpl implements RuleService {
                 RedisUtil.leftPush(Constant.RULE_PROPERTY_RELATION.concat(serviceId), JSONUtil.toJsonStr(ruleTextObject));
             }
 
-            JSONObject extraInfos = arrangeDigitalTwinService.getExtraInfos();
+            JSONObject extraInfos = new JSONObject();
             //规则用到的属性
             extraInfos.put("drools_rule_text_obj", JSON.toJSON(ruleTextObjectsMap));
+            arrangeDigitalTwinService.setExtraInfos(extraInfos);
             log.info("extraInfos={}", JSON.toJSON(extraInfos));
 
         } catch (Exception e) {
@@ -189,7 +190,7 @@ public class RuleServiceImpl implements RuleService {
      * @param ruleTextConditions 规则when
      * @param ruleTextObjectsMap 规则用到的对象
      * @param childrenList 规则配置文本节点
-     * @param ruleJsonNodeMap 连接条件:并且、或者
+     * @param ruleJsonNode 连接条件:并且、或者
      */
     private void dealWhenChildren(List<RuleText> ruleTextConditions, Map<String ,RuleTextObject> ruleTextObjectsMap, List<RuleJsonNode> childrenList, RuleJsonNode ruleJsonNode ) {
         //递归结束条件
