@@ -57,6 +57,7 @@ import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.types.*;
 import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.FileUtil;
+import com.zb.kl.util.StrUtil;
 import com.zb.kl.util.UuidUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -764,7 +765,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         Map<String, Object> map = new HashMap<>();
         map.put("code", service.getCode());
         //drools规则时，将规则用到的属性放到drools_rule_text_obj,规则执行时用
-        if (ProcessType.DROOLS.name().equalsIgnoreCase(service.getProcessType())){
+        if (ProcessType.DROOLS.name().equalsIgnoreCase(service.getProcessType()) && !StrUtil.isEmpty(service.getExtraInfo())){
             map.put("drools_rule_text_obj", service.getExtraInfo());
         }
         definition.setExtraInfos(map);
