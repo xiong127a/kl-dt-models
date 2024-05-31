@@ -530,8 +530,6 @@ public class RuleServiceImpl implements RuleService {
     /**
      * 生成规则文本
      * @param ruleTextDto
-     * @param dictRelationMap
-     * @param prefixCheckMap
      * @return
      */
     public String generaRuleText(RuleTextDto ruleTextDto) {
