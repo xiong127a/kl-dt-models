@@ -43,11 +43,10 @@ sa-token:
     compatible: false
     # 是否启用单点登录
     active: true
-    auth-url: http://192.168.4.121:30041/index.html
-#    auth-url: http://192.168.4.121/sso/index.html
-    server-url: http://192.168.4.121:9009/sso-server/
+    auth-url: http://192.168.4.121:30040/index.html
+    server-url: https://192.168.4.121:9000/sso-server/
     servicecode: kl_intelligence_platform
-    public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCTvafiUkrl+7qUdVBt7uhUtaO/wjgiySRtqj7gcpqYlBqDelXhOsNdZUCuyzas1/rrdOmQ7jyKgjy04DGZbPhiCJ3CU/DLD3dE9zwwoDsQw+eRVOrlnphkV2SKM5iouMuis3+WVKRdj4vX0vqIPS9ZIAgHM7mr0ig8Hma2rjiBrQIDAQAB
+    public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCSZgnVjdoytT7tEzuxPrHNKKndICN+18GnjKwVOrOdGxbTQJuK11zFMS6WVuH1jaYewbEB23j2O4/WkK2HXtDPNT8mOuOdjTb9AepaBmxV5DtpMvZ8L7Ie2vUluMi7AgrO7yTjDt3AaNL/fx11nhUHnxMktVdCXkVGuzEZFcmgxwIDAQAB
     exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs",
                     "/digitalThread/*", "/executor/*", "/digitalSystem/*", "/twinCalculateCenter/*", "/digitalThreadInstance/*", "/taskInstance/*" ]
     # 前端不同域 + 后端不同 Redis（server端的redis和业务接入的client端的redis不同）	需要打开此开关，使用Http请求获取会话
