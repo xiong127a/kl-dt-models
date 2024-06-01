@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.collect.Maps;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.aspectmodel.entity.*;
 import com.zb.kl.busi.aspectmodel.service.*;
@@ -34,6 +35,7 @@ import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.metadata.*;
 import com.zb.kl.kldtcommons.types.ModelType;
 import com.zb.kl.kldtcommons.types.OriginType;
+import com.zb.kl.kldtcommons.types.ProcessType;
 import com.zb.kl.kldtcommons.types.collections.ExtraInfoCollection;
 import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.PageUtils;
@@ -53,14 +55,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -744,6 +739,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
                 sub.setSourceType(Enum.valueOf(ModelType.class, StrUtil.isNotBlank(v.getSourceType()) ? v.getSourceType() : ModelType.DigitalSystem.name()));
                 sub.setSourceEntity(v.getSourceName());
+                sub.setProcessType(ProcessType.valueOf(v.getProcessType().toUpperCase(Locale.ROOT)));
+                sub.setEventName(v.getEventName());
 
                 sub.setEnabled("1".equals(v.getEnabled()));
                 Map<String, Object> map = new HashMap<>();
@@ -849,18 +846,13 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 pro.setIsReadOnly(true);
                 pro.setIsPrivate(true);
 
-//                    //拓展信息的对象 去掉长度解析
-//                    ExtraInfo extraInfo = ExtraInfo.builder()
-//                            .maxLength(Integer.parseInt(v.getDataLength()))
-//                            .build();
-
-                ExtraInfo extraInfo = new ExtraInfo();
+                //拓展信息的对象 去掉长度解析
+                Map<String, Object> extraInfoMap = Maps.newHashMap();
                 Object dataLength;
                 if (null != (dataLength = (v.getDataLength())) && StrUtil.isNumeric(Convert.toStr(dataLength))) {
-                    extraInfo.setMaxLength(Integer.parseInt(Convert.toStr(dataLength)));
+                    extraInfoMap.put("maxLength",Integer.parseInt(Convert.toStr(dataLength)));
                 }
 
-                Map<String, Object> extraInfoMap = objectMapper.convertValue(extraInfo, Map.class);
                 pro.setExtraInfos(extraInfoMap);
                 pro.setExtraInfoCollection(new ExtraInfoCollection());
                 return pro;

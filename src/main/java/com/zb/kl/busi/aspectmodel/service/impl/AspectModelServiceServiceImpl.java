@@ -27,6 +27,7 @@ import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.FieldDefinition;
 import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
 import com.zb.kl.kldtcommons.metadata.ServiceImplementationDefinition;
+import com.zb.kl.kldtcommons.types.ProcessType;
 import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
@@ -200,6 +201,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
             aspectModelService.setExtraInfo(JSONObject.toJSONString(aspectModelService.getExtraInfos()));
             aspectModelService.setExternalService(ExternalServiceState.OUTSIDE.getCode());
             aspectModelService.setUpdateTime(LocalDateTime.now());
+            aspectModelService.setProcessType(ProcessType.JS.name());
             aspectModelService.setUpdateUserId(commonInterface.getUserId());
             if (StrUtil.isNotBlank(aspectModelService.getId())) {
                 boolean flag = this.saveOrUpdate(aspectModelService);
