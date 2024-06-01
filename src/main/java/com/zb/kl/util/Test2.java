@@ -23,10 +23,10 @@ public class Test2 {
         List<ServerInfoVo> serverList = new ArrayList<>();
         DigitalTwinAspectModelServiceVo service = DigitalTwinAspectModelServiceVo.builder().name("张三").showName("李四").responseType("String").build();
         Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramList = new HashMap<>();
-        ServerInfoVo serverInfoVo = ServerInfoVo.builder().digitalTwinService(service).paramList(paramList).build();
+        //ServerInfoVo serverInfoVo = ServerInfoVo.builder().digitalTwinService(service).paramList(paramList).build();
 
 
-        DigitalTwinAspectModelServiceVo service2 = DigitalTwinAspectModelServiceVo.builder().name("张三").showName("wangwu").responseType("Long").build();
+        /*DigitalTwinAspectModelServiceVo service2 = DigitalTwinAspectModelServiceVo.builder().name("张三").showName("wangwu").responseType("Long").build();
         Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramList2 = new HashMap<>();
         ServerInfoVo serverInfoVo2 = ServerInfoVo.builder().digitalTwinService(service2).paramList(paramList2).build();
 
@@ -52,7 +52,7 @@ public class Test2 {
         serverInfoVoList.add(serverInfoVo3);
         serverInfoVoList.add(serverInfoVo4);
         serverInfoVoList.add(serverInfoVo5);
-        serverInfoVoList.add(serverInfoVo6);
+        serverInfoVoList.add(serverInfoVo6);*/
 //
         AspectModelServersRequest request = new AspectModelServersRequest();
         request.setName("张三");
