@@ -76,7 +76,7 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
     public APIResponse<PageInfo<AspectModelServiceEntity>> getAspectModelServiceInfoPageList(AspectModelServiceInfoVo aspectModelServiceInfo) {
         APIResponse<PageInfo<AspectModelServiceEntity>> response = new APIResponse<>();
         try {
-            log.info("AspectModelServiceInfoServiceImpl.getAspectModelServiceInfoPageList, 自定义模型的服务实现表分页查询列表的请求参数为:{}", JSONObject.toJSONString(aspectModelServiceInfo));
+            log.info("AspectModelServiceInfoServiceImpl.getAspectModelServiceInfoPageList, 自 定义模型的服务实现表分页查询列表的请求参数为:{}", JSONObject.toJSONString(aspectModelServiceInfo));
             if (ObjectUtil.isNotEmpty(aspectModelServiceInfo)) {
                 QueryWrapper<AspectModelServiceEntity> qw = new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(aspectModelServiceInfo, new TypeReference<Map<String, Object>>() {
