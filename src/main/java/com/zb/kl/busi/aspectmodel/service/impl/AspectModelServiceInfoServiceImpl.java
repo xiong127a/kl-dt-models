@@ -67,7 +67,7 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
             log.info("AspectModelServiceInfoServiceImpl.getAspectModelServiceInfoList, 自定义模型的服务实现表查询列表的响应参数为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
-            log.error("AspectModelServiceInfoServiceImpl.getAspectModelServiceInfoList,自定义模型的服务实现表查询列表异常:", e);
+            log.error("AspectModelServiceInfoServiceImpl.getAspectModelServiceInfoList, 自定义模型的服务实现表查询列表异常:", e);
         }
         return response;
     }
