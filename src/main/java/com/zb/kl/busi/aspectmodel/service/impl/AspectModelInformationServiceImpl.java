@@ -846,6 +846,18 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 pro.setIsReadOnly(true);
                 pro.setIsPrivate(true);
 
+                boolean isEntityKey = false;
+                if (StringUtils.equals("1", v.getEntityKey())) {
+
+                  isEntityKey = true;
+                }
+                pro.setIsEntityKey(isEntityKey);
+
+//                    //拓展信息的对象 去掉长度解析
+//                    ExtraInfo extraInfo = ExtraInfo.builder()
+//                            .maxLength(Integer.parseInt(v.getDataLength()))
+//                            .build();
+
                 //拓展信息的对象 去掉长度解析
                 Map<String, Object> extraInfoMap = Maps.newHashMap();
                 Object dataLength;
