@@ -71,6 +71,9 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
                 });
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
                 List<ArrangeDigitalTwinRelation> arrangeDigitalTwinRelations = this.listByMap(columnMap);
+                if (!CollectionUtils.isEmpty(arrangeDigitalTwinRelations)) {
+                    arrangeDigitalTwinRelations.stream().filter(v -> ObjectUtil.isNotEmpty(v.getAbilityId())).collect(Collectors.toList());
+                }
 
                 setName(arrangeDigitalTwinRelations);
 
