@@ -117,7 +117,9 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                         qw.like("LOWER("+key+")", String.valueOf(value).toLowerCase());
                     }
                 }
-                qw.orderByAsc("CAST(order_num AS SIGNED INTEGER)");
+                //达梦中不能用下面写法，直接把字段改成Integer了
+                //qw.orderByAsc("CAST(order_num AS SIGNED INTEGER)");
+                qw.orderByAsc("order_num");
 
                 IPage<AspectModelType> page = new Page<>(pageNo, pageSize);
                 IPage<AspectModelType> pageInfo = this.page(page, qw);
@@ -167,10 +169,10 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                     response = APIResponse.failure(1, "模型分类名称已经存在,请重新输入!");
                 }else {
                     String id = IdUtil.simpleUUID();
-                    String order = aspectModelType.getOrderNum();
-                    int num=StrUtil.isNotBlank(order)?Integer.parseInt(order):orderNum++;
+                    Integer order = aspectModelType.getOrderNum();
+                    int num = order != null ? order : orderNum++;
                     aspectModelType.setModel(Constent.ASPECT_MODEL_TYPE);
-                    aspectModelType.setOrderNum(String.valueOf(num));
+                    aspectModelType.setOrderNum(num);
                     aspectModelType.setId(id);
                     aspectModelType.setCreateTime(LocalDateTime.now());
                     if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){

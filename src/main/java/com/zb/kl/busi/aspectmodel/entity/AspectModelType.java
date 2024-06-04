@@ -82,7 +82,7 @@ public class AspectModelType implements Serializable {
     */
     @ApiModelProperty("顺序")
     @TableField("order_num")
-    private String orderNum;
+    private Integer orderNum;
 
     /**
      * 创建时间
