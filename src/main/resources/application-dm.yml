@@ -18,14 +18,14 @@ spring:
     database: 2
     password: zb@123
     timeout: 3000
-#    cluster:
-#      nodes:
-#        - 192.168.5.160:6379
-#        - 192.168.5.160:6380
-#        - 192.168.5.161:6379
-#        - 192.168.5.161:6380
-#        - 192.168.5.162:6379
-#        - 192.168.5.162:6380
+    #    cluster:
+    #      nodes:
+    #        - 192.168.5.160:6379
+    #        - 192.168.5.160:6380
+    #        - 192.168.5.161:6379
+    #        - 192.168.5.161:6380
+    #        - 192.168.5.162:6379
+    #        - 192.168.5.162:6380
     jedis:
       pool:
         max-active: 100
@@ -62,7 +62,7 @@ sa-token:
   # 若配置下述alone-redis，则使用下述alone-redis存储信息（不必再配置spring redis）。
   redis-enabled: true
   alone-redis:
-#    nodes: 192.168.5.160:6379,192.168.5.161:6379,192.168.5.162:6379
+    #    nodes: 192.168.5.160:6379,192.168.5.161:6379,192.168.5.162:6379
     host: 192.168.4.120
     port: 6379
     password: zb@123
@@ -88,7 +88,7 @@ app:
     kl-dt-engine: 7667
 
 twin:
-   builder-server-prefix: http://192.168.4.122:7887/builder
-   link-info-prefix: http://192.168.4.122:7667/kunlun/dt/api/entity/
-   dolphin-server-prefix: http://192.168.4.122:12345/dolphinscheduler
+  builder-server-prefix: http://192.168.4.122:7887/builder
+  link-info-prefix: http://192.168.4.122:7667/kunlun/dt/api/entity/
+  dolphin-server-prefix: http://192.168.4.122:12345/dolphinscheduler
 
