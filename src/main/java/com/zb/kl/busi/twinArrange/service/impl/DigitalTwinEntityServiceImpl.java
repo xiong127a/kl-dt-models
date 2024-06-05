@@ -101,7 +101,8 @@ public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityM
             RedisUtil.delete(entityCode);
 
             //remove entityData of cache
-            RedisUtil.delete(Constant.DIGITAL_TWIN_ENTITY_PRE + twinEntity.getTwinCode() + ":" + twinEntity.getDigitalSystemEntityId());
+            RedisUtil.delete(Constant.DIGITAL_TWIN_ENTITY_PRE + twinEntity.getCapacityCenterCode() +
+                    ":" + twinEntity.getTwinName() + ":"  + twinEntity.getDigitalSystemEntityId());
 
             removeById(id);
 
