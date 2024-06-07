@@ -23,6 +23,7 @@ import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
 import com.zb.kl.common.api.DtBuilderApi;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.metadata.DigitalSystemDefinition;
+import com.zb.kl.kldtcommons.types.ProcessType;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.excelOperate.ExcelOperateUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -169,7 +170,9 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
 
             /*校验名称*/
             checkName(aspectModelSubscription);
-
+            if (StrUtil.isEmpty(aspectModelSubscription.getProcessType())) {
+                aspectModelSubscription.setProcessType(ProcessType.JS.name().toLowerCase());
+            }
             aspectModelSubscription.setUpdateTime(LocalDateTime.now());
             aspectModelSubscription.setUpdateUserId(commonInterface.getUserId());
             if (StrUtil.isNotBlank(aspectModelSubscription.getId())) {
