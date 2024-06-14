@@ -98,7 +98,7 @@ public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityM
             RedisUtil.setDelete(Constant.DIGITAL_TWIN_ENTITY_ID, entityCode);
 
             //remove dbEntityCode mapping entityCode relation
-            RedisUtil.delete(entityCode);
+            RedisUtil.delete(Constant.RELATION_ENTITY_MAPPING_PRE + entityCode);
 
             //remove entityData of cache
             RedisUtil.delete(Constant.DIGITAL_TWIN_ENTITY_PRE + twinEntity.getCapacityCenterCode() +
