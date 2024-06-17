@@ -601,6 +601,8 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         }
 
         // TODO 调用构建模块撤销发布
+        String result = builderTwinClient.twinningUnrelease(twinId + "_" + abilityId);
+        log.info("孪生体撤销发布结果：" + result);
 
         arrangeTwin.setArrangeState(ArrangeTwinState.SAVE.getCode());
         this.updateById(arrangeTwin);
@@ -700,7 +702,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
                 aspectMap.put(jsonObject.getString("id"), jsonObject.getString("name"));
             });
         }
-        if (CollectionUtils.isEmpty(propertyList)) {
+        if (CollectionUtils.isNotEmpty(propertyList)) {
             list.addAll(propertyList.stream().map(property -> {
                 RelationshipDefinition definition = new RelationshipDefinition();
                 definition.setModelId(property.getAspectId());
@@ -709,13 +711,13 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
                 definition.setRelationshipType(RelationshipType.DEPENDENCY);
                 definition.setMemberType(MemberType.Property);
                 return definition;
-            }).collect(Collectors.toList()));
+            }).toList());
 
         }
 
         //绑定孪生体关系
         List<ArrangeDigitalTwinRelation> twinRelationList = arrangeDigitalTwinRelationService.getTwinRelationListByTwinId(twinId);
-        if (CollectionUtils.isEmpty(twinRelationList)) {
+        if (CollectionUtils.isNotEmpty(twinRelationList)) {
             list.addAll(twinRelationList.stream().map(relation -> {
                 RelationshipDefinition definition = new RelationshipDefinition();
                 definition.setModelId(relation.getTwinRelationId() + "_" + ability);
@@ -725,7 +727,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
                 definition.setRelationshipType(RelationshipType.DEPENDENCY);
                 definition.setMemberType(MemberType.Service);
                 return definition;
-            }).collect(Collectors.toList()));
+            }).toList());
 
         }
         referencesDefinition.setReferences(list);

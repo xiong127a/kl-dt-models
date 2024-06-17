@@ -40,6 +40,9 @@ public class BuilderTwinClient {
     @Value("${app.http.builder-instance-twin-count-url}")
     private String instanceTwinCountUrl;
 
+    @Value("${app.http.builder-twinning-unrelease-url}")
+    private String twinningUnreleaseUrl;
+
 
     /**
      * 调用外部接口
@@ -134,6 +137,20 @@ public class BuilderTwinClient {
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
             throw new GlobalException("孪生体发布构建失败！" + jsonObject.getString("msg"));
+        }
+        return jsonObject.getString("data");
+    }
+
+    public String twinningUnrelease(String twinId) {
+        String result = httpclient().get(twinningUnreleaseUrl + "?id=" + twinId);
+        log.info("BuilderTwinClient.twinningUnrelease.result:{}", result);
+        if (StringUtils.isEmpty(result)) {
+            throw new GlobalException("孪生体撤销发布失败");
+        }
+        JSONObject jsonObject = JSONObject.parseObject(result);
+        Integer code = jsonObject.getInteger("code");
+        if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
+            throw new GlobalException("孪生体撤销发布失败！" + jsonObject.getString("msg"));
         }
         return jsonObject.getString("data");
     }

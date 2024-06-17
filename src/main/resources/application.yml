@@ -112,6 +112,7 @@ app:
     builder-find-project-page-url: ${twin.builder-server-prefix}/project/findProjectPage                  #查询项目列表
     builder-delete-project-url: ${twin.builder-server-prefix}/project/deleteProject                     #删除项目项目
     builder-twinning-release-url: ${twin.builder-server-prefix}/twinning/release                         #发布孪生体
+    builder-twinning-unrelease-url: ${twin.builder-server-prefix}/twinning/unrelease                     # 撤销发布孪生体
     builder-twinning-version-url: ${twin.builder-server-prefix}/builderTwinningVersion/listByTid         #孪生体版本列表
     builder-twinning-detail-url: ${twin.builder-server-prefix}/twinning/getAndBuildModelById             #孪生体详情-构建后的
     builder-aspect-detail-url: ${twin.builder-server-prefix}/aspect/getAndBuildModelById                 #数字模型详情-构建后的
