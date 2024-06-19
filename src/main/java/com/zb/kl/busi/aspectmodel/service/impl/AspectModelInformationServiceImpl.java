@@ -525,7 +525,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                         if (result.size() > 0) {
                             response = APIResponse.failure(1, "模型名称已经存在,请重新输入!");
                         } else {
-                            modelInformation.setModelState(Constent.UPDATE_STATE); //待更新(更新)
+                            if (Objects.equals(Constent.PUBLISH_FINISH_STATE, modelInformation.getModelState())) {
+                                modelInformation.setModelState(Constent.UPDATE_STATE); //待更新(更新)
+                            }
                             modelInformation.setLastModifiedTimestamp(DateUtil.dateToTimestamp(new Date()));
                             modelInformation.setUpdateTime(LocalDateTime.now());
                             if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
