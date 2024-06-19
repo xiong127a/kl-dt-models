@@ -557,7 +557,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             modelInformation.setOriginType(Constent.ORIGIN_TYPE);
                             modelInformation.setModelType(Constent.ASPECT_MODEL);
                             modelInformation.setId(modelId);
-                            modelInformation.setCreateTime(LocalDateTime.now());
+                            LocalDateTime localDateTime = LocalDateTime.now();
+                            modelInformation.setCreateTime(localDateTime);
+                            modelInformation.setUpdateTime(localDateTime);
                             if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
                                 modelInformation.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
                             }
@@ -896,7 +898,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     id = IdUtil.simpleUUID();
                     aspectModelProperty.setId(id);
                     aspectModelProperty.setAmiId(modelId);
-                    aspectModelProperty.setCreateTime(LocalDateTime.now());
+                    LocalDateTime localDateTime = LocalDateTime.now();
+                    aspectModelProperty.setCreateTime(localDateTime);
+                    aspectModelProperty.setUpdateTime(localDateTime);
                     if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
                         aspectModelProperty.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
                     }
@@ -904,7 +908,16 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 BeanUtils.copyProperties(aspectModelProperty, amp);
                 return amp;
             }).collect(Collectors.toList());
+            LambdaQueryWrapper<AspectModelProperty> propertyWrapper = new LambdaQueryWrapper<>();
+            propertyWrapper.eq(AspectModelProperty::getAmiId, modelId);
+            List<AspectModelProperty> oldPropertyList = propertyService.list(propertyWrapper);
             if (!CollectionUtils.isEmpty(list)) {
+                List<String> oldPropIdList = oldPropertyList.stream().map(AspectModelProperty::getId).toList();
+                if (!oldPropIdList.isEmpty()) {
+                    List<String> idList = list.stream().map(AspectModelProperty::getId).toList();
+                    List<String> collectIdList = oldPropIdList.stream().filter(e -> !idList.contains(e)).toList();
+                    propertyService.removeBatchByIds(collectIdList);
+                }
                 propertyService.saveOrUpdateBatch(list);
             }
         }
