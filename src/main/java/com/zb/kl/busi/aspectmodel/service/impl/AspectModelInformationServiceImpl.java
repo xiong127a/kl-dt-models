@@ -610,6 +610,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     } else if (Constent.REVOCATION.equals(operateType)) {    //模型定义撤回
                         qw.set(AspectModelInformation::getModelState, Constent.REVOCATION_STATE); //已撤回
                         msg = Constent.REVOCATION_MSG;
+                        aspectDefinition = modelCombination(id, operateType);
                     } else if (Constent.RENEWAL.equals(operateType)) {  //更新
                         qw.set(AspectModelInformation::getModelState, Constent.PUBLISH_FINISH_STATE); //已发布
                         msg = Constent.RENEWAL_MSG;
@@ -627,7 +628,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     // TODO: need refactor  -- 2024-03-14
                     AspectDefinition v = definitionList.get(0);
                     if (Constent.REVOCATION.equals(operateType)) {    //模型定义撤回 TODO 临时处理BUG，撤回时后续需要调用构建撤回
-                        modelFlag = true;
+                        modelFlag = builderAspectsClient.aspectUnrelease(v.getId());
                     } else {
                         modelFlag = invokeModelInterface(v);
                     }
@@ -639,7 +640,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             response = APIResponse.failure(1, msg + "失败!");
                         }
                     } else {
-                        response = APIResponse.failure(1, msg);
+                        response = APIResponse.failure(1, msg + "失败!!");
                     }
 //                        });
                 }
