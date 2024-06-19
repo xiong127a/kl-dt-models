@@ -903,6 +903,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     aspectModelProperty.setUpdateTime(localDateTime);
                     if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
                         aspectModelProperty.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                        aspectModelProperty.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
                     }
                 }
                 BeanUtils.copyProperties(aspectModelProperty, amp);
