@@ -42,7 +42,8 @@ public class BuilderAspectsClient {
 
     @Value("${app.http.builder-aspect-list-all-url}")
     private String aspectListAllUrl;
-
+    @Value("${app.http.builder-aspect-unrelease-url}")
+    private String aspectUnreleaseUrl;
 
 
     /**
@@ -117,5 +118,26 @@ public class BuilderAspectsClient {
            log.error("解析数字模型列表失败", e);
         }
         return null;
+    }
+
+    /**
+     * 调用构建模块数字模型撤销发布
+     * @param aspectId 数字模型id
+     * @return 撤销发布是否成功
+     */
+    public boolean aspectUnrelease(String aspectId) {
+        String result = httpclient().get(aspectUnreleaseUrl + "?id=" + aspectId);
+        log.info("BuilderAspectsClient.aspectUnrelease.result:{}", result);
+        if (StringUtils.isEmpty(result)) {
+            log.error("模型撤销发布失败！");
+            return false;
+        }
+        JSONObject jsonObject = JSONObject.parseObject(result);
+        Integer code = jsonObject.getInteger("code");
+        if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
+            log.error("模型撤销发布失败！响应码异常！" + result);
+            return false;
+        }
+        return true;
     }
 }

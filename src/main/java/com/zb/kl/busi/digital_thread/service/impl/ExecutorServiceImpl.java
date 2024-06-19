@@ -194,6 +194,8 @@ public class ExecutorServiceImpl implements IExecutorService {
                     TwinningDefinition twinningDefinition = dtDefine.getTwin();
                     //孪生体id
                     String twinId = twinningDefinition.getId();
+                    //孪生体名称
+                    String twinName = twinningDefinition.getName();
 
                     //String url = "http://" + hostIP + ":" + klDtEnginePort + "/demo/digitalTwin/create";
                     try {
@@ -214,6 +216,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                                 .abilityId(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadCode)
                                 .twinId(twinId)
+                                .twinName(twinName)
                                 .port("7667")
                                 .method("kunlun/digitalTwin/create")
                                 .requestType("POST")
