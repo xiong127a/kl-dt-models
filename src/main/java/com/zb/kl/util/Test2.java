@@ -1,17 +1,12 @@
 package com.zb.kl.util;
 
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
-import com.zb.kl.busi.aspectmodel.entity.DigitalTwinService;
-import com.zb.kl.busi.aspectmodel.entity.DigitalTwinServiceInfo;
+import com.zb.kl.busi.aspectmodel.vo.DigitalTwinAspectModelServiceInfoVo;
 import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
+import com.zb.kl.busi.aspectmodel.vo.DigitalTwinAspectModelServiceVo;
 import com.zb.kl.busi.aspectmodel.vo.ServerInfoVo;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.common.PageInfo;
-import com.zb.kl.kldtcommons.metadata.AspectDefinition;
-import com.zb.kl.util.tree.*;
 import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
@@ -26,30 +21,30 @@ public class Test2 {
 
         List<ServerInfoVo> serverInfoVoList = new ArrayList<>();
         List<ServerInfoVo> serverList = new ArrayList<>();
-        DigitalTwinService service = DigitalTwinService.builder().name("张三").showName("李四").responseType("String").build();
-        Map<String, List<DigitalTwinServiceInfo>> paramList = new HashMap<>();
-        ServerInfoVo serverInfoVo = ServerInfoVo.builder().digitalTwinService(service).paramList(paramList).build();
+        DigitalTwinAspectModelServiceVo service = DigitalTwinAspectModelServiceVo.builder().name("张三").showName("李四").responseType("String").build();
+        Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramList = new HashMap<>();
+        //ServerInfoVo serverInfoVo = ServerInfoVo.builder().digitalTwinService(service).paramList(paramList).build();
 
 
-        DigitalTwinService service2 = DigitalTwinService.builder().name("张三").showName("wangwu").responseType("Long").build();
-        Map<String, List<DigitalTwinServiceInfo>> paramList2 = new HashMap<>();
+        /*DigitalTwinAspectModelServiceVo service2 = DigitalTwinAspectModelServiceVo.builder().name("张三").showName("wangwu").responseType("Long").build();
+        Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramList2 = new HashMap<>();
         ServerInfoVo serverInfoVo2 = ServerInfoVo.builder().digitalTwinService(service2).paramList(paramList2).build();
 
 
-        DigitalTwinService service3 = DigitalTwinService.builder().name("张三").showName("李四2").responseType("String").build();
-        Map<String, List<DigitalTwinServiceInfo>> paramList3 = new HashMap<>();
+        DigitalTwinAspectModelServiceVo service3 = DigitalTwinAspectModelServiceVo.builder().name("张三").showName("李四2").responseType("String").build();
+        Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramList3 = new HashMap<>();
         ServerInfoVo serverInfoVo3 = ServerInfoVo.builder().digitalTwinService(service3).paramList(paramList3).build();
 
-        DigitalTwinService service4 = DigitalTwinService.builder().name("张飞").showName("张三爷").responseType("String").build();
-        Map<String, List<DigitalTwinServiceInfo>> paramList4 = new HashMap<>();
+        DigitalTwinAspectModelServiceVo service4 = DigitalTwinAspectModelServiceVo.builder().name("张飞").showName("张三爷").responseType("String").build();
+        Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramList4 = new HashMap<>();
         ServerInfoVo serverInfoVo4 = ServerInfoVo.builder().digitalTwinService(service4).paramList(paramList4).build();
 
-        DigitalTwinService service5 = DigitalTwinService.builder().name("关羽").showName("关二爷").responseType("String").build();
-        Map<String, List<DigitalTwinServiceInfo>> paramList5 = new HashMap<>();
+        DigitalTwinAspectModelServiceVo service5 = DigitalTwinAspectModelServiceVo.builder().name("关羽").showName("关二爷").responseType("String").build();
+        Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramList5 = new HashMap<>();
         ServerInfoVo serverInfoVo5 = ServerInfoVo.builder().digitalTwinService(service5).paramList(paramList5).build();
 
-        DigitalTwinService service6 = DigitalTwinService.builder().name("赵云").showName("赵爷").responseType("String").build();
-        Map<String, List<DigitalTwinServiceInfo>> paramList6 = new HashMap<>();
+        DigitalTwinAspectModelServiceVo service6 = DigitalTwinAspectModelServiceVo.builder().name("赵云").showName("赵爷").responseType("String").build();
+        Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramList6 = new HashMap<>();
         ServerInfoVo serverInfoVo6 = ServerInfoVo.builder().digitalTwinService(service6).paramList(paramList6).build();
 
         serverInfoVoList.add(serverInfoVo);
@@ -57,7 +52,7 @@ public class Test2 {
         serverInfoVoList.add(serverInfoVo3);
         serverInfoVoList.add(serverInfoVo4);
         serverInfoVoList.add(serverInfoVo5);
-        serverInfoVoList.add(serverInfoVo6);
+        serverInfoVoList.add(serverInfoVo6);*/
 //
         AspectModelServersRequest request = new AspectModelServersRequest();
         request.setName("张三");

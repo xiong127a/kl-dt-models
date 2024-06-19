@@ -6,6 +6,7 @@ import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeDigitalTwinServiceVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
 
 import java.util.List;
 
@@ -33,7 +34,17 @@ public interface IArrangeDigitalTwinServiceService extends IService<ArrangeDigit
      * @param abilityId 能力id
      * @return
      */
-    List<ArrangeDigitalTwinService> getArrangeDigitalTwinServiceList(String twinId, String abilityId);
+    List<ArrangeDigitalTwinService> getArrangeDigitalTwinServiceList(String processType, String twinId, String abilityId);
+
+
+    /**
+     * 按条件查询列表所有的（包含父节点已经发布的）
+     * @param twinId 孪生体id
+     * @param abilityId 能力id
+     * @param exclude 列表排除的
+     * @return 服务列表
+     */
+    List<ServiceDefinition> getArrangeDigitalTwinServiceListAll(String processType, String twinId, String abilityId, String exclude);
 
     /**
      * 新增或者更新
@@ -85,5 +96,10 @@ public interface IArrangeDigitalTwinServiceService extends IService<ArrangeDigit
      */
     APIResponse<Void> updateExternalService(String ids);
 
-   
+    /**
+     * 查询规则服务列表
+     * @param arrangeDigitalTwinService
+     * @return
+     */
+    APIResponse<PageInfo<ArrangeDigitalTwinService>> getRuleServicePageList(ArrangeDigitalTwinServiceVo arrangeDigitalTwinService);
 }

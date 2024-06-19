@@ -6,10 +6,51 @@
         <where>
             1=1
             <if test="model.name!=null and model.name!=''">
-                and t1.name like concat('%',concat(#{model.name},'%'))
+                and LOWER(t1.name) like LOWER(concat('%',concat(#{model.name},'%')))
             </if>
             <if test="model.showName!=null and model.showName!=''">
-                and t1.show_name like concat('%',concat(#{model.showName},'%'))
+                and LOWER(t1.show_name) like LOWER(concat('%',concat(#{model.showName},'%')))
+            </if>
+            <if test="model.modelState!=null and model.modelState!=''">
+                and t1.model_state=#{model.modelState}
+            </if>
+
+            <if test="model.modelTypeId!=null and model.modelTypeId!=''">
+                and t1.model_type_id=#{model.modelTypeId}
+            </if>
+
+            <choose>
+                <when test="model.operateType=='other'">
+                    <if test="model.modelTypeId!=null and model.modelTypeId!=''">
+                        and t1.model_type_id=#{model.modelTypeId}
+                    </if>
+                </when>
+                <otherwise>
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="model.createOrUpdateTime==1">
+                    order by t1.create_time ${model.orderOperate}
+                </when>
+                <when test="model.createOrUpdateTime==2">
+                    order by t1.update_time ${model.orderOperate}
+                </when>
+                <otherwise>
+                    order by t1.update_time desc
+                </otherwise>
+            </choose>
+        </where>
+    </select>
+
+    <select id="getAspectModelList" resultType="com.zb.kl.busi.aspectmodel.entity.AspectModelInformation" parameterType="com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo">
+        select t1.*,t2.name as modelName from aspect_model_information t1 inner join aspect_model_type t2 on t1.model_type_id=t2.id
+        <where>
+            1=1
+            <if test="model.name!=null and model.name!=''">
+                and LOWER(t1.name) like LOWER(concat('%',concat(#{model.name},'%')))
+            </if>
+            <if test="model.showName!=null and model.showName!=''">
+                and LOWER(t1.show_name) like LOWER(concat('%',concat(#{model.showName},'%')))
             </if>
             <if test="model.modelState!=null and model.modelState!=''">
                 and t1.model_state=#{model.modelState}

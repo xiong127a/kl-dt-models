@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -10,6 +11,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xxl.sso.core.user.XxlSsoUser;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.*;
+import com.zb.kl.busi.digitaltwin.dto.DigitalTwinDefine;
+import com.zb.kl.busi.digitaltwin.dto.DigitalTwinParameters;
 import com.zb.kl.kldtcommons.enums.ConditionTypeEnum;
 import com.zb.kl.kldtcommons.enums.FlagEnum;
 import com.zb.kl.kldtcommons.enums.LineStateEnum;
@@ -25,6 +28,8 @@ import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.common.StringEnum;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.util.CodeGenerateUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -68,17 +73,19 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
 
         // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
-        QueryWrapper<TaskEntity> queryWrapper = new QueryWrapper<>();
+        LambdaQueryWrapper<TaskEntity> wrapper = new LambdaQueryWrapper<>();
         if (StringUtils.hasText(taskName)) {
-            queryWrapper.like("name", taskName);
+            wrapper.like(TaskEntity::getName, taskName);
         }
 
         if (StringUtils.hasText(taskType)) {
-            queryWrapper.like("task_type", taskType);
+            wrapper.like(TaskEntity::getTaskType, taskType);
         }
 
+        wrapper.orderByDesc(TaskEntity::getUpdateTime);
+
         IPage<TaskEntity> page = new Page<>(currentPage, pageSize);
-        IPage<TaskEntity> result = this.taskMapper.selectPage(page, queryWrapper);
+        IPage<TaskEntity> result = this.taskMapper.selectPage(page, wrapper);
 
         Set<Long> taskCodes = result.getRecords().stream().map(TaskEntity::getCode).collect(Collectors.toSet());
         List<DigitalThreadTaskRelationEntity> relations = this.digitalThreadTaskRelationService.listRelationByTaskCodes(taskCodes);
@@ -347,14 +354,31 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
                 task.setVersion(taskLastLog.getVersion() + IntegerEnum.SIGN_1.getCode());
             }
 
+            //孪生体节点时解析twinId记录到任务定义表task_definition
+            if ("DIGITALTWIN".equalsIgnoreCase(task.getTaskType())){
+                String taskParams = task.getTaskParams();
+                log.info("节点参数taskParams={}", JSON.toJSON(taskParams));
+                //孪生体节点参数
+                DigitalTwinParameters dtParameters = JSON.parseObject(taskParams, DigitalTwinParameters.class);
+                //孪生体节点参数
+                DigitalTwinDefine dtDefine = dtParameters.getDtDefine();
+                //孪生体信息
+                TwinningDefinition twinningDefinition = dtDefine.getTwin();
+                //孪生体id
+                String twinId = twinningDefinition.getId();
+                task.setTwinBodyId(twinId);
+            }
+
             task.setProjectCode(projectCode);
             task.setUserId(userId);
             task.setUsername(username);
-
+            //可用状态：1-可用，注：此处若是false则工作流运行时不会生成任务实例
+            task.setFlag(FlagEnum.YES);
+            //生成任务节点日志记录task_definition_log
             taskLogEntity = new TaskLogEntity(task);
             taskLogEntity.setId(null);
-            taskLogEntity.setOperator(user.getUserId());
-            taskLogEntity.setModifyBy(user.getUsername());
+            /*taskLogEntity.setOperator(user.getUserId());
+            taskLogEntity.setModifyBy(user.getUsername());*/
 
             taskLogs.add(taskLogEntity);
         }
@@ -391,6 +415,22 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
         if (!CollectionUtils.isEmpty(taskLogs)) {
             this.taskLogService.saveBatch(taskLogs);
         }
+    }
+
+    @Override
+    public List<Long> generateCodes(Integer number) {
+        log.info("enter TaskServiceImpl.generateCodes() number = {}", number);
+
+        if (number < 1 || number > 100) {
+            throw new GlobalException(ResponseEnum.REQUEST_PARAMETER_INVALID, number);
+        }
+
+        List<Long> list = new ArrayList<>();
+        for (int i = 0; i < number; i++) {
+            list.add(CodeGenerateUtil.getInstance().genCode());
+        }
+
+        return list;
     }
 
     /**

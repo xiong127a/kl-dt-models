@@ -116,7 +116,7 @@ public class DigitalTwinManageMenuController {
     @ApiOperation(value = "孪生体管理的树形菜单的发布接口",notes = "孪生体管理的树形菜单的发布接口")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间以逗号分隔",dataType = "String",required = true,example = "31efe86e734a412e9ee204f820e1fad1"),
-            @ApiImplicitParam(paramType = "query",name = "operateType",value = "操作类型: 发布:publish 、撤回:revocation 、更新:renewal ",dataType = "String",required = true,example = "publish")
+            @ApiImplicitParam(paramType = "query",name = "operateType",value = "操作类型: 发布:publish 、撤回:revocation 、更新:renewal、编辑:edit ",dataType = "String",required = true,example = "publish")
     })
     @GetMapping(value = "/twinPublishOperate")
     public APIResponse twinPublishOperate(String ids,String operateType){

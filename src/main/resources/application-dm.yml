@@ -1,0 +1,94 @@
+spring:
+  datasource:
+    dynamic: # 多数据源配置
+      datasource:
+        master:
+          driver-class-name: dm.jdbc.driver.DmDriver
+          url: jdbc:dm://192.168.4.120:5236/twin?rewriteBatchedStatements=true&useServerPrepStmts=false&allowMultiQueries=true
+          username: MODEL
+          password: MODEL
+        slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
+          driver-class-name: dm.jdbc.driver.DmDriver
+          url: jdbc:dm://192.168.4.120:5236/twin?rewriteBatchedStatements=true&useServerPrepStmts=false&allowMultiQueries=true
+          username: MODEL
+          password: MODEL
+  redis:
+    host: 192.168.4.120
+    port: 6379
+    database: 2
+    password: zb@123
+    timeout: 3000
+    #    cluster:
+    #      nodes:
+    #        - 192.168.5.160:6379
+    #        - 192.168.5.160:6380
+    #        - 192.168.5.161:6379
+    #        - 192.168.5.161:6380
+    #        - 192.168.5.162:6379
+    #        - 192.168.5.162:6380
+    jedis:
+      pool:
+        max-active: 100
+        max-wait: -1
+        max-idle: 20
+        min-idle: 8
+
+#swagger 开关（生产系统请关闭）
+swagger-show: true
+
+# 单点登录client端配置
+sa-token:
+  sso:
+    # 是否是从单点登录1.0兼容而来，默认false
+    compatible: false
+    # 是否启用单点登录
+    active: true
+    auth-url: http://192.168.4.121:30040/index.html
+    server-url: https://192.168.4.121:9000/sso-server/
+    servicecode: kl_intelligence_platform
+    public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCSZgnVjdoytT7tEzuxPrHNKKndICN+18GnjKwVOrOdGxbTQJuK11zFMS6WVuH1jaYewbEB23j2O4/WkK2HXtDPNT8mOuOdjTb9AepaBmxV5DtpMvZ8L7Ie2vUluMi7AgrO7yTjDt3AaNL/fx11nhUHnxMktVdCXkVGuzEZFcmgxwIDAQAB
+    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs",
+                    "/digitalThread/*", "/executor/*", "/digitalSystem/*", "/twinCalculateCenter/*", "/digitalThreadInstance/*", "/taskInstance/*" ]
+    # 前端不同域 + 后端不同 Redis（server端的redis和业务接入的client端的redis不同）	需要打开此开关，使用Http请求获取会话
+    # 若此处设置为false，下述两处redis的配置同单点登录server不是同一个的话，会报错！！！最常见的就是登陆成功，显示token无效
+    isHttp: true
+  # 是否打印启动成功标志
+  is-print: false
+  #是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录) =-1
+  isConcurrent: true
+  #在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token)
+  isShare: false
+  # 是否使用redis存储信息，默认false使用内存来存储信息，true使用spring redis存储信息（请配置spring redis），
+  # 若配置下述alone-redis，则使用下述alone-redis存储信息（不必再配置spring redis）。
+  redis-enabled: true
+  alone-redis:
+    #    nodes: 192.168.5.160:6379,192.168.5.161:6379,192.168.5.162:6379
+    host: 192.168.4.120
+    port: 6379
+    password: zb@123
+    database: 1
+    connect-timeout: 10s
+    lettuce:
+      pool:
+        max-active: 200
+        max-wait: -1ms
+        max-idle: 10
+        min-idle: 0
+
+# app config
+app:
+  dolphin:
+    token: 4a707fde9865025b85022c77d594b4e1
+  http:
+    #网关服务IP地址
+    gatewayURL: http://192.168.4.122:8081/kl-dt-gateway
+  # 各服务端口
+  port:
+    # 执行引擎服务
+    kl-dt-engine: 7667
+
+twin:
+  builder-server-prefix: http://192.168.4.122:7887/builder
+  link-info-prefix: http://192.168.4.122:7667/kunlun/dt/api/entity/
+  dolphin-server-prefix: http://192.168.4.122:12345/dolphinscheduler
+

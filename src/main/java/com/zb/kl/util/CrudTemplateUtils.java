@@ -16,10 +16,11 @@ public class CrudTemplateUtils {
                 .username("root")
                 .password("Jd2019")
                 .author(TemplateConfig.AUTHOR)
-                .outPutPath(TemplateConfig.OUTPUTPATH)
-                .classComment("孪生体关系的表")
-                .packages("com.zb.kl.busi.digitaltwin")
-                .tablename("digital_twin_relation")
+//                .outPutPath(TemplateConfig.OUTPUTPATH)
+                .outPutPath("D:\\Project\\new-git_path\\norinaviation-project\\kl-dt-models")
+                .classComment("自定义模型的事件订阅信息")
+                .packages("com.zb.kl.busi.aspectmodel")
+                .tablename("aspect_model_subscription")
                 .schema("kl_dt_models")
                 .build();
 

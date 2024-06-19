@@ -114,5 +114,19 @@ public class ArrangeDigitalTwinRelation implements Serializable {
     @TableField("description")
     private String description;
 
+    /**
+     * 能力中心id
+     */
+    @ApiModelProperty("能力中心id")
+    @TableField("ability_id")
+    private String abilityId;
+
+    /**
+     * 编排后孪生体id
+     */
+    @ApiModelProperty("编排后孪生体id(arrange_digital_twin_manage_menu)")
+    @TableField("arrange_twin_id")
+    private String arrangeTwinId;
+
 
 }

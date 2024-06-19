@@ -1,15 +1,29 @@
 package com.zb.kl.busi.twinArrange.entity;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
+import com.zb.kl.kldtcommons.metadata.PropertyDefinition;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+import org.apache.commons.collections4.CollectionUtils;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -49,7 +63,7 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     /**
      * 孪生体的父菜单ID，一级菜单为-1
     */
-    @ApiModelProperty("孪生体的父菜单ID，一级菜单为-1")
+    @ApiModelProperty("孪生体的父菜单ID，一级菜单为-1,现在保留的是孪生体的parentId")
     @TableField("parent_id")
     private String parentId;
 
@@ -92,6 +106,10 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     @ApiModelProperty("孪生体编排状态  1:已保存 2:已发布")
     @TableField("arrange_state")
     private Integer arrangeState;
+
+    @ApiModelProperty("已编排孪生体同步状态  0:已同步 1:待同步")
+    @TableField("sync_state")
+    private Integer syncState = 0;
 
     /**
      * 能力中心id
@@ -163,6 +181,7 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     
     @ApiModelProperty("创建时间")
     @TableField("create_time")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
 
     /**
@@ -171,6 +190,7 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     
     @ApiModelProperty("修改时间")
     @TableField("update_time")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
 
     /**
@@ -187,6 +207,20 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     @ApiModelProperty("更新者的id")
     @TableField("update_user_id")
     private String updateUserId;
+
+    /**
+     * 创建者
+     */
+    @ApiModelProperty("创建者")
+    @TableField(exist = false)
+    private String createUserName;
+
+    /**
+     * 更新者
+     */
+    @ApiModelProperty("更新者")
+    @TableField(exist = false)
+    private String updateUserName;
 
     /**
      * 逻辑删除状态 1：未删除；2：已删除
@@ -237,5 +271,41 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
     @ApiModelProperty("孪生体服务 list")
     @TableField(exist = false)
     private List<ArrangeDigitalTwinService> arrangeDigitalTwinServiceList;
+
+
+    @ApiModelProperty("孪生体实体数量")
+    @TableField(exist = false)
+    private Long entityNum;
+
+
+    public static ArrangeDigitalTwinManageMenu fromTwinningDefinition(TwinningDefinition twinning){
+        ArrangeDigitalTwinManageMenu twinManageMenu = BeanUtil.copyProperties(twinning, ArrangeDigitalTwinManageMenu.class);
+        twinManageMenu.setArrangeDigitalTwinPropertyList(getPropertyList(twinning));
+        twinManageMenu.setArrangeDigitalTwinServiceList(ArrangeDigitalTwinService.getService(twinning.getServices(), twinning.getServiceImplementations()));
+        return twinManageMenu;
+    }
+
+
+    private static List<ArrangeDigitalTwinProperty> getPropertyList(TwinningDefinition twinning) {
+        if (Objects.isNull(twinning) || CollectionUtils.isEmpty(twinning.getProperties())) {
+            return null;
+        }
+        List<PropertyDefinition> properties = twinning.getProperties();
+        Map<String, PropertyBindingDefinition> bindingDefinitionMap =
+                twinning.getPropertyBindings()
+                        .stream()
+                        .collect(Collectors.toMap(PropertyBindingDefinition::getName, Function.identity(), (bean1, bean2) -> bean2));
+        return properties.stream().map(property -> {
+            ArrangeDigitalTwinProperty twinProperty = BeanUtil.copyProperties(property, ArrangeDigitalTwinProperty.class);
+            twinProperty.setAbilityId(twinning.getCentre());
+            PropertyBindingDefinition definition = bindingDefinitionMap.get(property.getName());
+            if (Objects.nonNull(definition)) {
+                twinProperty.setAspectId(definition.getAspectId());
+                twinProperty.setDigitalSystemId(definition.getDigitalSystemID());
+            }
+            return twinProperty;
+        }).collect(Collectors.toList());
+
+    }
 
 }

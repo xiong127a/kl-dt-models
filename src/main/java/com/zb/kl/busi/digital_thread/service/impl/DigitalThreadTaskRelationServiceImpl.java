@@ -140,7 +140,7 @@ public class DigitalThreadTaskRelationServiceImpl extends ServiceImpl<DigitalThr
             if (relation.getPreTaskCode() > 0 ) {
                 taskCodes.add(relation.getPreTaskCode());
             }
-            taskCodes.add(relation.getPreTaskCode());
+            taskCodes.add(relation.getPostTaskCode());
         }
 
         this.digitalThreadTaskRelationMapper.deleteBatchIds(ids);

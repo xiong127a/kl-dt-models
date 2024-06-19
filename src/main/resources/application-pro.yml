@@ -42,11 +42,9 @@ sso:
 
 # app config
 app:
+  dolphin:
+    token: 4a707fde9865025b85022c77d594b4e1
   http:
-    builder-release-digital-thread-url: http://localhost:8889/builder/executor/releaseDigitalThread
-    builder-online-digital-thread-url: http://localhost:8889/builder/executor/onlineDigitalThread
-    builder-save-project-url: http://localhost:8889/builder/project/saveProject
-    builder-find-project-page-url: http://localhost:8889/builder/project/findProjectPage
     #网关服务IP地址
     gatewayURL: http://192.168.6.104:8081
   # 各服务端口
@@ -55,10 +53,5 @@ app:
     kl-dt-engine: 7667
 
 twin:
-  builder-server-prefix: http://192.168.6.87:7887
+  builder-server-prefix: http://192.168.6.87:7887/builder
   link-info-prefix: http://192.168.6.104:7667/kunlun/dt/api/entity/
-out:
-  url:
-    modelDefinetion: ${twin.builder-server-prefix}/builder/aspect/release  #此处需要调用刘成的元数据模型的传输接口
-    modelServerUrl:  ${twin.builder-server-prefix}/builder/aspect/getBuiltinModelById   #此处需要调用刘成的获取服务对应模型的接口
-    twinServerUrl:   ${twin.builder-server-prefix}/builder/twinning/getBuiltinModelById   #Todo此处需要调用刘成的获取服务对应的孪生体的接口(此处需要刘成提供接口)

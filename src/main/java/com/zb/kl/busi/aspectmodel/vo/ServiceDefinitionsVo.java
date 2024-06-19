@@ -1,8 +1,6 @@
 package com.zb.kl.busi.aspectmodel.vo;
 
 
-import com.zb.kl.busi.aspectmodel.entity.DigitalTwinService;
-import com.zb.kl.busi.aspectmodel.entity.DigitalTwinServiceInfo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
@@ -19,9 +17,9 @@ import java.util.List;
 public class ServiceDefinitionsVo implements Serializable {
 
     @ApiModelProperty("服务的基本信息")
-    private DigitalTwinService digitalTwinService;
+    private DigitalTwinAspectModelServiceVo digitalTwinService;
 
     @ApiModelProperty("参数的基本信息，其中的key为requestType的类型，包括:请求参数类型: params:请求参数 headers:请求头 body:请求体")
-    private List<DigitalTwinServiceInfo> paramList;
+    private List<DigitalTwinAspectModelServiceInfoVo> paramList;
 
 }

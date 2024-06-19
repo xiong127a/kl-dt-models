@@ -2,6 +2,7 @@ package com.zb.kl.busi.digital_thread.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadInstanceEntity;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.enums.ExecutionStateEnum;
 import com.zb.kl.common.PageInfo;
 
@@ -14,11 +15,11 @@ public interface IDigitalThreadInstanceService extends IService<DigitalThreadIns
 
     /**
      * 分页查询数字线程实例
-     * @param projectCode
+     * @param calculateCenterId
      * @param currentPage
      * @param pageSize
      * @param digitalThreadCode
-     * @param name
+     * @param digitalThreadInstanceName
      * @param executorName
      * @param host
      * @param state
@@ -26,9 +27,10 @@ public interface IDigitalThreadInstanceService extends IService<DigitalThreadIns
      * @param endTime
      * @return
      */
-    PageInfo<DigitalThreadInstanceEntity> listDigitalThreadInstancePage(Long projectCode, Long currentPage, Long pageSize,
-                                                                        Long digitalThreadCode, String name, String executorName,
-                                                                        String host, ExecutionStateEnum state, String startTime, String endTime);
+    Object listDigitalThreadInstancePage(Long calculateCenterId, Integer currentPage, Integer pageSize,
+                                                      Long digitalThreadCode, String digitalThreadInstanceName,
+                                                      String executorName, String host, ExecutionStateEnum state,
+                                                      String startTime, String endTime);
 
     /**
      * 删除数字线程实例

@@ -162,16 +162,25 @@ public class DigitalTwinRelationServiceImpl extends ServiceImpl<DigitalTwinRelat
                     if(result.size()>0){
                         response = APIResponse.failure(1, "孪生体关系名称已经存在,请重新输入!");
                     }else {
-                        digitalTwinRelation.setName(name);
-                        digitalTwinRelation.setUpdateTime(LocalDateTime.now());
-                        if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
-                            digitalTwinRelation.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
-                        }
-                        boolean flag = this.saveOrUpdate(digitalTwinRelation);
-                        if (flag) {
-                            response = APIResponse.success(0, "更新成功!", twinId);
-                        } else {
-                            response = APIResponse.failure(1, "更新失败!");
+                        LambdaQueryWrapper<DigitalTwinRelation> fkQw=new LambdaQueryWrapper<>();
+                        fkQw.eq(DigitalTwinRelation::getTwinId,digitalTwinRelation.getTwinId());
+                        fkQw.eq(DigitalTwinRelation::getTwinRelationId,digitalTwinRelation.getTwinRelationId());
+                        List<DigitalTwinRelation> fkList = this.list(fkQw);
+                        List<DigitalTwinRelation> fkResult = fkList.stream().filter(v -> !v.getId().equals(digitalTwinRelation.getId())).collect(Collectors.toList());
+                        if(fkResult.size()>0){
+                            response = APIResponse.failure(1, "相关孪生体已经存在,请重新选择!");
+                        }else {
+                            digitalTwinRelation.setName(name);
+                            digitalTwinRelation.setUpdateTime(LocalDateTime.now());
+                            if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                                digitalTwinRelation.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                            }
+                            boolean flag = this.saveOrUpdate(digitalTwinRelation);
+                            if (flag) {
+                                response = APIResponse.success(0, "更新成功!", twinId);
+                            } else {
+                                response = APIResponse.failure(1, "更新失败!");
+                            }
                         }
                     }
                 } else {
@@ -182,18 +191,26 @@ public class DigitalTwinRelationServiceImpl extends ServiceImpl<DigitalTwinRelat
                     if(!CollectionUtils.isEmpty(list)){
                         response = APIResponse.failure(1, "孪生体关系名称已经存在,请重新输入!");
                     }else {
-                        twinId = IdUtil.simpleUUID();
-                        digitalTwinRelation.setName(name);
-                        digitalTwinRelation.setId(twinId);
-                        digitalTwinRelation.setCreateTime(LocalDateTime.now());
-                        if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
-                            digitalTwinRelation.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
-                        }
-                        boolean flag = this.saveOrUpdate(digitalTwinRelation);
-                        if (flag) {
-                            response = APIResponse.success(0, "新增成功!", twinId);
-                        } else {
-                            response = APIResponse.failure(1, "新增失败!");
+                        LambdaQueryWrapper<DigitalTwinRelation> fkQw=new LambdaQueryWrapper<>();
+                        fkQw.eq(DigitalTwinRelation::getTwinId,digitalTwinRelation.getTwinId());
+                        fkQw.eq(DigitalTwinRelation::getTwinRelationId,digitalTwinRelation.getTwinRelationId());
+                        List<DigitalTwinRelation> fkList = this.list(fkQw);
+                        if(fkList.size()>0){
+                            response = APIResponse.failure(1, "相关孪生体已经存在,请重新选择!");
+                        }else {
+                            twinId = IdUtil.simpleUUID();
+                            digitalTwinRelation.setName(name);
+                            digitalTwinRelation.setId(twinId);
+                            digitalTwinRelation.setCreateTime(LocalDateTime.now());
+                            if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                                digitalTwinRelation.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                            }
+                            boolean flag = this.saveOrUpdate(digitalTwinRelation);
+                            if (flag) {
+                                response = APIResponse.success(0, "新增成功!", twinId);
+                            } else {
+                                response = APIResponse.failure(1, "新增失败!");
+                            }
                         }
                     }
                 }

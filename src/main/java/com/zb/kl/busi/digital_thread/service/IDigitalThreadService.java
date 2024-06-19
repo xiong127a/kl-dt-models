@@ -37,11 +37,12 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
 
     /**
      * 数字线程列表
-     * @param projectCode
+     * @param calculateCenterId
+     * @param abilityCenterId
      * @param name
      * @return
      */
-    List<DigitalThreadVo> listDigitalThread(Long projectCode, String name);
+    List<DigitalThreadVo> listDigitalThread(Long calculateCenterId, Long abilityCenterId, String name);
 
     /**
      * 新增数字线程
@@ -117,6 +118,6 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * 孪生体树
      * @return
      */
-    Object twinBodyTree();
+    Object twinBodyTree(Long projectCode);
 
 }

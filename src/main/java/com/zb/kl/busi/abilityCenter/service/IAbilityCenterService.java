@@ -1,10 +1,14 @@
 package com.zb.kl.busi.abilityCenter.service;
 
 
-import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
-import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
-import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
+import com.zb.kl.busi.abilityCenter.vo.*;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * <p>
@@ -16,6 +20,13 @@ import com.zb.kl.common.PageInfo;
  */
 public interface IAbilityCenterService {
 
+
+    /**
+     * 能力中心分页查询包含定义和实例的统计
+     * @param queryAbilityCenterVo 查询条件
+     * @return 能力中心列表
+     */
+    PageInfo<AbilityCenterVo> findAbilityCenterPageCount(QueryAbilityCenterVo queryAbilityCenterVo);
     /**
      * 能力中心分页查询
      * @param queryAbilityCenterVo 查询条件
@@ -29,5 +40,23 @@ public interface IAbilityCenterService {
      */
     void saveAbilityCenter(SaveAbilityCenterVo abilityCenterVo);
 
+    /**
+     * 根据 ids 获取能力中心简介列表
+     * @param ids
+     * @return
+     */
+    List<Map<String, String>> listAbilityCenterByIds(Set<String> ids);
 
+    /**
+     * 孪生体库的统计信息
+     * @param request 请求参数
+     * @return
+     */
+    APIResponse<AbilityCenterDigitalTwinDbVo> digitalTwinStatistics(AbilityCenterStatisticsRequestParam request);
+
+    /**
+     * 删除项目
+     * @param id 项目id
+     */
+    void deleteProject(String id);
 }

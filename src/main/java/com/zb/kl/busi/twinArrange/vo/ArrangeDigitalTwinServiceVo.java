@@ -1,6 +1,5 @@
 package com.zb.kl.busi.twinArrange.vo;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -20,11 +19,9 @@ import java.io.Serializable;
 @Data
 public class ArrangeDigitalTwinServiceVo implements Serializable {
 
-    @TableField(exist = false)
     @ApiModelProperty("当前页数")
     private Long pageNo;
 
-    @TableField(exist = false)
     @ApiModelProperty("每页显示条数")
     private Long pageSize;
 
@@ -36,6 +33,9 @@ public class ArrangeDigitalTwinServiceVo implements Serializable {
 
     @ApiModelProperty("能力中心id")
     private String abilityId;
+
+    @ApiModelProperty("服务类型")
+    private String processType;
 
     @ApiModelProperty("名称")
     private String name;

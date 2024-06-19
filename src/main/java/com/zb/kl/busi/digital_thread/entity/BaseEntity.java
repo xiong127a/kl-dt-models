@@ -1,8 +1,6 @@
 package com.zb.kl.busi.digital_thread.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -45,6 +43,19 @@ public class BaseEntity implements Serializable {
     /**
      * 更新时间
      */
+    @TableField(fill = FieldFill.UPDATE)
     private Date updateTime;
+
+    /**
+     * 当前页 默认 1
+     */
+    @TableField(exist = false)
+    private Long currentPage = 1L;
+
+    /**
+     * 页面大小 默认 10
+     */
+    @TableField(exist = false)
+    private Long pageSize = 10L;
 
 }

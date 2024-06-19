@@ -1,0 +1,17 @@
+package com.zb.kl.busi.digitaltwin.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinService;
+
+
+/**
+ * <p>
+ * 孪生体服务的表 Mapper 接口
+ * </p>
+ *
+ * @author hhw
+ * @since 2024-01-23 10:57:52
+ */
+public interface DigitalTwinServiceMapper extends BaseMapper<DigitalTwinService>{
+
+}

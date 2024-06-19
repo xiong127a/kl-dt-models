@@ -1,10 +1,13 @@
 package com.zb.kl.common;
 
+import org.apache.ibatis.type.Alias;
+
 /**
  * @author: guo hao
  * @date: 2024/1/16 11:01
  * @description: string enum
  */
+@Alias("stringEnum2")
 public enum StringEnum {
 
     SIGN_0(",", "逗号"),
@@ -12,6 +15,8 @@ public enum StringEnum {
     SIGN_2(" ", "空格"),
     SIGN_3("_", "下划线"),
     SIGN_4("", "空串"),
+    SIGN_5(":", "冒号"),
+    SIGN_6("//", "//"),
 
     COPY("copy", "复制"),
     IMPORT("import", "导入"),
@@ -29,7 +34,10 @@ public enum StringEnum {
     /**
      * 任务类型
      */
-    TYPE_TYPE_DEPENDENT("DEPENDENT", "依赖")
+    TYPE_TYPE_DEPENDENT("DEPENDENT", "依赖"),
+
+    DIGITAL_SYSTEM_PARAM("digitalSystemParam", "数字系统参数"),
+    ABILITY_CENTER_IDS_PARAM("ids", "孪生能力中心 ids 参数")
     ;
 
     private final String code;

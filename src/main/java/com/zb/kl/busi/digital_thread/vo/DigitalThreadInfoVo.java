@@ -23,12 +23,15 @@ public class DigitalThreadInfoVo implements Serializable {
 
     private static final long serialVersionUID = -2418014304503883679L;
 
+    //数字线程
     @JsonProperty("processDefinition")
     private DigitalThreadEntity digitalThread;
 
+    //任务
     @JsonProperty("taskDefinitionList")
     private List<TaskEntity> tasks;
 
+    //数字线程任务关系
     @JsonProperty("processTaskRelationList")
     private List<DigitalThreadTaskRelationEntity> relations;
 

@@ -3,23 +3,22 @@ package com.zb.kl.busi.digital_thread.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
-import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
-import com.zb.kl.kldtcommons.enums.LineStateEnum;
-import com.zb.kl.kldtcommons.enums.RunningStateEnum;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
-import com.zb.kl.common.ResponseEnum;
-import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
@@ -73,15 +72,16 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "数字线程列表")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "calculateCenterId", value = "孪生计算中心 id", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "name", value = "数字线程名称", paramType = "query", dataType = "String"),
     })
     @PostMapping("/listDigitalThread")
-    public APIResponse<List<DigitalThreadVo>> listDigitalThread(@RequestParam("projectCode") Long projectCode,
+    public APIResponse<List<DigitalThreadVo>> listDigitalThread(@RequestParam(value = "calculateCenterId", required = false) Long calculateCenterId,
+                                                                @RequestParam(value = "abilityCenterId", required = false) Long abilityCenterId,
                                                                 @RequestParam(value = "name", required = false) String name) {
         log.info("enter DigitalThreadController.listDigitalThread()");
 
-        return APIResponse.success(this.digitalThreadService.listDigitalThread(projectCode, name));
+        return APIResponse.success(this.digitalThreadService.listDigitalThread(calculateCenterId, abilityCenterId, name));
     }
 
     @ApiOperation(value = "创建数字线程")
@@ -230,10 +230,10 @@ public class DigitalThreadController {
 
     @ApiOperation(value = "孪生体树")
     @PostMapping("/twinBodyTree")
-    public APIResponse<Object> twinBodyTree() {
-        log.info("enter DigitalThreadController.twinBodyTree()");
+    public APIResponse<Object> twinBodyTree(@RequestParam("projectCode") Long projectCode) {
+        log.info("enter DigitalThreadController.twinBodyTree():projectCode:{}", projectCode);
 
-        return APIResponse.success(this.digitalThreadService.twinBodyTree());
+        return APIResponse.success(this.digitalThreadService.twinBodyTree(projectCode));
     }
 
     @PostMapping("/test")

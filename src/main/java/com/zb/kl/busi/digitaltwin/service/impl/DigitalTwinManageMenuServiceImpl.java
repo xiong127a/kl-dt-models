@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digitaltwin.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -11,7 +12,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.zb.kl.busi.aspectmodel.service.IDigitalTwinServiceService;
+import com.zb.kl.busi.digitaltwin.service.IDigitalTwinServiceService;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation;
@@ -28,6 +29,7 @@ import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.tree.MenuUtils;
 import com.zb.kl.util.tree.Node;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
+import com.zb.util.util.collection.ListOperationUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -112,13 +114,14 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                             .label(v.getShowName())
                             .name(v.getName())
                             .parentNodeId(v.getParentId())
+                            .orderNum(v.getOrderNum())
                             .checked(true)
                             .build();
                     return nd;
 
                 }).collect(Collectors.toList());
-
-                MenuUtils menuTree=new MenuUtils(nodeList);
+                List<Node> resultList = ListOperationUtil.sortedFieldOperate(nodeList, "asc", "orderNum");
+                MenuUtils menuTree=new MenuUtils(resultList);
                 Node node = menuTree.getAllTreeNode(pid);
                 List<Node> list=new ArrayList<>();
                 list.add(node);
@@ -155,7 +158,8 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                     String key = mp.getKey();
                     Object value= mp.getValue();
                     if(ObjectUtil.isNotEmpty(value)){
-                        qw.like(key,value);
+//                        qw.like(key,value);
+                        qw.like("LOWER("+key+")", String.valueOf(value).toLowerCase());
                     }
                 }
                 String createOrUpdateTime = digitalTwinManageMenu.getCreateOrUpdateTime();
@@ -178,7 +182,13 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                             qw.orderByDesc("update_time");
                         }
                     }else {
-                        qw.orderByDesc("update_time");
+                        if(StrUtil.isNotBlank(orderOperate)&&Constent.DESC.equals(orderOperate)){
+                            qw.orderByDesc("order_num");
+                        }else if(StrUtil.isNotBlank(orderOperate)&&Constent.ASC.equals(orderOperate)){
+                            qw.orderByAsc("order_num");
+                        }else {
+                            qw.orderByAsc("order_num");
+                        }
                     }
                 }else {
                     qw.orderByDesc("update_time");
@@ -233,17 +243,28 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                     String twinId = digitalTwinManageMenu.getId();
                     if (StrUtil.isNotBlank(twinId)) {
                         String name = digitalTwinManageMenu.getName();
-                        LambdaQueryWrapper<DigitalTwinManageMenu> qw=new LambdaQueryWrapper<>();
-                        qw.eq(DigitalTwinManageMenu::getName,name);
+                        LambdaQueryWrapper<DigitalTwinManageMenu> qw = new LambdaQueryWrapper<>();
+                        qw.eq(DigitalTwinManageMenu::getName, name);
                         List<DigitalTwinManageMenu> list = this.list(qw);
                         List<DigitalTwinManageMenu> result = list.stream().filter(v -> !v.getId().equals(digitalTwinManageMenu.getId())).collect(Collectors.toList());
-                        if(result.size()>0){
+                        if (result.size() > 0) {
                             response = APIResponse.failure(1, "孪生体名称已经存在,请重新输入!");
-                        }else {
-                            digitalTwinManageMenu.setTwinState(Constent.UPDATE_STATE); //待更新(更新)
+                        } else {
+                            boolean twinStateBoo;
+                            DigitalTwinManageMenu twinManageMenu = this.getById(twinId);
+                            if (ObjectUtil.isNotEmpty(twinManageMenu)) {
+                                twinStateBoo = Constent.PUBLISH_FINISH_STATE.equals(twinManageMenu.getTwinState());
+                            } else {
+                                twinStateBoo = Constent.PUBLISH_FINISH_STATE_CN.equals(digitalTwinManageMenu.getTwinState());
+                            }
+                            if (twinStateBoo) {
+                                digitalTwinManageMenu.setTwinState(Constent.UPDATE_STATE); //待更新(更新)
+                            } else {
+                                digitalTwinManageMenu.setTwinState(Constent.NO_PUBLISH_STATE);
+                            }
                             digitalTwinManageMenu.setLastModifiedTimestamp(DateUtil.dateToTimestamp(new Date()));
                             digitalTwinManageMenu.setUpdateTime(LocalDateTime.now());
-                            if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                            if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
                                 digitalTwinManageMenu.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
                             }
                             boolean flag = this.saveOrUpdate(digitalTwinManageMenu);
@@ -255,13 +276,13 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                         }
                     } else {
                         String name = digitalTwinManageMenu.getName();
-                        LambdaQueryWrapper<DigitalTwinManageMenu> qw=new LambdaQueryWrapper<>();
-                        qw.eq(DigitalTwinManageMenu::getName,name);
+                        LambdaQueryWrapper<DigitalTwinManageMenu> qw = new LambdaQueryWrapper<>();
+                        qw.eq(DigitalTwinManageMenu::getName, name);
                         List<DigitalTwinManageMenu> list = this.list(qw);
 
-                        if(!CollectionUtils.isEmpty(list)){
+                        if (!CollectionUtils.isEmpty(list)) {
                             response = APIResponse.failure(1, "孪生体名称已经存在,请重新输入!");
-                        }else {
+                        } else {
                             twinId = IdUtil.simpleUUID();
                             //此处后期需要调用刘成的接口获取版本号
                             digitalTwinManageMenu.setTwinState(Constent.NO_PUBLISH_STATE); //未发布(新增)
@@ -271,7 +292,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                             digitalTwinManageMenu.setModelType(Constent.DIGITAL_TWIN);
                             digitalTwinManageMenu.setId(twinId);
                             digitalTwinManageMenu.setCreateTime(LocalDateTime.now());
-                            if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
+                            if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
                                 digitalTwinManageMenu.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
                             }
                             digitalTwinManageMenu.setDeleteFlag(Constent.DELETE_NO_FLAG);
@@ -370,29 +391,47 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
             log.info("DigitalTwinManageMenuServiceImpl.twinPublishOrRevocation,孪生体管理的树形菜单的发布的请求参数id为:{},操作类型:{}", ids, operateType);
             if (StrUtil.isNotBlank(ids)) {
                 List<String> idList = StrUtil.split(ids, ",");
+
+                LambdaQueryWrapper<DigitalTwinManageMenu> lqw = new LambdaQueryWrapper<>();
+                lqw.in(DigitalTwinManageMenu::getId, idList);
+                List<DigitalTwinManageMenu> list = this.list(lqw);
+
                 LambdaUpdateWrapper<DigitalTwinManageMenu> qw = new LambdaUpdateWrapper<>();
                 qw.in(DigitalTwinManageMenu::getId, idList);
+
                 String msg = "";
-                String type="";
-                    if (Constent.PUBLISH.equals(operateType)) {   //模型定义发布
-                        type=Constent.PUBLISH_FINISH_STATE;
-                        qw.set(DigitalTwinManageMenu::getTwinState, type); //已发布
-                        msg = Constent.PUBLISH_MSG;
-                    } else if (Constent.REVOCATION.equals(operateType)) {    //模型定义撤回
-                        type=Constent.REVOCATION_STATE;
-                        qw.set(DigitalTwinManageMenu::getTwinState, type); //已撤回
-                        msg = Constent.REVOCATION_MSG;
-                    } else if (Constent.RENEWAL.equals(operateType)) {  //更新
-                        type=Constent.PUBLISH_FINISH_STATE;
-                        qw.set(DigitalTwinManageMenu::getTwinState, type); //已发布
-                        msg = Constent.RENEWAL_MSG;
+                String type = "";
+                if (Constent.PUBLISH.equals(operateType)) {   //模型定义发布
+                    type = Constent.PUBLISH_FINISH_STATE;//已发布
+                    msg = Constent.PUBLISH_MSG;
+                } else if (Constent.REVOCATION.equals(operateType)) {    //模型定义撤回
+                    type = Constent.REVOCATION_STATE;//已撤回
+                    msg = Constent.REVOCATION_MSG;
+                } else if (Constent.RENEWAL.equals(operateType)) {  //更新
+                    type = Constent.PUBLISH_FINISH_STATE;//已发布
+                    msg = Constent.RENEWAL_MSG;
+                } else if (Constent.EDIT.equals(operateType)) {  //编辑
+                    if (!CollectionUtil.isEmpty(list)) {
+                        for (DigitalTwinManageMenu v : list) {
+                            if (!Constent.NO_PUBLISH_STATE.equals(v.getTwinState())) {
+                                type = Constent.UPDATE_STATE;
+                            } else {
+                                type = Constent.NO_PUBLISH_STATE;
+                            }
+                        }
+                    } else {
+                        type = Constent.UPDATE_STATE;
                     }
+                    msg = Constent.EDIT_MSG;
+                    qw.set(DigitalTwinManageMenu::getUpdateTime, LocalDateTime.now());
+                }
+                qw.set(DigitalTwinManageMenu::getTwinState, type); //待更新
 
                 boolean flag = this.update(qw);
                 if (flag) {
-                    if(!CollectionUtils.isEmpty(idList)){
+                    if (!CollectionUtils.isEmpty(idList)) {
                         String finalType = type;
-                        idList.forEach(v->{
+                        idList.forEach(v -> {
                             publishOrRevocation(v, finalType);  //此处发布或者撤回的时候，提供给孪生体元数据的模型
                         });
                     }
@@ -414,19 +453,19 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
      * @param id   孪生体的id
      * @param publishState  1:未发布 2:已撤回 3:已发布 4:待更新
      */
-    private void publishOrRevocation(String id,String publishState){
-        try{
-            if(StrUtil.isNotBlank(id)){
-                if(Constent.PUBLISH_FINISH_STATE.equals(publishState)){
+    private void publishOrRevocation(String id,String publishState) {
+        try {
+            if (StrUtil.isNotBlank(id)) {
+                if (Constent.PUBLISH_FINISH_STATE.equals(publishState)) {
                     DigitalTwinManageMenu twinMenu = this.getById(id);
-                    if(ObjectUtil.isNotEmpty(twinMenu)){
-                        LambdaQueryWrapper<DigitalTwinProperty2> qw=new LambdaQueryWrapper<>();
-                        qw.eq(DigitalTwinProperty2::getDtmmId,id);
+                    if (ObjectUtil.isNotEmpty(twinMenu)) {
+                        LambdaQueryWrapper<DigitalTwinProperty2> qw = new LambdaQueryWrapper<>();
+                        qw.eq(DigitalTwinProperty2::getDtmmId, id);
 
                         //查询孪生体绑定的属性的信息
                         List<ArrangeDigitalTwinProperty> proList = new ArrayList<>();
                         List<DigitalTwinProperty2> propertyList = propertyService.list(qw);
-                        if(!CollectionUtils.isEmpty(propertyList)){
+                        if (!CollectionUtils.isEmpty(propertyList)) {
                             proList = propertyList.stream().filter(v -> ObjectUtil.isNotEmpty(v)).map(k -> {
                                 ArrangeDigitalTwinProperty pro = ArrangeDigitalTwinProperty.builder()
                                         .twinPropertyId(k.getId())
@@ -445,13 +484,13 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                         }
 
                         //查询孪生体绑定的关系的信息
-                        List<ArrangeDigitalTwinRelation> relationList=new ArrayList<>();
-                        LambdaQueryWrapper<DigitalTwinRelation> wrapper=new LambdaQueryWrapper<>();
-                        wrapper.eq(DigitalTwinRelation::getTwinId,id);
+                        List<ArrangeDigitalTwinRelation> relationList = new ArrayList<>();
+                        LambdaQueryWrapper<DigitalTwinRelation> wrapper = new LambdaQueryWrapper<>();
+                        wrapper.eq(DigitalTwinRelation::getTwinId, id);
                         List<DigitalTwinRelation> relations = relationService.list(wrapper);
-                        if(!CollectionUtils.isEmpty(relations)){
-                            relationList=relations.stream().filter(v->ObjectUtil.isNotEmpty(v)).map(r->{
-                                ArrangeDigitalTwinRelation relation=ArrangeDigitalTwinRelation.builder()
+                        if (!CollectionUtils.isEmpty(relations)) {
+                            relationList = relations.stream().filter(v -> ObjectUtil.isNotEmpty(v)).map(r -> {
+                                ArrangeDigitalTwinRelation relation = ArrangeDigitalTwinRelation.builder()
                                         .id(r.getId())
                                         .name(r.getName())
                                         .twinId(r.getTwinId())
@@ -465,7 +504,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                         }
 
                         //组装孪生体模型的元数据
-                        ArrangeDigitalTwinManageMenu twin=ArrangeDigitalTwinManageMenu.builder()
+                        ArrangeDigitalTwinManageMenu twin = ArrangeDigitalTwinManageMenu.builder()
                                 .twinId(twinMenu.getId())
                                 .parentId(twinMenu.getParentId())
                                 .name(twinMenu.getName())
@@ -483,15 +522,16 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                                 .arrangeDigitalTwinPropertyList(proList)
                                 .arrangeDigitalTwinRelationList(relationList)
                                 .build();
-                        twinModelService.publishArrangeTwin(twin);
+                        twinModelService.publishDigitalTwin(twin); /*PUBLISH & RENEWAL*/
                         log.info("最终提供给孪生体模型的json:{}", objectMapper.writeValueAsString(twin));
                     }
-                }else if(Constent.REVOCATION_STATE.equals(publishState)){
-                    twinModelService.updateTwinState(id,publishState);
+                } else if (Constent.REVOCATION_STATE.equals(publishState)) {
+                    twinModelService.updateTwinState(id, publishState);
                 }
             }
-        }catch (Exception e){
-            log.error("孪生体模型发布调用元数据方法失败，失败原因:{}",e);
+        } catch (Exception e) {
+            log.error("孪生体模型发布调用元数据方法失败，失败原因:{}", e);
         }
     }
+
 }

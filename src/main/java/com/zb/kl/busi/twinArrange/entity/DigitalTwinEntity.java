@@ -1,0 +1,95 @@
+//package com.zb.kl.busi.twinArrange.entity;
+//
+//import com.baomidou.mybatisplus.annotation.TableField;
+//import com.baomidou.mybatisplus.annotation.TableId;
+//import com.baomidou.mybatisplus.annotation.TableName;
+//import io.swagger.annotations.ApiModel;
+//import io.swagger.annotations.ApiModelProperty;
+//import lombok.Data;
+//
+///**
+// * <p>
+// * 孪生体实体对象
+// * </p>
+// *
+// * @author gxc
+// * @since 2024-03-18 14:41:04
+// */
+//@Data
+//@TableName("digital_twin_entity")
+//@ApiModel(value = "孪生体实体", description = "孪生体实体")
+//public class DigitalTwinEntity {
+//
+//    /**
+//     * 主键id
+//     */
+//    @ApiModelProperty("主键id")
+//    @TableId("id")
+//    private String id;
+//
+//    /**
+//     * 孪生体id
+//     */
+//    @ApiModelProperty("孪生体id")
+//    @TableField("digital_twin_id")
+//    private String digitalTwinId;
+//
+//    /**
+//     * 流程id
+//     */
+//    @ApiModelProperty("流程id")
+//    @TableField("flow_id")
+//    private String flowId;
+//
+//
+//    /**
+//     * 孪生体名称
+//     */
+//    @ApiModelProperty("孪生体名称")
+//    @TableField("digital_twin_name")
+//    private String digitalTwinName;
+//
+//
+//    /**
+//     * 孪生体实体id
+//     */
+//    @ApiModelProperty("孪生体实体id")
+//    @TableField("digital_twin_entity_id")
+//    private String digitalTwinEntityId;
+//
+//
+//    /**
+//     * 孪生体实体名称
+//     */
+//    @ApiModelProperty("孪生体实体名称")
+//    @TableField("digital_twin_entity_name")
+//    private String digitalTwinEntityName;
+//
+//    /**
+//     * 孪生体实体显示名称
+//     */
+//    @ApiModelProperty("孪生体实体显示名称")
+//    @TableField("digital_twin_entity_show_name")
+//    private String digitalTwinEntityShowName;
+//
+//    /**
+//     * 孪生体能力中心id
+//     */
+//    @ApiModelProperty("孪生体能力中心id")
+//    @TableField("capacity_center_id")
+//    private String capacityCenterId;
+//
+//    /**
+//     * 创建时间
+//     */
+//    @ApiModelProperty("创建时间")
+//    @TableField("create_time")
+//    private String createTime;
+//
+//    /**
+//     * 更新时间
+//     */
+//    @ApiModelProperty("更新时间")
+//    @TableField("update_time")
+//    private String updateTime;
+//}

@@ -31,6 +31,7 @@ public class DigitalThreadInstanceEntity extends InstanceEntity {
     /**
      * 数字线程版本
      */
+    @JsonProperty("processDefinitionVersion")
     private Integer digitalThreadVersion;
 
     /**

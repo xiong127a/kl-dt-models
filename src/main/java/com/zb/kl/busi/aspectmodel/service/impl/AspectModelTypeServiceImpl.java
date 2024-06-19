@@ -14,25 +14,27 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelTypeMapper;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelTypeVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
+import com.zb.util.util.collection.ListOperationUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.A;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.common.Constent;
 import org.springframework.util.CollectionUtils;
+
+import javax.annotation.Resource;
 
 /**
  * <p>
@@ -49,6 +51,9 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
     @Autowired
     private  ObjectMapper objectMapper;
 
+    @Resource
+    private AspectModelInformationServiceImpl aspectModelInformationService;
+
     public static int orderNum=0;
 
     @Override
@@ -61,9 +66,9 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
             if(StrUtil.isNotEmpty(name)){
                 qw.like(AspectModelType::getName,name);
             }
-            qw.orderByAsc(AspectModelType::getOrderNum);
             list = this.list(qw);
-            response=APIResponse.success(list);
+            List<AspectModelType> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "orderNum");
+            response=APIResponse.success(resultList);
             log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
@@ -101,17 +106,21 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                 current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
                 String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
                 size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
-                Long pageNo = Long.parseLong(current); //开始页
-                Long pageSize = Long.parseLong(size);  //每页显示多少条
+                long pageNo = Long.parseLong(current); //开始页
+                long pageSize = Long.parseLong(size);  //每页显示多少条
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 for(Map.Entry<String,Object> mp:columnMap.entrySet()){
                     String key = mp.getKey();
                     Object value= mp.getValue();
                     if(ObjectUtil.isNotEmpty(value)){
-                        qw.like(key,value);
+                        //qw.like(key,value);
+                        qw.like("LOWER("+key+")", String.valueOf(value).toLowerCase());
                     }
                 }
+                //达梦中不能用下面写法，直接把字段改成Integer了
+                //qw.orderByAsc("CAST(order_num AS SIGNED INTEGER)");
                 qw.orderByAsc("order_num");
+
                 IPage<AspectModelType> page = new Page<>(pageNo, pageSize);
                 IPage<AspectModelType> pageInfo = this.page(page, qw);
                 PageInfo<AspectModelType> result = PageInfo.page(pageInfo);
@@ -160,10 +169,10 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                     response = APIResponse.failure(1, "模型分类名称已经存在,请重新输入!");
                 }else {
                     String id = IdUtil.simpleUUID();
-                    String order = aspectModelType.getOrderNum();
-                    int num=StrUtil.isNotBlank(order)?Integer.parseInt(order):orderNum++;
+                    Integer order = aspectModelType.getOrderNum();
+                    int num = order != null ? order : orderNum++;
                     aspectModelType.setModel(Constent.ASPECT_MODEL_TYPE);
-                    aspectModelType.setOrderNum(String.valueOf(num));
+                    aspectModelType.setOrderNum(num);
                     aspectModelType.setId(id);
                     aspectModelType.setCreateTime(LocalDateTime.now());
                     if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
@@ -191,6 +200,10 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
         try{
             log.info("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
+                List<AspectModelInformation> list = aspectModelInformationService.queryModelsByModelTypeIds(ids);
+                if (null!=list && list.size()>0){
+                    return APIResponse.failure(1,"该自定义模型分类下存在模型,请先删除模型后在删除分类!");
+                }
                 List<String> idList = StrUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
                 if(flag){

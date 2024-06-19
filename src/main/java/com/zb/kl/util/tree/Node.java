@@ -1,5 +1,6 @@
 package com.zb.kl.util.tree;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
@@ -31,6 +32,11 @@ public class Node {
 
     @ApiModelProperty("名称")
     private String name;
+
+
+    @ApiModelProperty("顺序")
+    private Integer orderNum;
+
     /**
      * 父节点编码
      */

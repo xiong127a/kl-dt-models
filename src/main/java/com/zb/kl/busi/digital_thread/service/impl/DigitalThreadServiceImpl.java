@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xxl.sso.core.user.XxlSsoUser;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.*;
+import com.zb.kl.busi.digital_thread.mapper.TwinCalculateAbilityRelationMapper;
 import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
 import com.zb.kl.kldtcommons.enums.LineStateEnum;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
@@ -60,6 +61,8 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
     private final DigitalThreadInstanceMapper digitalThreadInstanceMapper;
 
+    private final TwinCalculateAbilityRelationMapper twinCalculateAbilityRelationMapper;
+
     private final IDigitalThreadLogService digitalThreadLogService;
 
     private final ITaskService taskService;
@@ -80,12 +83,13 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         XxlSsoUser user = UserInfoUtil.getUser();
 
-        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
-
         LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
         if (StringUtils.hasText(searchContent)) {
             wrapper.like(DigitalThreadEntity::getName, searchContent);
         }
+        wrapper.eq(DigitalThreadEntity::getProjectCode, projectCode);
+
+        wrapper.orderByDesc(DigitalThreadEntity::getUpdateTime);
 
         IPage<DigitalThreadEntity> page = new Page<>(currentPage, pageSize);
         IPage<DigitalThreadEntity> result = this.digitalThreadMapper.selectPage(page, wrapper);
@@ -101,7 +105,8 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             }
 
             try {
-                globalParamList = this.objectMapper.readValue(globalParams, new TypeReference<List<PropertyVo>>() {});
+                globalParamList = this.objectMapper.readValue(globalParams, new TypeReference<List<PropertyVo>>() {
+                });
             } catch (JsonProcessingException e) {
                 log.error(ResponseEnum.PARSE_ERROR.getZhMsg(), e);
                 continue;
@@ -144,7 +149,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             taskCodes.add(relation.getPostTaskCode());
         }
 
-        //任务节点
+        //任务节点定义
         List<TaskEntity> tasks = this.taskService.list(new LambdaQueryWrapper<TaskEntity>()
                 .in(TaskEntity::getCode, taskCodes));
 
@@ -156,11 +161,28 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     }
 
     @Override
-    public List<DigitalThreadVo> listDigitalThread(Long projectCode, String name) {
-        log.info("enter DigitalThreadServiceImpl.listDigitalThread() projectCode = {} name = {}", projectCode, name);
+    public List<DigitalThreadVo> listDigitalThread(Long calculateCenterId, Long abilityCenterId, String name) {
+        log.info("enter DigitalThreadServiceImpl.listDigitalThread() calculateCenterId = {} abilityCenterId = {} name = {}",
+                calculateCenterId, abilityCenterId, name);
 
         LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(DigitalThreadEntity::getProjectCode, projectCode);
+
+        if (!ObjectUtils.isEmpty(calculateCenterId)) {
+            List<TwinCalculateAbilityRelationEntity> relations = this.twinCalculateAbilityRelationMapper
+                    .selectList(new LambdaQueryWrapper<TwinCalculateAbilityRelationEntity>()
+                    .eq(TwinCalculateAbilityRelationEntity::getCalculateCenterId, calculateCenterId));
+
+            Set<String> abilityCenterIds = relations.stream().map(TwinCalculateAbilityRelationEntity::getAbilityCenterId).collect(Collectors.toSet());
+
+            Set<Long> ids = this.objectMapper.convertValue(abilityCenterIds, new TypeReference<Set<Long>>() {});
+            if (!CollectionUtils.isEmpty(ids)) {
+                wrapper.in(DefinitionEntity::getProjectCode, ids);
+            }
+        }
+
+        if (!ObjectUtils.isEmpty(abilityCenterId)) {
+            wrapper.eq(DigitalThreadEntity::getProjectCode, abilityCenterId);
+        }
 
         if (StringUtils.hasText(name)) {
             wrapper.like(DigitalThreadEntity::getName, name);
@@ -205,14 +227,16 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             throw new GlobalException(ResponseEnum.DIGITAL_THREAD_NAME_EXIST, name);
         }
 
+        //生成任务节点定义
         List<TaskEntity> tasks = this.parseTaskDefinition(taskDefinitionJson);
 
+        //解析孪生体之间关系
         List<DigitalThreadTaskRelationEntity> relations = this.parseDigitalThreadTaskRelation(relationJson, tasks);
 
         DigitalThreadEntity entity = DigitalThreadEntity.builder()
                 .projectCode(projectCode)
-                .userId(user.getUserId())
-                .username(user.getUsername())
+                /*.userId(user.getUserId())
+                .username(user.getUsername())*/
                 .code(CodeGenerateUtil.getInstance().genCode())
                 .name(name)
                 .executionType(executionType)
@@ -232,15 +256,15 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     public void deleteDigitalThread(Long projectCode, Long code) {
         log.info("enter DigitalThreadServiceImpl.deleteDigitalThread() projectCode = {} code = {}", projectCode, code);
 
-        Long userId = UserInfoUtil.getUser().getUserId();
+        /*Long userId = UserInfoUtil.getUser().getUserId();*/
 
         // todo 根据孪生能力中心 code 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         DigitalThreadEntity entity = this.checkDigitalThread(code);
 
-        if (!userId.equals(entity.getUserId())) {
+        /*if (!userId.equals(entity.getUserId())) {
             throw new GlobalException(ResponseEnum.CURRENT_USER_NO_PERMISSIONS, userId);
-        }
+        }*/
 
         this.checkDigitalThreadState(entity, true);
 
@@ -314,6 +338,9 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 projectCode, code, name, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
 
         XxlSsoUser user = UserInfoUtil.getUser();
+        log.info("当前");
+        Long userId = Optional.ofNullable(user).map(XxlSsoUser::getUserId).orElse(0L);
+        String userName = Optional.ofNullable(user).map(XxlSsoUser::getUsername).orElse("admin");
 
         // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
@@ -347,7 +374,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 .globalParams(globalParams)
                 .description(description).build();
 
-        this.updateDigitalThread(user.getUserId(), user.getUsername(), digitalThread, tasks, relations);
+        this.updateDigitalThread(userId, userName, digitalThread, tasks, relations);
 
         // todo 发布更新数字线程事件（第一版无事件 故跳过）
     }
@@ -543,22 +570,23 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     }
 
     @Override
-    public Object twinBodyTree() {
-        log.info("enter DigitalThreadServiceImpl.twinBodyTree()");
+    public Object twinBodyTree(Long projectCode) {
+        log.info("enter DigitalThreadServiceImpl.twinBodyTree(),projectCode:{}", projectCode);
 
         APIResponse response;
 
         try {
 
-            response = this.restTemplateBuilder.build().postForObject(this.twinBodyTreeUrl, null, APIResponse.class);
+            response = this.restTemplateBuilder.build().getForObject(this.twinBodyTreeUrl+"?center="+projectCode, APIResponse.class);
 
             if (ObjectUtils.isEmpty(response) || response.getFailed()) {
-                log.error("Failed to post twin-body-tree-url {}!", this.twinBodyTreeUrl);
+                log.error("Failed to post twin-body-tree-url {}, projectCode:{}!", this.twinBodyTreeUrl, projectCode);
                 return null;
             }
 
             return response.getData();
         } catch (Exception e) {
+            e.printStackTrace();
             log.error("Failed to post twin-body-tree-url {}!", this.twinBodyTreeUrl);
             return null;
         }
@@ -729,13 +757,14 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
      * @param entity
      */
     private void saveOrUpdateDigitalThread(Long userId, String username, DigitalThreadEntity entity) {
+        //1.保存工作流
         DigitalThreadLogEntity lastLog = this.digitalThreadLogService.getDigitalThreadLastLogByCode(entity.getCode());
         int oldVersion = ObjectUtils.isEmpty(lastLog) ? IntegerEnum.SIGN_0.getCode() : lastLog.getVersion();
         entity.setOldVersion(oldVersion);
         entity.setVersion(oldVersion + IntegerEnum.SIGN_1.getCode());
-
         this.saveOrUpdate(entity);
 
+        //2.保存工作流日志
         DigitalThreadLogEntity digitalThreadLog = new DigitalThreadLogEntity(entity);
         digitalThreadLog.setId(null);
         digitalThreadLog.setOperator(userId);
@@ -831,7 +860,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 throw new GlobalException(ResponseEnum.DATA_INVALID, digitalThreadTaskRelationJson);
             }
 
-            if (taskCodes.size() != relationTaskCodes.size() || taskCodes.containsAll(relationTaskCodes)) {
+            if (taskCodes.size() != relationTaskCodes.size() || !taskCodes.containsAll(relationTaskCodes)) {
                 throw new GlobalException(ResponseEnum.DATA_INVALID, digitalThreadTaskRelationJson);
             }
 

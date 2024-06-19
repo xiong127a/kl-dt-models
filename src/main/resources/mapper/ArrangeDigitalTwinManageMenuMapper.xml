@@ -16,11 +16,17 @@
         SELECT *
         from arrange_digital_twin_manage_menu
         WHERE
-        (twin_state = 3 or twin_id in (SELECT twin_id FROM arrange_digital_twin_manage_menu a where a.ability_id = #{abilityId}))
-        and ability_id is null
+        ability_id = #{abilityId}
+        or
+        (
+        twin_state = 3 and ability_id is null
+        and
+        twin_id not in (SELECT a.twin_id FROM arrange_digital_twin_manage_menu a where a.ability_id = #{abilityId})
+        )
         <if test="name != null and name != ''">
             and name like CONCAT('%',#{name},'%')
         </if>
+        ORDER BY create_time desc
         limit #{start}, #{pageSize}
     </select>
 </mapper>
