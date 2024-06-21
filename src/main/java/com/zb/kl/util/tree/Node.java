@@ -24,6 +24,9 @@ public class Node {
      */
     @ApiModelProperty("树形菜单id")
     private String id;
+
+    @ApiModelProperty("编码")
+    private String code;
     /**
      * 节点名称
      */

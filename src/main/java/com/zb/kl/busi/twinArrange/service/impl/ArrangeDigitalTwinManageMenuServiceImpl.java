@@ -277,9 +277,9 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         }
 
         arrangeDigitalTwinManageMenuDb.setArrangeState(ArrangeTwinState.SAVE.getCode());
-        arrangeDigitalTwinManageMenuDb.setShowName(arrangeDigitalTwinManageMenu.getShowName());
+        arrangeDigitalTwinManageMenuDb.setName(arrangeDigitalTwinManageMenu.getName());
         arrangeDigitalTwinManageMenuDb.setDescription(arrangeDigitalTwinManageMenu.getDescription());
-        arrangeDigitalTwinManageMenuDb.setCode(arrangeDigitalTwinManageMenu.getCode());
+        arrangeDigitalTwinManageMenuDb.setSource(arrangeDigitalTwinManageMenu.getSource());
         arrangeDigitalTwinManageMenuDb.setProcessType(arrangeDigitalTwinManageMenu.getProcessType());
 
 
@@ -380,7 +380,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         //更新孪生体基本信息
         arrangedTwin.setArrangeState(ArrangeTwinState.SAVE.getCode());
         arrangedTwin.setSyncState(ArrangeTwinSyncState.SYNCED.getCode());
-        arrangedTwin.setShowName(digitalTwin.getShowName());
+        arrangedTwin.setName(digitalTwin.getName());
         arrangedTwin.setDescription(digitalTwin.getDescription());
         arrangedTwin.setParentId(digitalTwin.getParentId());
         arrangedTwin.setUpdateTime(LocalDateTime.now());
@@ -919,7 +919,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
                 twin.setProcessType(twinManageMenu.getProcessType());
                 twin.setName(twinManageMenu.getName());
                 twin.setDescription(twinManageMenu.getDescription());
-                twin.setShowName(twinManageMenu.getShowName());
+                twin.setSource(twinManageMenu.getSource());
                 twin.setVersion(twinManageMenu.getVersion());
             }
             //  更新用户信息和时间信息
@@ -1101,7 +1101,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             if (StringUtils.isNotEmpty(param.getName())) {
                 wrapper.and(condition -> condition.like(ArrangeDigitalTwinManageMenu::getName, param.getName())
                         .or()
-                        .like(ArrangeDigitalTwinManageMenu::getShowName, param.getName()));
+                        .like(ArrangeDigitalTwinManageMenu::getName, param.getName()));
             }
             if (StringUtils.isNotEmpty(param.getTwinIds())) {
                 wrapper.in(ArrangeDigitalTwinManageMenu::getTwinId, Arrays.asList(param.getTwinIds().split(",")));
@@ -1121,7 +1121,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         if (StringUtils.isNotEmpty(param.getName())) {
             wrapper.and(condition -> condition.like(ArrangeDigitalTwinManageMenu::getName, param.getName())
                     .or()
-                    .like(ArrangeDigitalTwinManageMenu::getShowName, param.getName()));
+                    .like(ArrangeDigitalTwinManageMenu::getName, param.getName()));
         }
         if (StringUtils.isNotEmpty(param.getTwinIds())) {
             wrapper.in(ArrangeDigitalTwinManageMenu::getTwinId, Arrays.asList(param.getTwinIds().split(",")));

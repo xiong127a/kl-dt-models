@@ -79,9 +79,9 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
      * 显示名称
     */
     
-    @ApiModelProperty("显示名称")
-    @TableField("show_name")
-    private String showName;
+    @ApiModelProperty("编码")
+    @TableField("code")
+    private String code;
 
     /**
      * 菜单URL
@@ -233,8 +233,8 @@ public class ArrangeDigitalTwinManageMenu implements Serializable {
      * 代码
     */
     @ApiModelProperty("代码")
-    @TableField("code")
-    private String code;
+    @TableField("source")
+    private String source;
 
     /**
      * 代码语言类型

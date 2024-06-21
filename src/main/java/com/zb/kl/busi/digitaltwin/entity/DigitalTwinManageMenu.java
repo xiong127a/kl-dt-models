@@ -55,7 +55,7 @@ public class DigitalTwinManageMenu implements Serializable {
      * 菜单名称
     */
     
-    @ApiModelProperty("菜单名称")
+    @ApiModelProperty("名称")
     @TableField("name")
     private String name;
 
@@ -64,8 +64,8 @@ public class DigitalTwinManageMenu implements Serializable {
     */
     
     @ApiModelProperty("显示名称")
-    @TableField("show_name")
-    private String showName;
+    @TableField("code")
+    private String code;
 
     /**
      * 菜单URL

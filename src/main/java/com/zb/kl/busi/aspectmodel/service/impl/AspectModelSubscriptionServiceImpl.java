@@ -125,7 +125,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
                     pageInfo.getRecords().forEach(v -> {
                         DigitalSystemDefinition model = modelMap.get(v.getDigitalSystemCode());
                         if (ObjectUtil.isNotEmpty(model)) {
-                            v.setSourceName(model.getShowName());
+                            v.setSourceName(model.getName());
                             v.setSourceType(model.getModelType().name());
                         }
                     });

@@ -147,7 +147,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             JSONObject data = ja.getJSONObject("data");
                             DigitalSystemDefinition digitalSystemDefinition = objectMapper.convertValue(data, DigitalSystemDefinition.class);
                             if (Objects.nonNull(digitalSystemDefinition)) {
-                                information.setSourceName(digitalSystemDefinition.getShowName());
+                                information.setSourceName(digitalSystemDefinition.getName());
                             }
                         } else {
                             log.error("获取数字系统-模型详情失败:" + msg);
@@ -312,8 +312,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
                 DigitalTwinAspectModelServiceVo serviceInfo = DigitalTwinAspectModelServiceVo.builder()
                         .id(v.getId())
+                        .code(v.getCode())
                         .name(v.getName())
-                        .showName(v.getShowName())
                         .description(v.getDescription())
                         .responseType(v.getResult().getDataType())
                         .responseDescribe(v.getResult().getDescription())
@@ -400,8 +400,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
                     DigitalTwinAspectModelServiceVo serviceInfo = DigitalTwinAspectModelServiceVo.builder()
                             .id(v.getId())
+                            .code(v.getCode())
                             .name(v.getName())
-                            .showName(v.getShowName())    //todo 需要刘成添加字段后取消注释
                             .description(v.getDescription())
                             .responseType(v.getResult().getDataType())
                             .responseDescribe(v.getResult().getDescription())
@@ -488,9 +488,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         }
 
         if (StrUtil.isNotBlank(request.getShowName())) {
-            result = result.stream().filter(k -> StrUtil.isNotBlank(k.getDigitalTwinService().getShowName())).collect(Collectors.toList());
+            result = result.stream().filter(k -> StrUtil.isNotBlank(k.getDigitalTwinService().getName())).collect(Collectors.toList());
             if (!CollectionUtils.isEmpty(result)) {
-                result = result.stream().filter(v -> v.getDigitalTwinService().getShowName().toUpperCase().contains(request.getShowName().toUpperCase())).collect(Collectors.toList());
+                result = result.stream().filter(v -> v.getDigitalTwinService().getName().toUpperCase().contains(request.getShowName().toUpperCase())).collect(Collectors.toList());
             }
         }
 
@@ -817,8 +817,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
         if (ObjectUtil.isNotEmpty(information)) {
             aspectDefinition.setId(id);
+            aspectDefinition.setCode(information.getCode()); // 编码
             aspectDefinition.setName(information.getName());
-            aspectDefinition.setShowName(information.getShowName()); //显示名称
             aspectDefinition.setDescription(information.getDescription());
             aspectDefinition.setCategory(information.getCategory());
             aspectDefinition.setModelType(ModelType.AspectModel);
@@ -1036,8 +1036,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 AspectModelInformation information = new AspectModelInformation();
 
                 information.setId(aspect.getId());
+                information.setCode(aspect.getCode()); // 编码
                 information.setName(aspect.getName());
-                information.setShowName(aspect.getShowName()); //显示名称
                 information.setDescription(aspect.getDescription());
                 information.setCategory(aspect.getCategory());
                 if (Objects.nonNull(aspect.getModelType())) {

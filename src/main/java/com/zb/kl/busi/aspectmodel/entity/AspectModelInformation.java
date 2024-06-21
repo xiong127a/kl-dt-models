@@ -52,8 +52,8 @@ public class AspectModelInformation implements Serializable {
     */
     
     @ApiModelProperty("显示名称")
-    @TableField("show_name")
-    private String showName;
+    @TableField("code")
+    private String code;
 
     /**
      * 模型分类(来源于aspect_model_type表的id字段)

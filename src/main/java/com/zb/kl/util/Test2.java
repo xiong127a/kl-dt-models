@@ -21,7 +21,7 @@ public class Test2 {
 
         List<ServerInfoVo> serverInfoVoList = new ArrayList<>();
         List<ServerInfoVo> serverList = new ArrayList<>();
-        DigitalTwinAspectModelServiceVo service = DigitalTwinAspectModelServiceVo.builder().name("张三").showName("李四").responseType("String").build();
+        DigitalTwinAspectModelServiceVo service = DigitalTwinAspectModelServiceVo.builder().code("zhangsan").name("李四").responseType("String").build();
         Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramList = new HashMap<>();
         //ServerInfoVo serverInfoVo = ServerInfoVo.builder().digitalTwinService(service).paramList(paramList).build();
 
@@ -99,7 +99,7 @@ public class Test2 {
 
 
             if (StrUtil.isNotBlank(request.getShowName())) {
-                result = result.stream().filter(v -> request.getShowName().equals(v.getDigitalTwinService().getShowName())).collect(Collectors.toList());
+                result = result.stream().filter(v -> request.getShowName().equals(v.getDigitalTwinService().getName())).collect(Collectors.toList());
 
             }
             System.out.println(JSONObject.toJSONString(result));

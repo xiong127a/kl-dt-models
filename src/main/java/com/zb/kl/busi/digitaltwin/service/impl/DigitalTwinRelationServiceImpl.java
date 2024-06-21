@@ -148,7 +148,7 @@ public class DigitalTwinRelationServiceImpl extends ServiceImpl<DigitalTwinRelat
                     if(StrUtil.isNotBlank(twinRelationId)){
                         DigitalTwinManageMenu twinManageMenu = menuService.getById(twinRelationId);
                         if(ObjectUtil.isNotEmpty(twinManageMenu)){
-                            name=twinManageMenu.getName()+"-"+twinManageMenu.getShowName();
+                            name=twinManageMenu.getCode()+"-"+twinManageMenu.getName();
                         }
                     }
                 }

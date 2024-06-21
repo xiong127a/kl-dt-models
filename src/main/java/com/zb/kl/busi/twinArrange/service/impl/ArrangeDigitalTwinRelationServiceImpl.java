@@ -96,7 +96,7 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
         twinIdList.add(arrangeDigitalTwinRelations.get(0).getTwinId());
         List<ArrangeDigitalTwinManageMenu> arrangeTwinList = arrangeDigitalTwinManageMenuService.findArrangeTwinList(twinIdList);
         Map<String, String> twinMap = arrangeTwinList.stream()
-                .collect(Collectors.toMap(ArrangeDigitalTwinManageMenu::getTwinId, ArrangeDigitalTwinManageMenu::getShowName, (name1, name2) -> name2));
+                .collect(Collectors.toMap(ArrangeDigitalTwinManageMenu::getTwinId, ArrangeDigitalTwinManageMenu::getName, (name1, name2) -> name2));
         arrangeDigitalTwinRelations.forEach(relation->{
             relation.setTwinName(twinMap.get(relation.getTwinId()));
             relation.setTwinRelationName(twinMap.get(relation.getTwinRelationId()));

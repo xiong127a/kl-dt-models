@@ -70,8 +70,8 @@ public class DigitalTwinAspectModelServiceVo implements Serializable {
      * 显示名称
     */
     
-    @ApiModelProperty("显示名称")
-    private String showName;
+    @ApiModelProperty("编码")
+    private String code;
 
     /**
      * 服务描述
