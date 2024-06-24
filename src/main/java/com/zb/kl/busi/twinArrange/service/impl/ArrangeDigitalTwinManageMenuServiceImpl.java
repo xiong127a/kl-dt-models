@@ -380,6 +380,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         //更新孪生体基本信息
         arrangedTwin.setArrangeState(ArrangeTwinState.SAVE.getCode());
         arrangedTwin.setSyncState(ArrangeTwinSyncState.SYNCED.getCode());
+        arrangedTwin.setCode(digitalTwin.getCode());
         arrangedTwin.setName(digitalTwin.getName());
         arrangedTwin.setDescription(digitalTwin.getDescription());
         arrangedTwin.setParentId(digitalTwin.getParentId());
@@ -706,7 +707,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             list.addAll(propertyList.stream().map(property -> {
                 RelationshipDefinition definition = new RelationshipDefinition();
                 definition.setModelId(property.getAspectId());
-                definition.setModelName(aspectMap.get(property.getAspectId()));
+                definition.setModelCode(aspectMap.get(property.getAspectId()));
                 definition.setModelType(ModelType.AspectModel);
                 definition.setRelationshipType(RelationshipType.DEPENDENCY);
                 definition.setMemberType(MemberType.Property);
@@ -721,7 +722,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             list.addAll(twinRelationList.stream().map(relation -> {
                 RelationshipDefinition definition = new RelationshipDefinition();
                 definition.setModelId(relation.getTwinRelationId() + "_" + ability);
-                definition.setModelName(relation.getTwinRelationName());
+                definition.setModelCode(relation.getTwinRelationName());
                 definition.setMemberName(relation.getName());
                 definition.setModelType(ModelType.DigitalTwin);
                 definition.setRelationshipType(RelationshipType.DEPENDENCY);
