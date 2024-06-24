@@ -78,9 +78,9 @@ public class DigitalTwinService implements Serializable {
      * 显示名称
     */
     
-    @ApiModelProperty("显示名称")
-    @TableField("show_name")
-    private String showName;
+    @ApiModelProperty("编码")
+    @TableField("code")
+    private String code;
 
     /**
      * 服务描述

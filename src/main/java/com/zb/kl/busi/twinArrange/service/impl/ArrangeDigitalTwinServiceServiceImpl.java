@@ -247,7 +247,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
             if (StrUtil.isEmpty(drl)){
                 return APIResponse.failure(-1, "规则DRL内容生成失败！");
             }
-            arrangeDigitalTwinService.setCode(drl);
+            arrangeDigitalTwinService.setSource(drl);
             arrangeDigitalTwinService.setResponseName("result");
             arrangeDigitalTwinService.setResponseType(DataType.NOTHING.friendlyName());
 
