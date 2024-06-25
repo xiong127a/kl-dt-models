@@ -59,9 +59,8 @@ public class AspectModelServiceImplEntity implements Serializable {
      * 显示名称
      */
 
-    @ApiModelProperty("显示名称")
-    @TableField("show_name")
-    private String showName;
+    @ApiModelProperty("编码")
+    private String code;
 
     /**
      * 服务描述
@@ -148,8 +147,7 @@ public class AspectModelServiceImplEntity implements Serializable {
      */
 
     @ApiModelProperty("代码")
-    @TableField("code")
-    private String code;
+    private String source;
 
     /**
      * 辅助代码类型

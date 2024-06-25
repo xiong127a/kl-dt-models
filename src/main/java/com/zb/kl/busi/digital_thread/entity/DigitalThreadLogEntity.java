@@ -6,6 +6,7 @@ import com.zb.kl.kldtcommons.enums.LineStateEnum;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.io.Serial;
 import java.util.Date;
 
 /**
@@ -22,6 +23,7 @@ import java.util.Date;
 @TableName("digital_thread_definition_log")
 public class DigitalThreadLogEntity extends DigitalThreadEntity {
 
+    @Serial
     private static final long serialVersionUID = -6841576732064684948L;
 
     /**

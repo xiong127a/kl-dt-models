@@ -7,6 +7,7 @@ import com.zb.kl.kldtcommons.enums.DigitalSystemType;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.io.Serial;
 import java.util.Map;
 
 /**
@@ -23,6 +24,7 @@ import java.util.Map;
 @TableName("digital_system")
 public class DigitalSystemEntity extends BaseEntity {
 
+    @Serial
     private static final long serialVersionUID = 269358483906272176L;
 
     /**

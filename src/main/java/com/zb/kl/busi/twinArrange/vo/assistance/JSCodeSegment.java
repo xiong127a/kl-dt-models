@@ -10,6 +10,8 @@ import lombok.Data;
 @Data
 public class JSCodeSegment {
 
+    private String code;
+
     private String name;
 
     private String segment;

@@ -26,8 +26,8 @@ public class AspectModelInformationVo extends BasePageInfo {
     @ApiModelProperty("名称")
     private String name;
 
-    @ApiModelProperty("显示名称")
-    private String showName;
+    @ApiModelProperty("编码")
+    private String code;
 
     @ApiModelProperty("发布撤回状态: 1:发布 2:撤回 3:已发布 4:待更新")
     private String modelState;
