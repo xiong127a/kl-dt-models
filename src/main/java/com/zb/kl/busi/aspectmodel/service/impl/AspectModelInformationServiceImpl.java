@@ -37,6 +37,7 @@ import com.zb.kl.kldtcommons.types.ModelType;
 import com.zb.kl.kldtcommons.types.OriginType;
 import com.zb.kl.kldtcommons.types.ProcessType;
 import com.zb.kl.kldtcommons.types.collections.ExtraInfoCollection;
+import com.zb.kl.util.CodeGenerateUtil;
 import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
@@ -512,6 +513,10 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             if (ObjectUtil.isNotEmpty(aspectModelInformation)) {
                 AspectModelInformation modelInformation = aspectModelInformation.getModelInformation();  //模型的基本信息
                 List<AspectModelProperty> propertyList = aspectModelInformation.getPropertyList(); //属性定义的基本信息
+
+                if (!org.springframework.util.StringUtils.hasText(modelInformation.getCode())) {
+                    modelInformation.setCode(String.valueOf(CodeGenerateUtil.getInstance().genCode()));
+                }
 
                 //保存或者更新基本信息
                 if (ObjectUtil.isNotEmpty(modelInformation)) {

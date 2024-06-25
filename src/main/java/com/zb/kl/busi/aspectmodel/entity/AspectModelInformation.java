@@ -51,7 +51,7 @@ public class AspectModelInformation implements Serializable {
      * 显示名称
     */
     
-    @ApiModelProperty("显示名称")
+    @ApiModelProperty("编码")
     @TableField("code")
     private String code;
 

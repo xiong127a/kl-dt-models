@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -21,6 +22,7 @@ import java.util.Date;
 @AllArgsConstructor
 public class BaseEntity implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = -1497452591165965226L;
 
     /**

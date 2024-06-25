@@ -19,6 +19,7 @@ import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelTypeVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.util.CodeGenerateUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.util.collection.ListOperationUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +34,7 @@ import java.util.stream.Collectors;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.common.Constent;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
 
@@ -178,6 +180,11 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                     if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
                         aspectModelType.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
                     }
+
+                    if (ObjectUtils.isEmpty(aspectModelType.getCode())) {
+                        aspectModelType.setCode(CodeGenerateUtil.getInstance().genCode());
+                    }
+
                     boolean flag = this.saveOrUpdate(aspectModelType);
                     if(flag){
                         response=APIResponse.success(0,"新增成功!",id);

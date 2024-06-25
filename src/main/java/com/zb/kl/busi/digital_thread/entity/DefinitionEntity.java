@@ -5,6 +5,8 @@ import com.zb.kl.kldtcommons.enums.FlagEnum;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.io.Serial;
+
 /**
  * @author: guo hao
  * @date: 2024/1/11 11:42
@@ -18,6 +20,7 @@ import lombok.experimental.SuperBuilder;
 @EqualsAndHashCode(callSuper = true)
 public class DefinitionEntity extends BaseEntity {
 
+    @Serial
     private static final long serialVersionUID = -9195014684513724252L;
 
     /**

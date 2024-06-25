@@ -40,13 +40,11 @@ public class AspectModelProperty implements Serializable {
     /**
      * 字段名
     */
-    @ApiModelProperty("字段名-编码")
-    @TableField("name")
+    @ApiModelProperty("名称")
     private String name;
 
-    @ApiModelProperty("字段名")
-    @TableField("show_name")
-    private String showName;
+    @ApiModelProperty("编码")
+    private String code;
 
     @ApiModelProperty("实体唯一标识，1：是；0否")
     @TableField("entity_key")

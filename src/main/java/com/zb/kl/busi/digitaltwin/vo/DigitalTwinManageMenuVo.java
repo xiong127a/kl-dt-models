@@ -27,11 +27,11 @@ public class DigitalTwinManageMenuVo extends BasePageInfo {
     @ApiModelProperty("上位孪生体的id，即父菜单的主键id")
     private String parentId;
 
-    @ApiModelProperty("菜单名称")
+    @ApiModelProperty("名称")
     private String name;
 
-    @ApiModelProperty("显示名称")
-    private String showName;
+    @ApiModelProperty("编码")
+    private String code;
 
     @ApiModelProperty("发布撤回状态: 1:未发布 2:已撤回 3:已发布 4:待更新")
     private String twinState;

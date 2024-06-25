@@ -9,6 +9,7 @@ import com.zb.kl.busi.digital_thread.vo.PropertyVo;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.io.Serial;
 import java.util.List;
 import java.util.Map;
 
@@ -26,6 +27,7 @@ import java.util.Map;
 @TableName("digital_thread_definition")
 public class DigitalThreadEntity extends DefinitionEntity {
 
+    @Serial
     private static final long serialVersionUID = 9177979485039399713L;
 
     /**

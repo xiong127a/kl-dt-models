@@ -37,6 +37,9 @@ public class DigitalTwinRelation implements Serializable {
     @TableId("id")
     private String id;
 
+    @ApiModelProperty("编码")
+    private Long code;
+
     /**
      * 关系名称
     */

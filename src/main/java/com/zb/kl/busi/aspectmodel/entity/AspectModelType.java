@@ -53,6 +53,9 @@ public class AspectModelType implements Serializable {
     @TableField("digital_model")
     private String digitalModel;
 
+    @ApiModelProperty("编码")
+    private Long code;
+
     /**
      * 菜单名称
     */

@@ -19,6 +19,7 @@ import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
 import com.zb.kl.busi.digitaltwin.vo.DigitalTwinRelationVo;
 import com.zb.kl.busi.digitaltwin.mapper.DigitalTwinRelationMapper;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinRelationService;
+import com.zb.kl.util.CodeGenerateUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -153,6 +154,9 @@ public class DigitalTwinRelationServiceImpl extends ServiceImpl<DigitalTwinRelat
                     }
                 }
 
+                if (ObjectUtil.isEmpty(digitalTwinRelation.getCode())) {
+                    digitalTwinRelation.setCode(CodeGenerateUtil.getInstance().genCode());
+                }
 
                 if (StrUtil.isNotBlank(twinId)) {
                     LambdaQueryWrapper<DigitalTwinRelation> qw=new LambdaQueryWrapper<>();
