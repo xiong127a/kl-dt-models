@@ -37,6 +37,9 @@ public class AspectModelSubscription implements Serializable {
     @TableId("id")
     private String id;
 
+    @ApiModelProperty("编码")
+    private String code;
+
     /**
      * 自定义模型id
      */
@@ -106,8 +109,7 @@ public class AspectModelSubscription implements Serializable {
      */
 
     @ApiModelProperty("代码")
-    @TableField("code")
-    private String code;
+    private String source;
 
     /**
      * 辅助代码类型
