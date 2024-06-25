@@ -41,17 +41,17 @@ public class DigitalTwinProperty2 implements Serializable {
      * 名称、关系名称
     */
     
-    @ApiModelProperty("名称、关系名称")
-    @TableField("name")
-    private String name;
+    @ApiModelProperty("编码")
+    @TableField("code")
+    private String code;
 
     /**
      * 显示名称
     */
     
-    @ApiModelProperty("显示名称")
-    @TableField("show_name")
-    private String showName;
+    @ApiModelProperty("名称")
+    @TableField("name")
+    private String name;
 
     @ApiModelProperty("模型名称")
     @TableField(exist = false)

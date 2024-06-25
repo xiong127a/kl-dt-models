@@ -43,9 +43,9 @@ public class AspectModelServiceImplEntity implements Serializable {
      * 名称
      */
 
-    @ApiModelProperty("名称")
-    @TableField("name")
-    private String name;
+    @ApiModelProperty("编码")
+    @TableField("code")
+    private String code;
 
     /**
      * 请求地址的前缀(例如:http://10.11.3.14/kl-special/specialDisposition/)
@@ -59,9 +59,9 @@ public class AspectModelServiceImplEntity implements Serializable {
      * 显示名称
      */
 
-    @ApiModelProperty("显示名称")
-    @TableField("show_name")
-    private String showName;
+    @ApiModelProperty("名称")
+    @TableField("name")
+    private String name;
 
     /**
      * 服务描述
@@ -148,8 +148,8 @@ public class AspectModelServiceImplEntity implements Serializable {
      */
 
     @ApiModelProperty("代码")
-    @TableField("code")
-    private String code;
+    @TableField("source")
+    private String source;
 
     /**
      * 辅助代码类型
