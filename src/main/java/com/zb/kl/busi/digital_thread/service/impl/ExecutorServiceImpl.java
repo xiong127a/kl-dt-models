@@ -194,18 +194,11 @@ public class ExecutorServiceImpl implements IExecutorService {
                     TwinningDefinition twinningDefinition = dtDefine.getTwin();
                     //孪生体id
                     String twinId = twinningDefinition.getId();
-                    //孪生体名称
-                    String twinName = twinningDefinition.getName();
+                    //孪生体编码
+                    //String twinName = twinningDefinition.getName();
+                    String twinCode = twinningDefinition.getCode();
 
-                    //String url = "http://" + hostIP + ":" + klDtEnginePort + "/demo/digitalTwin/create";
                     try {
-                        //http调用
-                        /*String url = "http://192.168.6.104:7667/kunlun/digitalTwin/create";
-                        Map requestMap = new HashMap();
-                        requestMap.put("flowId", digitalThreadEntity.getId());
-                        String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
-                        log.info("初始化孪生体服务完成,出参={}", resultStr);*/
-
                         /**
                          * 网关调用
                          * 入参={"twinId":"da1d10eadf5948fd9cabb8d0340c4210_12771259453344","method":"kunlun/digitalTwin/create","requestType":"POST","port":"7667","processCode":1174294953024,"params":"{\"twinId\":\"da1d10eadf5948fd9cabb8d0340c4210_12771259453344\",\"center\":12771259453344,\"abilityId\":12771259453344,\"flowId\":1174294953024}","flowId":1174294953024}
@@ -216,7 +209,8 @@ public class ExecutorServiceImpl implements IExecutorService {
                                 .abilityId(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadCode)
                                 .twinId(twinId)
-                                .twinName(twinName)
+                                //.twinName(twinName)
+                                .twinCode(twinCode)
                                 .port("7667")
                                 .method("kunlun/digitalTwin/create")
                                 .requestType("POST")
@@ -283,17 +277,10 @@ public class ExecutorServiceImpl implements IExecutorService {
                     TwinningDefinition twinningDefinition = dtDefine.getTwin();
                     //孪生体id
                     String twinId = twinningDefinition.getId();
-                    String twinName = twinningDefinition.getName();
+                    //String twinName = twinningDefinition.getName();
+                    String twinCode = twinningDefinition.getCode();
 
-                    //String url = "http://" + hostIP + ":" + klDtEnginePort + "/demo/digitalTwin/create";
                     try {
-                        //http调用
-                        /*String url = "http://192.168.6.104:7667/kunlun/digitalTwin/create";
-                        Map requestMap = new HashMap();
-                        requestMap.put("flowId", digitalThreadEntity.getId());
-                        String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
-                        log.info("初始化孪生体服务完成,出参={}", resultStr);*/
-
                         //网关调用
                         String url = gatewayURL + "/gateway/invoke";
                         RequestParamDto requestParamDto = RequestParamDto.builder()
@@ -309,7 +296,8 @@ public class ExecutorServiceImpl implements IExecutorService {
                         methodParam.put("abilityId", digitalThreadEntity.getProjectCode());
                         methodParam.put("processCode", digitalThreadEntity.getCode());
                         methodParam.put("twinId", twinId);
-                        methodParam.put("twinName", twinName);
+                        //methodParam.put("twinName", twinName);
+                        methodParam.put("twinCode", twinCode);
                         //孪生体状态:1-可用;2-不可用
                         methodParam.put("status", status);
                         requestParamDto.setParams(JSON.toJSONString(methodParam));
@@ -731,7 +719,8 @@ public class ExecutorServiceImpl implements IExecutorService {
                         methodParam.put("abilityId", digitalThreadEntity.getProjectCode());
                         methodParam.put("processCode", digitalThreadEntity.getCode());
                         methodParam.put("twinId", twinId);
-                        methodParam.put("twinName", twinningDefinition.getName());
+                        //methodParam.put("twinName", twinningDefinition.getName());
+                        methodParam.put("twinCode", twinningDefinition.getCode());
                         requestParamDto.setParams(JSON.toJSONString(methodParam));
                         log.info("销毁孪生体服务开始,url={},入参={}", url, JSON.toJSON(requestParamDto));
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestParamDto));
