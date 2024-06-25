@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.io.Serial;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -24,6 +25,7 @@ import java.util.Set;
 @TableName("twin_calculate_center")
 public class TwinCalculateCenterEntity extends BaseEntity {
 
+    @Serial
     private static final long serialVersionUID = 4025334442850855732L;
 
     /**

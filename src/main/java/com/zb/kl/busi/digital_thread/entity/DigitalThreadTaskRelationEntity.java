@@ -9,6 +9,8 @@ import com.zb.kl.util.StringSerializer;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.io.Serial;
+
 /**
  * @author: guo hao
  * @date: 2024/1/11 15:59
@@ -23,6 +25,7 @@ import lombok.experimental.SuperBuilder;
 @TableName("digital_thread_task_relation")
 public class DigitalThreadTaskRelationEntity extends RelationEntity {
 
+    @Serial
     private static final long serialVersionUID = 7770480356143577127L;
 
     /**

@@ -10,6 +10,7 @@ import com.zb.kl.util.StringSerializer;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.io.Serial;
 import java.util.List;
 import java.util.Map;
 
@@ -27,6 +28,7 @@ import java.util.Map;
 @TableName("task_definition")
 public class TaskEntity extends DefinitionEntity {
 
+    @Serial
     private static final long serialVersionUID = -1074547581279216607L;
 
     /**

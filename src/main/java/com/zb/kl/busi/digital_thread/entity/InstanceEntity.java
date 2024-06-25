@@ -5,6 +5,7 @@ import com.zb.kl.kldtcommons.enums.ExecutionStateEnum;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.io.Serial;
 import java.util.Date;
 
 /**
@@ -20,6 +21,7 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = true)
 public class InstanceEntity extends BaseEntity {
 
+    @Serial
     private static final long serialVersionUID = 4756987602924246489L;
 
     /**
