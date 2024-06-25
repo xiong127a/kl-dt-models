@@ -33,11 +33,11 @@ public class DigitalTwinPropertyVo extends BasePageInfo{
     @ApiModelProperty("(数字模型的ID)对应模型的基本信息的id")
     private String aspectId;
 
-    @ApiModelProperty("菜单名称")
+    @ApiModelProperty("名称")
     private String name;
 
-    @ApiModelProperty("显示名称")
-    private String showName;
+    @ApiModelProperty("编码")
+    private String code;
 
     @ApiModelProperty("操作类型: 1:创建时间 2:修改时间")
     private String createOrUpdateTime;

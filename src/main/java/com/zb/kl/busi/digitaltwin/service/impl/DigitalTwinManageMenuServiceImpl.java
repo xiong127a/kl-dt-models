@@ -243,13 +243,13 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                 if (ObjectUtil.isNotEmpty(digitalTwinManageMenu)) {
                     String twinId = digitalTwinManageMenu.getId();
                     if (StrUtil.isNotBlank(twinId)) {
-                        String name = digitalTwinManageMenu.getName();
+                        String code = digitalTwinManageMenu.getCode();
                         LambdaQueryWrapper<DigitalTwinManageMenu> qw = new LambdaQueryWrapper<>();
-                        qw.eq(DigitalTwinManageMenu::getName, name);
+                        qw.eq(DigitalTwinManageMenu::getCode, code);
                         List<DigitalTwinManageMenu> list = this.list(qw);
                         List<DigitalTwinManageMenu> result = list.stream().filter(v -> !v.getId().equals(digitalTwinManageMenu.getId())).collect(Collectors.toList());
                         if (result.size() > 0) {
-                            response = APIResponse.failure(1, "孪生体名称已经存在,请重新输入!");
+                            response = APIResponse.failure(1, "孪生体编码已经存在,请重新输入!");
                         } else {
                             boolean twinStateBoo;
                             DigitalTwinManageMenu twinManageMenu = this.getById(twinId);
@@ -276,13 +276,13 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                             }
                         }
                     } else {
-                        String name = digitalTwinManageMenu.getName();
+                        String code = digitalTwinManageMenu.getCode();
                         LambdaQueryWrapper<DigitalTwinManageMenu> qw = new LambdaQueryWrapper<>();
-                        qw.eq(DigitalTwinManageMenu::getName, name);
+                        qw.eq(DigitalTwinManageMenu::getCode, code);
                         List<DigitalTwinManageMenu> list = this.list(qw);
 
                         if (!CollectionUtils.isEmpty(list)) {
-                            response = APIResponse.failure(1, "孪生体名称已经存在,请重新输入!");
+                            response = APIResponse.failure(1, "孪生体编码已经存在,请重新输入!");
                         } else {
                             twinId = IdUtil.simpleUUID();
                             //此处后期需要调用刘成的接口获取版本号
