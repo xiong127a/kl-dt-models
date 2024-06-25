@@ -53,9 +53,8 @@ public class ArrangeDigitalTwinProperty implements Serializable {
      * 显示名称
     */
     
-    @ApiModelProperty("显示名称")
-    @TableField("show_name")
-    private String showName;
+    @ApiModelProperty("编码")
+    private String code;
 
     /**
      * 所属孪生体(arrange_digital_twin_manage_menu表的id)

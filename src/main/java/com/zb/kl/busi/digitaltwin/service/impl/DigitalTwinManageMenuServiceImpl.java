@@ -471,7 +471,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                                 ArrangeDigitalTwinProperty pro = ArrangeDigitalTwinProperty.builder()
                                         .twinPropertyId(k.getId())
                                         .name(k.getName())
-                                        .showName(k.getShowName())
+                                        .code(k.getCode())
                                         .description(k.getDescription())
                                         .dtmmId(k.getDtmmId())
                                         .deleteFlag(k.getDeleteFlag())
