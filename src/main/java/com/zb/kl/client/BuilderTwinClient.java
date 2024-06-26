@@ -1,6 +1,7 @@
 package com.zb.kl.client;
 
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
@@ -141,18 +142,13 @@ public class BuilderTwinClient {
         return jsonObject.getString("data");
     }
 
-    public String twinningUnrelease(String twinId) {
+    public APIResponse<Object> twinningUnrelease(String twinId) {
         String result = httpclient().get(twinningUnreleaseUrl + "?id=" + twinId);
         log.info("BuilderTwinClient.twinningUnrelease.result:{}", result);
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("孪生体撤销发布失败");
         }
-        JSONObject jsonObject = JSONObject.parseObject(result);
-        Integer code = jsonObject.getInteger("code");
-        if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
-            throw new GlobalException("孪生体撤销发布失败！" + jsonObject.getString("msg"));
-        }
-        return jsonObject.getString("data");
+        return JSONObject.parseObject(result, APIResponse.class);
     }
 
 }

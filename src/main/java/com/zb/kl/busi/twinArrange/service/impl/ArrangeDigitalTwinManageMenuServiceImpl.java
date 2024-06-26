@@ -594,16 +594,19 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             throw new GlobalException("孪生体状态不是已发布状态，撤销发布失败");
         }
         //查询孪生体被哪些数字线程引用
-        LambdaQueryWrapper<TaskEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(TaskEntity::getTwinBodyId, arrangeTwin.getId());
-        List<TaskEntity> list = taskService.list(wrapper);
-        if (CollectionUtils.isNotEmpty(list)) {
-            throw new GlobalException("孪生体被引用，撤销发布失败");
-        }
+//        LambdaQueryWrapper<TaskEntity> wrapper = new LambdaQueryWrapper<>();
+//        wrapper.eq(TaskEntity::getTwinBodyId, arrangeTwin.getId());
+//        List<TaskEntity> list = taskService.list(wrapper);
+//        if (CollectionUtils.isNotEmpty(list)) {
+//            throw new GlobalException("孪生体被引用，撤销发布失败");
+//        }
 
-        // TODO 调用构建模块撤销发布
-        String result = builderTwinClient.twinningUnrelease(twinId + "_" + abilityId);
-        log.info("孪生体撤销发布结果：" + result);
+        // 调用构建模块撤销发布
+        APIResponse<Object> resultResponse = builderTwinClient.twinningUnrelease(twinId + "_" + abilityId);
+        if (!ResponseCode.SUCCESS.getCode().equals(resultResponse.getCode())) {
+            log.info("孪生体在构建模块撤消发布失败！ " + resultResponse.getMsg());
+            return APIResponse.failure(resultResponse.getCode(), resultResponse.getMsg());
+        }
 
         arrangeTwin.setArrangeState(ArrangeTwinState.SAVE.getCode());
         this.updateById(arrangeTwin);
