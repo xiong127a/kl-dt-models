@@ -108,6 +108,7 @@ app:
     builder-digital-system-model-url: ${twin.builder-server-prefix}/digitalSystem/getModelById            #数字系统模型详情
     builder-twin-body-tree-url: ${twin.builder-server-prefix}/twinning/twinningTree
     builder-list-ability-center-by-ids-url: ${twin.builder-server-prefix}/project/listAbilityCenterByIds
+    builder-ability-center-instance-statistics: ${twin.builder-server-prefix}/project/instanceStatistics
     builder-save-project-url: ${twin.builder-server-prefix}/project/saveProject                           #保存项目
     builder-find-project-page-url: ${twin.builder-server-prefix}/project/findProjectPage                  #查询项目列表
     builder-delete-project-url: ${twin.builder-server-prefix}/project/deleteProject                       #删除项目项目
