@@ -14,7 +14,7 @@
                 and LOWER(t1.name) like LOWER(concat('%',concat(#{pro.name},'%')))
             </if>
             <if test="pro.code!=null and pro.code!=''">
-                and LOWER(t1.code) like LOWER(concat('%',concat(#{code},'%')))
+                and LOWER(t1.code) like LOWER(concat('%',concat(#{pro.code},'%')))
             </if>
             <if test="pro.aspectId!=null and pro.aspectId!=''">
                 and t1.aspect_id=#{pro.aspectId}
