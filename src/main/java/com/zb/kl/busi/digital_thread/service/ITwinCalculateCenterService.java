@@ -66,4 +66,13 @@ public interface ITwinCalculateCenterService extends IService<TwinCalculateCente
      */
     void updateTwinCalculateCenter(TwinCalculateCenterEntity entity);
 
+    /**
+     * 计算概览
+     * @param id
+     * @param start
+     * @param end
+     * @return
+     */
+    Object instanceStatistics(Long id, String start, String end);
+
 }

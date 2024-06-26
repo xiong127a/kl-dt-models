@@ -119,4 +119,19 @@ public class TwinCalculateCenterController {
 
         return APIResponse.success();
     }
+
+    @ApiOperation(value = "计算概览")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "id", value = "计算中心 id", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "start", value = "开始时间", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "end", value = "结束事件", paramType = "query", dataType = "String")
+    })
+    @PostMapping("/instanceStatistics")
+    public APIResponse<Object> instanceStatistics(@RequestParam("id") Long id,
+                                                  @RequestParam("start") String start,
+                                                  @RequestParam("end") String end) {
+        log.info("enter TwinCalculateCenterController.instanceStatistics()");
+
+        return APIResponse.success(this.twinCalculateCenterService.instanceStatistics(id, start, end));
+    }
 }

@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -19,6 +20,7 @@ import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.common.StringEnum;
 import com.zb.kl.exception.GlobalException;
+import com.zb.util.http.Httpclient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -54,6 +56,9 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
 
     @Value("${app.http.builder-list-ability-center-by-ids-url}")
     private String listAbilityCenterByCodes;
+
+    @Value("${app.http.builder-ability-center-instance-statistics}")
+    private String instanceStatisticsUrl;
 
     @Override
     public PageInfo<TwinCalculateCenterEntity> listTwinCalculateCenterPage(Long currentPage, Long pageSize, String searchContent) {
@@ -192,6 +197,45 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
         }
 
         this.saveTwinCalculateAbilityRelation(entity.getId(), abilityCenterCodes);
+    }
+
+    @Override
+    public Object instanceStatistics(Long id, String start, String end) {
+        log.info("enter TwinCalculateCenterServiceImpl.instanceStatistics() id = {} start = {} end {}", id, start, end);
+
+        if (ObjectUtils.isEmpty(id) || ObjectUtils.isEmpty(start) || ObjectUtils.isEmpty(end)) {
+            throw new GlobalException("参数不能为空！");
+        }
+
+        this.checkTwinCalculateCenter(id);
+
+        Set<String> abilityCenterCodes = this.listTwinAbilityCenterIdsByCalculateCenterId(id);
+
+        Set<Long> codes = this.objectMapper.convertValue(abilityCenterCodes, new TypeReference<>() {});
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("abilityCenterCodes", codes);
+        params.put("start", start);
+        params.put("end", end);
+
+        Httpclient httpclient = new Httpclient();
+
+        String result;
+        try {
+            result = httpclient.postForm(this.instanceStatisticsUrl, params);
+            if (!org.springframework.util.StringUtils.hasText(result)) {
+                throw new GlobalException(String.format("请求构建服务 %s 失败！", this.instanceStatisticsUrl));
+            }
+
+            APIResponse<Object> response = this.objectMapper.readValue(result, new TypeReference<>() {});
+            if (ObjectUtil.isEmpty(response) || !response.getSuccess()) {
+                throw new GlobalException(String.format("请求构建服务 %s 失败！", this.instanceStatisticsUrl));
+            }
+
+            return response.getData();
+        } catch (Exception e) {
+            throw new GlobalException(String.format("请求构建服务 %s 失败！", this.instanceStatisticsUrl), e);
+        }
     }
 
     /**
