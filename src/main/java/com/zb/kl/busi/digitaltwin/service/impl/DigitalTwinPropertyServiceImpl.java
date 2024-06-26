@@ -156,14 +156,14 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
             if(ObjectUtil.isNotEmpty(digitalTwinProperty)){
                 String twinId = digitalTwinProperty.getId();
                 if (StrUtil.isNotBlank(twinId)) {
-                    String name = digitalTwinProperty.getName();
+                    String code = digitalTwinProperty.getCode();
                     LambdaQueryWrapper<DigitalTwinProperty2> qw=new LambdaQueryWrapper<>();
-                    qw.eq(DigitalTwinProperty2::getName,name);
+                    qw.eq(DigitalTwinProperty2::getCode,code);
                     qw.eq(DigitalTwinProperty2::getDtmmId,twinId);
                     List<DigitalTwinProperty2> list = this.list(qw);
                     List<DigitalTwinProperty2> result = list.stream().filter(v -> !v.getId().equals(digitalTwinProperty.getId())).collect(Collectors.toList());
                     if(result.size()>0){
-                        response = APIResponse.failure(1, "孪生体属性名称已经存在,请重新输入!");
+                        response = APIResponse.failure(1, "孪生体属性编码已经存在,请重新输入!");
                     }else {
                         digitalTwinProperty.setUpdateTime(LocalDateTime.now());
                         if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
@@ -178,9 +178,9 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
                     }
                 } else {
                     twinId = IdUtil.simpleUUID();
-                    String name = digitalTwinProperty.getName();
+                    String code = digitalTwinProperty.getCode();
                     LambdaQueryWrapper<DigitalTwinProperty2> qw=new LambdaQueryWrapper<>();
-                    qw.eq(DigitalTwinProperty2::getName,name);
+                    qw.eq(DigitalTwinProperty2::getCode,code);
                     qw.eq(DigitalTwinProperty2::getDtmmId,twinId);
                     List<DigitalTwinProperty2> list = this.list(qw);
 

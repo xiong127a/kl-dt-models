@@ -113,7 +113,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
 
     private ServiceImplementationDefinition buildServiceImplementationDefinition(AspectModelServiceImplEntity service) {
         ServiceImplementationDefinition definition = new ServiceImplementationDefinition();
-        definition.setName(service.getName());
+        definition.setCode(service.getCode());
         definition.setProcessType(service.getProcessType());
         Map<String, Object> map = new HashMap<>();
         map.put("source", service.getSource());
@@ -264,16 +264,16 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
      * @param aspectModelService 自定义模型服务定义
      */
     private void checkName(AspectModelServiceImplEntity aspectModelService) {
-        String serviceName = aspectModelService.getName();
+        String serviceCode = aspectModelService.getCode();
         String serviceId = aspectModelService.getId();
         if (StrUtil.isNotBlank(serviceId)) {
             LambdaQueryWrapper<AspectModelServiceImplEntity> qw = new LambdaQueryWrapper<>();
-            qw.eq(AspectModelServiceImplEntity::getName, serviceName);
+            qw.eq(AspectModelServiceImplEntity::getCode, serviceCode);
             List<AspectModelServiceImplEntity> aspectModelServiceEntities = this.list(qw);
             if (!CollectionUtils.isEmpty(aspectModelServiceEntities)) {
                 AspectModelServiceImplEntity aspectModelServiceEntity = aspectModelServiceEntities.get(0);
                 if (!aspectModelServiceEntity.getId().equals(serviceId)) {
-                    throw new GlobalException(1, "服务名称已存在！");
+                    throw new GlobalException(1, "服务编码已存在！");
                 }
             }
         }
@@ -294,8 +294,8 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                             List<ServiceDefinition> services = definition.getServices();   //获取服务列表
                             if (!CollectionUtils.isEmpty(services)) {
                                 for (ServiceDefinition serviceDefinition : services) {
-                                    String name = serviceDefinition.getName();
-                                    if (StrUtil.isNotBlank(name) && name.equals(serviceName)) {
+                                    String serviceDefinitionCode = serviceDefinition.getCode();
+                                    if (StrUtil.isNotBlank(serviceDefinitionCode) && serviceDefinitionCode.equals(serviceCode)) {
                                         throw new GlobalException(1, "内置服务名称重复.");
                                     }
                                 }
@@ -313,10 +313,10 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
 
         //校验是否和属性重名
         LambdaQueryWrapper<AspectModelProperty> propertyWrapper = new LambdaQueryWrapper<>();
-        propertyWrapper.eq(AspectModelProperty::getName, aspectModelService.getName());
+        propertyWrapper.eq(AspectModelProperty::getCode, aspectModelService.getCode());
         List<AspectModelProperty> twinPropertyList = aspectModelPropertyService.list(propertyWrapper);
         if (!CollectionUtils.isEmpty(twinPropertyList)) {
-            throw new GlobalException(1, "服务名称和属性名称重复！");
+            throw new GlobalException(1, "服务编码和属性编码重复！");
         }
 
     }

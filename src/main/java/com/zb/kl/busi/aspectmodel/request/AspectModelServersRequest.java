@@ -18,8 +18,8 @@ public class AspectModelServersRequest extends BasePageInfo {
     @ApiModelProperty("名称")
     private String name;
 
-    @ApiModelProperty("显示名称")
-    private String showName;
+    @ApiModelProperty("编码")
+    private String code;
 
     @ApiModelProperty("数据类型")
     private String dataType;

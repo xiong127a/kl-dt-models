@@ -481,17 +481,17 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      */
     private static List<ServerInfoVo> getServerList(List<ServerInfoVo> serverInfoVoList, AspectModelServersRequest request) {
         List<ServerInfoVo> result = serverInfoVoList;
+        if (StrUtil.isNotBlank(request.getCode())) {
+            result = result.stream().filter(k -> StrUtil.isNotBlank(k.getDigitalTwinService().getName())).collect(Collectors.toList());
+            if (!CollectionUtils.isEmpty(result)) {
+                result = result.stream().filter(v -> v.getDigitalTwinService().getName().toUpperCase().contains(request.getCode().toUpperCase())).collect(Collectors.toList());
+            }
+        }
+
         if (StrUtil.isNotBlank(request.getName())) {
             result = result.stream().filter(k -> StrUtil.isNotBlank(k.getDigitalTwinService().getName())).collect(Collectors.toList());
             if (!CollectionUtils.isEmpty(result)) {
                 result = result.stream().filter(v -> v.getDigitalTwinService().getName().toUpperCase().contains(request.getName().toUpperCase())).collect(Collectors.toList());
-            }
-        }
-
-        if (StrUtil.isNotBlank(request.getShowName())) {
-            result = result.stream().filter(k -> StrUtil.isNotBlank(k.getDigitalTwinService().getName())).collect(Collectors.toList());
-            if (!CollectionUtils.isEmpty(result)) {
-                result = result.stream().filter(v -> v.getDigitalTwinService().getName().toUpperCase().contains(request.getShowName().toUpperCase())).collect(Collectors.toList());
             }
         }
 
@@ -522,13 +522,13 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 if (ObjectUtil.isNotEmpty(modelInformation)) {
                     String modelId = modelInformation.getId();
                     if (StrUtil.isNotBlank(modelId)) {
-                        String name = modelInformation.getName();
+                        String code = modelInformation.getCode();
                         LambdaQueryWrapper<AspectModelInformation> qw = new LambdaQueryWrapper<>();
-                        qw.eq(AspectModelInformation::getName, name);
+                        qw.eq(AspectModelInformation::getCode, code);
                         List<AspectModelInformation> list = this.list(qw);
                         List<AspectModelInformation> result = list.stream().filter(v -> !v.getId().equals(modelInformation.getId())).collect(Collectors.toList());
                         if (result.size() > 0) {
-                            response = APIResponse.failure(1, "模型名称已经存在,请重新输入!");
+                            response = APIResponse.failure(1, "模型编码已经存在,请重新输入!");
                         } else {
                             if (Objects.equals(Constent.PUBLISH_FINISH_STATE, modelInformation.getModelState())) {
                                 modelInformation.setModelState(Constent.UPDATE_STATE); //待更新(更新)
@@ -547,9 +547,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             }
                         }
                     } else {
-                        String name = modelInformation.getName();
+                        String code = modelInformation.getCode();
                         LambdaQueryWrapper<AspectModelInformation> qw = new LambdaQueryWrapper<>();
-                        qw.eq(AspectModelInformation::getName, name);
+                        qw.eq(AspectModelInformation::getCode, code);
                         List<AspectModelInformation> list = this.list(qw);
 
                         if (!CollectionUtils.isEmpty(list)) {
@@ -754,7 +754,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
                 sub.setEnabled("1".equals(v.getEnabled()));
                 Map<String, Object> map = new HashMap<>();
-                map.put("code", v.getCode());
+                map.put("source", v.getSource());
                 sub.setExtraInfos(map);
                 return sub;
             }).collect(Collectors.toList());
@@ -846,6 +846,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         if (!CollectionUtils.isEmpty(list)) {
             List<PropertyDefinition> propertyDefinitionList = list.stream().filter(v -> ObjectUtil.isNotEmpty(v)).map(v -> {
                 PropertyDefinition pro = new PropertyDefinition();
+                pro.setCode(v.getCode());
                 pro.setName(v.getName());
                 pro.setDescription(v.getDescription());
                 pro.setDataType(v.getDataType());

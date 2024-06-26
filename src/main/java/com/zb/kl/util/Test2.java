@@ -98,8 +98,8 @@ public class Test2 {
             System.out.println(JSONObject.toJSONString(result));
 
 
-            if (StrUtil.isNotBlank(request.getShowName())) {
-                result = result.stream().filter(v -> request.getShowName().equals(v.getDigitalTwinService().getName())).collect(Collectors.toList());
+            if (StrUtil.isNotBlank(request.getCode())) {
+                result = result.stream().filter(v -> request.getCode().equals(v.getDigitalTwinService().getCode())).collect(Collectors.toList());
 
             }
             System.out.println(JSONObject.toJSONString(result));
