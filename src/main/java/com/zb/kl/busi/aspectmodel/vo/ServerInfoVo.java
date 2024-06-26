@@ -22,11 +22,11 @@ public class ServerInfoVo implements Serializable {
     @ApiModelProperty("服务的基本信息")
     private DigitalTwinAspectModelServiceVo digitalTwinService;
 
-    /*@ApiModelProperty("参数的基本信息，其中的key为requestType的类型，包括:请求参数类型: params:请求参数 headers:请求头 body:请求体")
+    @ApiModelProperty("参数的基本信息，其中的key为requestType的类型，包括:请求参数类型: params:请求参数 headers:请求头 body:请求体")
     private Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramList;
 
     @ApiModelProperty("连接信息")
-    private ServerLinkInfoVo linkInfoVo;*/
+    private ServerLinkInfoVo linkInfoVo;
 
     @ApiModelProperty("服务类型")
     private String originType = OriginType.Unknown.name();
