@@ -338,7 +338,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     return serverPro;
                 }).collect(Collectors.toList());
                 //设置请求头的内容
-                /*DigitalTwinAspectModelServiceInfoVo headerParam = DigitalTwinAspectModelServiceInfoVo.builder()
+                DigitalTwinAspectModelServiceInfoVo headerParam = DigitalTwinAspectModelServiceInfoVo.builder()
                         .name(Constent.XXL_SSO_SESSIONID)
                         .description(Constent.SSO_NAME)
                         .requestType(Constent.HEADERS)
@@ -350,10 +350,10 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramMap = new HashMap<>();
                 if (!CollectionUtils.isEmpty(serviceInfoList)) {
                     paramMap = serviceInfoList.stream().filter(obj -> ObjectUtil.isNotEmpty(obj)).collect(Collectors.groupingBy(DigitalTwinAspectModelServiceInfoVo::getRequestType));
-                }*/
+                }
 
                 //组装连接请求参数
-                /*Map<String, Object> requestParam = parameterList.stream().collect(Collectors.toMap(DigitalTwinAspectModelServiceInfoVo::getName, DigitalTwinAspectModelServiceInfoVo::getDescription));
+                Map<String, Object> requestParam = parameterList.stream().collect(Collectors.toMap(DigitalTwinAspectModelServiceInfoVo::getName, DigitalTwinAspectModelServiceInfoVo::getDescription));
 
                 AspectModelInformation modelInformation = this.getById(id);
                 String twinName = ""; //孪生体名称
@@ -369,11 +369,11 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                         .params(requestParam)
                         .headers(headerMap)
                         .url(linkUrl)
-                        .build();*/
+                        .build();
                 ServerInfoVo serverInfoVo = ServerInfoVo.builder()
                         .digitalTwinService(serviceInfo)
-                        //.paramList(paramMap)
-                        //.linkInfoVo(linkInfoVo)
+                        .paramList(paramMap)
+                        .linkInfoVo(linkInfoVo)
                         .originType(originType)
                         .build();
                 return serverInfoVo;
@@ -460,8 +460,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             .build();
                     ServerInfoVo serverInfoVo = ServerInfoVo.builder()
                             .digitalTwinService(serviceInfo)
-                            //.paramList(paramMap)
-                            //.linkInfoVo(linkInfoVo)
+                            .paramList(paramMap)
+                            .linkInfoVo(linkInfoVo)
                             .build();
                     return serverInfoVo;
                 }).collect(Collectors.toList());
