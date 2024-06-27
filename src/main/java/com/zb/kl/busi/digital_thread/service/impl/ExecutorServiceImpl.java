@@ -4,7 +4,6 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
@@ -31,11 +30,9 @@ import com.zb.kl.kldtcommons.enums.ComplementDependentMode;
 import com.zb.kl.kldtcommons.enums.ExecutionOrder;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.utils.RedisUtil;
-import com.zb.kl.util.CommonUtil;
 import com.zb.kl.util.DateTimeUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.HttpEntity;
@@ -206,7 +203,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                          */
                         String url = gatewayURL + "/gateway/invoke";
                         RequestParamDto requestParamDto = RequestParamDto.builder()
-                                .abilityId(digitalThreadEntity.getProjectCode())
+                                .abilityCode(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadCode)
                                 .twinId(twinId)
                                 //.twinName(twinName)
@@ -284,7 +281,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         //网关调用
                         String url = gatewayURL + "/gateway/invoke";
                         RequestParamDto requestParamDto = RequestParamDto.builder()
-                                .abilityId(digitalThreadEntity.getProjectCode())
+                                .abilityCode(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadCode)
                                 .twinId(twinId)
                                 .port("7667")
@@ -698,7 +695,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         //网关调用
                         String url = gatewayURL + "/gateway/invoke";
                         RequestParamDto requestParamDto = RequestParamDto.builder()
-                                .abilityId(digitalThreadEntity.getProjectCode())
+                                .abilityCode(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadEntity.getCode())
                                 .twinId(twinId)
                                 .port("7667")
