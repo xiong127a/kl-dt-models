@@ -217,7 +217,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                                 .build();
 
                         Map methodParam = new HashMap();
-                        methodParam.put("abilityId", projectCode);
+                        methodParam.put("abilityCode", projectCode);
                         methodParam.put("processCode", digitalThreadCode);
                         methodParam.put("twinId", twinId);
                         requestParamDto.setParams(JSON.toJSONString(methodParam));
@@ -293,10 +293,9 @@ public class ExecutorServiceImpl implements IExecutorService {
                                 .build();
 
                         Map methodParam = new HashMap();
-                        methodParam.put("abilityId", digitalThreadEntity.getProjectCode());
+                        methodParam.put("abilityCode", digitalThreadEntity.getProjectCode());
                         methodParam.put("processCode", digitalThreadEntity.getCode());
                         methodParam.put("twinId", twinId);
-                        //methodParam.put("twinName", twinName);
                         methodParam.put("twinCode", twinCode);
                         //孪生体状态:1-可用;2-不可用
                         methodParam.put("status", status);
@@ -696,13 +695,6 @@ public class ExecutorServiceImpl implements IExecutorService {
                     String twinId = twinningDefinition.getId();
 
                     try {
-                        /*requestMap.put("flowId", digitalThreadEntity.getId());
-                        requestMap.put("twinId", twinId);
-                        String url = "http://192.168.6.104:7667/kunlun/digitalTwin/destroy";
-                        String resultStr = HttpUtil.post(url, JSON.toJSONString(requestMap));
-                        log.info("销毁孪生体服务出参={}", resultStr);*/
-
-
                         //网关调用
                         String url = gatewayURL + "/gateway/invoke";
                         RequestParamDto requestParamDto = RequestParamDto.builder()
@@ -716,10 +708,9 @@ public class ExecutorServiceImpl implements IExecutorService {
 
                         //服务参数
                         Map methodParam = new HashMap();
-                        methodParam.put("abilityId", digitalThreadEntity.getProjectCode());
+                        methodParam.put("abilityCode", digitalThreadEntity.getProjectCode());
                         methodParam.put("processCode", digitalThreadEntity.getCode());
                         methodParam.put("twinId", twinId);
-                        //methodParam.put("twinName", twinningDefinition.getName());
                         methodParam.put("twinCode", twinningDefinition.getCode());
                         requestParamDto.setParams(JSON.toJSONString(methodParam));
                         log.info("销毁孪生体服务开始,url={},入参={}", url, JSON.toJSON(requestParamDto));
