@@ -22,8 +22,8 @@ public class InstanceTwinQueryVo implements Serializable {
     @ApiModelProperty("孪生体实体名称")
     private String name;
 
-    @ApiModelProperty("能力中心id")
-    private String abilityId;
+    @ApiModelProperty("能力中心Code")
+    private String abilityCode;
 
 
     @ApiModelProperty("孪生体id")

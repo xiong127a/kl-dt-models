@@ -50,16 +50,16 @@ public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityM
         try {
             LambdaQueryWrapper<DigitalTwinEntity> wrapper = new LambdaQueryWrapper<>();
 
-            if (StringUtils.isNotEmpty(vo.getAbilityId())) {
-                wrapper.eq(DigitalTwinEntity::getCapacityCenterCode, vo.getAbilityId());
+            if (StringUtils.isNotEmpty(vo.getAbilityCode())) {
+                wrapper.eq(DigitalTwinEntity::getAbilityCode, vo.getAbilityCode());
             }
             if (StringUtils.isNotEmpty(vo.getName())) {
                 wrapper.like(DigitalTwinEntity::getEntityName, vo.getName());
             }
             if (StringUtils.isNotEmpty(vo.getArrangeTwinId())) {
                 wrapper.eq(DigitalTwinEntity::getTwinId, vo.getArrangeTwinId());
-            } else if (StringUtils.isNotEmpty(vo.getTwinId()) && StringUtils.isNotEmpty(vo.getAbilityId())) {
-                ArrangeDigitalTwinManageMenu arrangeTwin = menuService.findArrangeTwinByTwinId(vo.getTwinId(), vo.getAbilityId());
+            } else if (StringUtils.isNotEmpty(vo.getTwinId()) && StringUtils.isNotEmpty(vo.getAbilityCode())) {
+                ArrangeDigitalTwinManageMenu arrangeTwin = menuService.findArrangeTwinByTwinId(vo.getTwinId(), vo.getAbilityCode());
                 if (Objects.nonNull(arrangeTwin)) {
                     wrapper.eq(DigitalTwinEntity::getTwinId, arrangeTwin.getId());
 
@@ -95,14 +95,14 @@ public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityM
             String entityCode = twinEntity.getEntityCode();
 
             //remove already created entityCode of cache
-            RedisUtil.setDelete(Constant.DIGITAL_TWIN_ENTITY_ID, entityCode);
+            RedisUtil.setDelete(Constant.DIGITAL_TWIN_ENTITY_CODE, entityCode);
 
             //remove dbEntityCode mapping entityCode relation
             RedisUtil.delete(Constant.RELATION_ENTITY_MAPPING_PRE + entityCode);
 
-            //remove entityData of cache
-            RedisUtil.delete(Constant.DIGITAL_TWIN_ENTITY_PRE + twinEntity.getCapacityCenterCode() +
-                    ":" + twinEntity.getTwinName() + ":"  + twinEntity.getDigitalSystemEntityId());
+            //remove entityDataId of cache
+            RedisUtil.delete(Constant.DIGITAL_TWIN_ENTITY_PRE + twinEntity.getAbilityCode() +
+                    ":" + twinEntity.getTwinName() + ":"  + twinEntity.getEntityDataId());
 
             removeById(id);
 
