@@ -767,6 +767,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     private ServiceImplementationDefinition buildServiceImplementationDefinition(ArrangeDigitalTwinService service) {
         ServiceImplementationDefinition definition = new ServiceImplementationDefinition();
         definition.setName(service.getName());
+        definition.setCode(service.getCode());
         definition.setProcessType(service.getProcessType());
         Map<String, Object> map = new HashMap<>();
         map.put("source", service.getSource());
@@ -795,6 +796,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             definition.setParameters(fieldDefinitionList);
         }
         FieldDefinition result = new FieldDefinition();
+        result.setCode(service.getResponseName());
         result.setName(service.getResponseName());
         result.setDescription(service.getDescription());
         result.setDataType(service.getResponseType());
@@ -807,6 +809,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     private FieldDefinition buildFieldDefinition(ArrangeDigitalTwinServiceInfo info) {
         FieldDefinition field = new FieldDefinition();
         field.setName(info.getName());
+        field.setCode(info.getName());
         field.setDescription(info.getDescription());
         field.setDataType(info.getDataType());
         field.setExtraInfos(JSONObject.parseObject(info.getExtraInfo(), Map.class));
