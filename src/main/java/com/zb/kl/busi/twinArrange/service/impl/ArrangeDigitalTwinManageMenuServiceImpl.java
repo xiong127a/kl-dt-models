@@ -769,7 +769,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         definition.setName(service.getName());
         definition.setProcessType(service.getProcessType());
         Map<String, Object> map = new HashMap<>();
-        map.put("code", service.getCode());
+        map.put("source", service.getSource());
         //drools规则时，将规则用到的属性放到drools_rule_text_obj,规则执行时用
         if (ProcessType.DROOLS.name().equalsIgnoreCase(service.getProcessType()) && !StrUtil.isEmpty(service.getExtraInfo())){
             map.put("drools_rule_text_obj", service.getExtraInfo());
