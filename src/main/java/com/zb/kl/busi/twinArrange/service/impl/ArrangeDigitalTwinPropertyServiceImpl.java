@@ -2,6 +2,7 @@ package com.zb.kl.busi.twinArrange.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -140,7 +141,7 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     public APIResponse<List<ArrangeDigitalTwinProperty>> getArrangeDigitalTwinPropertyList(ArrangeDigitalTwinPropertyVo arrangeDigitalTwinProperty) {
         APIResponse<List<ArrangeDigitalTwinProperty>> response = new APIResponse<>();
         try {
-            log.info("ArrangeDigitalTwinPropertyServiceImpl.getArrangeDigitalTwinPropertyList,孪生体编排属性表查询列表的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinProperty));
+            log.info("ArrangeDigitalTwinPropertyServiceImpl.getArrangeDigitalTwinPropertyList,孪生体编排属性表查询列表的请求参数为:{}", JSON.toJSONString(arrangeDigitalTwinProperty));
             List<ArrangeDigitalTwinProperty> list;
             if (ObjectUtil.isNotEmpty(arrangeDigitalTwinProperty)) {
                 Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinProperty, new TypeReference<Map<String, Object>>() {
@@ -153,7 +154,7 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
 
                 response = APIResponse.success(list);
             }
-            log.info("ArrangeDigitalTwinPropertyServiceImpl.getArrangeDigitalTwinPropertyList,孪生体编排属性表查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+            log.info("ArrangeDigitalTwinPropertyServiceImpl.getArrangeDigitalTwinPropertyList,孪生体编排属性表查询列表的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
             log.error("ArrangeDigitalTwinPropertyServiceImpl.getArrangeDigitalTwinPropertyList,孪生体编排属性表查询列表异常:", e);

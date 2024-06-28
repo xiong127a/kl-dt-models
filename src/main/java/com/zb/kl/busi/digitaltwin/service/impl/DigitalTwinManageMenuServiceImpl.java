@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -76,7 +77,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
     public APIResponse<List<DigitalTwinManageMenu>> getDigitalTwinManageMenuList(DigitalTwinManageMenu digitalTwinManageMenu){
         APIResponse<List<DigitalTwinManageMenu>> response=new APIResponse<>();
         try{
-            log.info("DigitalTwinManageMenuServiceImpl.getDigitalTwinManageMenuList,孪生体管理的树形菜单查询列表的请求参数为:{}",JSONObject.toJSONString(digitalTwinManageMenu));
+            log.info("DigitalTwinManageMenuServiceImpl.getDigitalTwinManageMenuList,孪生体管理的树形菜单查询列表的请求参数为:{}", JSON.toJSONString(digitalTwinManageMenu));
             List<DigitalTwinManageMenu> list=new ArrayList<>();
             if(ObjectUtil.isNotEmpty(digitalTwinManageMenu)){
                 Map<String, Object> map = objectMapper.convertValue(digitalTwinManageMenu, new TypeReference<Map<String, Object>>() {
@@ -85,7 +86,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                 list = this.listByMap(columnMap);
                 response=APIResponse.success(list);
             }
-            log.info("DigitalTwinManageMenuServiceImpl.getDigitalTwinManageMenuList,孪生体管理的树形菜单查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinManageMenuServiceImpl.getDigitalTwinManageMenuList,孪生体管理的树形菜单查询列表的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             response=APIResponse.failure(1,e.getMessage());
@@ -128,7 +129,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                 list.add(node);
                 response=APIResponse.success(list);
 
-            log.info("DigitalTwinManageMenuServiceImpl.getTreeNode,孪生体管理的树形菜单加载的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinManageMenuServiceImpl.getTreeNode,孪生体管理的树形菜单加载的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             response=APIResponse.failure(1,e.getMessage());
@@ -141,7 +142,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
     public APIResponse<PageInfo<DigitalTwinManageMenu>> getDigitalTwinManageMenuPageList(DigitalTwinManageMenuVo digitalTwinManageMenu){
         APIResponse<PageInfo<DigitalTwinManageMenu>> response=new APIResponse<>();
         try{
-            log.info("DigitalTwinManageMenuServiceImpl.getDigitalTwinManageMenuPageList,孪生体管理的树形菜单分页查询列表的请求参数为:{}",JSONObject.toJSONString(digitalTwinManageMenu));
+            log.info("DigitalTwinManageMenuServiceImpl.getDigitalTwinManageMenuPageList,孪生体管理的树形菜单分页查询列表的请求参数为:{}",JSON.toJSONString(digitalTwinManageMenu));
             if(ObjectUtil.isNotEmpty(digitalTwinManageMenu)){
                 QueryWrapper<DigitalTwinManageMenu> qw=new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(digitalTwinManageMenu, new TypeReference<Map<String, Object>>() {
@@ -200,7 +201,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                 PageInfo<DigitalTwinManageMenu> result = PageInfo.page(pageInfo);
                 response=APIResponse.success(result);
             }
-            log.info("DigitalTwinManageMenuServiceImpl.getDigitalTwinManageMenuPageList,孪生体管理的树形菜单分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinManageMenuServiceImpl.getDigitalTwinManageMenuPageList,孪生体管理的树形菜单分页查询列表的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinManageMenuServiceImpl.getDigitalTwinManageMenuPageList,孪生体管理的树形菜单分页查询列表的异常:",e);
@@ -224,7 +225,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                 }
             }
             response=APIResponse.success(twin);
-            log.info("DigitalTwinManageMenuServiceImpl.getDigitalTwinManageMenuById,孪生体管理的树形菜单详情的响应参数为:{}", JSONObject.toJSONString(response));
+            log.info("DigitalTwinManageMenuServiceImpl.getDigitalTwinManageMenuById,孪生体管理的树形菜单详情的响应参数为:{}", JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinManageMenuServiceImpl.getDigitalTwinManageMenuById,孪生体管理的树形菜单详情查询异常:{}", e);
@@ -237,7 +238,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
     public APIResponse saveOrUpdateDigitalTwinManageMenu(DigitalTwinManageMenu digitalTwinManageMenu){
         APIResponse response=new APIResponse();
         try{
-            log.info("DigitalTwinManageMenuServiceImpl.saveOrUpdateDigitalTwinManageMenu,孪生体管理的树形菜单新增或者修改的请求参数为:{}",JSONObject.toJSONString(digitalTwinManageMenu));
+            log.info("DigitalTwinManageMenuServiceImpl.saveOrUpdateDigitalTwinManageMenu,孪生体管理的树形菜单新增或者修改的请求参数为:{}",JSON.toJSONString(digitalTwinManageMenu));
 
                 //保存或者更新孪生体管理
                 if (ObjectUtil.isNotEmpty(digitalTwinManageMenu)) {
@@ -307,7 +308,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                     }
 
                 }
-            log.info("DigitalTwinManageMenuServiceImpl.saveOrUpdateDigitalTwinManageMenu,孪生体管理的树形菜单新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinManageMenuServiceImpl.saveOrUpdateDigitalTwinManageMenu,孪生体管理的树形菜单新增或者修改的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinManageMenuServiceImpl.saveOrUpdateDigitalTwinManageMenu,孪生体管理的树形菜单新增或者修改的异常:",e);
@@ -375,7 +376,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                     }
                 }
             }
-            log.info("DigitalTwinManageMenuServiceImpl.deleteDigitalTwinManageMenu,孪生体管理的树形菜单删除的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinManageMenuServiceImpl.deleteDigitalTwinManageMenu,孪生体管理的树形菜单删除的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinManageMenuServiceImpl.deleteDigitalTwinManageMenu,孪生体管理的树形菜单删除异常:",e);
@@ -441,7 +442,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                     response = APIResponse.success(1, msg + "失败!");
                 }
             }
-            log.info("DigitalTwinManageMenuServiceImpl.twinPublishOrRevocation,孪生体管理的树形菜单的发布或者撤回的响应参数为:{}", JSONObject.toJSONString(response));
+            log.info("DigitalTwinManageMenuServiceImpl.twinPublishOrRevocation,孪生体管理的树形菜单的发布或者撤回的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
             response = APIResponse.success(1, e.getMessage());

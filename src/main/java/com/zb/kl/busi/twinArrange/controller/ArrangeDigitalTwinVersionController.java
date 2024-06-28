@@ -1,5 +1,6 @@
 package com.zb.kl.busi.twinArrange.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinVersionService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeTwinVersionEnableVo;
@@ -47,7 +48,7 @@ public class ArrangeDigitalTwinVersionController {
     public APIResponse<List<ArrangeTwinVersionVo>> twinVersion(String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.twinVersion:twinId:{}, abilityId:{}", twinId, abilityId);
         List<ArrangeTwinVersionVo> response = arrangeDigitalTwinVersionService.twinVersion(twinId, abilityId);
-        log.info("ArrangeDigitalTwinManageMenuController.twinVersion:孪生体授权响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ArrangeDigitalTwinManageMenuController.twinVersion:孪生体授权响应参数为:{}", JSON.toJSONString(response));
         return APIResponse.success(response);
     }
 

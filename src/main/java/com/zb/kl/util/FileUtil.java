@@ -1,5 +1,6 @@
 package com.zb.kl.util;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +20,7 @@ public class FileUtil {
 
     public static void exportJson(HttpServletResponse response, Object obj, String fileName) {
         try {
-            String jsonString = JSONObject.toJSONString(obj,
+            String jsonString = JSON.toJSONString(obj,
                     SerializerFeature.PrettyFormat,
                     SerializerFeature.WriteMapNullValue,
                     SerializerFeature.WriteDateUseDateFormat);

@@ -3,6 +3,7 @@ package com.zb.kl.busi.aspectmodel.service.impl;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -48,7 +49,7 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
     public APIResponse<List<AspectModelProperty>> getAspectModelPropertyList(AspectModelProperty aspectModelProperty){
         APIResponse<List<AspectModelProperty>> response=new APIResponse<>();
         try{
-            log.info("AspectModelPropertyServiceImpl.getAspectModelPropertyList,自定义模型中的属性定义表查询列表的请求参数为:{}",JSONObject.toJSONString(aspectModelProperty));
+            log.info("AspectModelPropertyServiceImpl.getAspectModelPropertyList,自定义模型中的属性定义表查询列表的请求参数为:{}", JSON.toJSONString(aspectModelProperty));
             List<AspectModelProperty> list=new ArrayList<>();
             if(ObjectUtil.isNotEmpty(aspectModelProperty)){
                 Map<String, Object> map = objectMapper.convertValue(aspectModelProperty, new TypeReference<Map<String, Object>>() {
@@ -57,7 +58,7 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
                 list = this.listByMap(columnMap);
                 response=APIResponse.success(list);
             }
-            log.info("AspectModelPropertyServiceImpl.getAspectModelPropertyList,自定义模型中的属性定义表查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("AspectModelPropertyServiceImpl.getAspectModelPropertyList,自定义模型中的属性定义表查询列表的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("AspectModelPropertyServiceImpl.getAspectModelPropertyList,自定义模型中的属性定义表查询列表异常:",e);
@@ -69,7 +70,7 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
     public APIResponse<PageInfo<AspectModelProperty>> getAspectModelPropertyPageList(AspectModelPropertyVo aspectModelProperty){
         APIResponse<PageInfo<AspectModelProperty>> response=new APIResponse<>();
         try{
-            log.info("AspectModelPropertyServiceImpl.getAspectModelPropertyPageList,自定义模型中的属性定义表分页查询列表的请求参数为:{}",JSONObject.toJSONString(aspectModelProperty));
+            log.info("AspectModelPropertyServiceImpl.getAspectModelPropertyPageList,自定义模型中的属性定义表分页查询列表的请求参数为:{}",JSON.toJSONString(aspectModelProperty));
             if(ObjectUtil.isNotEmpty(aspectModelProperty)){
                 QueryWrapper<AspectModelProperty> qw=new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(aspectModelProperty, new TypeReference<Map<String, Object>>() {
@@ -94,7 +95,7 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
                 PageInfo<AspectModelProperty> result = PageInfo.page(pageInfo);
                 response=APIResponse.success(result);
             }
-            log.info("AspectModelPropertyServiceImpl.getAspectModelPropertyPageList,自定义模型中的属性定义表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("AspectModelPropertyServiceImpl.getAspectModelPropertyPageList,自定义模型中的属性定义表分页查询列表的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("AspectModelPropertyServiceImpl.getAspectModelPropertyPageList,自定义模型中的属性定义表分页查询列表的异常:",e);
@@ -106,7 +107,7 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
     public APIResponse saveOrUpdateAspectModelProperty(AspectModelProperty aspectModelProperty){
         APIResponse response=new APIResponse();
         try{
-            log.info("AspectModelPropertyServiceImpl.saveOrUpdateAspectModelProperty,自定义模型中的属性定义表新增或者修改的请求参数为:{}",JSONObject.toJSONString(aspectModelProperty));
+            log.info("AspectModelPropertyServiceImpl.saveOrUpdateAspectModelProperty,自定义模型中的属性定义表新增或者修改的请求参数为:{}",JSON.toJSONString(aspectModelProperty));
             String id=aspectModelProperty.getId();
             if(StrUtil.isNotBlank(id)){
                 aspectModelProperty.setUpdateTime(LocalDateTime.now());
@@ -133,7 +134,7 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
                     response=APIResponse.failure(1,"新增失败!");
                 }
             }
-            log.info("AspectModelPropertyServiceImpl.saveOrUpdateAspectModelProperty,自定义模型中的属性定义表新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("AspectModelPropertyServiceImpl.saveOrUpdateAspectModelProperty,自定义模型中的属性定义表新增或者修改的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("AspectModelPropertyServiceImpl.saveOrUpdateAspectModelProperty,自定义模型中的属性定义表新增或者修改的异常:",e);
@@ -156,7 +157,7 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
 
                 }
             }
-            log.info("AspectModelPropertyServiceImpl.deleteAspectModelProperty,自定义模型中的属性定义表删除的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("AspectModelPropertyServiceImpl.deleteAspectModelProperty,自定义模型中的属性定义表删除的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("AspectModelPropertyServiceImpl.deleteAspectModelProperty,自定义模型中的属性定义表删除异常:",e);

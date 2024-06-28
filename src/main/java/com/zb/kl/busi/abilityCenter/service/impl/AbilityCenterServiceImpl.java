@@ -2,6 +2,7 @@ package com.zb.kl.busi.abilityCenter.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -166,7 +167,7 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
     public APIResponse<AbilityCenterDigitalTwinDbVo> digitalTwinStatistics(AbilityCenterStatisticsRequestParam request) {
         APIResponse<AbilityCenterDigitalTwinDbVo> response = new APIResponse<>();
         try {
-            log.info("AbilityCenterServiceImpl.digitalTwinStatistics,孪生体库统计请求参数为:{}", JSONObject.toJSONString(request));
+            log.info("AbilityCenterServiceImpl.digitalTwinStatistics,孪生体库统计请求参数为:{}", JSON.toJSONString(request));
             //此处需要调用新潮的id转换方法，转换成刘成能够识别的孪生体编排的id
             List<String> arrangeTwinIds = arrangeDigitalTwinManageMenuService.getArrangeTwinIdList(request); //获取编排过后的id的集合
             request.setArrangeTwinIds(arrangeTwinIds);
@@ -200,7 +201,7 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
                 }
             }
             response = APIResponse.success(dbVo);
-            log.info("AbilityCenterServiceImpl.digitalTwinStatistics,孪生体库统计响应参数为:{}", JSONObject.toJSONString(response));
+            log.info("AbilityCenterServiceImpl.digitalTwinStatistics,孪生体库统计响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
             response = APIResponse.failure(1, e.getMessage());

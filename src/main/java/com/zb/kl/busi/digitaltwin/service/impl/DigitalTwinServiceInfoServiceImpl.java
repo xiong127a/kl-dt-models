@@ -2,6 +2,7 @@ package com.zb.kl.busi.digitaltwin.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -45,7 +46,7 @@ public class DigitalTwinServiceInfoServiceImpl extends ServiceImpl<DigitalTwinSe
     public APIResponse<List<DigitalTwinServiceInfo>> getDigitalTwinServiceInfoList(DigitalTwinServiceInfo digitalTwinServiceInfo){
         APIResponse<List<DigitalTwinServiceInfo>> response=new APIResponse<>();
         try{
-            log.info("DigitalTwinServiceInfoServiceImpl.getDigitalTwinServiceInfoList,自定义模型中的模型定义表查询列表的请求参数为:{}",JSONObject.toJSONString(digitalTwinServiceInfo));
+            log.info("DigitalTwinServiceInfoServiceImpl.getDigitalTwinServiceInfoList,自定义模型中的模型定义表查询列表的请求参数为:{}", JSON.toJSONString(digitalTwinServiceInfo));
             List<DigitalTwinServiceInfo> list=new ArrayList<>();
             if(ObjectUtil.isNotEmpty(digitalTwinServiceInfo)){
                 Map<String, Object> map = objectMapper.convertValue(digitalTwinServiceInfo, new TypeReference<Map<String, Object>>() {
@@ -54,7 +55,7 @@ public class DigitalTwinServiceInfoServiceImpl extends ServiceImpl<DigitalTwinSe
                 list = this.listByMap(columnMap);
                 response=APIResponse.success(list);
             }
-            log.info("DigitalTwinServiceInfoServiceImpl.getDigitalTwinServiceInfoList,自定义模型中的模型定义表查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinServiceInfoServiceImpl.getDigitalTwinServiceInfoList,自定义模型中的模型定义表查询列表的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinServiceInfoServiceImpl.getDigitalTwinServiceInfoList,自定义模型中的模型定义表查询列表异常:",e);
@@ -66,7 +67,7 @@ public class DigitalTwinServiceInfoServiceImpl extends ServiceImpl<DigitalTwinSe
     public APIResponse<PageInfo<DigitalTwinServiceInfo>> getDigitalTwinServiceInfoPageList(DigitalTwinServiceInfoVo digitalTwinServiceInfo){
         APIResponse<PageInfo<DigitalTwinServiceInfo>> response=new APIResponse<>();
         try{
-            log.info("DigitalTwinServiceInfoServiceImpl.getDigitalTwinServiceInfoPageList,自定义模型中的模型定义表分页查询列表的请求参数为:{}",JSONObject.toJSONString(digitalTwinServiceInfo));
+            log.info("DigitalTwinServiceInfoServiceImpl.getDigitalTwinServiceInfoPageList,自定义模型中的模型定义表分页查询列表的请求参数为:{}",JSON.toJSONString(digitalTwinServiceInfo));
             if(ObjectUtil.isNotEmpty(digitalTwinServiceInfo)){
                 QueryWrapper<DigitalTwinServiceInfo> qw=new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(digitalTwinServiceInfo, new TypeReference<Map<String, Object>>() {
@@ -91,7 +92,7 @@ public class DigitalTwinServiceInfoServiceImpl extends ServiceImpl<DigitalTwinSe
                 PageInfo<DigitalTwinServiceInfo> result = PageInfo.page(pageInfo);
                 response=APIResponse.success(result);
             }
-            log.info("DigitalTwinServiceInfoServiceImpl.getDigitalTwinServiceInfoPageList,自定义模型中的模型定义表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinServiceInfoServiceImpl.getDigitalTwinServiceInfoPageList,自定义模型中的模型定义表分页查询列表的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinServiceInfoServiceImpl.getDigitalTwinServiceInfoPageList,自定义模型中的模型定义表分页查询列表的异常:",e);
@@ -103,7 +104,7 @@ public class DigitalTwinServiceInfoServiceImpl extends ServiceImpl<DigitalTwinSe
     public APIResponse saveOrUpdateDigitalTwinServiceInfo(DigitalTwinServiceInfo digitalTwinServiceInfo){
         APIResponse response=new APIResponse();
         try{
-            log.info("DigitalTwinServiceInfoServiceImpl.saveOrUpdateDigitalTwinServiceInfo,自定义模型中的模型定义表新增或者修改的请求参数为:{}",JSONObject.toJSONString(digitalTwinServiceInfo));
+            log.info("DigitalTwinServiceInfoServiceImpl.saveOrUpdateDigitalTwinServiceInfo,自定义模型中的模型定义表新增或者修改的请求参数为:{}",JSON.toJSONString(digitalTwinServiceInfo));
             if(StrUtil.isNotBlank(digitalTwinServiceInfo.getId())){
                 boolean flag = this.saveOrUpdate(digitalTwinServiceInfo);
                 if(flag){
@@ -119,7 +120,7 @@ public class DigitalTwinServiceInfoServiceImpl extends ServiceImpl<DigitalTwinSe
                     response=APIResponse.failure(1,"新增失败!");
                 }
             }
-            log.info("DigitalTwinServiceInfoServiceImpl.saveOrUpdateDigitalTwinServiceInfo,自定义模型中的模型定义表新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinServiceInfoServiceImpl.saveOrUpdateDigitalTwinServiceInfo,自定义模型中的模型定义表新增或者修改的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinServiceInfoServiceImpl.saveOrUpdateDigitalTwinServiceInfo,自定义模型中的模型定义表新增或者修改的异常:",e);
@@ -142,7 +143,7 @@ public class DigitalTwinServiceInfoServiceImpl extends ServiceImpl<DigitalTwinSe
 
                 }
             }
-            log.info("DigitalTwinServiceInfoServiceImpl.deleteDigitalTwinServiceInfo,自定义模型中的模型定义表删除的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinServiceInfoServiceImpl.deleteDigitalTwinServiceInfo,自定义模型中的模型定义表删除的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinServiceInfoServiceImpl.deleteDigitalTwinServiceInfo,自定义模型中的模型定义表删除异常:",e);

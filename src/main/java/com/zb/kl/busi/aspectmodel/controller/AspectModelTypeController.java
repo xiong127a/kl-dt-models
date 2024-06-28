@@ -1,6 +1,7 @@
 package com.zb.kl.busi.aspectmodel.controller;
 
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
@@ -35,10 +36,10 @@ public class AspectModelTypeController {
     @ApiOperation(value = "自定义模型的树形菜单的分页查询列表",notes = "自定义模型的树形菜单的分页查询列表")
     @GetMapping(value = "/getAspectModelTypePageList")
     public APIResponse<PageInfo<AspectModelType>> getAspectModelTypePageList(AspectModelTypeVo aspectModelType){
-        log.info("AspectModelTypeController.getAspectModelTypePageList:自定义模型的树形菜单的分页查询列表请求参数为:{}", JSONObject.toJSONString(aspectModelType));
+        log.info("AspectModelTypeController.getAspectModelTypePageList:自定义模型的树形菜单的分页查询列表请求参数为:{}", JSON.toJSONString(aspectModelType));
         APIResponse<PageInfo<AspectModelType>> response=new APIResponse<>();
         response=aspectModelTypeService.getAspectModelTypePageList(aspectModelType);
-        log.info("AspectModelTypeController.getAspectModelTypePageList:自定义模型的树形菜单的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelTypeController.getAspectModelTypePageList:自定义模型的树形菜单的分页查询列表响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -51,7 +52,7 @@ public class AspectModelTypeController {
         log.info("AspectModelTypeController.getAspectModelTypeList:自定义模型的树形菜单的查询列表请求参数为:{}", name);
         APIResponse<List<AspectModelType>> response=new APIResponse<>();
         response=aspectModelTypeService.getAspectModelTypeList(name);
-        log.info("AspectModelTypeController.getAspectModelTypeList:自定义模型的树形菜单的查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelTypeController.getAspectModelTypeList:自定义模型的树形菜单的查询列表响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -64,17 +65,17 @@ public class AspectModelTypeController {
         log.info("AspectModelTypeController.getAspectModelTypeDetailsById:自定义模型分类的查看接口的请求参数id为:{}", id);
         APIResponse<AspectModelType> response=new APIResponse<>();
         response=aspectModelTypeService.getAspectModelTypeDetailsById(id);
-        log.info("AspectModelTypeController.getAspectModelTypeDetailsById:自定义模型分类的查看接口的响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelTypeController.getAspectModelTypeDetailsById:自定义模型分类的查看接口的响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
     @ApiOperation(value = "自定义模型的树形菜单的新增或者保存接口",notes = "自定义模型的树形菜单的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateAspectModelType")
     public APIResponse saveOrUpdateAspectModelType(@RequestBody AspectModelType aspectModelType){
-        log.info("AspectModelTypeController.saveOrUpdateAspectModelType:自定义模型的树形菜单的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(aspectModelType));
+        log.info("AspectModelTypeController.saveOrUpdateAspectModelType:自定义模型的树形菜单的新增或者保存接口请求参数为:{}", JSON.toJSONString(aspectModelType));
         APIResponse<List<AspectModelType>> response=new APIResponse<>();
         response=aspectModelTypeService.saveOrUpdateAspectModelType(aspectModelType);
-        log.info("AspectModelTypeController.saveOrUpdateAspectModelType:自定义模型的树形菜单的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelTypeController.saveOrUpdateAspectModelType:自定义模型的树形菜单的新增或者保存接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -87,7 +88,7 @@ public class AspectModelTypeController {
         log.info("AspectModelTypeController.deleteAspectModelType:自定义模型的树形菜单的删除接口请求参数为:{}", ids);
         APIResponse<List<AspectModelType>> response=new APIResponse<>();
         response=aspectModelTypeService.deleteAspectModelType(ids);
-        log.info("AspectModelTypeController.deleteAspectModelType:自定义模型的树形菜单的删除接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelTypeController.deleteAspectModelType:自定义模型的树形菜单的删除接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 }

@@ -1,6 +1,7 @@
 package com.zb.kl.busi.digitaltwin.controller;
 
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.digitaltwin.vo.DigitalTwinPropertyDetailsVo;
 import com.zb.kl.common.PageInfo;
@@ -42,20 +43,20 @@ public class DigitalTwinPropertyController {
     @ApiOperation(value = "孪生体属性和孪生体关系的表的分页查询列表",notes = "孪生体属性和孪生体关系的表的分页查询列表")
     @GetMapping(value = "/getDigitalTwinPropertyPageList")
     public APIResponse<PageInfo<DigitalTwinProperty2>> getDigitalTwinPropertyPageList(DigitalTwinPropertyVo digitalTwinProperty){
-        log.info("DigitalTwinPropertyController.getDigitalTwinPropertyPageList:孪生体属性和孪生体关系的表的分页查询列表请求参数为:{}", JSONObject.toJSONString(digitalTwinProperty));
+        log.info("DigitalTwinPropertyController.getDigitalTwinPropertyPageList:孪生体属性和孪生体关系的表的分页查询列表请求参数为:{}", JSON.toJSONString(digitalTwinProperty));
         APIResponse<PageInfo<DigitalTwinProperty2>> response=new APIResponse<>();
         response=digitalTwinPropertyService.getDigitalTwinPropertyPageList(digitalTwinProperty);
-        log.info("DigitalTwinPropertyController.getDigitalTwinPropertyPageList:孪生体属性和孪生体关系的表的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinPropertyController.getDigitalTwinPropertyPageList:孪生体属性和孪生体关系的表的分页查询列表响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
 //    @ApiOperation(value = "孪生体属性的查询列表",notes = "孪生体属性的查询列表")
 //    @GetMapping(value = "/getDigitalTwinPropertyList")
 //    public APIResponse<List<DigitalTwinProperty2>> getDigitalTwinPropertyList(DigitalTwinProperty2 digitalTwinProperty){
-//        log.info("DigitalTwinPropertyController.getDigitalTwinPropertyList:孪生体属性和孪生体关系的表的查询列表请求参数为:{}", JSONObject.toJSONString(digitalTwinProperty));
+//        log.info("DigitalTwinPropertyController.getDigitalTwinPropertyList:孪生体属性和孪生体关系的表的查询列表请求参数为:{}", JSON.toJSONString(digitalTwinProperty));
 //        APIResponse<List<DigitalTwinProperty2>> response=new APIResponse<>();
 //        response=digitalTwinPropertyService.getDigitalTwinPropertyList(digitalTwinProperty);
-//        log.info("DigitalTwinPropertyController.getDigitalTwinPropertyList:孪生体属性和孪生体关系的表的查询列表响应参数为:{}", JSONObject.toJSONString(response));
+//        log.info("DigitalTwinPropertyController.getDigitalTwinPropertyList:孪生体属性和孪生体关系的表的查询列表响应参数为:{}", JSON.toJSONString(response));
 //        return response;
 //    }
 
@@ -68,17 +69,17 @@ public class DigitalTwinPropertyController {
         log.info("DigitalTwinPropertyController.getTwinPropertyDetailsById:孪生体属性的详情接口请求参数id为:{}", id);
         APIResponse<DigitalTwinPropertyDetailsVo> response=new APIResponse<>();
         response=digitalTwinPropertyService.getTwinPropertyDetailsById(id);
-        log.info("DigitalTwinPropertyController.getTwinPropertyDetailsById:孪生体属性的详情接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinPropertyController.getTwinPropertyDetailsById:孪生体属性的详情接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
     @ApiOperation(value = "孪生体属性和孪生体关系的表的新增或者保存接口",notes = "孪生体属性和孪生体关系的表的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateDigitalTwinProperty")
     public APIResponse saveOrUpdateDigitalTwinProperty(@RequestBody DigitalTwinProperty2 digitalTwinProperty){
-        log.info("DigitalTwinPropertyController.saveOrUpdateDigitalTwinProperty:孪生体属性和孪生体关系的表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(digitalTwinProperty));
+        log.info("DigitalTwinPropertyController.saveOrUpdateDigitalTwinProperty:孪生体属性和孪生体关系的表的新增或者保存接口请求参数为:{}", JSON.toJSONString(digitalTwinProperty));
         APIResponse<List<DigitalTwinProperty2>> response=new APIResponse<>();
         response=digitalTwinPropertyService.saveOrUpdateDigitalTwinProperty(digitalTwinProperty);
-        log.info("DigitalTwinPropertyController.saveOrUpdateDigitalTwinProperty:孪生体属性和孪生体关系的表的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinPropertyController.saveOrUpdateDigitalTwinProperty:孪生体属性和孪生体关系的表的新增或者保存接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -91,7 +92,7 @@ public class DigitalTwinPropertyController {
         log.info("DigitalTwinPropertyController.deleteDigitalTwinProperty:孪生体属性和孪生体关系的表的删除接口请求参数为:{}", ids);
         APIResponse<List<DigitalTwinProperty2>> response=new APIResponse<>();
         response=digitalTwinPropertyService.deleteDigitalTwinProperty(ids);
-        log.info("DigitalTwinPropertyController.deleteDigitalTwinProperty:孪生体属性和孪生体关系的表的删除接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinPropertyController.deleteDigitalTwinProperty:孪生体属性和孪生体关系的表的删除接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 

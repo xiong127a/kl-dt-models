@@ -1,6 +1,7 @@
 package com.zb.kl.busi.digitaltwin.controller;
 
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
@@ -49,7 +50,7 @@ public class DigitalTwinManageMenuController {
         log.info("DigitalTwinManageMenuController.getTreeNode:孪生体管理的树形菜单的加载请求参数,operationType为:{}", operationType);
         APIResponse<List<Node>> response=new APIResponse<>();
         response=digitalTwinManageMenuService.getTreeNode("635d5aee09424c5eb0959c71e7a1ca25",operationType);
-        log.info("DigitalTwinManageMenuController.getTreeNode:孪生体管理的树形菜单的加载响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinManageMenuController.getTreeNode:孪生体管理的树形菜单的加载响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -57,30 +58,30 @@ public class DigitalTwinManageMenuController {
     @ApiOperation(value = "孪生体管理的树形菜单的分页查询列表",notes = "孪生体管理的树形菜单的分页查询列表")
     @GetMapping(value = "/getDigitalTwinManageMenuPageList")
     public APIResponse<PageInfo<DigitalTwinManageMenu>> getDigitalTwinManageMenuPageList(DigitalTwinManageMenuVo digitalTwinManageMenu){
-        log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuPageList:孪生体管理的树形菜单的分页查询列表请求参数为:{}", JSONObject.toJSONString(digitalTwinManageMenu));
+        log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuPageList:孪生体管理的树形菜单的分页查询列表请求参数为:{}", JSON.toJSONString(digitalTwinManageMenu));
         APIResponse<PageInfo<DigitalTwinManageMenu>> response=new APIResponse<>();
         response=digitalTwinManageMenuService.getDigitalTwinManageMenuPageList(digitalTwinManageMenu);
-        log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuPageList:孪生体管理的树形菜单的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuPageList:孪生体管理的树形菜单的分页查询列表响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
     @ApiOperation(value = "孪生体管理的树形菜单的查询列表",notes = "孪生体管理的树形菜单的查询列表")
     @GetMapping(value = "/getDigitalTwinManageMenuList")
     public APIResponse<List<DigitalTwinManageMenu>> getDigitalTwinManageMenuList(DigitalTwinManageMenu digitalTwinManageMenu){
-        log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuList:孪生体管理的树形菜单的查询列表请求参数为:{}", JSONObject.toJSONString(digitalTwinManageMenu));
+        log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuList:孪生体管理的树形菜单的查询列表请求参数为:{}", JSON.toJSONString(digitalTwinManageMenu));
         APIResponse<List<DigitalTwinManageMenu>> response=new APIResponse<>();
         response=digitalTwinManageMenuService.getDigitalTwinManageMenuList(digitalTwinManageMenu);
-        log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuList:孪生体管理的树形菜单的查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuList:孪生体管理的树形菜单的查询列表响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
     @ApiOperation(value = "孪生体管理的树形菜单表的新增或者保存接口",notes = "孪生体管理的树形菜单表的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateDigitalTwinManageMenu")
     public APIResponse saveOrUpdateDigitalTwinManageMenu(@RequestBody DigitalTwinManageMenu digitalTwinManageMenu){
-        log.info("DigitalTwinManageMenuController.saveOrUpdateDigitalTwinManageMenu:自定义模型中的模型定义表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(digitalTwinManageMenu));
+        log.info("DigitalTwinManageMenuController.saveOrUpdateDigitalTwinManageMenu:自定义模型中的模型定义表的新增或者保存接口请求参数为:{}", JSON.toJSONString(digitalTwinManageMenu));
         APIResponse<List<DigitalTwinManageMenu>> response=new APIResponse<>();
         response=digitalTwinManageMenuService.saveOrUpdateDigitalTwinManageMenu(digitalTwinManageMenu);
-        log.info("DigitalTwinManageMenuController.saveOrUpdateDigitalTwinManageMenu:自定义模型中的模型定义表的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinManageMenuController.saveOrUpdateDigitalTwinManageMenu:自定义模型中的模型定义表的新增或者保存接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -95,7 +96,7 @@ public class DigitalTwinManageMenuController {
         log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuById:孪生体管理的树形菜单的详情接口请求参数为:{}",id);
         APIResponse<DigitalTwinManageMenu> response=new APIResponse<>();
         response=digitalTwinManageMenuService.getDigitalTwinManageMenuById(id);
-        log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuById:孪生体管理的树形菜单的详情接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuById:孪生体管理的树形菜单的详情接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -108,7 +109,7 @@ public class DigitalTwinManageMenuController {
         log.info("DigitalTwinManageMenuController.deleteDigitalTwinManageMenu:孪生体管理的树形菜单的删除接口请求参数为:{}", ids);
         APIResponse<List<DigitalTwinManageMenu>> response=new APIResponse<>();
         response=digitalTwinManageMenuService.deleteDigitalTwinManageMenu(ids);
-        log.info("DigitalTwinManageMenuController.deleteDigitalTwinManageMenu:孪生体管理的树形菜单的删除接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinManageMenuController.deleteDigitalTwinManageMenu:孪生体管理的树形菜单的删除接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -123,7 +124,7 @@ public class DigitalTwinManageMenuController {
         log.info("DigitalTwinManageMenuController.twinPublishOperate:孪生体管理的树形菜单的发布接口请求参数的id为:{},操作类型为:{}", ids,operateType);
         APIResponse response=new APIResponse<>();
         response=digitalTwinManageMenuService.twinPublishOrRevocation(ids,operateType);
-        log.info("DigitalTwinManageMenuController.twinPublishOperate:孪生体管理的树形菜单的发布接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinManageMenuController.twinPublishOperate:孪生体管理的树形菜单的发布接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 

@@ -1,6 +1,7 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
@@ -499,7 +500,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
     public PageInfo<ArrangeDigitalTwinManageMenu> getArrangeDigitalTwinManageMenuPageList(ArrangeDigitalTwinManageMenuVo arrangeDigitalTwinManageMenu) {
         PageInfo<ArrangeDigitalTwinManageMenu> response = null;
         try {
-            log.info("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList,孪生体编排表分页查询列表的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinManageMenu));
+            log.info("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList,孪生体编排表分页查询列表的请求参数为:{}", JSON.toJSONString(arrangeDigitalTwinManageMenu));
             long pageNo = Objects.isNull(arrangeDigitalTwinManageMenu.getPageNo()) ? 1 : arrangeDigitalTwinManageMenu.getPageNo();
             long pageSize = Objects.isNull(arrangeDigitalTwinManageMenu.getPageSize()) ? 20 : arrangeDigitalTwinManageMenu.getPageSize();
 
@@ -522,7 +523,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
             Page<ArrangeDigitalTwinManageMenu> page = new Page<>(pageNo, pageSize, i);
             page.setRecords(arrangeDigitalTwinManageMenus);
             response = PageInfo.page(page);
-            log.info("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList,孪生体编排表分页查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+            log.info("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList,孪生体编排表分页查询列表的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
             log.error("ArrangeDigitalTwinManageMenuServiceImpl.getArrangeDigitalTwinManageMenuPageList,孪生体编排表分页查询列表的异常:", e);
@@ -660,7 +661,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         //校验
         publishCheck(arrangeTwin);
 
-        TwinningDefinition twin = TwinningDefinition.from(JSONObject.toJSONString(arrangeTwin));
+        TwinningDefinition twin = TwinningDefinition.from(JSON.toJSONString(arrangeTwin));
         twin.setId(arrangeTwin.getId());
         twin.setCentre(arrangeTwin.getAbilityId());
         twin.setParentId(getNewParentId(arrangeTwin.getParentId(), arrangeTwin.getAbilityId()));
@@ -681,7 +682,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
         twin.setEntityReferences(getEntityReferences(twinId, abilityId));
 
-        String twinJson = JSONObject.toJSONString(twin, SerializerFeature.DisableCircularReferenceDetect);
+        String twinJson = JSON.toJSONString(twin, SerializerFeature.DisableCircularReferenceDetect);
         log.info("发布的孪生体[{}]", twinJson);
         String version = builderTwinClient.twinningRelease(twinJson);
 

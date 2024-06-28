@@ -1,6 +1,7 @@
 package com.zb.kl.busi.twinArrange.controller;
 
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinPropertyService;
@@ -36,9 +37,9 @@ public class ArrangeDigitalTwinPropertyController {
     @ApiOperation(value = "查询孪生体属性列表", notes = "查询孪生体属性列表")
     @GetMapping(value = "/getArrangeDigitalTwinPropertyList")
     public APIResponse<List<ArrangeDigitalTwinProperty>> getArrangeDigitalTwinPropertyList(ArrangeDigitalTwinPropertyVo arrangeDigitalTwinProperty) {
-        log.info("ArrangeDigitalTwinPropertyController.getArrangeDigitalTwinPropertyList:孪生体编排属性列表请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinProperty));
+        log.info("ArrangeDigitalTwinPropertyController.getArrangeDigitalTwinPropertyList:孪生体编排属性列表请求参数为:{}", JSON.toJSONString(arrangeDigitalTwinProperty));
         APIResponse<List<ArrangeDigitalTwinProperty>> response = arrangeDigitalTwinPropertyService.getArrangeDigitalTwinPropertyList(arrangeDigitalTwinProperty);
-        log.info("ArrangeDigitalTwinManageMenuController.getArrangeDigitalTwinPropertyList:孪生体编排属性列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ArrangeDigitalTwinManageMenuController.getArrangeDigitalTwinPropertyList:孪生体编排属性列表响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -47,7 +48,7 @@ public class ArrangeDigitalTwinPropertyController {
     public APIResponse<List<ArrangeDigitalTwinProperty>> getTwinPropertyListByAbilityId(String dtmmId, String abilityId) {
         log.info("ArrangeDigitalTwinPropertyController.getTwinPropertyListByAbilityId:孪生体编排属性列表已保存请求参数为:dtmmId:{}, abilityId:{}", dtmmId,abilityId);
         APIResponse<List<ArrangeDigitalTwinProperty>> response = APIResponse.success(arrangeDigitalTwinPropertyService.getTwinPropertyListByAbilityId(dtmmId, abilityId));
-        log.info("ArrangeDigitalTwinManageMenuController.getTwinPropertyListByAbilityId:孪生体编排属性列表已保存响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ArrangeDigitalTwinManageMenuController.getTwinPropertyListByAbilityId:孪生体编排属性列表已保存响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 

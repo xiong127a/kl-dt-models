@@ -1,6 +1,7 @@
 package com.zb.kl.busi.aspectmodel.controller;
 
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelSubscription;
@@ -41,20 +42,20 @@ public class AspectModelSubscriptionController {
     @ApiOperation(value = "自定义模型的事件订阅信息的分页查询列表",notes = "自定义模型的事件订阅信息的分页查询列表")
     @GetMapping(value = "/getAspectModelSubscriptionPageList")
     public APIResponse<PageInfo<AspectModelSubscription>> getAspectModelSubscriptionPageList(AspectModelSubscriptionVo aspectModelSubscription){
-        log.info("AspectModelSubscriptionController.getAspectModelSubscriptionPageList:自定义模型的事件订阅信息的分页查询列表请求参数为:{}", JSONObject.toJSONString(aspectModelSubscription));
+        log.info("AspectModelSubscriptionController.getAspectModelSubscriptionPageList:自定义模型的事件订阅信息的分页查询列表请求参数为:{}", JSON.toJSONString(aspectModelSubscription));
         APIResponse<PageInfo<AspectModelSubscription>> response=new APIResponse<>();
         response=aspectModelSubscriptionService.getAspectModelSubscriptionPageList(aspectModelSubscription);
-        log.info("AspectModelSubscriptionController.getAspectModelSubscriptionPageList:自定义模型的事件订阅信息的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelSubscriptionController.getAspectModelSubscriptionPageList:自定义模型的事件订阅信息的分页查询列表响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
     @ApiOperation(value = "自定义模型的事件订阅信息的查询列表",notes = "自定义模型的事件订阅信息的查询列表")
     @GetMapping(value = "/getAspectModelSubscriptionList")
     public APIResponse<List<AspectModelSubscription>> getAspectModelSubscriptionList(AspectModelSubscription aspectModelSubscription){
-        log.info("AspectModelSubscriptionController.getAspectModelSubscriptionList:自定义模型的事件订阅信息的查询列表请求参数为:{}", JSONObject.toJSONString(aspectModelSubscription));
+        log.info("AspectModelSubscriptionController.getAspectModelSubscriptionList:自定义模型的事件订阅信息的查询列表请求参数为:{}", JSON.toJSONString(aspectModelSubscription));
         APIResponse<List<AspectModelSubscription>> response=new APIResponse<>();
         response=aspectModelSubscriptionService.getAspectModelSubscriptionList(aspectModelSubscription);
-        log.info("AspectModelSubscriptionController.getAspectModelSubscriptionList:自定义模型的事件订阅信息的查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelSubscriptionController.getAspectModelSubscriptionList:自定义模型的事件订阅信息的查询列表响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -67,17 +68,17 @@ public class AspectModelSubscriptionController {
         log.info("AspectModelSubscriptionController.getAspectModelSubscriptionDetailById:根据id查询自定义模型的事件订阅信息的详情的请求参数id为:{}", id);
         APIResponse<AspectModelSubscription> response=new APIResponse<>();
         response=aspectModelSubscriptionService.getAspectModelSubscriptionDetailById(id);
-        log.info("AspectModelSubscriptionController.getAspectModelSubscriptionDetailById:根据id查询自定义模型的事件订阅信息的详情的响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelSubscriptionController.getAspectModelSubscriptionDetailById:根据id查询自定义模型的事件订阅信息的详情的响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
     @ApiOperation(value = "自定义模型的事件订阅信息的新增或者保存接口",notes = "自定义模型的事件订阅信息的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateAspectModelSubscription")
     public APIResponse saveOrUpdateAspectModelSubscription(@RequestBody AspectModelSubscription aspectModelSubscription){
-        log.info("AspectModelSubscriptionController.saveOrUpdateAspectModelSubscription:自定义模型的事件订阅信息的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(aspectModelSubscription));
+        log.info("AspectModelSubscriptionController.saveOrUpdateAspectModelSubscription:自定义模型的事件订阅信息的新增或者保存接口请求参数为:{}", JSON.toJSONString(aspectModelSubscription));
         APIResponse<List<AspectModelSubscription>> response=new APIResponse<>();
         response=aspectModelSubscriptionService.saveOrUpdateAspectModelSubscription(aspectModelSubscription);
-        log.info("AspectModelSubscriptionController.saveOrUpdateAspectModelSubscription:自定义模型的事件订阅信息的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelSubscriptionController.saveOrUpdateAspectModelSubscription:自定义模型的事件订阅信息的新增或者保存接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -90,7 +91,7 @@ public class AspectModelSubscriptionController {
         log.info("AspectModelSubscriptionController.deleteAspectModelSubscription:自定义模型的事件订阅信息的删除接口请求参数为:{}", ids);
         APIResponse<List<AspectModelSubscription>> response=new APIResponse<>();
         response=aspectModelSubscriptionService.deleteAspectModelSubscription(ids);
-        log.info("AspectModelSubscriptionController.deleteAspectModelSubscription:自定义模型的事件订阅信息的删除接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelSubscriptionController.deleteAspectModelSubscription:自定义模型的事件订阅信息的删除接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 

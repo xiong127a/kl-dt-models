@@ -1,6 +1,7 @@
 package com.zb.kl.util;
 
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.aspectmodel.vo.DigitalTwinAspectModelServiceInfoVo;
 import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
@@ -66,13 +67,13 @@ public class Test2 {
         if (!CollectionUtils.isEmpty(list)) {
             List<ServerInfoVo> pageList = list.stream().skip((pageNum - 1) * pageSize).limit(pageSize).collect(Collectors.toList());
             System.out.println("&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&:");
-            System.out.println(JSONObject.toJSONString(pageList));
+            System.out.println(JSON.toJSONString(pageList));
 
 
             System.out.println("****************************");
             PageInfo<ServerInfoVo> pageList1 = PageUtils.getPageList(list, pageNum, pageSize);
 
-            System.out.println(JSONObject.toJSONString(pageList1));
+            System.out.println(JSON.toJSONString(pageList1));
         }
 
 ////
@@ -82,7 +83,7 @@ public class Test2 {
 ////            int pageStart=currentPage*pageSize;
 ////
 ////            List<ServerInfoVo> serverInfoVoList1 = result.subList(pageStart, 2);
-////            System.out.println(JSONObject.toJSONString(serverInfoVoList1));
+////            System.out.println(JSON.toJSONString(serverInfoVoList1));
 //
     }
 
@@ -95,20 +96,20 @@ public class Test2 {
                 result = result.stream().filter(v -> request.getName().equals(v.getDigitalTwinService().getName())).collect(Collectors.toList());
 
             }
-            System.out.println(JSONObject.toJSONString(result));
+            System.out.println(JSON.toJSONString(result));
 
 
             if (StrUtil.isNotBlank(request.getCode())) {
                 result = result.stream().filter(v -> request.getCode().equals(v.getDigitalTwinService().getCode())).collect(Collectors.toList());
 
             }
-            System.out.println(JSONObject.toJSONString(result));
+            System.out.println(JSON.toJSONString(result));
 
             if (StrUtil.isNotBlank(request.getDataType())) {
                 result = result.stream().filter(v -> request.getDataType().equals(v.getDigitalTwinService().getResponseType())).collect(Collectors.toList());
 
             }
-            System.out.println(JSONObject.toJSONString(result));
+            System.out.println(JSON.toJSONString(result));
         } catch (Exception e) {
             e.printStackTrace();
         }

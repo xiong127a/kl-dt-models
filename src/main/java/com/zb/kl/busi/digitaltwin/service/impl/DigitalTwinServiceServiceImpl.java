@@ -2,6 +2,7 @@ package com.zb.kl.busi.digitaltwin.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -44,7 +45,7 @@ public class DigitalTwinServiceServiceImpl extends ServiceImpl<DigitalTwinServic
     public APIResponse<List<DigitalTwinService>> getDigitalTwinServiceList(DigitalTwinService digitalTwinService){
         APIResponse<List<DigitalTwinService>> response=new APIResponse<>();
         try{
-            log.info("DigitalTwinServiceServiceImpl.getDigitalTwinServiceList,孪生体服务的表查询列表的请求参数为:{}",JSONObject.toJSONString(digitalTwinService));
+            log.info("DigitalTwinServiceServiceImpl.getDigitalTwinServiceList,孪生体服务的表查询列表的请求参数为:{}", JSON.toJSONString(digitalTwinService));
             List<DigitalTwinService> list=new ArrayList<>();
             if(ObjectUtil.isNotEmpty(digitalTwinService)){
                 Map<String, Object> map = objectMapper.convertValue(digitalTwinService, new TypeReference<Map<String, Object>>() {
@@ -53,7 +54,7 @@ public class DigitalTwinServiceServiceImpl extends ServiceImpl<DigitalTwinServic
                 list = this.listByMap(columnMap);
                 response=APIResponse.success(list);
             }
-            log.info("DigitalTwinServiceServiceImpl.getDigitalTwinServiceList,孪生体服务的表查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinServiceServiceImpl.getDigitalTwinServiceList,孪生体服务的表查询列表的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinServiceServiceImpl.getDigitalTwinServiceList,孪生体服务的表查询列表异常:",e);
@@ -65,7 +66,7 @@ public class DigitalTwinServiceServiceImpl extends ServiceImpl<DigitalTwinServic
     public APIResponse<PageInfo<DigitalTwinService>> getDigitalTwinServicePageList(DigitalTwinServiceVo digitalTwinService){
         APIResponse<PageInfo<DigitalTwinService>> response=new APIResponse<>();
         try{
-            log.info("DigitalTwinServiceServiceImpl.getDigitalTwinServicePageList,孪生体服务的表分页查询列表的请求参数为:{}",JSONObject.toJSONString(digitalTwinService));
+            log.info("DigitalTwinServiceServiceImpl.getDigitalTwinServicePageList,孪生体服务的表分页查询列表的请求参数为:{}",JSON.toJSONString(digitalTwinService));
             if(ObjectUtil.isNotEmpty(digitalTwinService)){
                 QueryWrapper<DigitalTwinService> qw=new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(digitalTwinService, new TypeReference<Map<String, Object>>() {
@@ -90,7 +91,7 @@ public class DigitalTwinServiceServiceImpl extends ServiceImpl<DigitalTwinServic
                 PageInfo<DigitalTwinService> result = PageInfo.page(pageInfo);
                 response=APIResponse.success(result);
             }
-            log.info("DigitalTwinServiceServiceImpl.getDigitalTwinServicePageList,孪生体服务的表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinServiceServiceImpl.getDigitalTwinServicePageList,孪生体服务的表分页查询列表的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinServiceServiceImpl.getDigitalTwinServicePageList,孪生体服务的表分页查询列表的异常:",e);
@@ -102,7 +103,7 @@ public class DigitalTwinServiceServiceImpl extends ServiceImpl<DigitalTwinServic
     public APIResponse saveOrUpdateDigitalTwinService(DigitalTwinService digitalTwinService){
         APIResponse response=new APIResponse();
         try{
-            log.info("DigitalTwinServiceServiceImpl.saveOrUpdateDigitalTwinService,孪生体服务的表新增或者修改的请求参数为:{}",JSONObject.toJSONString(digitalTwinService));
+            log.info("DigitalTwinServiceServiceImpl.saveOrUpdateDigitalTwinService,孪生体服务的表新增或者修改的请求参数为:{}",JSON.toJSONString(digitalTwinService));
             if(StrUtil.isNotBlank(digitalTwinService.getId())){
                 boolean flag = this.saveOrUpdate(digitalTwinService);
                 if(flag){
@@ -118,7 +119,7 @@ public class DigitalTwinServiceServiceImpl extends ServiceImpl<DigitalTwinServic
                     response=APIResponse.failure(1,"新增失败!");
                 }
             }
-            log.info("DigitalTwinServiceServiceImpl.saveOrUpdateDigitalTwinService,孪生体服务的表新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinServiceServiceImpl.saveOrUpdateDigitalTwinService,孪生体服务的表新增或者修改的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinServiceServiceImpl.saveOrUpdateDigitalTwinService,孪生体服务的表新增或者修改的异常:",e);
@@ -141,7 +142,7 @@ public class DigitalTwinServiceServiceImpl extends ServiceImpl<DigitalTwinServic
 
                 }
             }
-            log.info("DigitalTwinServiceServiceImpl.deleteDigitalTwinService,孪生体服务的表删除的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinServiceServiceImpl.deleteDigitalTwinService,孪生体服务的表删除的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinServiceServiceImpl.deleteDigitalTwinService,孪生体服务的表删除异常:",e);

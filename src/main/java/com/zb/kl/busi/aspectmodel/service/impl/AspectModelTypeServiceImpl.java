@@ -3,6 +3,7 @@ package com.zb.kl.busi.aspectmodel.service.impl;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -71,7 +72,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
             list = this.list(qw);
             List<AspectModelType> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "orderNum");
             response=APIResponse.success(resultList);
-            log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表的响应参数为:{}", JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表异常:",e);
@@ -86,7 +87,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
             log.info("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,自定义模型的查看的请求参数id为:{}",id);
             AspectModelType modelType = this.getById(id);
             response=APIResponse.success(modelType);
-            log.info("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,自定义模型的查看的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,自定义模型的查看的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             response=APIResponse.failure(1,e.getMessage());
@@ -99,7 +100,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
     public APIResponse<PageInfo<AspectModelType>> getAspectModelTypePageList(AspectModelTypeVo aspectModelType){
         APIResponse<PageInfo<AspectModelType>> response=new APIResponse<>();
         try{
-            log.info("AspectModelTypeServiceImpl.getAspectModelTypePageList,自定义模型的树形菜单分页查询列表的请求参数为:{}",JSONObject.toJSONString(aspectModelType));
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypePageList,自定义模型的树形菜单分页查询列表的请求参数为:{}",JSON.toJSONString(aspectModelType));
             if(ObjectUtil.isNotEmpty(aspectModelType)){
                 QueryWrapper<AspectModelType> qw=new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(aspectModelType, new TypeReference<Map<String, Object>>() {
@@ -128,7 +129,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                 PageInfo<AspectModelType> result = PageInfo.page(pageInfo);
                 response=APIResponse.success(result);
             }
-            log.info("AspectModelTypeServiceImpl.getAspectModelTypePageList,自定义模型的树形菜单分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypePageList,自定义模型的树形菜单分页查询列表的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("AspectModelTypeServiceImpl.getAspectModelTypePageList,自定义模型的树形菜单分页查询列表的异常:",e);
@@ -140,7 +141,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
     public APIResponse saveOrUpdateAspectModelType(AspectModelType aspectModelType){
         APIResponse response=new APIResponse();
         try{
-            log.info("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的请求参数为:{}",JSONObject.toJSONString(aspectModelType));
+            log.info("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的请求参数为:{}",JSON.toJSONString(aspectModelType));
             if(StrUtil.isNotBlank(aspectModelType.getId())){
                 String name = aspectModelType.getName();
                 LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
@@ -193,7 +194,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                     }
                 }
             }
-            log.info("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的异常:",e);
@@ -220,7 +221,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
 
                 }
             }
-            log.info("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除异常:",e);

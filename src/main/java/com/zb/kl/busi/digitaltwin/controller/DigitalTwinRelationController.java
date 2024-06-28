@@ -1,6 +1,7 @@
 package com.zb.kl.busi.digitaltwin.controller;
 
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation;
@@ -41,10 +42,10 @@ public class DigitalTwinRelationController {
     @ApiOperation(value = "孪生体关系的表的分页查询列表",notes = "孪生体关系的表的分页查询列表")
     @GetMapping(value = "/getDigitalTwinRelationPageList")
     public APIResponse<PageInfo<DigitalTwinRelation>> getDigitalTwinRelationPageList(DigitalTwinRelationVo digitalTwinRelation){
-        log.info("DigitalTwinRelationController.getDigitalTwinRelationPageList:孪生体关系的表的分页查询列表请求参数为:{}", JSONObject.toJSONString(digitalTwinRelation));
+        log.info("DigitalTwinRelationController.getDigitalTwinRelationPageList:孪生体关系的表的分页查询列表请求参数为:{}", JSON.toJSONString(digitalTwinRelation));
         APIResponse<PageInfo<DigitalTwinRelation>> response=new APIResponse<>();
         response=digitalTwinRelationService.getDigitalTwinRelationPageList(digitalTwinRelation);
-        log.info("DigitalTwinRelationController.getDigitalTwinRelationPageList:孪生体关系的表的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinRelationController.getDigitalTwinRelationPageList:孪生体关系的表的分页查询列表响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -57,7 +58,7 @@ public class DigitalTwinRelationController {
         log.info("DigitalTwinRelationController.getDigitalTwinRelationList:孪生体关系图的接口的请求参数twinId为:{}", twinId);
         APIResponse<List<DigitalTwinRelation>> response=new APIResponse<>();
         response=digitalTwinRelationService.getDigitalTwinRelationList(twinId);
-        log.info("DigitalTwinRelationController.getDigitalTwinRelationList:孪生体关系图的接口的响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinRelationController.getDigitalTwinRelationList:孪生体关系图的接口的响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -70,7 +71,7 @@ public class DigitalTwinRelationController {
         log.info("DigitalTwinRelationController.getRelationDetailById:孪生体关系的查看接口请求参数为:{}", id);
         APIResponse<DigitalTwinRelation> response=new APIResponse<>();
         response=digitalTwinRelationService.getRelationDetailById(id);
-        log.info("DigitalTwinRelationController.getRelationDetailById:孪生体关系的查看接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinRelationController.getRelationDetailById:孪生体关系的查看接口响应参数为:{}", JSON.toJSONString(response));
         return response;
 
     }
@@ -78,10 +79,10 @@ public class DigitalTwinRelationController {
     @ApiOperation(value = "孪生体关系的表的新增或者保存接口",notes = "孪生体关系的表的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateDigitalTwinRelation")
     public APIResponse saveOrUpdateDigitalTwinRelation(@RequestBody DigitalTwinRelation digitalTwinRelation){
-        log.info("DigitalTwinRelationController.saveOrUpdateDigitalTwinRelation:孪生体关系的表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(digitalTwinRelation));
+        log.info("DigitalTwinRelationController.saveOrUpdateDigitalTwinRelation:孪生体关系的表的新增或者保存接口请求参数为:{}", JSON.toJSONString(digitalTwinRelation));
         APIResponse<List<DigitalTwinRelation>> response=new APIResponse<>();
         response=digitalTwinRelationService.saveOrUpdateDigitalTwinRelation(digitalTwinRelation);
-        log.info("DigitalTwinRelationController.saveOrUpdateDigitalTwinRelation:孪生体关系的表的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinRelationController.saveOrUpdateDigitalTwinRelation:孪生体关系的表的新增或者保存接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -94,7 +95,7 @@ public class DigitalTwinRelationController {
         log.info("DigitalTwinRelationController.deleteDigitalTwinRelation:孪生体关系的表的删除接口请求参数为:{}", ids);
         APIResponse<List<DigitalTwinRelation>> response=new APIResponse<>();
         response=digitalTwinRelationService.deleteDigitalTwinRelation(ids);
-        log.info("DigitalTwinRelationController.deleteDigitalTwinRelation:孪生体关系的表的删除接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("DigitalTwinRelationController.deleteDigitalTwinRelation:孪生体关系的表的删除接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 

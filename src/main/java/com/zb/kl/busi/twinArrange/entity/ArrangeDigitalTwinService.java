@@ -1,6 +1,7 @@
 package com.zb.kl.busi.twinArrange.entity;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -291,7 +292,7 @@ public class ArrangeDigitalTwinService implements Serializable {
             info.setDataType(param.getDataType());
             info.setDescription(param.getDescription());
             info.setName(param.getName());
-            info.setExtraInfos(JSONObject.parseObject(JSONObject.toJSONString(param.getExtraInfos())));
+            info.setExtraInfos(JSONObject.parseObject(JSON.toJSONString(param.getExtraInfos())));
             return info;
         }).collect(Collectors.toList());
 

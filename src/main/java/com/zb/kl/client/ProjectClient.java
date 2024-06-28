@@ -2,6 +2,7 @@ package com.zb.kl.client;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -64,7 +65,7 @@ public class ProjectClient {
     public PageInfo<AbilityCenterVo> findAbilityCenterPage(QueryAbilityCenterVo query) {
         try {
 
-            log.info("ProjectClient.AbilityCenterPage,分页查询能力中心列表接口请求参数:{}", JSONObject.toJSONString(query));
+            log.info("ProjectClient.AbilityCenterPage,分页查询能力中心列表接口请求参数:{}", JSON.toJSONString(query));
             String url = projectListUrl+ "?pageSize=" + query.getPageSize() + "&pageNo=" + query.getPageNo();
             if (StringUtils.isNotEmpty(query.getProjectName())) {
                 url = url + "&projectName=" + query.getProjectName();
@@ -104,7 +105,7 @@ public class ProjectClient {
      */
     public void saveAbilityCenter(SaveAbilityCenterVo abilityCenterVo) {
 
-        log.info("ProjectClient.saveAbilityCenter,保存能力中心接口请求参数:{}", JSONObject.toJSONString(abilityCenterVo));
+        log.info("ProjectClient.saveAbilityCenter,保存能力中心接口请求参数:{}", JSON.toJSONString(abilityCenterVo));
         Map<String, Object> param = new HashMap<>();
         param.put("projectName", abilityCenterVo.getProjectName());
         param.put("description", abilityCenterVo.getDescription());

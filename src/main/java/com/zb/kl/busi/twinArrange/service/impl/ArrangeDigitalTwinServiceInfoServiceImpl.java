@@ -3,6 +3,7 @@ package com.zb.kl.busi.twinArrange.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -45,7 +46,7 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
     public APIResponse<List<ArrangeDigitalTwinServiceInfo>> getArrangeDigitalTwinServiceInfoList(ArrangeDigitalTwinServiceInfo arrangeDigitalTwinServiceInfo){
         APIResponse<List<ArrangeDigitalTwinServiceInfo>> response=new APIResponse<>();
         try{
-            log.info("ArrangeDigitalTwinServiceInfoServiceImpl.getArrangeDigitalTwinServiceInfoList,孪生体编排表查询列表的请求参数为:{}",JSONObject.toJSONString(arrangeDigitalTwinServiceInfo));
+            log.info("ArrangeDigitalTwinServiceInfoServiceImpl.getArrangeDigitalTwinServiceInfoList,孪生体编排表查询列表的请求参数为:{}", JSON.toJSONString(arrangeDigitalTwinServiceInfo));
             List<ArrangeDigitalTwinServiceInfo> list;
             if(ObjectUtil.isNotEmpty(arrangeDigitalTwinServiceInfo)){
                 Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinServiceInfo, new TypeReference<Map<String, Object>>() {
@@ -59,7 +60,7 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
                 });
                 response=APIResponse.success(list);
             }
-            log.info("ArrangeDigitalTwinServiceInfoServiceImpl.getArrangeDigitalTwinServiceInfoList,孪生体编排表查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("ArrangeDigitalTwinServiceInfoServiceImpl.getArrangeDigitalTwinServiceInfoList,孪生体编排表查询列表的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("ArrangeDigitalTwinServiceInfoServiceImpl.getArrangeDigitalTwinServiceInfoList,孪生体编排表查询列表异常:",e);
@@ -80,7 +81,7 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
                 service.setId(UuidUtil.getUuid());
             }
             service.setServiceId(serviceId);
-            service.setExtraInfo(JSONObject.toJSONString(service.getExtraInfos()));
+            service.setExtraInfo(JSON.toJSONString(service.getExtraInfos()));
         });
         this.saveBatch(list);
     }

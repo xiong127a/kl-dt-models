@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -147,7 +148,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
             list = this.list(wrapper);
             setUserName(list);
 
-            log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServiceList,孪生体编排服务表查询列表的响应参数为:{}", JSONObject.toJSONString(list));
+            log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServiceList,孪生体编排服务表查询列表的响应参数为:{}", JSON.toJSONString(list));
         } catch (Exception e) {
             e.printStackTrace();
             log.error("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServiceList,孪生体编排服务表查询列表异常:", e);
@@ -191,7 +192,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
     public APIResponse<PageInfo<ArrangeDigitalTwinService>> getArrangeDigitalTwinServicePageList(ArrangeDigitalTwinServiceVo arrangeDigitalTwinService) {
         APIResponse<PageInfo<ArrangeDigitalTwinService>> response = new APIResponse<>();
         try {
-            log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServicePageList,孪生体编排服务表分页查询列表的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
+            log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServicePageList,孪生体编排服务表分页查询列表的请求参数为:{}", JSON.toJSONString(arrangeDigitalTwinService));
             if (ObjectUtil.isNotEmpty(arrangeDigitalTwinService)) {
                 QueryWrapper<ArrangeDigitalTwinService> qw = new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinService, new TypeReference<Map<String, Object>>() {
@@ -216,7 +217,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
                 PageInfo<ArrangeDigitalTwinService> result = PageInfo.page(pageInfo);
                 response = APIResponse.success(result);
             }
-            log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServicePageList,孪生体编排服务表分页查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+            log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServicePageList,孪生体编排服务表分页查询列表的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
             log.error("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServicePageList,孪生体编排服务表分页查询列表的异常:", e);
@@ -228,7 +229,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
     public APIResponse<Void> saveOrUpdateArrangeDigitalTwinService(ArrangeDigitalTwinService arrangeDigitalTwinService) {
         APIResponse<Void> response;
 
-        log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
+        log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的请求参数为:{}", JSON.toJSONString(arrangeDigitalTwinService));
 
         ArrangeDigitalTwinManageMenu arrangeTwin = arrangeDigitalTwinManageMenuService.findArrangeTwinByTwinId(arrangeDigitalTwinService.getTwinId(), arrangeDigitalTwinService.getAbilityId());
         if (Objects.isNull(arrangeTwin)) {
@@ -254,7 +255,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         }
 
 //        setExtraInfo(arrangeDigitalTwinService);
-        arrangeDigitalTwinService.setExtraInfo(JSONObject.toJSONString(arrangeDigitalTwinService.getExtraInfos()));
+        arrangeDigitalTwinService.setExtraInfo(JSON.toJSONString(arrangeDigitalTwinService.getExtraInfos()));
         arrangeDigitalTwinService.setExternalService(ExternalServiceState.UNOUTSIDE.getCode());
         arrangeDigitalTwinService.setUpdateTime(LocalDateTime.now());
         arrangeDigitalTwinService.setUpdateUserId(commonInterface.getUserId());
@@ -283,7 +284,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
             arrangeDigitalTwinServiceInfoService.saveOrUpdateArrangeDigitalTwinServiceInfoList(arrangeDigitalTwinServiceInfoList, arrangeDigitalTwinService.getId());
         }
         arrangeDigitalTwinManageMenuService.updateArrangeState(arrangeDigitalTwinService.getArrangeTwinId(), ArrangeTwinState.SAVE.getCode());
-        log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ArrangeDigitalTwinServiceServiceImpl.saveOrUpdateArrangeDigitalTwinService,孪生体编排服务表新增或者修改的响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -295,7 +296,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
 //        if (Objects.nonNull(arrangeDigitalTwinService.getOverride())) {
 //            map.put("override", arrangeDigitalTwinService.getOverride());
 //        }
-//        arrangeDigitalTwinService.setExtraInfos(JSONObject.toJSONString(map));
+//        arrangeDigitalTwinService.setExtraInfos(JSON.toJSONString(map));
 //    }
 
     private void checkName(ArrangeDigitalTwinService service,  String arrangeTwinId) {
@@ -340,7 +341,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
                 Set<String> arrangeTwinIds = arrangeDigitalTwinServices.stream().map(ArrangeDigitalTwinService::getArrangeTwinId).collect(Collectors.toSet());
                 arrangeTwinIds.forEach(id -> arrangeDigitalTwinManageMenuService.updateArrangeState(id, ArrangeTwinState.SAVE.getCode()));
             }
-            log.info("ArrangeDigitalTwinServiceServiceImpl.deleteArrangeDigitalTwinService,孪生体编排服务表删除的响应参数为:{}", JSONObject.toJSONString(response));
+            log.info("ArrangeDigitalTwinServiceServiceImpl.deleteArrangeDigitalTwinService,孪生体编排服务表删除的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
             log.error("ArrangeDigitalTwinServiceServiceImpl.deleteArrangeDigitalTwinService,孪生体编排服务表删除异常:", e);
@@ -472,7 +473,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
     public APIResponse<PageInfo<ArrangeDigitalTwinService>> getRuleServicePageList(ArrangeDigitalTwinServiceVo arrangeDigitalTwinService) {
         APIResponse<PageInfo<ArrangeDigitalTwinService>> response = new APIResponse<>();
         try {
-            log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServicePageList,孪生体编排服务表分页查询列表的请求参数为:{}", JSONObject.toJSONString(arrangeDigitalTwinService));
+            log.info("ArrangeDigitalTwinServiceServiceImpl.getArrangeDigitalTwinServicePageList,孪生体编排服务表分页查询列表的请求参数为:{}", JSON.toJSONString(arrangeDigitalTwinService));
             if (ObjectUtil.isNotEmpty(arrangeDigitalTwinService)) {
                 QueryWrapper<ArrangeDigitalTwinService> qw = new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinService, new TypeReference<Map<String, Object>>() {
@@ -497,7 +498,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
                 PageInfo<ArrangeDigitalTwinService> result = PageInfo.page(pageInfo);
                 response = APIResponse.success(result);
             }
-            log.info("ArrangeDigitalTwinServiceServiceImpl.getRuleServicePageList,孪生体编排服务表分页查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+            log.info("ArrangeDigitalTwinServiceServiceImpl.getRuleServicePageList,孪生体编排服务表分页查询列表的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             log.error("ArrangeDigitalTwinServiceServiceImpl.getRuleServicePageList,孪生体编排服务表分页查询列表的异常:", e);
         }

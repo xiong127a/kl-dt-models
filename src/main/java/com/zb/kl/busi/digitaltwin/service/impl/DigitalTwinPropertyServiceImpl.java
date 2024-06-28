@@ -3,6 +3,7 @@ package com.zb.kl.busi.digitaltwin.service.impl;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -63,7 +64,7 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
     public APIResponse<List<DigitalTwinProperty2>> getDigitalTwinPropertyList(DigitalTwinProperty2 digitalTwinProperty){
         APIResponse<List<DigitalTwinProperty2>> response=new APIResponse<>();
         try{
-            log.info("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyList,孪生体属性和孪生体关系的表查询列表的请求参数为:{}",JSONObject.toJSONString(digitalTwinProperty));
+            log.info("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyList,孪生体属性和孪生体关系的表查询列表的请求参数为:{}", JSON.toJSONString(digitalTwinProperty));
             List<DigitalTwinProperty2> list=new ArrayList<>();
             if(ObjectUtil.isNotEmpty(digitalTwinProperty)){
                 Map<String, Object> map = objectMapper.convertValue(digitalTwinProperty, new TypeReference<Map<String, Object>>() {
@@ -72,7 +73,7 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
                 list = this.listByMap(columnMap);
                 response=APIResponse.success(list);
             }
-            log.info("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyList,孪生体属性和孪生体关系的表查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyList,孪生体属性和孪生体关系的表查询列表的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyList,孪生体属性和孪生体关系的表查询列表异常:",e);
@@ -101,7 +102,7 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
                 }
             }
             response=APIResponse.success(detailsVo);
-            log.info("DigitalTwinPropertyServiceImpl.getTwinPropertyDetailsById,孪生体属性详情的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinPropertyServiceImpl.getTwinPropertyDetailsById,孪生体属性详情的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             response=APIResponse.failure(1,e.getMessage());
@@ -115,7 +116,7 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
     public APIResponse<PageInfo<DigitalTwinProperty2>> getDigitalTwinPropertyPageList(DigitalTwinPropertyVo digitalTwinProperty){
         APIResponse<PageInfo<DigitalTwinProperty2>> response=new APIResponse<>();
         try{
-            log.info("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyPageList,孪生体属性和孪生体关系的表分页查询列表的请求参数为:{}",JSONObject.toJSONString(digitalTwinProperty));
+            log.info("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyPageList,孪生体属性和孪生体关系的表分页查询列表的请求参数为:{}",JSON.toJSONString(digitalTwinProperty));
             if(ObjectUtil.isNotEmpty(digitalTwinProperty)){
                 Long pageNo = digitalTwinProperty.getPageNo(); //开始页
                 Long pageSize = digitalTwinProperty.getPageSize();  //每页显示多少条
@@ -125,7 +126,7 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
                 fillInternalData(result);
                 response = APIResponse.success(result);
             }
-            log.info("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyPageList,孪生体属性和孪生体关系的表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyPageList,孪生体属性和孪生体关系的表分页查询列表的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinPropertyServiceImpl.getDigitalTwinPropertyPageList,孪生体属性和孪生体关系的表分页查询列表的异常:",e);
@@ -152,7 +153,7 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
     public APIResponse saveOrUpdateDigitalTwinProperty(DigitalTwinProperty2 digitalTwinProperty){
         APIResponse response=new APIResponse();
         try{
-            log.info("DigitalTwinPropertyServiceImpl.saveOrUpdateDigitalTwinProperty,孪生体属性和孪生体关系的表新增或者修改的请求参数为:{}",JSONObject.toJSONString(digitalTwinProperty));
+            log.info("DigitalTwinPropertyServiceImpl.saveOrUpdateDigitalTwinProperty,孪生体属性和孪生体关系的表新增或者修改的请求参数为:{}",JSON.toJSONString(digitalTwinProperty));
             if(ObjectUtil.isNotEmpty(digitalTwinProperty)){
                 String twinId = digitalTwinProperty.getId();
                 if (StrUtil.isNotBlank(twinId)) {
@@ -204,7 +205,7 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
                     }
                 }
             }
-            log.info("DigitalTwinPropertyServiceImpl.saveOrUpdateDigitalTwinProperty,孪生体属性和孪生体关系的表新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinPropertyServiceImpl.saveOrUpdateDigitalTwinProperty,孪生体属性和孪生体关系的表新增或者修改的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinPropertyServiceImpl.saveOrUpdateDigitalTwinProperty,孪生体属性和孪生体关系的表新增或者修改的异常:",e);
@@ -227,7 +228,7 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
 
                 }
             }
-            log.info("DigitalTwinPropertyServiceImpl.deleteDigitalTwinProperty,孪生体属性和孪生体关系的表删除的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("DigitalTwinPropertyServiceImpl.deleteDigitalTwinProperty,孪生体属性和孪生体关系的表删除的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             log.error("DigitalTwinPropertyServiceImpl.deleteDigitalTwinProperty,孪生体属性和孪生体关系的表删除异常:",e);

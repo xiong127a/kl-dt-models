@@ -1,5 +1,6 @@
 package com.zb.kl.busi.twinArrange.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.twinArrange.service.IDigitalTwinEntityService;
 import com.zb.kl.busi.twinArrange.vo.InstanceTwinQueryVo;
@@ -34,9 +35,9 @@ public class DigitalTwinEntityController {
     @ApiOperation(value = "查询列表",notes = "查询列表")
     @GetMapping(value = "/findPage")
     public APIResponse<PageInfo<DigitalTwinEntity>> findPage(InstanceTwinQueryVo instanceTwinQueryVo){
-        log.info("InstanceTwinController.findPage:查询孪生体实体列表请求参数:instanceTwinQueryVo:{}",  JSONObject.toJSONString(instanceTwinQueryVo));
+        log.info("InstanceTwinController.findPage:查询孪生体实体列表请求参数:instanceTwinQueryVo:{}",  JSON.toJSONString(instanceTwinQueryVo));
         APIResponse<PageInfo<DigitalTwinEntity>> response = APIResponse.success(digitalTwinEntityService.findPage(instanceTwinQueryVo));
-        log.info("InstanceTwinController.findPage:查询孪生体实体列表响应参数:{}", JSONObject.toJSONString(response));
+        log.info("InstanceTwinController.findPage:查询孪生体实体列表响应参数:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -47,7 +48,7 @@ public class DigitalTwinEntityController {
 
         APIResponse<Boolean> response = APIResponse.success(digitalTwinEntityService.deleteEntityCode(id));
 
-        log.info("InstanceTwinController.deleteById:删除孪生体实体响应结果:{}", JSONObject.toJSONString(response));
+        log.info("InstanceTwinController.deleteById:删除孪生体实体响应结果:{}", JSON.toJSONString(response));
         return response;
     }
 

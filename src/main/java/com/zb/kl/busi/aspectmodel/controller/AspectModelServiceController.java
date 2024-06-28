@@ -1,6 +1,7 @@
 package com.zb.kl.busi.aspectmodel.controller;
 
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceImplEntity;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceService;
@@ -38,21 +39,21 @@ public class AspectModelServiceController {
     @ApiOperation(value = "自定义模型的服务定义表的分页查询列表", notes = "自定义模型的服务定义表的分页查询列表")
     @GetMapping(value = "/getAspectModelServicePageList")
     public APIResponse<PageInfo<AspectModelServiceImplEntity>> getAspectModelServicePageList(AspectModelServiceVo aspectModelService) {
-        log.info("AspectModelServiceController.getAspectModelServicePageList:自定义模型的服务定义表的分页查询列表请求参数为:{}", JSONObject.toJSONString(aspectModelService));
+        log.info("AspectModelServiceController.getAspectModelServicePageList:自定义模型的服务定义表的分页查询列表请求参数为:{}", JSON.toJSONString(aspectModelService));
         APIResponse<PageInfo<AspectModelServiceImplEntity>> response = new APIResponse<>();
         response = aspectModelServiceService.getAspectModelServicePageList(aspectModelService);
-        log.info("AspectModelServiceController.getAspectModelServicePageList:自定义模型的服务定义表的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelServiceController.getAspectModelServicePageList:自定义模型的服务定义表的分页查询列表响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
     @ApiOperation(value = "自定义模型的服务定义表的查询列表", notes = "自定义模型的服务定义表的查询列表")
     @GetMapping(value = "/getAspectModelServiceList")
     public APIResponse<List<ServiceDefinition>> getAspectModelServiceList(AspectModelServiceImplEntity aspectModelService) {
-        log.info("AspectModelServiceController.getAspectModelServiceList:自定义模型的服务定义表的查询列表请求参数为:{}", JSONObject.toJSONString(aspectModelService));
+        log.info("AspectModelServiceController.getAspectModelServiceList:自定义模型的服务定义表的查询列表请求参数为:{}", JSON.toJSONString(aspectModelService));
         APIResponse<List<ServiceDefinition>> response = new APIResponse<>();
         List<ServiceDefinition> serviceDefinition = aspectModelServiceService.getAspectModelServiceList(aspectModelService);
         response = APIResponse.success(serviceDefinition);
-        log.info("AspectModelServiceController.getAspectModelServiceList:自定义模型的服务定义表的查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelServiceController.getAspectModelServiceList:自定义模型的服务定义表的查询列表响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -65,17 +66,17 @@ public class AspectModelServiceController {
         log.info("AspectModelServiceController.getAspectModelServiceDetailById:根据id查询自定义模型的服务定义表的详情的请求参数id为:{}", id);
         APIResponse<AspectModelServiceImplEntity> response = new APIResponse<>();
         response = aspectModelServiceService.getAspectModelServiceDetailById(id);
-        log.info("AspectModelServiceController.getAspectModelServiceDetailById:根据id查询自定义模型的服务定义表的详情的响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelServiceController.getAspectModelServiceDetailById:根据id查询自定义模型的服务定义表的详情的响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
     @ApiOperation(value = "自定义模型的服务定义表的新增或者保存接口", notes = "自定义模型的服务定义表的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateAspectModelService")
     public APIResponse saveOrUpdateAspectModelService(@RequestBody AspectModelServiceImplEntity aspectModelService) {
-        log.info("AspectModelServiceController.saveOrUpdateAspectModelService:自定义模型的服务定义表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(aspectModelService));
+        log.info("AspectModelServiceController.saveOrUpdateAspectModelService:自定义模型的服务定义表的新增或者保存接口请求参数为:{}", JSON.toJSONString(aspectModelService));
         APIResponse<List<AspectModelServiceImplEntity>> response = new APIResponse<>();
         response = aspectModelServiceService.saveOrUpdateAspectModelService(aspectModelService);
-        log.info("AspectModelServiceController.saveOrUpdateAspectModelService:自定义模型的服务定义表的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelServiceController.saveOrUpdateAspectModelService:自定义模型的服务定义表的新增或者保存接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -88,7 +89,7 @@ public class AspectModelServiceController {
         log.info("AspectModelServiceController.deleteAspectModelService:自定义模型的服务定义表的删除接口请求参数为:{}", ids);
         APIResponse<List<AspectModelServiceImplEntity>> response = new APIResponse<>();
         response = aspectModelServiceService.deleteAspectModelService(ids);
-        log.info("AspectModelServiceController.deleteAspectModelService:自定义模型的服务定义表的删除接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("AspectModelServiceController.deleteAspectModelService:自定义模型的服务定义表的删除接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 

@@ -5,6 +5,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -73,7 +74,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
     public APIResponse<List<AspectModelSubscription>> getAspectModelSubscriptionList(AspectModelSubscription aspectModelSubscription) {
         APIResponse<List<AspectModelSubscription>> response = new APIResponse<>();
         try {
-            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionList,自定义模型的事件订阅信息查询列表的请求参数为:{}", JSONObject.toJSONString(aspectModelSubscription));
+            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionList,自定义模型的事件订阅信息查询列表的请求参数为:{}", JSON.toJSONString(aspectModelSubscription));
             List<AspectModelSubscription> list = new ArrayList<>();
             if (ObjectUtil.isNotEmpty(aspectModelSubscription)) {
                 Map<String, Object> map = objectMapper.convertValue(aspectModelSubscription, new TypeReference<Map<String, Object>>() {
@@ -83,7 +84,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
 
                 response = APIResponse.success(list);
             }
-            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionList,自定义模型的事件订阅信息查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionList,自定义模型的事件订阅信息查询列表的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
             log.error("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionList,自定义模型的事件订阅信息查询列表异常:", e);
@@ -95,7 +96,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
     public APIResponse<PageInfo<AspectModelSubscription>> getAspectModelSubscriptionPageList(AspectModelSubscriptionVo aspectModelSubscription) {
         APIResponse<PageInfo<AspectModelSubscription>> response = new APIResponse<>();
         try {
-            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionPageList,自定义模型的事件订阅信息分页查询列表的请求参数为:{}", JSONObject.toJSONString(aspectModelSubscription));
+            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionPageList,自定义模型的事件订阅信息分页查询列表的请求参数为:{}", JSON.toJSONString(aspectModelSubscription));
             if (ObjectUtil.isNotEmpty(aspectModelSubscription)) {
                 QueryWrapper<AspectModelSubscription> qw = new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(aspectModelSubscription, new TypeReference<Map<String, Object>>() {
@@ -134,7 +135,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
                 PageInfo<AspectModelSubscription> result = PageInfo.page(pageInfo);
                 response = APIResponse.success(result);
             }
-            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionPageList,自定义模型的事件订阅信息分页查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionPageList,自定义模型的事件订阅信息分页查询列表的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
             log.error("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionPageList,自定义模型的事件订阅信息分页查询列表的异常:", e);
@@ -152,7 +153,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
                 aspectModelSubscription = this.getById(id);
             }
             response = APIResponse.success(aspectModelSubscription);
-            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionDetailById,自定义模型的事件订阅信息的详情的请求参数id为:{}", JSONObject.toJSONString(response));
+            log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionDetailById,自定义模型的事件订阅信息的详情的请求参数id为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
             log.error("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionDetailById,自定义模型的事件订阅信息的详情的请求异常,异常信息为:{}", e);
@@ -166,7 +167,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
     public APIResponse saveOrUpdateAspectModelSubscription(AspectModelSubscription aspectModelSubscription) {
         APIResponse response = new APIResponse();
         try {
-            log.info("AspectModelSubscriptionServiceImpl.saveOrUpdateAspectModelSubscription,自定义模型的事件订阅信息新增或者修改的请求参数为:{}", JSONObject.toJSONString(aspectModelSubscription));
+            log.info("AspectModelSubscriptionServiceImpl.saveOrUpdateAspectModelSubscription,自定义模型的事件订阅信息新增或者修改的请求参数为:{}", JSON.toJSONString(aspectModelSubscription));
 
             /*校验名称*/
             checkName(aspectModelSubscription);
@@ -193,7 +194,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
                     response = APIResponse.failure(1, "新增失败!");
                 }
             }
-            log.info("AspectModelSubscriptionServiceImpl.saveOrUpdateAspectModelSubscription,自定义模型的事件订阅信息新增或者修改的响应参数为:{}", JSONObject.toJSONString(response));
+            log.info("AspectModelSubscriptionServiceImpl.saveOrUpdateAspectModelSubscription,自定义模型的事件订阅信息新增或者修改的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
             log.error("AspectModelSubscriptionServiceImpl.saveOrUpdateAspectModelSubscription,自定义模型的事件订阅信息新增或者修改的异常:", e);
@@ -230,7 +231,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
 
                 }
             }
-            log.info("AspectModelSubscriptionServiceImpl.deleteAspectModelSubscription,自定义模型的事件订阅信息删除的响应参数为:{}", JSONObject.toJSONString(response));
+            log.info("AspectModelSubscriptionServiceImpl.deleteAspectModelSubscription,自定义模型的事件订阅信息删除的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
             log.error("AspectModelSubscriptionServiceImpl.deleteAspectModelSubscription,自定义模型的事件订阅信息删除异常:", e);

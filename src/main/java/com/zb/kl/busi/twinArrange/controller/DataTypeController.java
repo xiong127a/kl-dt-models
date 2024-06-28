@@ -1,5 +1,6 @@
 package com.zb.kl.busi.twinArrange.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.types.DataType;
@@ -44,7 +45,7 @@ public class DataTypeController {
                     return pattern.matcher(type.name().toLowerCase()).find();
                 })
                 .collect(Collectors.toMap(DataType::name, DataType::name));
-        log.info("DataTypeController.dataTypeList:数据类型列表查询响应参数为:{}", JSONObject.toJSONString(dataTypeMap));
+        log.info("DataTypeController.dataTypeList:数据类型列表查询响应参数为:{}", JSON.toJSONString(dataTypeMap));
         return APIResponse.success(dataTypeMap);
     }
 }
