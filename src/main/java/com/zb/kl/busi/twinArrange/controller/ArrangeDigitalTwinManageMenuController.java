@@ -175,7 +175,7 @@ public class ArrangeDigitalTwinManageMenuController {
     public APIResponse<JSONObject> getPublishAspectDetail(String aspectId, String propertyName) {
         log.info("ArrangeDigitalTwinManageMenuController.getPublishAspectDetail:已发布模型查询详情： aspectId:{}, propertyName:{}", aspectId, propertyName);
         AspectDefinition publishAspectDetail = arrangeDigitalTwinManageMenuService.getPublishAspectDetail(aspectId);
-        JSONObject jsonObject = JSONObject.parseObject(JSON.toJSONString(publishAspectDetail));
+        JSONObject jsonObject = JSON.parseObject(JSON.toJSONString(publishAspectDetail));
         log.info("ArrangeDigitalTwinManageMenuController.getPublishAspectDetail:已发布模型查询详情响应参数为:{}", JSON.toJSONString(jsonObject));
         if(Objects.isNull(jsonObject)) {
             return APIResponse.success(jsonObject);

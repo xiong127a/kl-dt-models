@@ -146,7 +146,7 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
             if (ObjectUtil.isNotEmpty(arrangeDigitalTwinProperty)) {
                 Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinProperty, new TypeReference<Map<String, Object>>() {
                 });
-//                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
+//                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
 //                list = this.listByMap(columnMap);
                 list = getArrangeDigitalTwinProperties(arrangeDigitalTwinProperty.getDtmmId());
 

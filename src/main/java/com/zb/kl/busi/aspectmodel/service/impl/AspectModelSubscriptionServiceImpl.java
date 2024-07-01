@@ -2,6 +2,7 @@ package com.zb.kl.busi.aspectmodel.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -79,7 +80,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
             if (ObjectUtil.isNotEmpty(aspectModelSubscription)) {
                 Map<String, Object> map = objectMapper.convertValue(aspectModelSubscription, new TypeReference<Map<String, Object>>() {
                 });
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
 
                 response = APIResponse.success(list);
@@ -102,12 +103,12 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
                 Map<String, Object> map = objectMapper.convertValue(aspectModelSubscription, new TypeReference<Map<String, Object>>() {
                 });
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current = StrUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
+                current = CharSequenceUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
                 String size = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_SIZE_KEY);
-                size = StrUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
+                size = CharSequenceUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
                 long pageNo = Long.parseLong(current); //开始页
                 long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 for (Map.Entry<String, Object> mp : columnMap.entrySet()) {
                     String key = mp.getKey();
                     Object value = mp.getValue();
@@ -149,7 +150,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
         try {
             log.info("AspectModelSubscriptionServiceImpl.getAspectModelSubscriptionDetailById,自定义模型的事件订阅信息的详情的请求参数id为:{}", id);
             AspectModelSubscription aspectModelSubscription = new AspectModelSubscription();
-            if (StrUtil.isNotBlank(id)) {
+            if (CharSequenceUtil.isNotBlank(id)) {
                 aspectModelSubscription = this.getById(id);
             }
             response = APIResponse.success(aspectModelSubscription);
@@ -171,12 +172,12 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
 
             /*校验名称*/
             checkName(aspectModelSubscription);
-            if (StrUtil.isEmpty(aspectModelSubscription.getProcessType())) {
+            if (CharSequenceUtil.isEmpty(aspectModelSubscription.getProcessType())) {
                 aspectModelSubscription.setProcessType(ProcessType.JS.name().toLowerCase());
             }
             aspectModelSubscription.setUpdateTime(LocalDateTime.now());
             aspectModelSubscription.setUpdateUserId(commonInterface.getUserId());
-            if (StrUtil.isNotBlank(aspectModelSubscription.getId())) {
+            if (CharSequenceUtil.isNotBlank(aspectModelSubscription.getId())) {
                 boolean flag = this.updateById(aspectModelSubscription);
                 if (flag) {
                     response = APIResponse.success(0, "更新成功!");
@@ -203,7 +204,7 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
     }
 
     private void checkName(AspectModelSubscription aspectModelSubscription) {
-        if (StrUtil.isNotBlank(aspectModelSubscription.getId())) {
+        if (CharSequenceUtil.isNotBlank(aspectModelSubscription.getId())) {
             LambdaQueryWrapper<AspectModelSubscription> qw = new LambdaQueryWrapper<>();
             qw.eq(AspectModelSubscription::getSubscriptionName, aspectModelSubscription.getSubscriptionName());
             List<AspectModelSubscription> aspectModelSubscriptions = this.list(qw);
@@ -221,8 +222,8 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
         APIResponse response = new APIResponse();
         try {
             log.info("AspectModelSubscriptionServiceImpl.deleteAspectModelSubscription,自定义模型的事件订阅信息删除的请求参数为:{}", ids);
-            if (StrUtil.isNotBlank(ids)) {
-                List<String> idList = StrUtil.split(ids, ",");
+            if (CharSequenceUtil.isNotBlank(ids)) {
+                List<String> idList = CharSequenceUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
                 if (flag) {
                     response = APIResponse.success(0, "删除成功!");

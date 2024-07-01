@@ -1,5 +1,6 @@
 package com.zb.kl.busi.aspectmodel.service.impl;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -106,12 +107,12 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                 Map<String, Object> map = objectMapper.convertValue(aspectModelType, new TypeReference<Map<String, Object>>() {
                 });
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
+                current=CharSequenceUtil.isNotBlank(current)?current: Constent.PAGE_NO;
                 String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
-                size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
+                size= CharSequenceUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
                 long pageNo = Long.parseLong(current); //开始页
                 long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 for(Map.Entry<String,Object> mp:columnMap.entrySet()){
                     String key = mp.getKey();
                     Object value= mp.getValue();
@@ -142,7 +143,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
         APIResponse response=new APIResponse();
         try{
             log.info("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的请求参数为:{}",JSON.toJSONString(aspectModelType));
-            if(StrUtil.isNotBlank(aspectModelType.getId())){
+            if(CharSequenceUtil.isNotBlank(aspectModelType.getId())){
                 String name = aspectModelType.getName();
                 LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
                 qw.eq(AspectModelType::getName,name);
@@ -207,12 +208,12 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
         APIResponse response=new APIResponse();
         try{
             log.info("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除的请求参数为:{}",ids);
-            if(StrUtil.isNotBlank(ids)){
+            if(CharSequenceUtil.isNotBlank(ids)){
                 List<AspectModelInformation> list = aspectModelInformationService.queryModelsByModelTypeIds(ids);
                 if (null!=list && list.size()>0){
                     return APIResponse.failure(1,"该自定义模型分类下存在模型,请先删除模型后在删除分类!");
                 }
-                List<String> idList = StrUtil.split(ids, ",");
+                List<String> idList = CharSequenceUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
                 if(flag){
                     response=APIResponse.success(0,"删除成功!");

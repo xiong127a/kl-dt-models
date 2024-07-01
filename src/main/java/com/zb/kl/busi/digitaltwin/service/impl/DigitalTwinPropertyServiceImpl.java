@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digitaltwin.service.impl;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -69,7 +70,7 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
             if(ObjectUtil.isNotEmpty(digitalTwinProperty)){
                 Map<String, Object> map = objectMapper.convertValue(digitalTwinProperty, new TypeReference<Map<String, Object>>() {
                 });
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
                 response=APIResponse.success(list);
             }
@@ -87,11 +88,11 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
         try{
             log.info("DigitalTwinPropertyServiceImpl.getTwinPropertyDetailsById,孪生体属性详情的请求参数id为:{}",id);
             DigitalTwinPropertyDetailsVo detailsVo=new DigitalTwinPropertyDetailsVo();
-            if(StrUtil.isNotBlank(id)){
+            if(CharSequenceUtil.isNotBlank(id)){
                 DigitalTwinProperty2 property = this.baseMapper.getPropertyById(id);
                 if(ObjectUtil.isNotEmpty(property)){
                     String aspectId = property.getAspectId();
-                    if(StrUtil.isNotBlank(aspectId)){
+                    if(CharSequenceUtil.isNotBlank(aspectId)){
                         LambdaQueryWrapper<AspectModelProperty> qw=new LambdaQueryWrapper<>();
                         qw.eq(AspectModelProperty::getAmiId,aspectId);
                         qw.orderByAsc(AspectModelProperty::getOrdinal);
@@ -137,7 +138,7 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
     private void fillInternalData(PageInfo<DigitalTwinProperty2> result) {
         for (DigitalTwinProperty2 element : result.getTotalList()) {
             String internalDataResult = dtBuilderApi.getModelServer(element.getAspectId());
-            JSONObject internalDataObj = JSONObject.parseObject(internalDataResult);
+            JSONObject internalDataObj = JSON.parseObject(internalDataResult);
             int code = internalDataObj.getIntValue("code");
             if (code == 0) {
                 JSONObject dataObj = internalDataObj.getJSONObject("data");
@@ -156,7 +157,7 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
             log.info("DigitalTwinPropertyServiceImpl.saveOrUpdateDigitalTwinProperty,孪生体属性和孪生体关系的表新增或者修改的请求参数为:{}",JSON.toJSONString(digitalTwinProperty));
             if(ObjectUtil.isNotEmpty(digitalTwinProperty)){
                 String twinId = digitalTwinProperty.getId();
-                if (StrUtil.isNotBlank(twinId)) {
+                if (CharSequenceUtil.isNotBlank(twinId)) {
                     String code = digitalTwinProperty.getCode();
                     LambdaQueryWrapper<DigitalTwinProperty2> qw=new LambdaQueryWrapper<>();
                     qw.eq(DigitalTwinProperty2::getCode,code);
@@ -218,8 +219,8 @@ public class DigitalTwinPropertyServiceImpl extends ServiceImpl<DigitalTwinPrope
         APIResponse response=new APIResponse();
         try{
             log.info("DigitalTwinPropertyServiceImpl.deleteDigitalTwinProperty,孪生体属性和孪生体关系的表删除的请求参数为:{}",ids);
-            if(StrUtil.isNotBlank(ids)){
-                List<String> idList = StrUtil.split(ids, ",");
+            if(CharSequenceUtil.isNotBlank(ids)){
+                List<String> idList = CharSequenceUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
                 if(flag){
                     response=APIResponse.success(0,"删除成功!");

@@ -1,5 +1,6 @@
 package com.zb.kl.util;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
@@ -92,20 +93,20 @@ public class Test2 {
     public static List<ServerInfoVo> getServerList(List<ServerInfoVo> serverInfoVoList, AspectModelServersRequest request) {
         List<ServerInfoVo> result = serverInfoVoList;
         try {
-            if (StrUtil.isNotBlank(request.getName())) {
+            if (CharSequenceUtil.isNotBlank(request.getName())) {
                 result = result.stream().filter(v -> request.getName().equals(v.getDigitalTwinService().getName())).collect(Collectors.toList());
 
             }
             System.out.println(JSON.toJSONString(result));
 
 
-            if (StrUtil.isNotBlank(request.getCode())) {
+            if (CharSequenceUtil.isNotBlank(request.getCode())) {
                 result = result.stream().filter(v -> request.getCode().equals(v.getDigitalTwinService().getCode())).collect(Collectors.toList());
 
             }
             System.out.println(JSON.toJSONString(result));
 
-            if (StrUtil.isNotBlank(request.getDataType())) {
+            if (CharSequenceUtil.isNotBlank(request.getDataType())) {
                 result = result.stream().filter(v -> request.getDataType().equals(v.getDigitalTwinService().getResponseType())).collect(Collectors.toList());
 
             }

@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
@@ -810,7 +811,7 @@ public class RuleServiceImpl implements RuleService {
                     //expression = expression.replaceAll(regex, "obj.params(\"" + objectAndFieldReplace + "\")");
                     //格式化日期格式为yyyy-MM-dd HH:mm:ss，因为采集的日期全是20231101120000的，在客户端展示不太友好
                     String dateShowFormat = ruleTextObject.getDateShowFormat();
-                    if(cn.hutool.core.util.StrUtil.isEmpty(dateShowFormat)){
+                    if(CharSequenceUtil.isEmpty(dateShowFormat)){
                         //空时默认为yyyy-MM-dd HH:mm:ss
                         dateShowFormat = DatePattern.NORM_DATETIME_PATTERN;
                     }

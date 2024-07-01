@@ -1,5 +1,6 @@
 package com.zb.kl.util.tree;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import org.springframework.util.CollectionUtils;
 
@@ -43,7 +44,7 @@ public class MenuUtils {
     public Node buildChileTree(Node pNode) {
         List<Node> chileMenus = new ArrayList<>();
         for (Node menuNode : menuList) {
-            if (StrUtil.isEmpty(menuNode.getParentNodeId())) {
+            if (CharSequenceUtil.isEmpty(menuNode.getParentNodeId())) {
                 continue;
             }
             if (menuNode.getParentNodeId().equals(pNode.getId())) {
@@ -62,7 +63,7 @@ public class MenuUtils {
      */
     public Node getAllTreeNode(String id) {
         Node node = new Node();
-        if (StrUtil.isNotBlank(id)) {
+        if (CharSequenceUtil.isNotBlank(id)) {
             if (!CollectionUtils.isEmpty(menuList)) {
                 List<Node> firstList = menuList.stream().filter(v -> v.getId().equals(id)).collect(Collectors.toList());
                 Node firstNode = new Node();
@@ -89,7 +90,7 @@ public class MenuUtils {
      */
     public Node getAllTreeNodes(String id, List<Node> treeNodeList) {
         Node node = new Node();
-        if (StrUtil.isNotBlank(id)) {
+        if (CharSequenceUtil.isNotBlank(id)) {
             if (!CollectionUtils.isEmpty(treeNodeList)) {
                 List<Node> firstList = treeNodeList.stream().filter(v -> v.getId().equals(id)).collect(Collectors.toList());
                 Node firstNode = new Node();
@@ -116,7 +117,7 @@ public class MenuUtils {
     public List<Node> getRootNode() {
         List<Node> rootMenuLists = new ArrayList<>();
         for (Node menuNode : menuList) {
-            if (StrUtil.isEmpty(menuNode.getParentNodeId()) || "0".equals(menuNode.getParentNodeId())) {
+            if (CharSequenceUtil.isEmpty(menuNode.getParentNodeId()) || "0".equals(menuNode.getParentNodeId())) {
                 rootMenuLists.add(menuNode);
             }
         }

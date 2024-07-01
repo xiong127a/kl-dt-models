@@ -292,7 +292,7 @@ public class DateUtil {
      * @param datePattern 时间格式
      * @return
      */
-    public static String timeStampToDate(long timestamp,String datePattern){
+    public static String timestampConvertDate(long timestamp,String datePattern){
         SimpleDateFormat sdf = new SimpleDateFormat(datePattern); //设置日期格式
         String dateStr = sdf.format(new Date(timestamp)); //将时间戳转换为指定格式的日期字符串
         return dateStr;
@@ -382,7 +382,7 @@ public class DateUtil {
         long timestamp = dateToTimestamp("20230802174334", "yyyyMMddHHmmss");
         System.out.println(timestamp);
 
-        String date3 = timeStampToDate(1690969414000L, "yyyyMMddHHmmss");
+        String date3 = timestampConvertDate(1690969414000L, "yyyyMMddHHmmss");
         System.out.println(date3);
     }
 }

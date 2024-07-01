@@ -1,5 +1,6 @@
 package com.zb.kl.busi.aspectmodel.service.impl;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -54,7 +55,7 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
             if(ObjectUtil.isNotEmpty(aspectModelProperty)){
                 Map<String, Object> map = objectMapper.convertValue(aspectModelProperty, new TypeReference<Map<String, Object>>() {
                 });
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
                 response=APIResponse.success(list);
             }
@@ -76,12 +77,12 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
                 Map<String, Object> map = objectMapper.convertValue(aspectModelProperty, new TypeReference<Map<String, Object>>() {
                 });
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
+                current=CharSequenceUtil.isNotBlank(current)?current: Constent.PAGE_NO;
                 String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
-                size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
+                size= CharSequenceUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
                 Long pageNo = Long.parseLong(current); //开始页
                 Long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 for(Map.Entry<String,Object> mp:columnMap.entrySet()){
                     String key = mp.getKey();
                     Object value= mp.getValue();
@@ -109,7 +110,7 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
         try{
             log.info("AspectModelPropertyServiceImpl.saveOrUpdateAspectModelProperty,自定义模型中的属性定义表新增或者修改的请求参数为:{}",JSON.toJSONString(aspectModelProperty));
             String id=aspectModelProperty.getId();
-            if(StrUtil.isNotBlank(id)){
+            if(CharSequenceUtil.isNotBlank(id)){
                 aspectModelProperty.setUpdateTime(LocalDateTime.now());
                 if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
                     aspectModelProperty.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
@@ -147,8 +148,8 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
         APIResponse response=new APIResponse();
         try{
             log.info("AspectModelPropertyServiceImpl.deleteAspectModelProperty,自定义模型中的属性定义表删除的请求参数为:{}",ids);
-            if(StrUtil.isNotBlank(ids)){
-                List<String> idList = StrUtil.split(ids, ",");
+            if(CharSequenceUtil.isNotBlank(ids)){
+                List<String> idList = CharSequenceUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
                 if(flag){
                     response=APIResponse.success(0,"删除成功!");

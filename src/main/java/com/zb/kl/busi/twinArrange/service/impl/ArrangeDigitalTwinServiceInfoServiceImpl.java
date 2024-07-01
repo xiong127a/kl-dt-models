@@ -1,6 +1,7 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
@@ -51,11 +52,11 @@ public class ArrangeDigitalTwinServiceInfoServiceImpl extends ServiceImpl<Arrang
             if(ObjectUtil.isNotEmpty(arrangeDigitalTwinServiceInfo)){
                 Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinServiceInfo, new TypeReference<Map<String, Object>>() {
                 });
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
                 list = this.listByMap(columnMap);
 
                 list.forEach(info -> {
-                    JSONObject jsonObject = JSONObject.parseObject(info.getExtraInfo());
+                    JSONObject jsonObject = JSON.parseObject(info.getExtraInfo());
                     info.setExtraInfos(jsonObject);
                 });
                 response=APIResponse.success(list);

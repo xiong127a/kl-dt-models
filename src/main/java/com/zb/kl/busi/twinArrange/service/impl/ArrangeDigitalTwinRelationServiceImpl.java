@@ -1,5 +1,6 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
@@ -70,7 +71,7 @@ public class ArrangeDigitalTwinRelationServiceImpl extends ServiceImpl<ArrangeDi
             if (ObjectUtil.isNotEmpty(arrangeDigitalTwinRelation)) {
                 Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinRelation, new TypeReference<Map<String, Object>>() {
                 });
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
                 List<ArrangeDigitalTwinRelation> arrangeDigitalTwinRelations = this.listByMap(columnMap);
                 if (!CollectionUtils.isEmpty(arrangeDigitalTwinRelations)) {
                     arrangeDigitalTwinRelations.stream().filter(v -> ObjectUtil.isNotEmpty(v.getAbilityId())).collect(Collectors.toList());

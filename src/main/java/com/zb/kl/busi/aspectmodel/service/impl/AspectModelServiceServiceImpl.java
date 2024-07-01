@@ -1,6 +1,7 @@
 package com.zb.kl.busi.aspectmodel.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
@@ -99,7 +100,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
         if (ObjectUtil.isNotEmpty(aspectModelService)) {
             Map<String, Object> map = objectMapper.convertValue(aspectModelService, new TypeReference<Map<String, Object>>() {
             });
-            Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+            Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
             list = this.listByMap(columnMap);
             /*封装服务定义与实现数据列表*/
         }
@@ -132,12 +133,12 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                 Map<String, Object> map = objectMapper.convertValue(aspectModelService, new TypeReference<Map<String, Object>>() {
                 });
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current = StrUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
+                current = CharSequenceUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
                 String size = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_SIZE_KEY);
-                size = StrUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
+                size = CharSequenceUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
                 Long pageNo = Long.parseLong(current); //开始页
                 Long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 for (Map.Entry<String, Object> mp : columnMap.entrySet()) {
                     String key = mp.getKey();
                     Object value = mp.getValue();
@@ -165,12 +166,12 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
         try {
             log.info("AspectModelServiceServiceImpl.getAspectModelServiceDetailById,自定义模型的服务定义表的详情的请求参数id为:{}", id);
             AspectModelServiceImplEntity aspectModelService = new AspectModelServiceImplEntity();
-            if (StrUtil.isNotBlank(id)) {
+            if (CharSequenceUtil.isNotBlank(id)) {
                 aspectModelService = this.getById(id);
             }
 
             if (StringUtils.isNotEmpty(aspectModelService.getExtraInfo())) {
-                JSONObject json = JSONObject.parseObject(aspectModelService.getExtraInfo());
+                JSONObject json = JSON.parseObject(aspectModelService.getExtraInfo());
                 aspectModelService.setExtraInfos(json);
             }
             AspectModelServiceEntity aspectModelServiceInfo = new AspectModelServiceEntity();
@@ -204,7 +205,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
             aspectModelService.setUpdateTime(LocalDateTime.now());
             aspectModelService.setProcessType(ProcessType.JS.name());
             aspectModelService.setUpdateUserId(commonInterface.getUserId());
-            if (StrUtil.isNotBlank(aspectModelService.getId())) {
+            if (CharSequenceUtil.isNotBlank(aspectModelService.getId())) {
                 boolean flag = this.saveOrUpdate(aspectModelService);
                 if (flag) {
                     response = APIResponse.success(0, "更新成功!");
@@ -239,8 +240,8 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
         APIResponse response = new APIResponse();
         try {
             log.info("AspectModelServiceServiceImpl.deleteAspectModelService,自定义模型的服务定义表删除的请求参数为:{}", ids);
-            if (StrUtil.isNotBlank(ids)) {
-                List<String> idList = StrUtil.split(ids, ",");
+            if (CharSequenceUtil.isNotBlank(ids)) {
+                List<String> idList = CharSequenceUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
                 if (flag) {
                     LambdaUpdateWrapper<AspectModelServiceEntity> qwsi = new LambdaUpdateWrapper<>();
@@ -267,7 +268,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     private void checkName(AspectModelServiceImplEntity aspectModelService) {
         String serviceCode = aspectModelService.getCode();
         String serviceId = aspectModelService.getId();
-        if (StrUtil.isNotBlank(serviceId)) {
+        if (CharSequenceUtil.isNotBlank(serviceId)) {
             LambdaQueryWrapper<AspectModelServiceImplEntity> qw = new LambdaQueryWrapper<>();
             qw.eq(AspectModelServiceImplEntity::getCode, serviceCode);
             List<AspectModelServiceImplEntity> aspectModelServiceEntities = this.list(qw);
@@ -283,8 +284,8 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
             /*模型-服务列表*/
             String result = dtBuilderApi.getModelServer(Constent.ASPECT_MODEL);
 
-            if (StrUtil.isNotBlank(result)) {
-                JSONObject ja = JSONObject.parseObject(result);
+            if (CharSequenceUtil.isNotBlank(result)) {
+                JSONObject ja = JSON.parseObject(result);
                 if (!CollectionUtils.isEmpty(ja)) {
                     String code = GetDataByObjectUtill.getStringToObject(ja, "code");
                     String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
@@ -296,7 +297,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                             if (!CollectionUtils.isEmpty(services)) {
                                 for (ServiceDefinition serviceDefinition : services) {
                                     String serviceDefinitionCode = serviceDefinition.getCode();
-                                    if (StrUtil.isNotBlank(serviceDefinitionCode) && serviceDefinitionCode.equals(serviceCode)) {
+                                    if (CharSequenceUtil.isNotBlank(serviceDefinitionCode) && serviceDefinitionCode.equals(serviceCode)) {
                                         throw new GlobalException(1, "内置服务名称重复.");
                                     }
                                 }
@@ -343,7 +344,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
         result.setDataType(service.getResponseType());
         definition.setResult(result);
         //definition.setOriginType(OriginType.UserDef);
-        definition.setExtraInfos(JSONObject.parseObject(service.getExtraInfo(), Map.class));
+        definition.setExtraInfos(JSON.parseObject(service.getExtraInfo(), Map.class));
         return definition;
     }
 
@@ -352,7 +353,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
         field.setName(info.getName());
         field.setDescription(info.getDescription());
         field.setDataType(info.getDataType());
-        field.setExtraInfos(JSONObject.parseObject(info.getExtraInfo(), Map.class));
+        field.setExtraInfos(JSON.parseObject(info.getExtraInfo(), Map.class));
         return field;
     }
 

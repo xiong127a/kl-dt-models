@@ -1,5 +1,6 @@
 package com.zb.kl.busi.abilityCenter.service.impl;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
@@ -182,8 +183,8 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
             Integer onLineServiceCount; //在线服务统计数量
             Map<String, Object> map = objectMapper.convertValue(request, Map.class);
             String result = httpclient().postJSON(onlineStatisticsUrl, map);
-            if (StrUtil.isNotBlank(result)) {
-                JSONObject responseJson = JSONObject.parseObject(result);
+            if (CharSequenceUtil.isNotBlank(result)) {
+                JSONObject responseJson = JSON.parseObject(result);
 
                 String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg"); //调用响应消息
                 String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code"); //调用响应码

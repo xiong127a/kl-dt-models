@@ -1,6 +1,7 @@
 package com.zb.kl.busi.aspectmodel.service.impl;
 
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -135,14 +136,14 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         try {
             log.info("AspectModelInformationServiceImpl.getAspectModelInformationList,自定义模型列表查询列表的请求参数为:{}", id);
             AspectModelInformationRequest request = null;
-            if (StrUtil.isNotBlank(id)) {
+            if (CharSequenceUtil.isNotBlank(id)) {
                 AspectModelInformation information = this.baseMapper.getModelInformationList(id);  //模型定义的基本信息
 
-                if (StrUtil.isNotBlank(information.getDigitalSystemCode())) {
+                if (CharSequenceUtil.isNotBlank(information.getDigitalSystemCode())) {
                     /*获取数字系统-模型详情*/
                     String listModels = dtBuilderApi.getDigitalSystemModel(information.getDigitalSystemCode());
-                    if (StrUtil.isNotBlank(listModels)) {
-                        JSONObject ja = JSONObject.parseObject(listModels);
+                    if (CharSequenceUtil.isNotBlank(listModels)) {
+                        JSONObject ja = JSON.parseObject(listModels);
                         String code = GetDataByObjectUtill.getStringToObject(ja, "code");
                         String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
                         if ("0".equals(code)) {
@@ -184,7 +185,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         try {
             log.info("AspectModelInformationServiceImpl.getPropertyByModelId,根据模型id查询属性列表的请求参数为:{}", id);
             List<AspectModelProperty> list = new ArrayList<>();
-            if (StrUtil.isNotBlank(id)) {
+            if (CharSequenceUtil.isNotBlank(id)) {
                 LambdaQueryWrapper<AspectModelProperty> qw = new LambdaQueryWrapper<>();
                 qw.eq(AspectModelProperty::getAmiId, id);
                 list = propertyService.list(qw);
@@ -242,12 +243,12 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             }
             String result = httpclient().get(url + "?id=" + request.getId());
 
-            if (StrUtil.isBlank(result)) {
+            if (CharSequenceUtil.isBlank(result)) {
                 return response;
             }
 
-            if (StrUtil.isNotBlank(result)) {
-                JSONObject ja = JSONObject.parseObject(result);
+            if (CharSequenceUtil.isNotBlank(result)) {
+                JSONObject ja = JSON.parseObject(result);
                 if (!CollectionUtils.isEmpty(ja)) {
                     String code = GetDataByObjectUtill.getStringToObject(ja, "code");
                     String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
@@ -482,22 +483,22 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      */
     private static List<ServerInfoVo> getServerList(List<ServerInfoVo> serverInfoVoList, AspectModelServersRequest request) {
         List<ServerInfoVo> result = serverInfoVoList;
-        if (StrUtil.isNotBlank(request.getCode())) {
-            result = result.stream().filter(k -> StrUtil.isNotBlank(k.getDigitalTwinService().getName())).collect(Collectors.toList());
+        if (CharSequenceUtil.isNotBlank(request.getCode())) {
+            result = result.stream().filter(k -> CharSequenceUtil.isNotBlank(k.getDigitalTwinService().getName())).collect(Collectors.toList());
             if (!CollectionUtils.isEmpty(result)) {
                 result = result.stream().filter(v -> v.getDigitalTwinService().getName().toUpperCase().contains(request.getCode().toUpperCase())).collect(Collectors.toList());
             }
         }
 
-        if (StrUtil.isNotBlank(request.getName())) {
-            result = result.stream().filter(k -> StrUtil.isNotBlank(k.getDigitalTwinService().getName())).collect(Collectors.toList());
+        if (CharSequenceUtil.isNotBlank(request.getName())) {
+            result = result.stream().filter(k -> CharSequenceUtil.isNotBlank(k.getDigitalTwinService().getName())).collect(Collectors.toList());
             if (!CollectionUtils.isEmpty(result)) {
                 result = result.stream().filter(v -> v.getDigitalTwinService().getName().toUpperCase().contains(request.getName().toUpperCase())).collect(Collectors.toList());
             }
         }
 
-        if (StrUtil.isNotBlank(request.getDataType())) {
-            result = result.stream().filter(k -> StrUtil.isNotBlank(k.getDigitalTwinService().getResponseType())).collect(Collectors.toList());
+        if (CharSequenceUtil.isNotBlank(request.getDataType())) {
+            result = result.stream().filter(k -> CharSequenceUtil.isNotBlank(k.getDigitalTwinService().getResponseType())).collect(Collectors.toList());
             if (!CollectionUtils.isEmpty(result)) {
                 result = result.stream().filter(v -> v.getDigitalTwinService().getResponseType().toUpperCase().contains(request.getDataType().toUpperCase())).collect(Collectors.toList());
             }
@@ -522,7 +523,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 //保存或者更新基本信息
                 if (ObjectUtil.isNotEmpty(modelInformation)) {
                     String modelId = modelInformation.getId();
-                    if (StrUtil.isNotBlank(modelId)) {
+                    if (CharSequenceUtil.isNotBlank(modelId)) {
                         String code = modelInformation.getCode();
                         LambdaQueryWrapper<AspectModelInformation> qw = new LambdaQueryWrapper<>();
                         qw.eq(AspectModelInformation::getCode, code);
@@ -599,8 +600,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         APIResponse response = new APIResponse();
         try {
             log.info("AspectModelInformationServiceImpl.saveOrUpdateAspectModelInformation,自定义模型列表发布或者撤回的请求参数id为:{},操作类型:{}", ids, operateType);
-            if (StrUtil.isNotBlank(ids)) {
-                List<String> idList = StrUtil.split(ids, ",");
+            if (CharSequenceUtil.isNotBlank(ids)) {
+                List<String> idList = CharSequenceUtil.split(ids, ",");
                 LambdaUpdateWrapper<AspectModelInformation> qw = new LambdaUpdateWrapper<>();
                 qw.in(AspectModelInformation::getId, idList);
 
@@ -670,8 +671,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             log.info("最终提供给模型定义的json:{}", objectMapper.writeValueAsString(aspectDefinition));
             Map<String, Object> param = this.objectMapper.convertValue(aspectDefinition, Map.class);
             String result = httpclient().postJSON(constants.modelDefinetionUrl, param);
-            if (StrUtil.isNotBlank(result)) {
-                JSONObject responseJson = JSONObject.parseObject(result);
+            if (CharSequenceUtil.isNotBlank(result)) {
+                JSONObject responseJson = JSON.parseObject(result);
 
                 String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg"); //调用响应消息
                 String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code"); //调用响应码
@@ -700,7 +701,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     @Override
     public AspectDefinition modelCombination(String id, String operate) {
         AspectDefinition aspectDefinition = new AspectDefinition();
-        if (StrUtil.isNotBlank(id)) {
+        if (CharSequenceUtil.isNotBlank(id)) {
             /*自定义模型基本信息*/
             getModelInformation(id, aspectDefinition);
             /*自定义模型属性信息*/
@@ -748,7 +749,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 sub.setName(v.getSubscriptionName());
                 sub.setDescription(v.getDescription());
 
-                sub.setSourceType(Enum.valueOf(ModelType.class, StrUtil.isNotBlank(v.getSourceType()) ? v.getSourceType() : ModelType.DigitalSystem.name()));
+                sub.setSourceType(Enum.valueOf(ModelType.class, CharSequenceUtil.isNotBlank(v.getSourceType()) ? v.getSourceType() : ModelType.DigitalSystem.name()));
                 sub.setSourceEntity(v.getSourceName());
                 sub.setProcessType(ProcessType.valueOf(v.getProcessType().toUpperCase(Locale.ROOT)));
                 sub.setEventName(v.getEventName());
@@ -790,8 +791,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
         /*模型-服务列表(内置服务)*/
         String result = dtBuilderApi.getModelServer(Constent.ASPECT_MODEL);
-        if (StrUtil.isNotBlank(result)) {
-            JSONObject ja = JSONObject.parseObject(result);
+        if (CharSequenceUtil.isNotBlank(result)) {
+            JSONObject ja = JSON.parseObject(result);
             if (!CollectionUtils.isEmpty(ja)) {
                 String code = GetDataByObjectUtill.getStringToObject(ja, "code");
                 String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
@@ -899,7 +900,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             List<AspectModelProperty> list = propertyList.stream().filter(v -> v.getSaveFlag() == true).map(aspectModelProperty -> {
                 AspectModelProperty amp = new AspectModelProperty();
                 String id = aspectModelProperty.getId();
-                if (StrUtil.isNotBlank(id)) {
+                if (CharSequenceUtil.isNotBlank(id)) {
                     aspectModelProperty.setUpdateTime(LocalDateTime.now());
                     if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
                         aspectModelProperty.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
@@ -940,8 +941,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         APIResponse response = new APIResponse();
         try {
             log.info("AspectModelInformationServiceImpl.deleteAspectModelInformation,自定义模型列表删除的请求参数为:{}", ids);
-            if (StrUtil.isNotBlank(ids)) {
-                List<String> idList = StrUtil.split(ids, ",");
+            if (CharSequenceUtil.isNotBlank(ids)) {
+                List<String> idList = CharSequenceUtil.split(ids, ",");
                 LambdaQueryWrapper<AspectModelInformation> wrapper = new LambdaQueryWrapper<>();
                 wrapper.in(AspectModelInformation::getId, idList);
                 wrapper.in(AspectModelInformation::getModelState, Arrays.asList(Constent.PUBLISH_FINISH_STATE, Constent.UPDATE_STATE));
@@ -958,7 +959,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                         //删除自定义模型列表
                         boolean flag = this.removeByIds(idList);
                         if (flag) {
-                            List<String> pIds = StrUtil.split(ids, ",");
+                            List<String> pIds = CharSequenceUtil.split(ids, ",");
                             LambdaUpdateWrapper<AspectModelProperty> qw = new LambdaUpdateWrapper<>();
                             qw.in(AspectModelProperty::getAmiId, pIds);
                             propertyService.remove(qw); //批量删除属性信息
@@ -1001,8 +1002,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             log.info("AspectModelInformationServiceImpl.queryModelsByIds,自定义模型列表查询的请求参数为:{}", ids);
             List<String> idList = new ArrayList<>();
             LambdaQueryWrapper<AspectModelInformation> qw = new LambdaQueryWrapper<>();
-            if (StrUtil.isNotBlank(ids)) {
-                idList = StrUtil.split(ids, ",");
+            if (CharSequenceUtil.isNotBlank(ids)) {
+                idList = CharSequenceUtil.split(ids, ",");
                 qw.in(AspectModelInformation::getId, idList);
             }
             list = this.list(qw);
@@ -1019,8 +1020,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             log.info("AspectModelInformationServiceImpl.queryModelsByModelTypeIds,自定义模型列表查询的请求参数为:{}", ids);
             List<String> idList = new ArrayList<>();
             LambdaQueryWrapper<AspectModelInformation> qw = new LambdaQueryWrapper<>();
-            if (StrUtil.isNotBlank(ids)) {
-                idList = StrUtil.split(ids, ",");
+            if (CharSequenceUtil.isNotBlank(ids)) {
+                idList = CharSequenceUtil.split(ids, ",");
                 qw.in(AspectModelInformation::getModelTypeId, idList);
             }
             list = this.list(qw);
@@ -1079,8 +1080,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     public APIResponse getDigitalSystemModel(String digitalSystemCode) {
         /*获取数字系统详情*/
         String listModels = dtBuilderApi.getDigitalSystemModel(digitalSystemCode);
-        if (StrUtil.isNotBlank(listModels)) {
-            JSONObject ja = JSONObject.parseObject(listModels);
+        if (CharSequenceUtil.isNotBlank(listModels)) {
+            JSONObject ja = JSON.parseObject(listModels);
             String code = GetDataByObjectUtill.getStringToObject(ja, "code");
             String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
             if ("0".equals(code)) {

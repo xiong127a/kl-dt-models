@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digitaltwin.service.impl;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
@@ -51,7 +52,7 @@ public class DigitalTwinServiceInfoServiceImpl extends ServiceImpl<DigitalTwinSe
             if(ObjectUtil.isNotEmpty(digitalTwinServiceInfo)){
                 Map<String, Object> map = objectMapper.convertValue(digitalTwinServiceInfo, new TypeReference<Map<String, Object>>() {
                 });
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
                 response=APIResponse.success(list);
             }
@@ -73,12 +74,12 @@ public class DigitalTwinServiceInfoServiceImpl extends ServiceImpl<DigitalTwinSe
                 Map<String, Object> map = objectMapper.convertValue(digitalTwinServiceInfo, new TypeReference<Map<String, Object>>() {
                 });
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
+                current=CharSequenceUtil.isNotBlank(current)?current: Constent.PAGE_NO;
                 String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
-                size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
+                size= CharSequenceUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
                 Long pageNo = Long.parseLong(current); //开始页
                 Long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 for(Map.Entry<String,Object> mp:columnMap.entrySet()){
                     String key = mp.getKey();
                     Object value= mp.getValue();
@@ -105,7 +106,7 @@ public class DigitalTwinServiceInfoServiceImpl extends ServiceImpl<DigitalTwinSe
         APIResponse response=new APIResponse();
         try{
             log.info("DigitalTwinServiceInfoServiceImpl.saveOrUpdateDigitalTwinServiceInfo,自定义模型中的模型定义表新增或者修改的请求参数为:{}",JSON.toJSONString(digitalTwinServiceInfo));
-            if(StrUtil.isNotBlank(digitalTwinServiceInfo.getId())){
+            if(CharSequenceUtil.isNotBlank(digitalTwinServiceInfo.getId())){
                 boolean flag = this.saveOrUpdate(digitalTwinServiceInfo);
                 if(flag){
                     response= APIResponse.success(0,"更新成功!");
@@ -133,8 +134,8 @@ public class DigitalTwinServiceInfoServiceImpl extends ServiceImpl<DigitalTwinSe
         APIResponse response=new APIResponse();
         try{
             log.info("DigitalTwinServiceInfoServiceImpl.deleteDigitalTwinServiceInfo,自定义模型中的模型定义表删除的请求参数为:{}",ids);
-            if(StrUtil.isNotBlank(ids)){
-                List<String> idList = StrUtil.split(ids, ",");
+            if(CharSequenceUtil.isNotBlank(ids)){
+                List<String> idList = CharSequenceUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
                 if(flag){
                     response=APIResponse.success(0,"删除成功!");

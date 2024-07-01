@@ -1,5 +1,6 @@
 package com.zb.kl.client;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
@@ -55,7 +56,7 @@ public class DigitalSystemClient {
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("数字系统列表失败");
         }
-        JSONObject jsonObject = JSONObject.parseObject(result);
+        JSONObject jsonObject = JSON.parseObject(result);
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
             throw new GlobalException("数字系统列表失败" + result);

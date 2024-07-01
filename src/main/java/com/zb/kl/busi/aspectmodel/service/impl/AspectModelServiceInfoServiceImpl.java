@@ -1,5 +1,6 @@
 package com.zb.kl.busi.aspectmodel.service.impl;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
@@ -55,11 +56,11 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
             if (ObjectUtil.isNotEmpty(aspectModelServiceInfo)) {
                 Map<String, Object> map = objectMapper.convertValue(aspectModelServiceInfo, new TypeReference<Map<String, Object>>() {
                 });
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
 
                 list.forEach(info -> {
-                    JSONObject jsonObject = JSONObject.parseObject(info.getExtraInfo());
+                    JSONObject jsonObject = JSON.parseObject(info.getExtraInfo());
                     info.setExtraInfos(jsonObject);
                 });
 
@@ -83,12 +84,12 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
                 Map<String, Object> map = objectMapper.convertValue(aspectModelServiceInfo, new TypeReference<Map<String, Object>>() {
                 });
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current = StrUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
+                current = CharSequenceUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
                 String size = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_SIZE_KEY);
-                size = StrUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
+                size = CharSequenceUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
                 Long pageNo = Long.parseLong(current); //开始页
                 Long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 for (Map.Entry<String, Object> mp : columnMap.entrySet()) {
                     String key = mp.getKey();
                     Object value = mp.getValue();
@@ -126,7 +127,7 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
         try {
             log.info("AspectModelServiceInfoServiceImpl.getAspectModelServiceInfoDetailById,自定义模型的服务实现表的详情的请求参数id为:{}", id);
             AspectModelServiceEntity aspectModelServiceInfo = new AspectModelServiceEntity();
-            if (StrUtil.isNotBlank(id)) {
+            if (CharSequenceUtil.isNotBlank(id)) {
                 aspectModelServiceInfo = this.getById(id);
             }
             response = APIResponse.success(aspectModelServiceInfo);
@@ -145,7 +146,7 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
         APIResponse response = new APIResponse();
         try {
             log.info("AspectModelServiceInfoServiceImpl.saveOrUpdateAspectModelServiceInfo,自定义模型的服务实现表新增或者修改的请求参数为:{}", JSON.toJSONString(aspectModelServiceInfo));
-            if (StrUtil.isNotBlank(aspectModelServiceInfo.getId())) {
+            if (CharSequenceUtil.isNotBlank(aspectModelServiceInfo.getId())) {
                 boolean flag = this.saveOrUpdate(aspectModelServiceInfo);
                 if (flag) {
                     response = APIResponse.success(0, "更新成功!");
@@ -191,8 +192,8 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
         APIResponse response = new APIResponse();
         try {
             log.info("AspectModelServiceInfoServiceImpl.deleteAspectModelServiceInfo,自定义模型的服务实现表删除的请求参数为:{}", ids);
-            if (StrUtil.isNotBlank(ids)) {
-                List<String> idList = StrUtil.split(ids, ",");
+            if (CharSequenceUtil.isNotBlank(ids)) {
+                List<String> idList = CharSequenceUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
                 if (flag) {
                     response = APIResponse.success(0, "删除成功!");

@@ -6,12 +6,7 @@ import com.alibaba.fastjson.serializer.SerializerFeature;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.servlet.http.HttpServletResponse;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.io.Writer;
+import java.io.*;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
@@ -19,24 +14,27 @@ import java.nio.charset.StandardCharsets;
 public class FileUtil {
 
     public static void exportJson(HttpServletResponse response, Object obj, String fileName) {
+        File file = null;
+        Writer write = null;
+        FileInputStream fis = null;
         try {
             String jsonString = JSON.toJSONString(obj,
                     SerializerFeature.PrettyFormat,
                     SerializerFeature.WriteMapNullValue,
                     SerializerFeature.WriteDateUseDateFormat);
 
-            File file = new File(fileName);
+            file = new File(fileName);
 
-            Writer write = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8);
+            write = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8);
             write.write(jsonString);
             write.flush();
             write.close();
 
-            FileInputStream fis = new FileInputStream(file);
+            fis = new FileInputStream(file);
             // force-download
             response.setContentType("application/force-download");
             response.setHeader("Content-Disposition", "attachment;filename="
-                    .concat(String.valueOf(URLEncoder.encode(fileName, "UTF-8"))));
+                    .concat(String.valueOf(URLEncoder.encode(fileName, StandardCharsets.UTF_8))));
             response.setCharacterEncoding("utf-8");
 
             OutputStream os = response.getOutputStream();
@@ -45,15 +43,30 @@ public class FileUtil {
             while ((len = fis.read(buf)) != -1) {
                 os.write(buf, 0, len);
             }
-            fis.close();
-            os.close();
-            if(file.exists()){
-                file.delete();
-            }
 
         } catch (Exception e) {
             e.printStackTrace();
             log.error("导出json数据失败", e);
+        } finally {
+            if (fis != null) {
+                try {
+                    fis.close();
+                } catch (IOException e) {
+                    log.error("Failed to close input-stream!", e);
+                }
+            }
+
+            if (write != null) {
+                try {
+                    write.close();
+                } catch (IOException e) {
+                    log.error("Failed to close output-stream!", e);
+                }
+            }
+
+            if (file != null && file.exists()) {
+                file.delete();
+            }
         }
     }
 

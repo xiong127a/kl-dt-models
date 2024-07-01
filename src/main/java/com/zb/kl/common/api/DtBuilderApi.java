@@ -1,9 +1,11 @@
 package com.zb.kl.common.api;
 
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.xxl.sso.core.util.UserInfoUtil;
@@ -90,8 +92,8 @@ public class DtBuilderApi {
         /*获取数字模型列表*/
         String listModels = getDigitalSystemListModels();
 
-        if (StrUtil.isNotBlank(listModels)) {
-            JSONObject ja = JSONObject.parseObject(listModels);
+        if (CharSequenceUtil.isNotBlank(listModels)) {
+            JSONObject ja = JSON.parseObject(listModels);
             if (!CollectionUtils.isEmpty(ja)) {
                 String code = GetDataByObjectUtill.getStringToObject(ja, "code");
                 String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");

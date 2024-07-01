@@ -1,5 +1,6 @@
 package com.zb.kl.client;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
@@ -67,13 +68,13 @@ public class BuilderTwinClient {
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("内置孪生体查询失败");
         }
-        JSONObject jsonObject = JSONObject.parseObject(result);
+        JSONObject jsonObject = JSON.parseObject(result);
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
             throw new GlobalException("孪生体实体数量查询失败" + jsonObject.getString("msg"));
         }
 
-        return JSONObject.parseObject(jsonObject.getString("data"), TwinningDefinition.class);
+        return JSON.parseObject(jsonObject.getString("data"), TwinningDefinition.class);
     }
 
     /**
@@ -87,7 +88,7 @@ public class BuilderTwinClient {
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("孪生体查询失败");
         }
-        JSONObject jsonObject = JSONObject.parseObject(result);
+        JSONObject jsonObject = JSON.parseObject(result);
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
             throw new GlobalException("孪生体查询失败" + result);
@@ -114,7 +115,7 @@ public class BuilderTwinClient {
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("孪生体实体数量查询失败");
         }
-        JSONObject jsonObject = JSONObject.parseObject(result);
+        JSONObject jsonObject = JSON.parseObject(result);
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
             throw new GlobalException("孪生体实体数量查询失败" + result);
@@ -129,12 +130,12 @@ public class BuilderTwinClient {
      * @return 发布后的版本
      */
     public String twinningRelease(String twin) {
-        String result = httpclient().postJSON(twinningReleaseUrl, JSONObject.parseObject(twin));
+        String result = httpclient().postJSON(twinningReleaseUrl, JSON.parseObject(twin));
         log.info("BuilderTwinClient.twinningRelease.result:{}", result);
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("孪生体发布构建失败");
         }
-        JSONObject jsonObject = JSONObject.parseObject(result);
+        JSONObject jsonObject = JSON.parseObject(result);
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
             throw new GlobalException("孪生体发布构建失败！" + jsonObject.getString("msg"));
@@ -148,7 +149,7 @@ public class BuilderTwinClient {
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("孪生体撤销发布失败");
         }
-        return JSONObject.parseObject(result, APIResponse.class);
+        return JSON.parseObject(result, APIResponse.class);
     }
 
 }

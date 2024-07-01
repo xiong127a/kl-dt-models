@@ -1,6 +1,7 @@
 package com.zb.kl.busi.digitaltwin.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -82,7 +83,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
             if(ObjectUtil.isNotEmpty(digitalTwinManageMenu)){
                 Map<String, Object> map = objectMapper.convertValue(digitalTwinManageMenu, new TypeReference<Map<String, Object>>() {
                 });
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
                 response=APIResponse.success(list);
             }
@@ -100,10 +101,10 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
         APIResponse<List<Node>> response=new APIResponse<>();
         try{
             log.info("DigitalTwinManageMenuServiceImpl.getTreeNode,孪生体管理的树形菜单加载的请求参数id为:{},operationType为:{}",id,operationType);
-              String pid=StrUtil.isNotBlank(id)?id:"0";
+              String pid=CharSequenceUtil.isNotBlank(id)?id:"0";
               LambdaQueryWrapper<DigitalTwinManageMenu> qw=new LambdaQueryWrapper<>();
 //              qw.eq(DigitalTwinManageMenu::getParentId,pid);
-              String type=StrUtil.isNotBlank(operationType)?operationType:Constent.ALL;
+              String type=CharSequenceUtil.isNotBlank(operationType)?operationType:Constent.ALL;
 
               if(Constent.PART.equals(type)){
                   qw.in(DigitalTwinManageMenu::getTwinState,Arrays.asList(Constent.PUBLISH_FINISH_STATE,Constent.UPDATE_STATE));
@@ -150,12 +151,12 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                 map.remove("createOrUpdateTime");
                 map.remove("orderOperate");
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
+                current=CharSequenceUtil.isNotBlank(current)?current: Constent.PAGE_NO;
                 String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
-                size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
+                size=CharSequenceUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
                 Long pageNo = Long.parseLong(current); //开始页
                 Long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 for(Map.Entry<String,Object> mp:columnMap.entrySet()){
                     String key = mp.getKey();
                     Object value= mp.getValue();
@@ -166,27 +167,27 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                 }
                 String createOrUpdateTime = digitalTwinManageMenu.getCreateOrUpdateTime();
                 String orderOperate = digitalTwinManageMenu.getOrderOperate();
-                if(StrUtil.isNotBlank(createOrUpdateTime)){
+                if(CharSequenceUtil.isNotBlank(createOrUpdateTime)){
                     if(Constent.CREATE_TIME_FLAG.equals(createOrUpdateTime)){
-                        if(StrUtil.isNotBlank(orderOperate)&&Constent.DESC.equals(orderOperate)){
+                        if(CharSequenceUtil.isNotBlank(orderOperate)&&Constent.DESC.equals(orderOperate)){
                             qw.orderByDesc("create_time");
-                        }else if(StrUtil.isNotBlank(orderOperate)&&Constent.ASC.equals(orderOperate)){
+                        }else if(CharSequenceUtil.isNotBlank(orderOperate)&&Constent.ASC.equals(orderOperate)){
                             qw.orderByAsc("create_time");
                         }else {
                             qw.orderByDesc("create_time");
                         }
                     }else if(Constent.UPDATE_TIME_FLAG.equals(createOrUpdateTime)){
-                        if(StrUtil.isNotBlank(orderOperate)&&Constent.DESC.equals(orderOperate)){
+                        if(CharSequenceUtil.isNotBlank(orderOperate)&&Constent.DESC.equals(orderOperate)){
                             qw.orderByDesc("update_time");
-                        }else if(StrUtil.isNotBlank(orderOperate)&&Constent.ASC.equals(orderOperate)){
+                        }else if(CharSequenceUtil.isNotBlank(orderOperate)&&Constent.ASC.equals(orderOperate)){
                             qw.orderByAsc("update_time");
                         }else {
                             qw.orderByDesc("update_time");
                         }
                     }else {
-                        if(StrUtil.isNotBlank(orderOperate)&&Constent.DESC.equals(orderOperate)){
+                        if(CharSequenceUtil.isNotBlank(orderOperate)&&Constent.DESC.equals(orderOperate)){
                             qw.orderByDesc("order_num");
-                        }else if(StrUtil.isNotBlank(orderOperate)&&Constent.ASC.equals(orderOperate)){
+                        }else if(CharSequenceUtil.isNotBlank(orderOperate)&&Constent.ASC.equals(orderOperate)){
                             qw.orderByAsc("order_num");
                         }else {
                             qw.orderByAsc("order_num");
@@ -217,7 +218,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
             DigitalTwinManageMenu twin=this.getById(id);
             if(ObjectUtil.isNotEmpty(twin)){
                 String parentId = twin.getParentId();
-                if(StrUtil.isNotBlank(parentId)){
+                if(CharSequenceUtil.isNotBlank(parentId)){
                     DigitalTwinManageMenu pMenu = this.getById(parentId);
                     if(ObjectUtil.isNotEmpty(pMenu)){
                         twin.setParentName(pMenu.getName());
@@ -243,7 +244,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                 //保存或者更新孪生体管理
                 if (ObjectUtil.isNotEmpty(digitalTwinManageMenu)) {
                     String twinId = digitalTwinManageMenu.getId();
-                    if (StrUtil.isNotBlank(twinId)) {
+                    if (CharSequenceUtil.isNotBlank(twinId)) {
                         String code = digitalTwinManageMenu.getCode();
                         LambdaQueryWrapper<DigitalTwinManageMenu> qw = new LambdaQueryWrapper<>();
                         qw.eq(DigitalTwinManageMenu::getCode, code);
@@ -321,8 +322,8 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
         APIResponse response=new APIResponse();
         try{
             log.info("DigitalTwinManageMenuServiceImpl.deleteDigitalTwinManageMenu,孪生体管理的树形菜单删除的请求参数为:{}",ids);
-            if (StrUtil.isNotBlank(ids)) {
-                List<String> idList = StrUtil.split(ids, ",");
+            if (CharSequenceUtil.isNotBlank(ids)) {
+                List<String> idList = CharSequenceUtil.split(ids, ",");
                 LambdaQueryWrapper<DigitalTwinManageMenu> wrapper=new LambdaQueryWrapper<>();
                 wrapper.in(DigitalTwinManageMenu::getId,idList);
                 wrapper.in(DigitalTwinManageMenu::getTwinState, Arrays.asList(Constent.PUBLISH_FINISH_STATE,Constent.UPDATE_STATE));
@@ -391,8 +392,8 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
         APIResponse response = new APIResponse();
         try {
             log.info("DigitalTwinManageMenuServiceImpl.twinPublishOrRevocation,孪生体管理的树形菜单的发布的请求参数id为:{},操作类型:{}", ids, operateType);
-            if (StrUtil.isNotBlank(ids)) {
-                List<String> idList = StrUtil.split(ids, ",");
+            if (CharSequenceUtil.isNotBlank(ids)) {
+                List<String> idList = CharSequenceUtil.split(ids, ",");
 
                 LambdaQueryWrapper<DigitalTwinManageMenu> lqw = new LambdaQueryWrapper<>();
                 lqw.in(DigitalTwinManageMenu::getId, idList);
@@ -457,7 +458,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
      */
     private void publishOrRevocation(String id,String publishState) {
         try {
-            if (StrUtil.isNotBlank(id)) {
+            if (CharSequenceUtil.isNotBlank(id)) {
                 if (Constent.PUBLISH_FINISH_STATE.equals(publishState)) {
                     DigitalTwinManageMenu twinMenu = this.getById(id);
                     if (ObjectUtil.isNotEmpty(twinMenu)) {

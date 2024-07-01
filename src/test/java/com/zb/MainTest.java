@@ -15,6 +15,6 @@ public class MainTest {
 
     @Test
     public void test8(){
-
+        System.out.println("");
     }
 }

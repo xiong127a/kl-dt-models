@@ -1,6 +1,7 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -173,8 +174,8 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
 //        /*删除构建孪生体*/
 //        String result = dtBuilderApi.deleteTwins(twinId, abilityId);
-//        if (StrUtil.isNotBlank(result)) {
-//            JSONObject responseJson = JSONObject.parseObject(result);
+//        if (CharSequenceUtil.isNotBlank(result)) {
+//            JSONObject responseJson = JSON.parseObject(result);
 //
 //            String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg"); //调用响应消息
 //            String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code"); //调用响应码
@@ -773,7 +774,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         Map<String, Object> map = new HashMap<>();
         map.put("source", service.getSource());
         //drools规则时，将规则用到的属性放到drools_rule_text_obj,规则执行时用
-        if (ProcessType.DROOLS.name().equalsIgnoreCase(service.getProcessType()) && !StrUtil.isEmpty(service.getExtraInfo())){
+        if (ProcessType.DROOLS.name().equalsIgnoreCase(service.getProcessType()) && !CharSequenceUtil.isEmpty(service.getExtraInfo())){
             map.put("drools_rule_text_obj", service.getExtraInfo());
         }
         definition.setExtraInfos(map);
@@ -803,7 +804,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         result.setDataType(service.getResponseType());
         definition.setResult(result);
         //definition.setOriginType(OriginType.UserDef);
-        definition.setExtraInfos(JSONObject.parseObject(service.getExtraInfo(), Map.class));
+        definition.setExtraInfos(JSON.parseObject(service.getExtraInfo(), Map.class));
         return definition;
     }
 
@@ -813,7 +814,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         field.setCode(info.getName());
         field.setDescription(info.getDescription());
         field.setDataType(info.getDataType());
-        field.setExtraInfos(JSONObject.parseObject(info.getExtraInfo(), Map.class));
+        field.setExtraInfos(JSON.parseObject(info.getExtraInfo(), Map.class));
         return field;
     }
 

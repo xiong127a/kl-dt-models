@@ -1,5 +1,6 @@
 package com.zb.kl.client;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
@@ -78,8 +79,8 @@ public class ProjectClient {
             }
             String result = httpclient().get(url);
             log.info("abilityCenterPage.result:{}", result);
-            if (StrUtil.isNotBlank(result)) {
-                JSONObject responseJson = JSONObject.parseObject(result);
+            if (CharSequenceUtil.isNotBlank(result)) {
+                JSONObject responseJson = JSON.parseObject(result);
 
                 String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
                 String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
@@ -111,8 +112,8 @@ public class ProjectClient {
         param.put("description", abilityCenterVo.getDescription());
         String result = httpclient().postJSON(projectSaveUrl, param);
         log.info("saveAbilityCenter.result:{}", result);
-        if (StrUtil.isNotBlank(result)) {
-            JSONObject responseJson = JSONObject.parseObject(result);
+        if (CharSequenceUtil.isNotBlank(result)) {
+            JSONObject responseJson = JSON.parseObject(result);
 
             String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
             String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
@@ -135,8 +136,8 @@ public class ProjectClient {
         Map<String, Object> param = new HashMap<>();
         String result = httpclient().get(projectDeleteUrl+"?id="+id);
         log.info("deleteAbilityCenter.result:{}", result);
-        if (StrUtil.isNotBlank(result)) {
-            JSONObject responseJson = JSONObject.parseObject(result);
+        if (CharSequenceUtil.isNotBlank(result)) {
+            JSONObject responseJson = JSON.parseObject(result);
 
             String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
             String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");

@@ -1,5 +1,6 @@
 package com.zb.kl.client;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -66,7 +67,7 @@ public class BuilderAspectsClient {
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("查询数字模型列表失败");
         }
-        JSONObject jsonObject = JSONObject.parseObject(result);
+        JSONObject jsonObject = JSON.parseObject(result);
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
             throw new GlobalException("查询数字模型列表失败" + result);
@@ -86,7 +87,7 @@ public class BuilderAspectsClient {
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("模型查询失败");
         }
-        JSONObject jsonObject = JSONObject.parseObject(result);
+        JSONObject jsonObject = JSON.parseObject(result);
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
             throw new GlobalException("模型查询失败" + result);
@@ -105,7 +106,7 @@ public class BuilderAspectsClient {
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("数字模型列表查询失败");
         }
-        JSONObject jsonObject = JSONObject.parseObject(result);
+        JSONObject jsonObject = JSON.parseObject(result);
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
             throw new GlobalException("数字模型列表查询失败" + result);
@@ -132,7 +133,7 @@ public class BuilderAspectsClient {
             log.error("模型撤销发布失败！");
             return false;
         }
-        JSONObject jsonObject = JSONObject.parseObject(result);
+        JSONObject jsonObject = JSON.parseObject(result);
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
             log.error("模型撤销发布失败！响应码异常！" + result);

@@ -292,7 +292,7 @@ public class ArrangeDigitalTwinService implements Serializable {
             info.setDataType(param.getDataType());
             info.setDescription(param.getDescription());
             info.setName(param.getName());
-            info.setExtraInfos(JSONObject.parseObject(JSON.toJSONString(param.getExtraInfos())));
+            info.setExtraInfos(JSON.parseObject(JSON.toJSONString(param.getExtraInfos())));
             return info;
         }).collect(Collectors.toList());
 

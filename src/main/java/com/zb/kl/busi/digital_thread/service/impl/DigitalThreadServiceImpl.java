@@ -980,32 +980,17 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
      * @param response
      */
     private void downloadDigitalThread(List<DigitalThreadInfoVo> list, HttpServletResponse response) {
+
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        ServletOutputStream out = null;
-        BufferedOutputStream buff = null;
-        try {
-            out = response.getOutputStream();
-            buff = new BufferedOutputStream(out);
-            buff.write(this.objectMapper.writeValueAsString(list).getBytes(StandardCharsets.UTF_8));
-            buff.flush();
-            buff.close();
+
+        try (
+                ServletOutputStream out = response.getOutputStream();
+                BufferedOutputStream buff = new BufferedOutputStream(out);
+            ) {
+                buff.write(this.objectMapper.writeValueAsString(list).getBytes(StandardCharsets.UTF_8));
+                buff.flush();
         } catch (IOException e) {
             throw new GlobalException(ResponseEnum.DOWNLOAD_ERROR);
-        } finally {
-            if (!ObjectUtils.isEmpty(buff)) {
-                try {
-                    buff.close();
-                } catch (IOException e) {
-                    log.error("Failed to close buff!", e);
-                }
-            }
-            if (!ObjectUtils.isEmpty(out)) {
-                try {
-                    out.close();
-                } catch (IOException e) {
-                    log.error("Failed to close out!", e);
-                }
-            }
         }
     }
 

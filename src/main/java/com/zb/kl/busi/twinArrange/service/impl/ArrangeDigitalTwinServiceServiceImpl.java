@@ -2,6 +2,7 @@ package com.zb.kl.busi.twinArrange.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
@@ -198,12 +199,12 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
                 Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinService, new TypeReference<Map<String, Object>>() {
                 });
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current = StrUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
+                current = CharSequenceUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
                 String size = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_SIZE_KEY);
-                size = StrUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
+                size = CharSequenceUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
                 long pageNo = Long.parseLong(current); //开始页
                 long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
                 for (Map.Entry<String, Object> mp : columnMap.entrySet()) {
                     String key = mp.getKey();
                     Object value = mp.getValue();
@@ -245,7 +246,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         if (processType.equalsIgnoreCase(ProcessTypeEnum.DROOLS.getDesc())){
             //生成规则drl内容
             String drl = ruleService.generateDrl(arrangeDigitalTwinService);
-            if (StrUtil.isEmpty(drl)){
+            if (CharSequenceUtil.isEmpty(drl)){
                 return APIResponse.failure(-1, "规则DRL内容生成失败！");
             }
             arrangeDigitalTwinService.setSource(drl);
@@ -260,7 +261,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         arrangeDigitalTwinService.setUpdateTime(LocalDateTime.now());
         arrangeDigitalTwinService.setUpdateUserId(commonInterface.getUserId());
         arrangeDigitalTwinService.setArrangeTwinId(arrangeTwin.getId());
-        if (StrUtil.isNotBlank(arrangeDigitalTwinService.getId())) {
+        if (CharSequenceUtil.isNotBlank(arrangeDigitalTwinService.getId())) {
             boolean flag = this.updateById(arrangeDigitalTwinService);
             if (flag) {
                 response = APIResponse.success(0, "更新成功!");
@@ -327,8 +328,8 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         APIResponse<Void> response = new APIResponse<>();
         try {
             log.info("ArrangeDigitalTwinServiceServiceImpl.deleteArrangeDigitalTwinService,孪生体编排服务表删除的请求参数为:{}", ids);
-            if (StrUtil.isNotBlank(ids)) {
-                List<String> idList = StrUtil.split(ids, ",");
+            if (CharSequenceUtil.isNotBlank(ids)) {
+                List<String> idList = CharSequenceUtil.split(ids, ",");
                 List<ArrangeDigitalTwinService> arrangeDigitalTwinServices = this.listByIds(idList);
                 boolean flag = this.removeByIds(idList);
                 if (flag) {
@@ -356,7 +357,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         }
         ArrangeDigitalTwinService arrangeDigitalTwinService = this.getById(id);
         if (StringUtils.isNotEmpty(arrangeDigitalTwinService.getExtraInfo())) {
-            JSONObject json = JSONObject.parseObject(arrangeDigitalTwinService.getExtraInfo());
+            JSONObject json = JSON.parseObject(arrangeDigitalTwinService.getExtraInfo());
 //            arrangeDigitalTwinService.setAsyncExec(json.getBoolean("asyncExec"));
 //            arrangeDigitalTwinService.setOverride(json.getBoolean("override"));
             arrangeDigitalTwinService.setExtraInfos(json);
@@ -479,12 +480,12 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
                 Map<String, Object> map = objectMapper.convertValue(arrangeDigitalTwinService, new TypeReference<Map<String, Object>>() {
                 });
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current = StrUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
+                current = CharSequenceUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
                 String size = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_SIZE_KEY);
-                size = StrUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
+                size = CharSequenceUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
                 long pageNo = Long.parseLong(current); //开始页
                 long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), Map.Entry::getValue));
                 for (Map.Entry<String, Object> mp : columnMap.entrySet()) {
                     String key = mp.getKey();
                     Object value = mp.getValue();
