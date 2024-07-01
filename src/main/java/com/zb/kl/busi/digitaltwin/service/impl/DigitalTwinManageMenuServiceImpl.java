@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digitaltwin.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
@@ -420,7 +421,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                     type = Constent.PUBLISH_FINISH_STATE;//已发布
                     msg = Constent.RENEWAL_MSG;
                 } else if (Constent.EDIT.equals(operateType)) {  //编辑
-                    if (!CollectionUtil.isEmpty(list)) {
+                    if (!CollUtil.isEmpty(list)) {
                         for (DigitalTwinManageMenu v : list) {
                             if (!Constent.NO_PUBLISH_STATE.equals(v.getTwinState())) {
                                 type = Constent.UPDATE_STATE;

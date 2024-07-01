@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
@@ -228,7 +229,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         requestParamDto.setParams(JSON.toJSONString(methodParam));
                         log.info("初始化孪生体服务开始,url={},入参={}", url, JSON.toJSON(requestParamDto));
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestParamDto));
-                        if (StrUtil.isNotEmpty(resultStr)) {
+                        if (CharSequenceUtil.isNotEmpty(resultStr)) {
                             APIResponse apiResponse = JSON.parseObject(resultStr, APIResponse.class);
                             if (apiResponse.getCode() != 0) {
                                 return Response.failure("调用网关服务失败,失败原因：" + apiResponse.getMsg());
