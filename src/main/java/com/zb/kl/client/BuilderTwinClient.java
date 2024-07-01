@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.util.http.Httpclient;
@@ -71,7 +72,7 @@ public class BuilderTwinClient {
         JSONObject jsonObject = JSON.parseObject(result);
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
-            throw new GlobalException("孪生体实体数量查询失败" + jsonObject.getString("msg"));
+            throw new GlobalException(ResponseEnum.TWIN_BODY_ENTITY_ERROR.getZhMsg() + jsonObject.getString("msg"));
         }
 
         return JSON.parseObject(jsonObject.getString("data"), TwinningDefinition.class);
@@ -113,12 +114,12 @@ public class BuilderTwinClient {
         String result = httpclient().postJSON(instanceTwinCountUrl, map);
         log.info("BuilderTwinClient.instanceTwinCount.result:{}", result);
         if (StringUtils.isEmpty(result)) {
-            throw new GlobalException("孪生体实体数量查询失败");
+            throw new GlobalException(ResponseEnum.TWIN_BODY_ENTITY_ERROR.getZhMsg());
         }
         JSONObject jsonObject = JSON.parseObject(result);
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
-            throw new GlobalException("孪生体实体数量查询失败" + result);
+            throw new GlobalException(ResponseEnum.TWIN_BODY_ENTITY_ERROR.getZhMsg() + result);
         }
 
         return jsonObject.getLong("data");

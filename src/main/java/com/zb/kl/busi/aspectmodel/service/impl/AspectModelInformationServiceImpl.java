@@ -46,11 +46,12 @@ import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import com.zb.util.util.collection.ListOperationUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.ObjectUtils;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import javax.annotation.Resource;
@@ -135,41 +136,27 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         APIResponse<AspectModelInformationRequest> response = new APIResponse<>();
         try {
             log.info("AspectModelInformationServiceImpl.getAspectModelInformationList,自定义模型列表查询列表的请求参数为:{}", id);
-            AspectModelInformationRequest request = null;
-            if (CharSequenceUtil.isNotBlank(id)) {
-                AspectModelInformation information = this.baseMapper.getModelInformationList(id);  //模型定义的基本信息
 
-                if (CharSequenceUtil.isNotBlank(information.getDigitalSystemCode())) {
-                    /*获取数字系统-模型详情*/
-                    String listModels = dtBuilderApi.getDigitalSystemModel(information.getDigitalSystemCode());
-                    if (CharSequenceUtil.isNotBlank(listModels)) {
-                        JSONObject ja = JSON.parseObject(listModels);
-                        String code = GetDataByObjectUtill.getStringToObject(ja, "code");
-                        String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
-                        if ("0".equals(code)) {
-                            JSONObject data = ja.getJSONObject("data");
-                            DigitalSystemDefinition digitalSystemDefinition = objectMapper.convertValue(data, DigitalSystemDefinition.class);
-                            if (Objects.nonNull(digitalSystemDefinition)) {
-                                information.setSourceName(digitalSystemDefinition.getName());
-                            }
-                        } else {
-                            log.error("获取数字系统-模型详情失败:" + msg);
-                            throw new GlobalException(msg);
-                        }
-                    }
-                }
-
-                LambdaQueryWrapper<AspectModelProperty> qw = new LambdaQueryWrapper<>();
-                qw.eq(AspectModelProperty::getAmiId, id);
-                List<AspectModelProperty> list = propertyService.list(qw);  //属性列表
-                List<AspectModelProperty> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "ordinal");
-                request = AspectModelInformationRequest.builder()
-                        .modelInformation(information)
-                        .propertyList(resultList)
-                        .build();
-
+            AspectModelInformation information = this.baseMapper.getModelInformationList(id);  //模型定义的基本信息
+            if (ObjectUtils.isEmpty(information)) {
+                throw new GlobalException("模型定义不存在！");
             }
-            response = APIResponse.success(request);
+
+            if (CharSequenceUtil.isNotBlank(information.getDigitalSystemCode())) {
+                /*获取数字系统-模型详情*/
+                this.fillDigitalSystem(information.getDigitalSystemCode(), information);
+            }
+
+            LambdaQueryWrapper<AspectModelProperty> qw = new LambdaQueryWrapper<>();
+            qw.eq(AspectModelProperty::getAmiId, id);
+            List<AspectModelProperty> list = propertyService.list(qw);  //属性列表
+            List<AspectModelProperty> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "ordinal");
+
+            response.setData(AspectModelInformationRequest.builder()
+                    .modelInformation(information)
+                    .propertyList(resultList)
+                    .build());
+
             log.info("AspectModelInformationServiceImpl.getAspectModelInformationList,自定义模型列表查询列表的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
@@ -220,6 +207,33 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             response = APIResponse.failure(1, e.getMessage());
         }
         return response;
+    }
+
+    /**
+     * 填充数字系统信息
+     * @param digitalSystemCode
+     * @param information
+     */
+    private void fillDigitalSystem(String digitalSystemCode, AspectModelInformation information) {
+        String listModels = dtBuilderApi.getDigitalSystemModel(digitalSystemCode);
+        if (!StringUtils.hasText(listModels)) {
+            log.error("数字系统 {} 不存在！", digitalSystemCode);
+            return;
+        }
+
+        JSONObject ja = JSON.parseObject(listModels);
+        String code = GetDataByObjectUtill.getStringToObject(ja, "code");
+        String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
+        if ("0".equals(code)) {
+            JSONObject data = ja.getJSONObject("data");
+            DigitalSystemDefinition digitalSystemDefinition = objectMapper.convertValue(data, DigitalSystemDefinition.class);
+            if (Objects.nonNull(digitalSystemDefinition)) {
+                information.setSourceName(digitalSystemDefinition.getName());
+            }
+        } else {
+            log.error("获取数字系统-模型详情失败:" + msg);
+            throw new GlobalException(msg);
+        }
     }
 
     private IPage<AspectModelInformation> getAspectModelInformationIPage(AspectModelInformationVo aspectModelInformation) {
@@ -516,7 +530,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 AspectModelInformation modelInformation = aspectModelInformation.getModelInformation();  //模型的基本信息
                 List<AspectModelProperty> propertyList = aspectModelInformation.getPropertyList(); //属性定义的基本信息
 
-                if (!org.springframework.util.StringUtils.hasText(modelInformation.getCode())) {
+                if (!StringUtils.hasText(modelInformation.getCode())) {
                     modelInformation.setCode(String.valueOf(CodeGenerateUtil.getInstance().genCode()));
                 }
 
@@ -732,7 +746,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         /*获取数字系统列表*/
         List<DigitalSystemDefinition> modelList = dtBuilderApi.getDigitalSystemModelList();
         if (!CollectionUtils.isEmpty(modelList)) {
-            Map<String, DigitalSystemDefinition> modelMap = modelList.stream().filter(v -> StringUtils.isNotBlank(v.getCode())).collect(Collectors.toMap(DigitalSystemDefinition::getCode, v -> v));
+            Map<String, DigitalSystemDefinition> modelMap = modelList.stream().filter(v -> StringUtils.hasText(v.getCode())).collect(Collectors.toMap(DigitalSystemDefinition::getCode, v -> v));
             subscriptionList.forEach(v -> {
                 DigitalSystemDefinition model = modelMap.get(v.getDigitalSystemCode());
                 if (ObjectUtil.isNotEmpty(model)) {
@@ -859,11 +873,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 pro.setIsReadOnly(true);
                 pro.setIsPrivate(true);
 
-                boolean isEntityKey = false;
-                if (StringUtils.equals("1", v.getEntityKey())) {
-
-                  isEntityKey = true;
-                }
+                boolean isEntityKey = "1".equals(v.getEntityKey());
                 pro.setIsEntityKey(isEntityKey);
 
 //                    //拓展信息的对象 去掉长度解析
@@ -874,7 +884,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 //拓展信息的对象 去掉长度解析
                 Map<String, Object> extraInfoMap = Maps.newHashMap();
                 Object dataLength;
-                if (null != (dataLength = (v.getDataLength())) && StrUtil.isNumeric(Convert.toStr(dataLength))) {
+                if (null != (dataLength = (v.getDataLength())) && CharSequenceUtil.isNumeric(Convert.toStr(dataLength))) {
                     extraInfoMap.put("maxLength",Integer.parseInt(Convert.toStr(dataLength)));
                 }
 

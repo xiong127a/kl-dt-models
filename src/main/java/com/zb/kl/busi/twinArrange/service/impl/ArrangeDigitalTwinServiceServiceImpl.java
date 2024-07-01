@@ -30,6 +30,7 @@ import com.zb.kl.client.BuilderTwinClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
@@ -264,7 +265,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         if (CharSequenceUtil.isNotBlank(arrangeDigitalTwinService.getId())) {
             boolean flag = this.updateById(arrangeDigitalTwinService);
             if (flag) {
-                response = APIResponse.success(0, "更新成功!");
+                response = APIResponse.success(0, ResponseEnum.TWIN_BODY_UPDATE_SUCCESSFUL.getZhMsg());
             } else {
                 response = APIResponse.failure(1, "更新失败!");
             }
@@ -402,14 +403,14 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
     @Override
     public APIResponse<Void> updateExternalService(String ids) {
         if (StringUtils.isEmpty(ids)) {
-            return APIResponse.success(0, "更新成功!");
+            return APIResponse.success(0, ResponseEnum.TWIN_BODY_UPDATE_SUCCESSFUL.getZhMsg());
         }
         Set<String> idSet = Arrays.stream(ids.split(",")).collect(Collectors.toSet());
         LambdaQueryWrapper<ArrangeDigitalTwinService> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(ArrangeDigitalTwinService::getId, idSet);
         List<ArrangeDigitalTwinService> list = this.list(wrapper);
         if (CollectionUtils.isEmpty(list)) {
-            return APIResponse.success(0, "更新成功!");
+            return APIResponse.success(0, ResponseEnum.TWIN_BODY_UPDATE_SUCCESSFUL.getZhMsg());
         }
         list.forEach(service -> {
             if (idSet.contains(service.getId())) {
@@ -419,7 +420,7 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
             }
         });
         this.updateBatchById(list);
-        return APIResponse.success(0, "更新成功!");
+        return APIResponse.success(0, ResponseEnum.TWIN_BODY_UPDATE_SUCCESSFUL.getZhMsg());
     }
 
     @Override

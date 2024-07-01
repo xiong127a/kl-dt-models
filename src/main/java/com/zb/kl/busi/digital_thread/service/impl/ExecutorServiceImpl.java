@@ -56,6 +56,16 @@ import java.util.*;
 @RequiredArgsConstructor
 public class ExecutorServiceImpl implements IExecutorService {
 
+    private static final String DIGITAL_TWIN = "DIGITALTWIN";
+
+    private static final String GATEWAY_INVOKE_URL = "/gateway/invoke";
+
+    private static final String ABILITY_CODE = "abilityCode";
+
+    private static final String PROCESS_CODE = "processCode";
+
+    private static final String TWIN_ID = "twinId";
+
     private final DigitalThreadMapper digitalThreadMapper;
 
     private final DigitalThreadInstanceMapper digitalThreadInstanceMapper;
@@ -104,8 +114,6 @@ public class ExecutorServiceImpl implements IExecutorService {
         log.info("enter DigitalThreadServiceImpl.releaseDigitalThread() projectCode = {} digitalThreadCode = {}", projectCode, digitalThreadCode);
 
         XxlSsoUser user = new XxlSsoUser();
-        user.setUserId(573L);
-        user.setUsername("guohao");
 
         DigitalThreadInfoVo digitalThread = this.digitalThreadService.getDigitalThread(projectCode, digitalThreadCode);
 
@@ -180,7 +188,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             List<TaskEntity> tasksList = digitalThread.getTasks();
             for (TaskEntity taskEntity : tasksList) {
                 //孪生体类型节点时启动孪生体服务
-                if ("DIGITALTWIN".equalsIgnoreCase(taskEntity.getTaskType())){
+                if (DIGITAL_TWIN.equalsIgnoreCase(taskEntity.getTaskType())){
                     String taskParams = taskEntity.getTaskParams();
                     log.info("节点参数taskParams={}", JSON.toJSON(taskParams));
                     //孪生体节点参数
@@ -201,7 +209,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                          * 入参={"twinId":"da1d10eadf5948fd9cabb8d0340c4210_12771259453344","method":"kunlun/digitalTwin/create","requestType":"POST","port":"7667","processCode":1174294953024,"params":"{\"twinId\":\"da1d10eadf5948fd9cabb8d0340c4210_12771259453344\",\"center\":12771259453344,\"abilityId\":12771259453344,\"flowId\":1174294953024}","flowId":1174294953024}
                          * 结果={"msg":"请求成功！","code":0,"data":"{\"code\":100000,\"message\":\"Digital twin enabled completed !\"}","success":true,"failed":false}
                          */
-                        String url = gatewayURL + "/gateway/invoke";
+                        String url = gatewayURL + GATEWAY_INVOKE_URL;
                         RequestParamDto requestParamDto = RequestParamDto.builder()
                                 .abilityCode(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadCode)
@@ -214,9 +222,9 @@ public class ExecutorServiceImpl implements IExecutorService {
                                 .build();
 
                         Map methodParam = new HashMap();
-                        methodParam.put("abilityCode", projectCode);
-                        methodParam.put("processCode", digitalThreadCode);
-                        methodParam.put("twinId", twinId);
+                        methodParam.put(ABILITY_CODE, projectCode);
+                        methodParam.put(PROCESS_CODE, digitalThreadCode);
+                        methodParam.put(TWIN_ID, twinId);
                         requestParamDto.setParams(JSON.toJSONString(methodParam));
                         log.info("初始化孪生体服务开始,url={},入参={}", url, JSON.toJSON(requestParamDto));
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestParamDto));
@@ -264,7 +272,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             List<TaskEntity> tasksList = digitalThread.getTasks();
             for (TaskEntity taskEntity : tasksList) {
                 //孪生体类型节点时启动孪生体服务
-                if ("DIGITALTWIN".equalsIgnoreCase(taskEntity.getTaskType())){
+                if (DIGITAL_TWIN.equalsIgnoreCase(taskEntity.getTaskType())){
                     String taskParams = taskEntity.getTaskParams();
                     //孪生体节点参数
                     DigitalTwinParameters dtParameters = JSON.parseObject(taskParams, DigitalTwinParameters.class);
@@ -279,7 +287,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
                     try {
                         //网关调用
-                        String url = gatewayURL + "/gateway/invoke";
+                        String url = gatewayURL + GATEWAY_INVOKE_URL;
                         RequestParamDto requestParamDto = RequestParamDto.builder()
                                 .abilityCode(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadCode)
@@ -290,9 +298,9 @@ public class ExecutorServiceImpl implements IExecutorService {
                                 .build();
 
                         Map methodParam = new HashMap();
-                        methodParam.put("abilityCode", digitalThreadEntity.getProjectCode());
-                        methodParam.put("processCode", digitalThreadEntity.getCode());
-                        methodParam.put("twinId", twinId);
+                        methodParam.put(ABILITY_CODE, digitalThreadEntity.getProjectCode());
+                        methodParam.put(PROCESS_CODE, digitalThreadEntity.getCode());
+                        methodParam.put(TWIN_ID, twinId);
                         methodParam.put("twinCode", twinCode);
                         //孪生体状态:1-可用;2-不可用
                         methodParam.put("status", status);
@@ -393,8 +401,6 @@ public class ExecutorServiceImpl implements IExecutorService {
                 runningType, dependentType, instancePriority, workerGroup, tenantCode, environmentCode, testFlag, dryRun);
 
         XxlSsoUser user = new XxlSsoUser();
-        user.setUserId(573L);
-        user.setUsername("guohao");
 
         // todo 孪生能力中心权限校验
 
@@ -679,7 +685,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             List<TaskEntity> tasksList = digitalThreadInfoVo.getTasks();
             for (TaskEntity taskEntity : tasksList) {
                 //孪生体类型节点时启动孪生体服务
-                if ("DIGITALTWIN".equalsIgnoreCase(taskEntity.getTaskType())){
+                if (DIGITAL_TWIN.equalsIgnoreCase(taskEntity.getTaskType())){
                     String taskParams = taskEntity.getTaskParams();
                     log.info("节点参数taskParams={}", JSON.toJSON(taskParams));
                     //孪生体节点参数
@@ -693,7 +699,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
                     try {
                         //网关调用
-                        String url = gatewayURL + "/gateway/invoke";
+                        String url = gatewayURL + GATEWAY_INVOKE_URL;
                         RequestParamDto requestParamDto = RequestParamDto.builder()
                                 .abilityCode(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadEntity.getCode())
@@ -705,9 +711,9 @@ public class ExecutorServiceImpl implements IExecutorService {
 
                         //服务参数
                         Map methodParam = new HashMap();
-                        methodParam.put("abilityCode", digitalThreadEntity.getProjectCode());
-                        methodParam.put("processCode", digitalThreadEntity.getCode());
-                        methodParam.put("twinId", twinId);
+                        methodParam.put(ABILITY_CODE, digitalThreadEntity.getProjectCode());
+                        methodParam.put(PROCESS_CODE, digitalThreadEntity.getCode());
+                        methodParam.put(TWIN_ID, twinId);
                         methodParam.put("twinCode", twinningDefinition.getCode());
                         requestParamDto.setParams(JSON.toJSONString(methodParam));
                         log.info("销毁孪生体服务开始,url={},入参={}", url, JSON.toJSON(requestParamDto));

@@ -22,6 +22,10 @@ import java.util.Locale;
  */
 public class DateUtil {
 
+    private static final String TIMESTAMP_0 = "yyyy-MM-dd HH:mm:ss";
+
+    private static final String TIMESTAMP_1 = "yyyyMMddHHmmss";
+
     public static String dateToUpper(Date date) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
@@ -129,13 +133,13 @@ public class DateUtil {
      */
     public static String stringToDate4(String str) {
         Date date=stringToDate1(str);
-        return dateToString(date,"yyyy-MM-dd HH:mm:ss");
+        return dateToString(date,TIMESTAMP_0);
     }
 
 
 
     public static Date stringToDate1(String str) {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
+        SimpleDateFormat sdf = new SimpleDateFormat(TIMESTAMP_1);
         Date date = new Date();
         try {
             date = sdf.parse(str);
@@ -153,7 +157,7 @@ public class DateUtil {
      * @return
      */
     public static Date stringToDate2(String str) {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        SimpleDateFormat sdf = new SimpleDateFormat(TIMESTAMP_0);
         Date date = new Date();
         try {
             date = sdf.parse(str);
@@ -165,14 +169,14 @@ public class DateUtil {
     }
 
     public static String getCurrentTime() {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        SimpleDateFormat sdf = new SimpleDateFormat(TIMESTAMP_0);
         return sdf.format(new Date());
     }
     public static String longTimeChangeToStandTime(String longtime) {
         if(StringUtils.isEmpty(longtime)){
             return "";
         }
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        SimpleDateFormat sdf = new SimpleDateFormat(TIMESTAMP_0);
         if(StringUtils.isNumeric(longtime)){
             String c = "1";
             for(int i =0 ; i<(13-longtime.length());i++){
@@ -217,7 +221,7 @@ public class DateUtil {
     public static String getLocalDateTimeConvertToDate(LocalDateTime localDateTime){
         String date="";
         if(localDateTime!=null){
-            DateTimeFormatter localDateTimeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            DateTimeFormatter localDateTimeFormat = DateTimeFormatter.ofPattern(TIMESTAMP_0);
             date=localDateTimeFormat.format(localDateTime);
         }
         return date;
@@ -376,13 +380,13 @@ public class DateUtil {
 
         System.out.println(date);
 
-        String date2 = longTimeChangeToDate("1690969414000", "yyyyMMddHHmmss");
+        String date2 = longTimeChangeToDate("1690969414000", TIMESTAMP_1);
         System.out.println(date2);
 
-        long timestamp = dateToTimestamp("20230802174334", "yyyyMMddHHmmss");
+        long timestamp = dateToTimestamp("20230802174334", TIMESTAMP_1);
         System.out.println(timestamp);
 
-        String date3 = timestampConvertDate(1690969414000L, "yyyyMMddHHmmss");
+        String date3 = timestampConvertDate(1690969414000L, TIMESTAMP_1);
         System.out.println(date3);
     }
 }

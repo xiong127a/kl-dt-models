@@ -59,6 +59,12 @@ import javax.annotation.Resource;
 @Service
 public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinManageMenuMapper, DigitalTwinManageMenu> implements IDigitalTwinManageMenuService {
 
+    private static final String CREATE_TIME = "create_time";
+
+    private static final String UPDATE_TIME = "update_time";
+
+    private static final String ORDER_NUM = "order_num";
+
     @Resource
     private  IArrangeDigitalTwinManageMenuService twinModelService;
 
@@ -170,31 +176,31 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                 if(CharSequenceUtil.isNotBlank(createOrUpdateTime)){
                     if(Constent.CREATE_TIME_FLAG.equals(createOrUpdateTime)){
                         if(CharSequenceUtil.isNotBlank(orderOperate)&&Constent.DESC.equals(orderOperate)){
-                            qw.orderByDesc("create_time");
+                            qw.orderByDesc(CREATE_TIME);
                         }else if(CharSequenceUtil.isNotBlank(orderOperate)&&Constent.ASC.equals(orderOperate)){
-                            qw.orderByAsc("create_time");
+                            qw.orderByAsc(CREATE_TIME);
                         }else {
-                            qw.orderByDesc("create_time");
+                            qw.orderByDesc(CREATE_TIME);
                         }
                     }else if(Constent.UPDATE_TIME_FLAG.equals(createOrUpdateTime)){
                         if(CharSequenceUtil.isNotBlank(orderOperate)&&Constent.DESC.equals(orderOperate)){
-                            qw.orderByDesc("update_time");
+                            qw.orderByDesc(UPDATE_TIME);
                         }else if(CharSequenceUtil.isNotBlank(orderOperate)&&Constent.ASC.equals(orderOperate)){
-                            qw.orderByAsc("update_time");
+                            qw.orderByAsc(UPDATE_TIME);
                         }else {
-                            qw.orderByDesc("update_time");
+                            qw.orderByDesc(UPDATE_TIME);
                         }
                     }else {
                         if(CharSequenceUtil.isNotBlank(orderOperate)&&Constent.DESC.equals(orderOperate)){
-                            qw.orderByDesc("order_num");
+                            qw.orderByDesc(ORDER_NUM);
                         }else if(CharSequenceUtil.isNotBlank(orderOperate)&&Constent.ASC.equals(orderOperate)){
-                            qw.orderByAsc("order_num");
+                            qw.orderByAsc(ORDER_NUM);
                         }else {
-                            qw.orderByAsc("order_num");
+                            qw.orderByAsc(ORDER_NUM);
                         }
                     }
                 }else {
-                    qw.orderByDesc("update_time");
+                    qw.orderByDesc(UPDATE_TIME);
                 }
 
                 IPage<DigitalTwinManageMenu> page = new Page<>(pageNo, pageSize);

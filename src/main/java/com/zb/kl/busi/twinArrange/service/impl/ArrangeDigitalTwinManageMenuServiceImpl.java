@@ -96,7 +96,8 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
-public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<ArrangeDigitalTwinManageMenuMapper, ArrangeDigitalTwinManageMenu> implements IArrangeDigitalTwinManageMenuService {
+public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<ArrangeDigitalTwinManageMenuMapper, ArrangeDigitalTwinManageMenu>
+        implements IArrangeDigitalTwinManageMenuService {
 
     @Autowired
     private ArrangeDigitalTwinManageMenuMapper arrangeDigitalTwinManageMenuMapper;
@@ -590,7 +591,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         ArrangeDigitalTwinManageMenu arrangeTwin = this.findArrangeTwinByTwinId(twinId, abilityId);
 
         if (Objects.isNull(arrangeTwin)) {
-            return APIResponse.failure(1, "查找孪生体失败");
+            return APIResponse.failure(1, ResponseEnum.TWIN_BODY_GET_ERROR.getZhMsg());
         }
         if (!Objects.equals(arrangeTwin.getArrangeState(), ArrangeTwinState.PUBLISH.getCode())) {
             throw new GlobalException("孪生体状态不是已发布状态，撤销发布失败");
@@ -629,7 +630,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
 
         ArrangeDigitalTwinManageMenu arrangedTwin = this.findArrangeTwinByTwinId(twinId, abilityId);
         if (Objects.isNull(arrangedTwin)) {
-            throw new GlobalException(1, "查找孪生体失败");
+            throw new GlobalException(1, ResponseEnum.TWIN_BODY_GET_ERROR.getZhMsg());
         }
 
         /*if (Objects.equals(ArrangeTwinState.PUBLISH.getCode(), arrangedTwin.getArrangeState())) {
@@ -655,7 +656,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         ArrangeDigitalTwinManageMenu arrangeTwin = this.findArrangeTwinByTwinId(twinId, abilityId);
 
         if (Objects.isNull(arrangeTwin)) {
-            throw new GlobalException(1, "查找孪生体失败");
+            throw new GlobalException(1, ResponseEnum.TWIN_BODY_GET_ERROR.getZhMsg());
         }
 
 
@@ -876,7 +877,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, abilityId);
         List<ArrangeDigitalTwinManageMenu> list = this.list(wrapper);
         if (CollectionUtils.isEmpty(list)) {
-            return "查找孪生体失败";
+            return ResponseEnum.TWIN_BODY_GET_ERROR.getZhMsg();
         }
 
         StringBuffer message = new StringBuffer();
