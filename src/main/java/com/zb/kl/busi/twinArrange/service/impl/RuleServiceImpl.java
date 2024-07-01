@@ -232,7 +232,7 @@ public class RuleServiceImpl implements RuleService {
                 continue;
             }
             //连接符左侧表达式
-            if (CollectionUtil.isNotEmpty(valueTypes1List)) {
+            if (CollUtil.isNotEmpty(valueTypes1List)) {
                 for (ValueTypes valueTypes1 : valueTypes1List) {
                     //处理括号,有括号得加括号
                     if (PARENTHESIS_VALUE.equalsIgnoreCase(valueTypes1.getValueTypeMode())){
@@ -251,7 +251,7 @@ public class RuleServiceImpl implements RuleService {
             //连接符:
             ruleText.setConditionType(RuleConditionTypeZwEnum.getByType(child.getCompareOperatorLabel().trim()));
             //连接符右侧表达式
-            if (CollectionUtil.isNotEmpty(valueTypes2List)) {
+            if (CollUtil.isNotEmpty(valueTypes2List)) {
                 for (ValueTypes valueTypes2 : valueTypes2List) {
                     //处理括号,有括号得加括号
                     if (PARENTHESIS_VALUE.equalsIgnoreCase(valueTypes2.getValueTypeMode())){
@@ -377,7 +377,7 @@ public class RuleServiceImpl implements RuleService {
                 continue;
             }
             //连接符左侧表达式
-            if (CollectionUtil.isNotEmpty(valueTypes1List)) {
+            if (CollUtil.isNotEmpty(valueTypes1List)) {
                 for (ValueTypes valueTypes1 : valueTypes1List) {
                     //处理括号,有括号得加括号
                     if (PARENTHESIS_VALUE.equalsIgnoreCase(valueTypes1.getValueTypeMode())){
@@ -396,7 +396,7 @@ public class RuleServiceImpl implements RuleService {
             //连接符:
             ruleText.setConditionType(RuleConditionTypeZwEnum.getByType(child.getCompareOperatorLabel().trim()));
             //连接符右侧表达式
-            if (CollectionUtil.isNotEmpty(valueTypes2List)) {
+            if (CollUtil.isNotEmpty(valueTypes2List)) {
                 for (ValueTypes valueTypes2 : valueTypes2List) {
                     //处理括号,有括号得加括号
                     if (PARENTHESIS_VALUE.equalsIgnoreCase(valueTypes2.getValueTypeMode())){
@@ -862,6 +862,7 @@ public class RuleServiceImpl implements RuleService {
                     }
                 }
             }
+            default -> {}
         }
         return expression;
     }
