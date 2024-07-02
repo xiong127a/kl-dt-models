@@ -67,7 +67,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
             log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表的请求参数为:{}",name);
             List<AspectModelType> list=new ArrayList<>();
             LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
-            if(StrUtil.isNotEmpty(name)){
+            if(CharSequenceUtil.isNotEmpty(name)){
                 qw.like(AspectModelType::getName,name);
             }
             list = this.list(qw);
@@ -173,8 +173,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                     response = APIResponse.failure(1, "模型分类名称已经存在,请重新输入!");
                 }else {
                     String id = IdUtil.simpleUUID();
-                    Integer order = aspectModelType.getOrderNum();
-                    int num = order != null ? order : orderNum++;
+                    int num = this.determineOrderNumber(aspectModelType.getOrderNum());
                     aspectModelType.setModel(Constent.ASPECT_MODEL_TYPE);
                     aspectModelType.setOrderNum(num);
                     aspectModelType.setId(id);
@@ -228,5 +227,14 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
             log.error("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除异常:",e);
         }
         return response;
+    }
+
+    /**
+     * determine order-number
+     * @param order
+     * @return
+     */
+    private synchronized int determineOrderNumber(Integer order) {
+        return order != null ? order : orderNum++;
     }
 }

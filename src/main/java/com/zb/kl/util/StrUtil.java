@@ -1,5 +1,7 @@
 package com.zb.kl.util;
 
+import cn.hutool.core.text.CharSequenceUtil;
+
 import java.io.ByteArrayInputStream;
 import java.sql.Blob;
 import java.sql.SQLException;
@@ -201,7 +203,7 @@ public class StrUtil {
      * @return
      */
     public static boolean isNumeric(String str){
-        return cn.hutool.core.util.StrUtil.isNumeric(str);
+        return CharSequenceUtil.isNumeric(str);
     }
 
     /**
@@ -259,7 +261,7 @@ public class StrUtil {
      * @return
      */
     public static String removePrefix(CharSequence expression, CharSequence str) {
-        return cn.hutool.core.util.StrUtil.removePrefix(expression, str);
+        return CharSequenceUtil.removePrefix(expression, str);
     }
 
     /**
@@ -269,7 +271,7 @@ public class StrUtil {
      * @return
      */
     public static String removeSuffix(CharSequence expression, CharSequence str) {
-        return cn.hutool.core.util.StrUtil.removeSuffix(expression, str);
+        return CharSequenceUtil.removeSuffix(expression, str);
     }
 
     /**
@@ -280,13 +282,13 @@ public class StrUtil {
      * @return
      */
     public static String removeLeftAndRightStr(CharSequence expression, CharSequence leftStr, CharSequence rightStr) {
-        String res1 = cn.hutool.core.util.StrUtil.removePrefix(expression, leftStr);
+        String res1 = CharSequenceUtil.removePrefix(expression, leftStr);
         while (res1.startsWith(leftStr.toString())){
-            res1 = cn.hutool.core.util.StrUtil.removePrefix(res1, leftStr);
+            res1 = CharSequenceUtil.removePrefix(res1, leftStr);
         }
-        res1 = cn.hutool.core.util.StrUtil.removeSuffix(res1, rightStr);
+        res1 = CharSequenceUtil.removeSuffix(res1, rightStr);
         while (res1.endsWith(rightStr.toString())){
-            res1 = cn.hutool.core.util.StrUtil.removeSuffix(res1, rightStr);
+            res1 = CharSequenceUtil.removeSuffix(res1, rightStr);
         }
         return res1;
     }
@@ -298,9 +300,9 @@ public class StrUtil {
      * @return
      */
     public static String removeLeft(CharSequence expression, CharSequence leftStr) {
-        String res1 = cn.hutool.core.util.StrUtil.removePrefix(expression, leftStr);
+        String res1 = CharSequenceUtil.removePrefix(expression, leftStr);
         while (res1.startsWith(leftStr.toString())){
-            res1 = cn.hutool.core.util.StrUtil.removePrefix(res1, leftStr);
+            res1 = CharSequenceUtil.removePrefix(res1, leftStr);
         }
         return res1;
     }
@@ -312,9 +314,9 @@ public class StrUtil {
      * @return
      */
     public static String removeRightStr(CharSequence expression, CharSequence rightStr) {
-        String res1 = cn.hutool.core.util.StrUtil.removeSuffix(expression, rightStr);
+        String res1 = CharSequenceUtil.removeSuffix(expression, rightStr);
         while (res1.endsWith(rightStr.toString())){
-            res1 = cn.hutool.core.util.StrUtil.removeSuffix(res1, rightStr);
+            res1 = CharSequenceUtil.removeSuffix(res1, rightStr);
         }
         return res1;
     }
@@ -329,7 +331,7 @@ public class StrUtil {
      * @since 3.2.0
      */
     public static boolean containsAny(CharSequence str, CharSequence... testStrs) {
-        return cn.hutool.core.util.StrUtil.containsAny(str, testStrs);
+        return CharSequenceUtil.containsAny(str, testStrs);
     }
 
     /**

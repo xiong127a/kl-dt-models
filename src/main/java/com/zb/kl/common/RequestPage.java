@@ -2,6 +2,7 @@ package com.zb.kl.common;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.page.PageMethod;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -63,11 +64,11 @@ public class RequestPage<T> {
 
 
     public Page<Object> startPage() {
-        return PageHelper.startPage(this.getPageNum(), this.getPageSize());
+        return PageMethod.startPage(this.getPageNum(), this.getPageSize());
     }
 
     public Page<Object> startPage(int pageNum,int pageSize) {
-        return PageHelper.startPage(pageNum, pageSize);
+        return PageMethod.startPage(pageNum, pageSize);
     }
 }
 

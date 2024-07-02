@@ -14,24 +14,20 @@ import java.nio.charset.StandardCharsets;
 public class FileUtil {
 
     public static void exportJson(HttpServletResponse response, Object obj, String fileName) {
-        File file = null;
-        Writer write = null;
-        FileInputStream fis = null;
-        try {
-            String jsonString = JSON.toJSONString(obj,
-                    SerializerFeature.PrettyFormat,
-                    SerializerFeature.WriteMapNullValue,
-                    SerializerFeature.WriteDateUseDateFormat);
 
-            file = new File(fileName);
+        File file = new File(fileName);
+        String jsonString = JSON.toJSONString(obj,
+                SerializerFeature.PrettyFormat,
+                SerializerFeature.WriteMapNullValue,
+                SerializerFeature.WriteDateUseDateFormat);
 
-            write = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8);
+        try (
+            FileOutputStream fileOutputStream = new FileOutputStream(file);
+            Writer write = new OutputStreamWriter(fileOutputStream, StandardCharsets.UTF_8);
+            FileInputStream fis = new FileInputStream(file);
+        ) {
             write.write(jsonString);
             write.flush();
-            write.close();
-
-            fis = new FileInputStream(file);
-            // force-download
             response.setContentType("application/force-download");
             response.setHeader("Content-Disposition", "attachment;filename="
                     .concat(String.valueOf(URLEncoder.encode(fileName, StandardCharsets.UTF_8))));
@@ -39,34 +35,12 @@ public class FileUtil {
 
             OutputStream os = response.getOutputStream();
             byte[] buf = new byte[1024];
-            int len = 0;
+            int len;
             while ((len = fis.read(buf)) != -1) {
                 os.write(buf, 0, len);
             }
-
         } catch (Exception e) {
-            e.printStackTrace();
-            log.error("导出json数据失败", e);
-        } finally {
-            if (fis != null) {
-                try {
-                    fis.close();
-                } catch (IOException e) {
-                    log.error("Failed to close input-stream!", e);
-                }
-            }
-
-            if (write != null) {
-                try {
-                    write.close();
-                } catch (IOException e) {
-                    log.error("Failed to close output-stream!", e);
-                }
-            }
-
-            if (file != null && file.exists()) {
-                file.delete();
-            }
+            log.error("Failed to export json-data!", e);
         }
     }
 

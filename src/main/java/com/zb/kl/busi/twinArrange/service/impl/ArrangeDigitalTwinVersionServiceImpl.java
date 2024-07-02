@@ -10,6 +10,7 @@ import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinVersionService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeTwinVersionEnableVo;
 import com.zb.kl.busi.twinArrange.vo.ArrangeTwinVersionVo;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.util.http.Httpclient;
@@ -77,17 +78,17 @@ public class ArrangeDigitalTwinVersionServiceImpl implements IArrangeDigitalTwin
         String result = httpclient().get(twinningVersionUrl + "?tid=" + id);
         log.info("ArrangeDigitalTwinManageMenuServiceImpl.twinVersion.result:{}", result);
         if (StringUtils.isEmpty(result)) {
-            throw new GlobalException("孪生体版本查询失败");
+            throw new GlobalException(ResponseEnum.TWIN_BODY_VERSION_GET_ERROR.getZhMsg());
         }
         JSONObject jsonObject = JSON.parseObject(result);
         Integer code = jsonObject.getInteger("code");
         if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
-            throw new GlobalException("孪生体版本查询失败" + result);
+            throw new GlobalException(ResponseEnum.TWIN_BODY_VERSION_GET_ERROR.getZhMsg() + result);
         }
         try {
             return objectMapper.readValue(jsonObject.getString("data"), new TypeReference<List<ArrangeTwinVersionVo>>() {});
         } catch (Exception e) {
-            throw new GlobalException("孪生体版本查询失败");
+            throw new GlobalException(ResponseEnum.TWIN_BODY_VERSION_GET_ERROR.getZhMsg());
         }
     }
 

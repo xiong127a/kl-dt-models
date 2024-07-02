@@ -57,9 +57,14 @@ public class RuleServiceImpl implements RuleService {
     //比较符、运算符:不要判断(、),因为有表达式=CA)
     private static final String[] operator = {">=","<=",">","<","==","!=","+","-","*","/","|","&"};
     //切割符
-    private static final String splitOperator = ">=|<=|>|<|==|!=|\\+|\\-|\\*|\\/|&";
+    private static final String SPLIT_OPERATOR = ">=|<=|>|<|==|!=|\\+|\\-|\\*|\\/|&";
+
+    private static final String DATE_KEY_WORD = "Date()";
+
     //java关键字,判断规则文本用
-    private static final String[] javaKeywords = {"Date()","List","Set","Map","Integer","String","Double","Float","Long","Boolean", "null"};
+    private static final String[] javaKeywords = {DATE_KEY_WORD,"List","Set","Map","Integer","String","Double","Float","Long","Boolean", "null"};
+
+    private static final String PARENTHESIS_VALUE = "parenthesisValue";
 
     @Resource
     private RuleTextService ruleTextService;
@@ -96,7 +101,7 @@ public class RuleServiceImpl implements RuleService {
     /**
      * 生成规则DRL内容
      *
-     * @param ruleJson
+     * @param arrangeDigitalTwinService
      * @return
      */
     @Override
@@ -227,10 +232,10 @@ public class RuleServiceImpl implements RuleService {
                 continue;
             }
             //连接符左侧表达式
-            if (CollectionUtil.isNotEmpty(valueTypes1List)) {
+            if (CollUtil.isNotEmpty(valueTypes1List)) {
                 for (ValueTypes valueTypes1 : valueTypes1List) {
                     //处理括号,有括号得加括号
-                    if ("parenthesisValue".equalsIgnoreCase(valueTypes1.getValueTypeMode())){
+                    if (PARENTHESIS_VALUE.equalsIgnoreCase(valueTypes1.getValueTypeMode())){
                         leftExpressionBuffer.append("(");
                         for (ValueTypes valueTypes1Child : valueTypes1.getChildren()) {
                             dealValueTypes(valueTypes1Child, leftExpressionBuffer, true, ruleTextObjectsMap, "when");
@@ -246,10 +251,10 @@ public class RuleServiceImpl implements RuleService {
             //连接符:
             ruleText.setConditionType(RuleConditionTypeZwEnum.getByType(child.getCompareOperatorLabel().trim()));
             //连接符右侧表达式
-            if (CollectionUtil.isNotEmpty(valueTypes2List)) {
+            if (CollUtil.isNotEmpty(valueTypes2List)) {
                 for (ValueTypes valueTypes2 : valueTypes2List) {
                     //处理括号,有括号得加括号
-                    if ("parenthesisValue".equalsIgnoreCase(valueTypes2.getValueTypeMode())){
+                    if (PARENTHESIS_VALUE.equalsIgnoreCase(valueTypes2.getValueTypeMode())){
                         rightExpressionBuffer.append("(");
                         for (ValueTypes valueTypes2Child : valueTypes2.getChildren()) {
                             dealValueTypes(valueTypes2Child, rightExpressionBuffer, true, ruleTextObjectsMap, "when");
@@ -307,7 +312,7 @@ public class RuleServiceImpl implements RuleService {
                 StringBuffer rightExpressionBuffer = new StringBuffer();
                 for (ValueTypes valueTypes1Child : valueTypes1.getChildren()) {
                     //处理括号,有括号得加括号
-                    if ("parenthesisValue".equalsIgnoreCase(valueTypes1Child.getValueTypeMode())){
+                    if (PARENTHESIS_VALUE.equalsIgnoreCase(valueTypes1Child.getValueTypeMode())){
                         rightExpressionBuffer.append("(");
                         for (ValueTypes valueTypes1ChildChild : valueTypes1Child.getChildren()) {
                             dealValueTypes(valueTypes1ChildChild, rightExpressionBuffer, true, ruleTextObjectsMap, "then");
@@ -372,10 +377,10 @@ public class RuleServiceImpl implements RuleService {
                 continue;
             }
             //连接符左侧表达式
-            if (CollectionUtil.isNotEmpty(valueTypes1List)) {
+            if (CollUtil.isNotEmpty(valueTypes1List)) {
                 for (ValueTypes valueTypes1 : valueTypes1List) {
                     //处理括号,有括号得加括号
-                    if ("parenthesisValue".equalsIgnoreCase(valueTypes1.getValueTypeMode())){
+                    if (PARENTHESIS_VALUE.equalsIgnoreCase(valueTypes1.getValueTypeMode())){
                         leftExpressionBuffer.append("(");
                         for (ValueTypes valueTypes1Child : valueTypes1.getChildren()) {
                             dealValueTypes(valueTypes1Child, leftExpressionBuffer, flag, ruleTextObjectsMap, whenThenFlag);
@@ -391,10 +396,10 @@ public class RuleServiceImpl implements RuleService {
             //连接符:
             ruleText.setConditionType(RuleConditionTypeZwEnum.getByType(child.getCompareOperatorLabel().trim()));
             //连接符右侧表达式
-            if (CollectionUtil.isNotEmpty(valueTypes2List)) {
+            if (CollUtil.isNotEmpty(valueTypes2List)) {
                 for (ValueTypes valueTypes2 : valueTypes2List) {
                     //处理括号,有括号得加括号
-                    if ("parenthesisValue".equalsIgnoreCase(valueTypes2.getValueTypeMode())){
+                    if (PARENTHESIS_VALUE.equalsIgnoreCase(valueTypes2.getValueTypeMode())){
                         rightExpressionBuffer.append("(");
                         for (ValueTypes valueTypes2Child : valueTypes2.getChildren()) {
                             dealValueTypes(valueTypes2Child, rightExpressionBuffer, flag, ruleTextObjectsMap, whenThenFlag);
@@ -425,7 +430,7 @@ public class RuleServiceImpl implements RuleService {
      */
     private void dealValueTypes(ValueTypes valueTypes, StringBuffer expressionBuffer, Boolean flag, Map<String, RuleTextObject> ruleTextObjectsMap, String whenThenFlag) {
         //下级还有括号就递归处理
-        if ("parenthesisValue".equalsIgnoreCase(valueTypes.getValueTypeMode())) {
+        if (PARENTHESIS_VALUE.equalsIgnoreCase(valueTypes.getValueTypeMode())) {
             expressionBuffer.append("(");
             for (ValueTypes valueTypesChild : valueTypes.getChildren()) {
                 dealValueTypes(valueTypesChild, expressionBuffer, flag, ruleTextObjectsMap, whenThenFlag);
@@ -480,7 +485,7 @@ public class RuleServiceImpl implements RuleService {
      */
     private void dealFunctionValueTypes(ValueTypes valueTypes, StringBuffer expressionBuffer, Boolean flag, Map<String, RuleTextObject> ruleTextObjectsMap) {
         //下级还有括号就递归处理
-        if ("parenthesisValue".equalsIgnoreCase(valueTypes.getValueTypeMode())) {
+        if (PARENTHESIS_VALUE.equalsIgnoreCase(valueTypes.getValueTypeMode())) {
             expressionBuffer.append("(");
             for (ValueTypes valueTypesChild : valueTypes.getChildren()) {
                 dealFunctionValueTypes(valueTypesChild, expressionBuffer, flag, ruleTextObjectsMap);
@@ -740,7 +745,7 @@ public class RuleServiceImpl implements RuleService {
         String objectType = ruleTextObject.getObjectType();
 
         //【对象_属性】数组
-        String[] objectAndFieldArr = expression.replace("(","").replace(")","").split(splitOperator);
+        String[] objectAndFieldArr = expression.replace("(","").replace(")","").split(SPLIT_OPERATOR);
         /*if(!ArrayUtils.contains(objectAndFieldArr, objectAndField)){
             return expression;
         }*/
@@ -796,27 +801,23 @@ public class RuleServiceImpl implements RuleService {
          */
         String regex = "\\b" + objectAndField + "\\b";
         switch (objectType.toLowerCase()) {
-            case "string":
-                expression = expression.replaceAll(regex, "obj.params(\"" + objectAndFieldReplace + "\")");
-                break;
-            case "integer":
-                expression = expression.replaceAll(regex, "DroolsUtil.parseInt(obj.params(\"" + objectAndFieldReplace + "\"))");
-                break;
-            case "double":
-                expression = expression.replaceAll(regex, "DroolsUtil.parseDouble(obj.params(\"" + objectAndFieldReplace + "\"))");
-                break;
-            case "date":
+            case "string" -> expression = expression.replaceAll(regex, "obj.params(\"" + objectAndFieldReplace + "\")");
+            case "integer" ->
+                    expression = expression.replaceAll(regex, "DroolsUtil.parseInt(obj.params(\"" + objectAndFieldReplace + "\"))");
+            case "double" ->
+                    expression = expression.replaceAll(regex, "DroolsUtil.parseDouble(obj.params(\"" + objectAndFieldReplace + "\"))");
+            case "date" -> {
                 //TODO 结果项中的“&&”号是字符串拼接,字符串拼接里默认没有运算,目前也不支持拼接里运算
-                if ("then".equalsIgnoreCase(whenOrthen) && expression.contains("&&")){
+                if ("then".equalsIgnoreCase(whenOrthen) && expression.contains("&&")) {
                     //expression = expression.replaceAll(regex, "obj.params(\"" + objectAndFieldReplace + "\")");
                     //格式化日期格式为yyyy-MM-dd HH:mm:ss，因为采集的日期全是20231101120000的，在客户端展示不太友好
                     String dateShowFormat = ruleTextObject.getDateShowFormat();
-                    if(CharSequenceUtil.isEmpty(dateShowFormat)){
+                    if (CharSequenceUtil.isEmpty(dateShowFormat)) {
                         //空时默认为yyyy-MM-dd HH:mm:ss
                         dateShowFormat = DatePattern.NORM_DATETIME_PATTERN;
                     }
                     //格式化后：DroolsUtil.formatDate2(obj.params("weiqifeihangban_ETOT_SOBT"),"yyyy-MM-dd HH:mm:ss"));
-                    expression = expression.replaceAll(regex, "DroolsUtil.formatDate2(obj.params(\"" + objectAndFieldReplace + "\"),\""+dateShowFormat+"\")");
+                    expression = expression.replaceAll(regex, "DroolsUtil.formatDate2(obj.params(\"" + objectAndFieldReplace + "\"),\"" + dateShowFormat + "\")");
                     break;
                 }
                 //查找该字符串后下一个运算符,用于判断是日期加还是减
@@ -844,23 +845,24 @@ public class RuleServiceImpl implements RuleService {
                         //将a_b-c_d替换成DroolsUtil.dateRange(obj.params("a_b"),obj.params("c_d"))
                         //下一个【对象】_【字段】
                         //String nextObjectAndField = ruleTextObjectNext.getObject()+"_"+ruleTextObjectNext.getAttribute();
-                        String nextObjectAndField = ruleTextObjectNext.getTwinName()+"_"+ruleTextObjectNext.getPropertyName()+"_"+ruleTextObjectNext.getAspectPropName();
-                        expression = expression.replaceAll(regex+"-", "DroolsUtil.dateRange(obj.params(\"" + objectAndFieldReplace + "\"),");
+                        String nextObjectAndField = ruleTextObjectNext.getTwinName() + "_" + ruleTextObjectNext.getPropertyName() + "_" + ruleTextObjectNext.getAspectPropName();
+                        expression = expression.replaceAll(regex + "-", "DroolsUtil.dateRange(obj.params(\"" + objectAndFieldReplace + "\"),");
                         String regexNext = "\\b" + nextObjectAndField + "\\b";
                         expression = expression.replaceAll(regexNext, "obj.params(\"" + nextObjectAndField + "\"))");
-                    }else if ("DroolsUtil.bjDate".equalsIgnoreCase(nextObjectName)) {
+                    } else if ("DroolsUtil.bjDate".equalsIgnoreCase(nextObjectName)) {
                         //北京时间也是日期类型
                         //expression = expression.replaceAll(regex, "obj.params(\"" + objectAndFieldReplace + "\")");
                         //expression = expression.replaceAll(regex, "DroolsUtil.dateRange(obj.params(\"" + objectAndFieldReplace + "\")").replace("-", ",") + (")");
                         //将a_b-c_d替换成DroolsUtil.dateRange(obj.params("a_b"),DroolsUtil.bjDate())
-                        expression = expression.replaceAll(regex+"-", "DroolsUtil.dateRange(obj.params(\"" + objectAndFieldReplace + "\"),");
+                        expression = expression.replaceAll(regex + "-", "DroolsUtil.dateRange(obj.params(\"" + objectAndFieldReplace + "\"),");
                         expression = expression.replaceAll("DroolsUtil.bjDate()", "DroolsUtil.bjDate())");
                     } else {
                         //固定值
                         expression = expression.replaceAll(regex, "DroolsUtil.getDateTimeBefore(" + objectAndFieldReplace).replace("-", ",") + (")");
                     }
                 }
-                break;
+            }
+            default -> {}
         }
         return expression;
     }
@@ -893,9 +895,9 @@ public class RuleServiceImpl implements RuleService {
          * 3.是数字时直接返回,不加双引号:如4324
          * 4.是new Date()这种时带java关键字及DroolsUtil工具类的直接返回,也不能加双引号
          */
-        if (!StrUtil.isNumeric(expressionReplace) && !expression.contains("\"") && !expressionReplace.contains("DroolsUtil")
-                && !cn.hutool.core.util.StrUtil.containsAnyIgnoreCase(expressionReplace, operator)
-                && !cn.hutool.core.util.StrUtil.containsAnyIgnoreCase(expressionReplace, javaKeywords)) {
+        if (!CharSequenceUtil.isNumeric(expressionReplace) && !expression.contains("\"") && !expressionReplace.contains("DroolsUtil")
+                && !CharSequenceUtil.containsAnyIgnoreCase(expressionReplace, operator)
+                && !CharSequenceUtil.containsAnyIgnoreCase(expressionReplace, javaKeywords)) {
             expression = expression.replace(expressionReplace, "\"" + expressionReplace + "\"");
         }
 
@@ -936,8 +938,8 @@ public class RuleServiceImpl implements RuleService {
         String conditionType = ruleText.getConditionType().trim();
 
         //输入new Date()时也按时间处理
-        if (leftExpression.contains("Date()") || rightExpression.contains("Date()")){
-            if (StrUtil.containsAny(conditionType,"<","<=",">",">=")){
+        if (leftExpression.contains(DATE_KEY_WORD) || rightExpression.contains(DATE_KEY_WORD)){
+            if (CharSequenceUtil.containsAny(conditionType,"<","<=",">",">=")){
                 String replaceStr = DroolsUtilEnum.getByType(conditionType);
                 leftExpression = leftExpression.replace(leftExpression, replaceStr + leftExpression);
                 ruleText.setLeftExpression(leftExpression);
@@ -963,7 +965,7 @@ public class RuleServiceImpl implements RuleService {
         //判断左侧表达式是否是日期
         if ((leftRuleTextObject != null && "Date".equalsIgnoreCase(leftRuleTextObject.getObjectType()))){
             if ("Date".equalsIgnoreCase(leftRuleTextObject.getObjectType())) {
-                if (StrUtil.containsAny(conditionType,"<","<=",">",">=")){
+                if (CharSequenceUtil.containsAny(conditionType,"<","<=",">",">=")){
                     String replaceStr = DroolsUtilEnum.getByType(conditionType);
                     leftExpression = leftExpression.replace(leftExpressionReplace, replaceStr + leftExpressionReplace);
                     ruleText.setLeftExpression(leftExpression);
@@ -977,7 +979,7 @@ public class RuleServiceImpl implements RuleService {
         //判断右侧表达式是否是日期
         if ((rightRuleTextObject != null && "Date".equalsIgnoreCase(rightRuleTextObject.getObjectType()))) {
             if ("Date".equalsIgnoreCase(rightRuleTextObject.getObjectType())) {
-                if (StrUtil.containsAny(conditionType,"<","<=",">",">=")){
+                if (CharSequenceUtil.containsAny(conditionType,"<","<=",">",">=")){
                     String replaceStr = DroolsUtilEnum.getByType(conditionType);
                     leftExpression = leftExpression.replace(leftExpressionReplace, replaceStr + leftExpressionReplace);
                     ruleText.setLeftExpression(leftExpression);

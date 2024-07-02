@@ -76,7 +76,19 @@ public enum ResponseEnum {
     DIGITAL_SYSTEM_NOT_EXIST(11001, "The digital-system {0} does not exist!", "当前数字系统[{0}]不存在！"),
     DIGITAL_SYSTEM_NAME_IS_ALREADY_EXIST(11002, "The digital-system-name {0} is already exist!", "当前数字系统名称[{0}]已存在！"),
     DIGITAL_SYSTEM_PARAM_IS_INVALID(11003, "The digital-system-param {0} is invalid!", "当前数字系统请求参数[{0}]无效！"),
-    DIGITAL_SYSTEM_CHECK_FAILURE(11004, "Failed to check digital-system {0}!", "校验当前数字系统[{0}]失败！")
+    DIGITAL_SYSTEM_CHECK_FAILURE(11004, "Failed to check digital-system {0}!", "校验当前数字系统[{0}]失败！"),
+
+    /**
+     * 孪生体
+     */
+    TWIN_BODY_GET_ERROR(22001, "Failed to query twin-body!", "查找孪生体失败！"),
+    TWIN_BODY_VERSION_GET_ERROR(22002, "Failed to get twin-body-version!", "孪生体版本查询失败！"),
+    TWIN_BODY_ENTITY_ERROR(22003, "Failed to query the entity of twin-body!", "孪生体实体数量查询失败"),
+
+    /**
+     * 孪生体服务
+     */
+    TWIN_BODY_UPDATE_SUCCESSFUL(33001, "Twin-body server update successful!", "更新成功！")
 
     ;
 

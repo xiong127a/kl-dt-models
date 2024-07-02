@@ -103,8 +103,7 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
                         this.objectMapper.convertValue(abilityCenterCodes, new TypeReference<Set<Integer>>() {}));
             }
 
-            twinAbilityCenters = this.objectMapper.convertValue(response.getData(),
-                    new TypeReference<List<Map<String, String>>>() {});
+            twinAbilityCenters = this.objectMapper.convertValue(response.getData(), new TypeReference<>() {});
 
         } catch (Exception e) {
             throw new GlobalException(e);
@@ -221,20 +220,21 @@ public class TwinCalculateCenterServiceImpl extends ServiceImpl<TwinCalculateCen
         Httpclient httpclient = new Httpclient();
 
         String result;
+        String message = "请求构建服务 %s 失败！";
         try {
             result = httpclient.postForm(this.instanceStatisticsUrl, params);
             if (!org.springframework.util.StringUtils.hasText(result)) {
-                throw new GlobalException(String.format("请求构建服务 %s 失败！", this.instanceStatisticsUrl));
+                throw new GlobalException(String.format(message, this.instanceStatisticsUrl));
             }
 
             APIResponse<Object> response = this.objectMapper.readValue(result, new TypeReference<>() {});
             if (ObjectUtil.isEmpty(response) || !response.getSuccess()) {
-                throw new GlobalException(String.format("请求构建服务 %s 失败！", this.instanceStatisticsUrl));
+                throw new GlobalException(String.format(message, this.instanceStatisticsUrl));
             }
 
             return response.getData();
         } catch (Exception e) {
-            throw new GlobalException(String.format("请求构建服务 %s 失败！", this.instanceStatisticsUrl), e);
+            throw new GlobalException(String.format(message, this.instanceStatisticsUrl), e);
         }
     }
 
