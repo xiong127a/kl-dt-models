@@ -16,7 +16,6 @@ import com.zb.kl.busi.abilityCenter.service.IAbilityCenterService;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterDigitalTwinDbVo;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
-import com.zb.kl.busi.digital_thread.entity.TaskEntity;
 import com.zb.kl.busi.digital_thread.entity.TwinCalculateAbilityRelationEntity;
 import com.zb.kl.busi.digital_thread.entity.TwinCalculateCenterEntity;
 import com.zb.kl.busi.digital_thread.service.ITaskService;
@@ -59,7 +58,6 @@ import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.types.*;
 import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.FileUtil;
-import com.zb.kl.util.StrUtil;
 import com.zb.kl.util.UuidUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -715,7 +713,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
                 definition.setModelCode(aspectMap.get(property.getAspectId()));
                 definition.setModelType(ModelType.AspectModel);
                 definition.setRelationshipType(RelationshipType.DEPENDENCY);
-                definition.setMemberType(MemberType.Property);
+                definition.setMemberType(MemberType.PROPERTY);
                 return definition;
             }).toList());
 
@@ -731,7 +729,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
                 definition.setMemberName(relation.getName());
                 definition.setModelType(ModelType.DigitalTwin);
                 definition.setRelationshipType(RelationshipType.DEPENDENCY);
-                definition.setMemberType(MemberType.Service);
+                definition.setMemberType(MemberType.SERVICE);
                 return definition;
             }).toList());
 
