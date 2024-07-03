@@ -35,20 +35,10 @@ public class IndexServiceImpl implements IndexService {
 
         try {
             vo.setDigitalModelNumber(this.countDigitalModelNumber());
-        } catch (Exception e) {
-            log.error("统计数字模型数量异常！", e);
-        }
-
-        try {
             vo.setTwinBodyNumber(this.countTwinBodyNumber());
-        } catch (Exception e) {
-            log.error("统计孪生体数量异常！", e);
-        }
-
-        try {
             vo.setDigitalThreadNumber(this.countDigitalThreadNumber());
         } catch (Exception e) {
-            log.error("统计数字线程数量异常！", e);
+            log.error("统计数字模型数量异常！", e);
         }
 
         try {
