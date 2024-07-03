@@ -165,5 +165,7 @@ public class AspectModelInformation implements Serializable {
     @ApiModelProperty("数字系统名称")
     private String sourceName;
 
-
+    @ApiModelProperty("模型数量")
+    @TableField(exist = false)
+    private Long modelNumber;
 }

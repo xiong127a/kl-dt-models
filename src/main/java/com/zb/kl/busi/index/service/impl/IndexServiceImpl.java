@@ -1,8 +1,9 @@
 package com.zb.kl.busi.index.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelInformationMapper;
-import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
 import com.zb.kl.busi.digitaltwin.mapper.DigitalTwinManageMenuMapper;
 import com.zb.kl.busi.index.service.IndexService;
@@ -10,9 +11,10 @@ import com.zb.kl.busi.index.vo.IndexVo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
+import org.springframework.util.StringUtils;
 
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author: guo hao
@@ -23,6 +25,8 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class IndexServiceImpl implements IndexService {
+
+    private static final Set<Long> DIGITAL_MODEL_DISTRIBUTION_Y = new HashSet<>(Arrays.asList(0L, 100L, 200L, 300L, 400L));
 
     private final AspectModelInformationMapper aspectModelInformationMapper;
 
@@ -49,11 +53,7 @@ public class IndexServiceImpl implements IndexService {
             log.error("统计任务数量异常！", e);
         }
 
-        try {
-            vo.setDigitalModelDistribution(this.countDigitalModelDistribution());
-        } catch (Exception e) {
-            log.error("统计数字模型分布概览异常！", e);
-        }
+        vo.setDigitalModelDistribution(this.countDigitalModelDistribution());
 
         try {
             vo.setCurrentMonthInstanceRunning(this.countCurrentMonthInstanceRunning());
@@ -104,7 +104,43 @@ public class IndexServiceImpl implements IndexService {
 
     @Override
     public Map<String, Object> countDigitalModelDistribution() {
-        return null;
+
+        Map<String, Object> result = new HashMap<>();
+
+        QueryWrapper<AspectModelInformation> wrapper = new QueryWrapper<>();
+        wrapper.select("count(*) as modelNumber, category")
+                .groupBy("category");
+
+        List<AspectModelInformation> list;
+        try {
+            list = this.aspectModelInformationMapper.selectList(wrapper);
+        } catch (Exception e) {
+            log.error("统计数字模型分布概览异常！", e);
+            return result;
+        }
+
+        String category;
+        Long modelNumber;
+        Set<String> x = new HashSet<>();
+        Set<Long> data = new HashSet<>();
+        for (AspectModelInformation information : list) {
+            if (!StringUtils.hasText(category = information.getCategory())) {
+                continue;
+            }
+
+            if (ObjectUtils.isEmpty(modelNumber = information.getModelNumber())) {
+                modelNumber = 0L;
+            }
+
+            x.add(category);
+            data.add(modelNumber);
+        }
+
+        result.put("x", x);
+        result.put("y", DIGITAL_MODEL_DISTRIBUTION_Y);
+        result.put("data", data);
+
+        return result;
     }
 
     @Override
