@@ -4,9 +4,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelInformationMapper;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
+import com.zb.kl.busi.digital_thread.mapper.TaskDefinitionMapper;
 import com.zb.kl.busi.digitaltwin.mapper.DigitalTwinManageMenuMapper;
 import com.zb.kl.busi.index.service.IndexService;
 import com.zb.kl.busi.index.vo.IndexVo;
+import com.zb.kl.kldtcommons.enums.ReleaseState;
+import com.zb.kl.kldtcommons.enums.RunningStateEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -30,6 +33,8 @@ public class IndexServiceImpl implements IndexService {
 
     private final DigitalThreadMapper digitalThreadMapper;
 
+    private final TaskDefinitionMapper taskDefinitionMapper;
+
     @Override
     public IndexVo countData() {
 
@@ -38,6 +43,7 @@ public class IndexServiceImpl implements IndexService {
         try {
             vo.setDigitalModelNumber(this.countDigitalModelNumber());
             vo.setTwinBodyNumber(this.countTwinBodyNumber());
+            //数字线程数量
             vo.setDigitalThreadNumber(this.countDigitalThreadNumber());
         } catch (Exception e) {
             log.error("统计数字模型数量异常！", e);
@@ -94,12 +100,19 @@ public class IndexServiceImpl implements IndexService {
 
     @Override
     public Long countDigitalThreadNumber() {
-        return this.digitalThreadMapper.selectCount(new LambdaQueryWrapper<>());
+        LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
+        //已上线的数字线程
+        wrapper.eq(DigitalThreadEntity::getRunningState, RunningStateEnum.RUNNING);
+        wrapper.eq(DigitalThreadEntity::getReleaseState, ReleaseState.ONLINE);
+        Long digitalThreadNumber = digitalThreadMapper.selectCount(wrapper);
+
+        return digitalThreadNumber;
     }
 
     @Override
     public Long countTaskNumber() {
-        return null;
+        Long taskNumber = taskDefinitionMapper.countTaskNumber();
+        return taskNumber;
     }
 
     @Override
