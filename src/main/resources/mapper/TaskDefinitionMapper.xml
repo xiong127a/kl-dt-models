@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zb.kl.busi.digital_thread.mapper.TaskDefinitionMapper">
+
+    <resultMap id="BaseResultMap" type="com.zb.kl.busi.digital_thread.entity.TaskDefinition">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="projectCode" column="project_code" jdbcType="BIGINT"/>
+            <result property="userId" column="user_id" jdbcType="BIGINT"/>
+            <result property="username" column="username" jdbcType="VARCHAR"/>
+            <result property="code" column="code" jdbcType="BIGINT"/>
+            <result property="name" column="name" jdbcType="VARCHAR"/>
+            <result property="version" column="version" jdbcType="INTEGER"/>
+            <result property="flag" column="flag" jdbcType="TINYINT"/>
+            <result property="taskType" column="task_type" jdbcType="VARCHAR"/>
+            <result property="twinBodyId" column="twin_body_id" jdbcType="VARCHAR"/>
+            <result property="twinBodyServiceName" column="twin_body_service_name" jdbcType="VARCHAR"/>
+            <result property="taskExecuteType" column="task_execute_type" jdbcType="TINYINT"/>
+            <result property="taskPriority" column="task_priority" jdbcType="TINYINT"/>
+            <result property="isCache" column="is_cache" jdbcType="TINYINT"/>
+            <result property="workerGroup" column="worker_group" jdbcType="VARCHAR"/>
+            <result property="environmentCode" column="environment_code" jdbcType="BIGINT"/>
+            <result property="taskGroupId" column="task_group_id" jdbcType="INTEGER"/>
+            <result property="taskGroupPriority" column="task_group_priority" jdbcType="INTEGER"/>
+            <result property="failRetryTimes" column="fail_retry_times" jdbcType="INTEGER"/>
+            <result property="failRetryInterval" column="fail_retry_interval" jdbcType="INTEGER"/>
+            <result property="delayTime" column="delay_time" jdbcType="INTEGER"/>
+            <result property="timeout" column="timeout" jdbcType="INTEGER"/>
+            <result property="timeoutFlag" column="timeout_flag" jdbcType="TINYINT"/>
+            <result property="timeoutNotifyStrategy" column="timeout_notify_strategy" jdbcType="TINYINT"/>
+            <result property="resourceIds" column="resource_ids" jdbcType="VARCHAR"/>
+            <result property="cpuQuota" column="cpu_quota" jdbcType="INTEGER"/>
+            <result property="memoryMax" column="memory_max" jdbcType="INTEGER"/>
+            <result property="taskParams" column="task_params" jdbcType="VARCHAR"/>
+            <result property="description" column="description" jdbcType="VARCHAR"/>
+            <result property="deleteFlag" column="delete_flag" jdbcType="TINYINT"/>
+            <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+            <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,project_code,user_id,
+        username,code,name,
+        version,flag,task_type,
+        twin_body_id,twin_body_service_name,task_execute_type,
+        task_priority,is_cache,worker_group,
+        environment_code,task_group_id,task_group_priority,
+        fail_retry_times,fail_retry_interval,delay_time,
+        timeout,timeout_flag,timeout_notify_strategy,
+        resource_ids,cpu_quota,memory_max,
+        task_params,description,delete_flag,
+        create_time,update_time
+    </sql>
+
+    <!-- 查询任务数 -->
+    <select id="countTaskNumber" resultType="java.lang.Long">
+        SELECT COUNT(DISTINCT td.id)
+        FROM digital_thread_task_relation dttr
+        LEFT JOIN task_definition td ON td.code = dttr.post_task_code
+        LEFT JOIN digital_thread_definition dtd ON dtd.code = dttr.digital_thread_code
+        WHERE dtd.release_state = 1
+          AND dtd.running_state = 1
+    </select>
+
+</mapper>
