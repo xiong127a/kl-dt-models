@@ -1,6 +1,8 @@
 package com.zb.kl.busi.index.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelInformationMapper;
+import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
 import com.zb.kl.busi.digitaltwin.mapper.DigitalTwinManageMenuMapper;
 import com.zb.kl.busi.index.service.IndexService;
@@ -81,22 +83,22 @@ public class IndexServiceImpl implements IndexService {
     }
 
     @Override
-    public Integer countDigitalModelNumber() {
-        return null;
+    public Long countDigitalModelNumber() {
+        return this.aspectModelInformationMapper.selectCount(new LambdaQueryWrapper<>());
     }
 
     @Override
-    public Integer countTwinBodyNumber() {
-        return null;
+    public Long countTwinBodyNumber() {
+        return this.digitalTwinManageMenuMapper.selectCount(new LambdaQueryWrapper<>());
     }
 
     @Override
-    public Integer countDigitalThreadNumber() {
-        return null;
+    public Long countDigitalThreadNumber() {
+        return this.digitalThreadMapper.selectCount(new LambdaQueryWrapper<>());
     }
 
     @Override
-    public Integer countTaskNumber() {
+    public Long countTaskNumber() {
         return null;
     }
 
