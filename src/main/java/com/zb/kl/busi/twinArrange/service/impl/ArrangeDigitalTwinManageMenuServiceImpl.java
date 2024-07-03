@@ -714,7 +714,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
                 definition.setModelCode(aspectMap.get(property.getAspectId()));
                 definition.setModelType(ModelType.AspectModel);
                 definition.setRelationshipType(RelationshipType.DEPENDENCY);
-                definition.setMemberType(MemberType.PROPERTY);
+                definition.setMemberType(MemberType.Property);
                 return definition;
             }).toList());
 
@@ -730,7 +730,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
                 definition.setMemberName(relation.getName());
                 definition.setModelType(ModelType.DigitalTwin);
                 definition.setRelationshipType(RelationshipType.DEPENDENCY);
-                definition.setMemberType(MemberType.SERVICE);
+                definition.setMemberType(MemberType.Service);
                 return definition;
             }).toList());
 
