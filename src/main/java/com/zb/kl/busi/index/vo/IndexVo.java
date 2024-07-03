@@ -26,16 +26,16 @@ public class IndexVo implements Serializable {
     private static final long serialVersionUID = -8314398327106113597L;
 
     @ApiModelProperty("数字模型数量")
-    private Integer digitalModelNumber;
+    private Long digitalModelNumber;
 
     @ApiModelProperty("孪生体数量")
-    private Integer twinBodyNumber;
+    private Long twinBodyNumber;
 
     @ApiModelProperty("数字线程数量")
-    private Integer digitalThreadNumber;
+    private Long digitalThreadNumber;
 
     @ApiModelProperty("任务数量")
-    private Integer taskNumber;
+    private Long taskNumber;
 
     @ApiModelProperty("数字模型属性分布概览")
     private Map<String, Object> digitalModelDistribution;

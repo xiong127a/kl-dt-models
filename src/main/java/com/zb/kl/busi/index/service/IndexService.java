@@ -22,25 +22,25 @@ public interface IndexService {
      * 统计数字模型数量
      * @return
      */
-    Integer countDigitalModelNumber();
+    Long countDigitalModelNumber();
 
     /**
      * 统计孪生体数量
      * @return
      */
-    Integer countTwinBodyNumber();
+    Long countTwinBodyNumber();
 
     /**
      * 统计数字线程数量
      * @return
      */
-    Integer countDigitalThreadNumber();
+    Long countDigitalThreadNumber();
 
     /**
      * 统计任务数量
      * @return
      */
-    Integer countTaskNumber();
+    Long countTaskNumber();
 
     /**
      * 统计数字模型分布概览
