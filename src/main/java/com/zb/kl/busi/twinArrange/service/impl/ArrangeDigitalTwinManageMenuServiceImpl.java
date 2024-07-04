@@ -278,7 +278,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         }
 
         arrangeDigitalTwinManageMenuDb.setArrangeState(ArrangeTwinState.SAVE.getCode());
-        arrangeDigitalTwinManageMenuDb.setName(arrangeDigitalTwinManageMenu.getName());
+//        arrangeDigitalTwinManageMenuDb.setName(arrangeDigitalTwinManageMenu.getName());
         arrangeDigitalTwinManageMenuDb.setDescription(arrangeDigitalTwinManageMenu.getDescription());
         arrangeDigitalTwinManageMenuDb.setSource(arrangeDigitalTwinManageMenu.getSource());
         arrangeDigitalTwinManageMenuDb.setProcessType(arrangeDigitalTwinManageMenu.getProcessType());
