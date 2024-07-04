@@ -4,8 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xxl.sso.core.user.XxlSsoUser;
-import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadInstanceEntity;
 import com.zb.kl.busi.digital_thread.entity.TaskInstanceEntity;
 import com.zb.kl.busi.digital_thread.entity.TwinCalculateAbilityRelationEntity;
@@ -119,8 +117,6 @@ public class DigitalThreadInstanceServiceImpl extends ServiceImpl<DigitalThreadI
     public void deleteDigitalThreadInstance(Long projectCode, Long id) {
         log.info("enter DigitalThreadInstance.deleteDigitalThreadInstance() projectCode = {} id = {}", projectCode, id);
 
-        XxlSsoUser user = UserInfoUtil.getUser();
-
         // todo 校验孪生中心权限（...）
 
         DigitalThreadInstanceEntity entity = this.checkDigitalThreadInstance(id);
@@ -139,8 +135,6 @@ public class DigitalThreadInstanceServiceImpl extends ServiceImpl<DigitalThreadI
     @Transactional
     public void batchDeleteDigitalThreadInstance(Long projectCode, String ids) {
         log.info("enter DigitalThreadInstance.batchDeleteDigitalThreadInstance() projectCode = {} ids = {}", projectCode, ids);
-
-        XxlSsoUser user = UserInfoUtil.getUser();
 
         // todo 校验孪生中心权限（...）
 

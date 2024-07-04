@@ -4,8 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xxl.sso.core.user.XxlSsoUser;
-import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadTaskRelationEntity;
 import com.zb.kl.busi.digital_thread.entity.TaskEntity;
@@ -16,7 +14,6 @@ import com.zb.kl.busi.digital_thread.service.IDigitalThreadRelationService;
 import com.zb.kl.busi.digital_thread.vo.DependentRelationVo;
 import com.zb.kl.busi.digital_thread.vo.DependentTaskVo;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadRelationVo;
-import com.zb.kl.common.IntegerEnum;
 import com.zb.kl.common.StringEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,8 +48,6 @@ public class DigitalThreadRelationServiceImpl implements IDigitalThreadRelationS
         log.info("enter DigitalThreadRelationServiceImpl.listDigitalThreadRelation() projectCode = {} digitalThreadName = {}",
                 projectCode, digitalThreadName);
 
-        XxlSsoUser user = UserInfoUtil.getUser();
-
         // todo 孪生能力中心权限校验（目前无孪生能力中心 故跳过）
 
         return this.listDigitalThreadByProjectCode(projectCode);
@@ -61,8 +56,6 @@ public class DigitalThreadRelationServiceImpl implements IDigitalThreadRelationS
     @Override
     public Map<String, Object> getDigitalThreadRelation(Long projectCode) {
         log.info("enter DigitalThreadRelationServiceImpl.getDigitalThreadRelation() projectCode = {}", projectCode);
-
-        XxlSsoUser user = UserInfoUtil.getUser();
 
         // todo 孪生能力中心权限校验（目前无孪生能力中心 故跳过）
 

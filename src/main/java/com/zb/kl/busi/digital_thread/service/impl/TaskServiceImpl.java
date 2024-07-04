@@ -340,8 +340,6 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
             return;
         }
 
-        XxlSsoUser user = UserInfoUtil.getUser();
-
         List<Long> codes = tasks.stream().map(TaskEntity::getCode).collect(Collectors.toList());
         Map<Long, TaskLogEntity> taskLastLogMap = this.listTaskLastLogByCodes(codes);
 
@@ -372,13 +370,17 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
             task.setProjectCode(projectCode);
             task.setUserId(userId);
             task.setUsername(username);
+
+            if (!ObjectUtils.isEmpty(task.getId())) {
+                task.setUpdateUserId(userId);
+                task.setUpdateUsername(username);
+            }
+
             //可用状态：1-可用，注：此处若是false则工作流运行时不会生成任务实例
             task.setFlag(FlagEnum.YES);
             //生成任务节点日志记录task_definition_log
             taskLogEntity = new TaskLogEntity(task);
             taskLogEntity.setId(null);
-            /*taskLogEntity.setOperator(user.getUserId());
-            taskLogEntity.setModifyBy(user.getUsername());*/
 
             taskLogs.add(taskLogEntity);
         }

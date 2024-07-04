@@ -7,8 +7,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xxl.sso.core.user.XxlSsoUser;
-import com.xxl.sso.core.util.UserInfoUtil;
+import com.norinrd.interfaces.dto.UserDto;
 import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.mapper.TwinCalculateAbilityRelationMapper;
 import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
@@ -24,6 +23,7 @@ import com.zb.kl.common.*;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.util.CodeGenerateUtil;
 import com.zb.kl.util.DateTimeUtil;
+import com.zb.kl.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
@@ -81,8 +81,6 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         log.info("enter DigitalThreadServiceImpl.listDigitalThreadPage() projectCode = {} currentPage = {} pageSize = {} searchContent = {}",
                 projectCode, currentPage, pageSize, searchContent);
 
-        XxlSsoUser user = UserInfoUtil.getUser();
-
         LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
         if (StringUtils.hasText(searchContent)) {
             wrapper.like(DigitalThreadEntity::getName, searchContent);
@@ -130,8 +128,6 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     @Override
     public DigitalThreadInfoVo getDigitalThread(Long projectCode, Long code) {
         log.info("enter DigitalThreadServiceImpl.getDigitalThread() projectCode = {} code = {}", projectCode, code);
-
-        XxlSsoUser user = UserInfoUtil.getUser();
 
         // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
@@ -218,7 +214,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 "relationJson = {} locations = {} executionType = {} timeout = {} globalParams = {} otherParamsJson = {} description = {}",
                 projectCode, name, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
 
-        XxlSsoUser user = UserInfoUtil.getUser();
+        UserDto user = UserUtil.getUser();
 
         // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
@@ -235,8 +231,8 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         DigitalThreadEntity entity = DigitalThreadEntity.builder()
                 .projectCode(projectCode)
-                /*.userId(user.getUserId())
-                .username(user.getUsername())*/
+                .userId(user.getUserId())
+                .username(user.getNickName())
                 .code(CodeGenerateUtil.getInstance().genCode())
                 .name(name)
                 .executionType(executionType)
@@ -256,15 +252,9 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     public void deleteDigitalThread(Long projectCode, Long code) {
         log.info("enter DigitalThreadServiceImpl.deleteDigitalThread() projectCode = {} code = {}", projectCode, code);
 
-        /*Long userId = UserInfoUtil.getUser().getUserId();*/
-
         // todo 根据孪生能力中心 code 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         DigitalThreadEntity entity = this.checkDigitalThread(code);
-
-        /*if (!userId.equals(entity.getUserId())) {
-            throw new GlobalException(ResponseEnum.CURRENT_USER_NO_PERMISSIONS, userId);
-        }*/
 
         this.checkDigitalThreadState(entity, true);
 
@@ -287,8 +277,6 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     public void batchDeleteDigitalThread(Long projectCode, String codes) {
         log.info("enter DigitalThreadServiceImpl.batchDeleteDigitalThread() projectCode = {} codes = {}", projectCode, codes);
 
-        Long userId = UserInfoUtil.getUser().getUserId();
-
         // todo 根据孪生能力中心 code 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
         String[] strings;
@@ -302,10 +290,6 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         Set<Long> deleteCodes = new HashSet<>();
         Map<Long, Integer> codeVersions = new HashMap<>();
         for (DigitalThreadEntity digitalThread : digitalThreads) {
-            if (!userId.equals(digitalThread.getUserId())) {
-                log.error(ResponseEnum.CURRENT_USER_NO_PERMISSIONS.getZhMsg());
-                continue;
-            }
 
             if (!this.checkDigitalThreadState(digitalThread, false)) {
                 log.error(ResponseEnum.DIGITAL_THREAD_IS_ALREADY_ONLINE.getZhMsg());
@@ -337,10 +321,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                         "relationJson = {} locations = {} executionType = {} timeout = {} globalParams = {} otherParamsJson = {} description = {}",
                 projectCode, code, name, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
 
-        XxlSsoUser user = UserInfoUtil.getUser();
-        log.info("当前");
-        Long userId = Optional.ofNullable(user).map(XxlSsoUser::getUserId).orElse(0L);
-        String userName = Optional.ofNullable(user).map(XxlSsoUser::getUsername).orElse("admin");
+        UserDto user = UserUtil.getUser();
 
         // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
 
@@ -374,7 +355,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 .globalParams(globalParams)
                 .description(description).build();
 
-        this.updateDigitalThread(userId, userName, digitalThread, tasks, relations);
+        this.updateDigitalThread(user.getUserId(), user.getNickName(), digitalThread, tasks, relations);
 
         // todo 发布更新数字线程事件（第一版无事件 故跳过）
     }
@@ -385,7 +366,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         log.info("enter DigitalThreadServiceImpl.batchCopyDigitalThread() projectCode = {} codes = {} targetProjectCode = {}",
                 projectCode, codes, targetProjectCode);
 
-        XxlSsoUser user = UserInfoUtil.getUser();
+        UserDto user = UserUtil.getUser();
 
         // todo 校验当前孪生能力中心、目标孪生能力中心权限（目前无孪生能力中心 故跳过）
 
@@ -450,7 +431,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         DigitalThreadData data = new DigitalThreadData();
         for (DigitalThreadEntity digitalThread : digitalThreads) {
-            this.buildDigitalThreadData(targetProjectCode, user.getUserId(), user.getUsername(), digitalThread,
+            this.buildDigitalThreadData(targetProjectCode, user.getUserId(), user.getNickName(), digitalThread,
                     digitalThreadTaskMap.get(digitalThread.getCode()), relationMap.get(digitalThread.getCode()), data,
                     StringEnum.COPY.getCode());
         }
@@ -461,8 +442,6 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     @Override
     public void exportDigitalThread(Long projectCode, String codes, HttpServletResponse response) {
         log.info("enter DigitalThreadServiceImpl.exportDigitalThread() projectCode = {} codes = {}", projectCode, codes);
-
-        XxlSsoUser user = UserInfoUtil.getUser();
 
         // todo 校验当前孪生能力中心、目标孪生能力中心权限（目前无孪生能力中心 故跳过）
 
@@ -544,7 +523,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     public void importDigitalThread(Long projectCode, MultipartFile file) {
         log.info("enter DigitalThreadServiceImpl.importDigitalThread() projectCode = {}", projectCode);
 
-        XxlSsoUser user = UserInfoUtil.getUser();
+        UserDto user = UserUtil.getUser();
 
         // todo 根据孪生能力中心 code 校验权限（当前无孪生能力中心 故跳过）
 
@@ -562,7 +541,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         DigitalThreadData data = new DigitalThreadData();
         for (DigitalThreadInfoVo digitalThread : digitalThreadInfos) {
-            this.buildDigitalThreadData(projectCode, user.getUserId(), user.getUsername(), digitalThread.getDigitalThread(),
+            this.buildDigitalThreadData(projectCode, user.getUserId(), user.getNickName(), digitalThread.getDigitalThread(),
                     digitalThread.getTasks(), digitalThread.getRelations(), data, StringEnum.IMPORT.getCode());
         }
 
@@ -762,6 +741,12 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         int oldVersion = ObjectUtils.isEmpty(lastLog) ? IntegerEnum.SIGN_0.getCode() : lastLog.getVersion();
         entity.setOldVersion(oldVersion);
         entity.setVersion(oldVersion + IntegerEnum.SIGN_1.getCode());
+
+        if (!ObjectUtils.isEmpty(entity.getId())) {
+            entity.setUpdateUserId(userId);
+            entity.setUpdateUsername(username);
+        }
+
         this.saveOrUpdate(entity);
 
         //2.保存工作流日志
