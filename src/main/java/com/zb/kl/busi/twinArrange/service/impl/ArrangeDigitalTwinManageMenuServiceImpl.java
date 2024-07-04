@@ -542,9 +542,22 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         });
         List<String> userList = new ArrayList<>(userSet);
         List<UserDto> usersInfoByUserIds = commonInterface.getUsersInfoByUserIds(userList);
+        log.info("当前数据所属用户数量：" + usersInfoByUserIds.size());
         if(CollectionUtils.isEmpty(usersInfoByUserIds)){
+            for (String userId : userList) {
+                UserDto realTimeUsersById = commonInterface.getRealTimeUsersById(userId);
+                if (realTimeUsersById != null) {
+                    usersInfoByUserIds.add(realTimeUsersById);
+                }
+            }
+            log.info("当前数据所属用户数量2：" + usersInfoByUserIds.size());
+        }
+        log.info("当前数据所属用户有：" + JSON.toJSONString(usersInfoByUserIds));
+        if(CollectionUtils.isEmpty(usersInfoByUserIds)){
+            log.info("当前数据所属用户数量3：0 | null");
             return;
         }
+        log.info("当前数据所属用户数量4：" + usersInfoByUserIds.size());
         Map<String, String> userNameMap =
                 usersInfoByUserIds.stream()
                         .collect(Collectors.toMap(userDto -> userDto.getUserId()+"", UserDto::getUserName, (bean1, bean2) -> bean2));
