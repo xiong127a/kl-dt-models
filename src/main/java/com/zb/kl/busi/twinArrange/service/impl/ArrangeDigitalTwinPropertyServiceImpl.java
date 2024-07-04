@@ -239,10 +239,10 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     @Override
     public void updatePropertyList(List<ArrangeDigitalTwinProperty> arrangeDigitalTwinProperty, String arrangeTwinId,
                                    String twinId, String abilityId) {
+        deleteByArrangeTwinId(arrangeTwinId);
         if (CollectionUtils.isEmpty(arrangeDigitalTwinProperty) || StringUtils.isEmpty(arrangeTwinId)) {
             return;
         }
-        deleteByArrangeTwinId(arrangeTwinId);
 
 //        LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper2 = new LambdaQueryWrapper<>();
 //        wrapper2.eq(ArrangeDigitalTwinProperty::getDtmmId, twinId);
