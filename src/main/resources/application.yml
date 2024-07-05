@@ -110,6 +110,7 @@ app:
     builder-list-ability-center-by-ids-url: ${twin.builder-server-prefix}/project/listAbilityCenterByIds
     builder-ability-center-instance-statistics: ${twin.builder-server-prefix}/project/instanceStatistics
     builder-save-project-url: ${twin.builder-server-prefix}/project/saveProject                           #保存项目
+    builder-update-project-url: ${twin.builder-server-prefix}/project/updateProject                           #更新项目
     builder-find-project-page-url: ${twin.builder-server-prefix}/project/findProjectPage                  #查询项目列表
     builder-delete-project-url: ${twin.builder-server-prefix}/project/deleteProject                       #删除项目项目
     builder-twinning-release-url: ${twin.builder-server-prefix}/twinning/release                          #发布孪生体

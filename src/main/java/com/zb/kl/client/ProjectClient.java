@@ -13,6 +13,7 @@ import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.common.utils.HttpClient;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
@@ -41,6 +42,8 @@ public class ProjectClient {
     private String projectListUrl;
     @Value("${app.http.builder-save-project-url}")
     private String projectSaveUrl;
+    @Value("${app.http.builder-update-project-url}")
+    private String projectUpdateUrl;
     @Value("${app.http.builder-delete-project-url}")
     private String projectDeleteUrl;
 
@@ -101,16 +104,30 @@ public class ProjectClient {
     }
 
     /**
-     * 保存能力中心
+     * 保存或更新能力中心
      * @param abilityCenterVo 能力中心保存对象
      */
     public void saveAbilityCenter(SaveAbilityCenterVo abilityCenterVo) {
 
         log.info("ProjectClient.saveAbilityCenter,保存能力中心接口请求参数:{}", JSON.toJSONString(abilityCenterVo));
+        String code = abilityCenterVo.getCode();
+        String projectName = abilityCenterVo.getProjectName();
+        String description = abilityCenterVo.getDescription();
         Map<String, Object> param = new HashMap<>();
-        param.put("projectName", abilityCenterVo.getProjectName());
-        param.put("description", abilityCenterVo.getDescription());
-        String result = httpclient().postJSON(projectSaveUrl, param);
+        String requestUrl;
+        if (StrUtil.isNotEmpty(code) && StrUtil.isNotEmpty(projectName)) {
+            param.put("code", code);
+            param.put("projectName", projectName);
+            param.put("description", description);
+            requestUrl = projectUpdateUrl;
+        } else if (StrUtil.isNotEmpty(projectName)) {
+            param.put("projectName", projectName);
+            param.put("description", description);
+            requestUrl = projectSaveUrl;
+        } else {
+            throw new GlobalException("参数错误！");
+        }
+        String result = httpclient().postJSON(requestUrl, param);
         log.info("saveAbilityCenter.result:{}", result);
         if (CharSequenceUtil.isNotBlank(result)) {
             JSONObject responseJson = JSON.parseObject(result);
