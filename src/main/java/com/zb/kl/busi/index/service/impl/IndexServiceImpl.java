@@ -48,10 +48,9 @@ public class IndexServiceImpl implements IndexService {
         try {
             vo.setDigitalModelNumber(this.countDigitalModelNumber());
             vo.setTwinBodyNumber(this.countTwinBodyNumber());
-            //数字线程数量
             vo.setDigitalThreadNumber(this.countDigitalThreadNumber());
         } catch (Exception e) {
-            log.error("统计数字模型数量异常！", e);
+            log.error("统计数据异常！", e);
         }
 
         try {
@@ -61,6 +60,7 @@ public class IndexServiceImpl implements IndexService {
         }
 
         vo.setDigitalModelDistribution(this.countDigitalModelDistribution());
+        vo.setAbilityGroupingDistribution(this.countAbilityGroupingDistribution(vo));
 
         try {
             vo.setCurrentMonthInstanceRunning(this.countCurrentMonthInstanceRunning());
@@ -72,12 +72,6 @@ public class IndexServiceImpl implements IndexService {
             vo.setCurrentMonthServiceCall(this.countCurrentMonthServiceCall());
         } catch (Exception e) {
             log.error("统计当月服务调用趋势异常！", e);
-        }
-
-        try {
-            vo.setAbilityGroupingDistribution(this.countAbilityGroupingDistribution());
-        } catch (Exception e) {
-            log.error("统计能力分组分布异常！", e);
         }
 
         try {
@@ -168,8 +162,26 @@ public class IndexServiceImpl implements IndexService {
     }
 
     @Override
-    public Map<String, Object> countAbilityGroupingDistribution() {
-        return null;
+    public List<Map<String, Object>> countAbilityGroupingDistribution(IndexVo vo) {
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        Map<String, Object> digitalThread = new HashMap<>(2);
+        digitalThread.put("name", "数字线程");
+        digitalThread.put("value", vo.getDigitalThreadNumber());
+
+        Map<String, Object> twinBody = new HashMap<>(2);
+        twinBody.put("name", "孪生体");
+        twinBody.put("value", vo.getTwinBodyNumber());
+
+        Map<String, Object> task = new HashMap<>(2);
+        task.put("name", "任务");
+        task.put("value", vo.getTaskNumber());
+
+        result.add(digitalThread);
+        result.add(twinBody);
+        result.add(task);
+
+        return result;
     }
 
     @Override

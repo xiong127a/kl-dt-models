@@ -1,7 +1,6 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadTaskRelationEntity;

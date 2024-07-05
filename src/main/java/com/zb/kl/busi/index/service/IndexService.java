@@ -62,9 +62,10 @@ public interface IndexService {
 
     /**
      * 能力分组分布
+     * @param vo
      * @return
      */
-    Map<String, Object> countAbilityGroupingDistribution();
+    List<Map<String, Object>> countAbilityGroupingDistribution(IndexVo vo);
 
     /**
      * 统计今日服务调用次数 TOP 10

@@ -39,6 +39,16 @@ public class DefinitionEntity extends BaseEntity {
     private String username;
 
     /**
+     * 修改者用户 id
+     */
+    private Long updateUserId;
+
+    /**
+     * 修改者用户名
+     */
+    private String updateUsername;
+
+    /**
      * code
      */
     private Long code;

@@ -47,7 +47,7 @@ public class IndexVo implements Serializable {
     private Map<String, Object> currentMonthServiceCall;
 
     @ApiModelProperty("能力分组分布")
-    private Map<String, Object> abilityGroupingDistribution;
+    private List<Map<String, Object>> abilityGroupingDistribution;
 
     @ApiModelProperty("今日服务调用次数 TOP 10")
     private List<Map<String, Object>> todayServiceCallTop;

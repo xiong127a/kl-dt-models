@@ -2,15 +2,12 @@ package com.zb.kl.busi.digital_thread.service.impl;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.norinrd.interfaces.dto.UserDto;
-import com.xxl.sso.core.user.XxlSsoUser;
-import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.*;
@@ -32,6 +29,7 @@ import com.zb.kl.kldtcommons.enums.ExecutionOrder;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.utils.RedisUtil;
 import com.zb.kl.util.DateTimeUtil;
+import com.zb.kl.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -114,7 +112,7 @@ public class ExecutorServiceImpl implements IExecutorService {
     public void releaseDigitalThread(Long projectCode, Long digitalThreadCode) {
         log.info("enter DigitalThreadServiceImpl.releaseDigitalThread() projectCode = {} digitalThreadCode = {}", projectCode, digitalThreadCode);
 
-        XxlSsoUser user = new XxlSsoUser();
+        UserDto user = UserUtil.getUser();
 
         DigitalThreadInfoVo digitalThread = this.digitalThreadService.getDigitalThread(projectCode, digitalThreadCode);
 
@@ -141,7 +139,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             //1.调刘成接口构建孪生体
             DigitalThreadDefinitionRequest request = DigitalThreadDefinitionRequest.builder()
                     .userId(user.getUserId())
-                    .username(user.getUsername())
+                    .username(user.getNickName())
                     .projectCode(entity.getProjectCode())
                     .digitalThreadCode(entity.getCode())
                     .digitalThreadVersion(entity.getVersion())
@@ -401,7 +399,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         "environmentCode = {} testFlag = {} dryRun = {}", projectCode, digitalThreadCode, failureStrategy, noticeStrategy,
                 runningType, dependentType, instancePriority, workerGroup, tenantCode, environmentCode, testFlag, dryRun);
 
-        XxlSsoUser user = new XxlSsoUser();
+        UserDto user = UserUtil.getUser();
 
         // todo 孪生能力中心权限校验
 
@@ -420,7 +418,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
             DigitalThreadOnlineRequest request = DigitalThreadOnlineRequest.builder()
                     .userId(user.getUserId())
-                    .username(user.getUsername())
+                    .username(user.getNickName())
                     .projectCode(projectCode)
                     .digitalThreadCode(digitalThreadCode)
                     .digitalThreadVersion(digitalThreadVersion)
@@ -534,8 +532,6 @@ public class ExecutorServiceImpl implements IExecutorService {
     public void offlineDigitalThread(Long projectCode, Long digitalThreadCode) {
         log.info("enter DigitalThreadServiceImpl.onlineDigitalThread() projectCode = {} digitalThreadCode = {}", projectCode, digitalThreadCode);
 
-        XxlSsoUser user = UserInfoUtil.getUser();
-
         // todo 孪生能力中心权限校验
 
         DigitalThreadEntity digitalThread = this.checkDigitalThread(digitalThreadCode);
@@ -609,12 +605,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                                             Integer expectedParallelismNumber, int dryRun, int testFlag, ComplementDependentMode complementDependentMode,
                                             Integer version, boolean allLevelDependent, ExecutionOrder executionOrder) {
 
-        Long userId = null;
-        String username = "";
-        if(ObjectUtil.isNotEmpty(UserInfoUtil.getUser())){
-            userId = UserInfoUtil.getUser().getUserId();
-            username = UserInfoUtil.getUser().getUsername();
-        }
+        UserDto user = UserUtil.getUser();
 
         DigitalThreadEntity digitalThread = this.checkDigitalThread(processDefinitionCode);
 
@@ -624,8 +615,8 @@ public class ExecutorServiceImpl implements IExecutorService {
             restTemplate = this.restTemplateBuilder.build();
 
             DigitalThreadStartRequest request = DigitalThreadStartRequest.builder()
-                    .userId(userId)
-                    .username(username)
+                    .userId(user.getUserId())
+                    .username(user.getNickName())
                     .projectCode(projectCode)
                     .digitalThreadCode(processDefinitionCode)
                     .timeout(timeout)
