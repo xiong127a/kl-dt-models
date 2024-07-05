@@ -87,7 +87,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         }
         wrapper.eq(DigitalThreadEntity::getProjectCode, projectCode);
 
-        wrapper.orderByDesc(DigitalThreadEntity::getUpdateTime);
+        wrapper.orderByDesc(DigitalThreadEntity::getCreateTime);
 
         IPage<DigitalThreadEntity> page = new Page<>(currentPage, pageSize);
         IPage<DigitalThreadEntity> result = this.digitalThreadMapper.selectPage(page, wrapper);
