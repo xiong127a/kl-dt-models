@@ -12,7 +12,7 @@ import com.zb.kl.busi.twinArrange.vo.ArrangeTwinVersionVo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

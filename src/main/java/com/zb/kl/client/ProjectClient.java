@@ -13,7 +13,6 @@ import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtcommons.common.utils.HttpClient;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;

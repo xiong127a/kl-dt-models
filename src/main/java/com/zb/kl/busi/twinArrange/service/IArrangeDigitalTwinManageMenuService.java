@@ -11,9 +11,9 @@ import com.zb.kl.busi.twinArrange.vo.TwinTreeVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
-import com.zb.kl.kldtcommons.metadata.AspectDefinition;
-import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
+import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;

@@ -7,8 +7,8 @@ import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceVo;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
-import com.zb.kl.kldtcommons.metadata.ServiceDefinition;
-import com.zb.kl.kldtcommons.metadata.ServiceImplementationDefinition;
+import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
+import com.zb.kl.kldtmetadata.metadata.ServiceImplementationDefinition;
 
 import java.util.List;
 

@@ -28,7 +28,7 @@ import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.common.StringEnum;
 import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.util.CodeGenerateUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

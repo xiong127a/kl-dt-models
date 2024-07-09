@@ -1,6 +1,6 @@
 package com.zb.kl.busi.digitaltwin.dto;
 
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 
 import java.util.List;
 import java.util.Map;

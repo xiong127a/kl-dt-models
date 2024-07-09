@@ -1,12 +1,12 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
 import com.zb.kl.busi.twinArrange.service.IResourceService;
-import com.zb.kl.kldtcommons.metadata.ResourceDefinition;
-import com.zb.kl.kldtcommons.metadata.ScriptFunctionLibraryDefinition;
-import com.zb.kl.kldtcommons.parser.InternalResourceParser;
-import com.zb.kl.kldtcommons.parser.managers.InternalResourceManager;
-import com.zb.kl.kldtcommons.parser.managers.InternalScriptFunctionLibraryManager;
-import com.zb.kl.kldtcommons.skeleton.ResourceModel;
+import com.zb.kl.kldtmetadata.metadata.ResourceDefinition;
+import com.zb.kl.kldtmetadata.metadata.ScriptFunctionLibraryDefinition;
+import com.zb.kl.kldtskeleton.parser.InternalResourceParser;
+import com.zb.kl.kldtskeleton.parser.managers.InternalResourceManager;
+import com.zb.kl.kldtskeleton.parser.managers.InternalScriptFunctionLibraryManager;
+import com.zb.kl.kldtskeleton.skeleton.ResourceModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.yaml.snakeyaml.TypeDescription;

@@ -12,7 +12,7 @@ import com.zb.kl.common.PageInfo;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.common.Constant;
 import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
-import com.zb.kl.kldtcommons.utils.RedisUtil;
+import com.zb.kl.kldtskeleton.utils.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;

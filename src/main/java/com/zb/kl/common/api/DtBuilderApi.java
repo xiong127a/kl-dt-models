@@ -11,7 +11,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.common.Constants;
 import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtcommons.metadata.DigitalSystemDefinition;
+import com.zb.kl.kldtmetadata.metadata.DigitalSystemDefinition;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;

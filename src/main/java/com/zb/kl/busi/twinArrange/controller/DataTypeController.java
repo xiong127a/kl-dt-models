@@ -3,7 +3,7 @@ package com.zb.kl.busi.twinArrange.controller;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.kldtcommons.types.DataType;
+import com.zb.kl.kldtmetadata.types.DataType;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;

@@ -1,6 +1,6 @@
 package com.zb.kl.busi.digitaltwin.dto;
 
-import com.zb.kl.kldtcommons.skeleton.DigitalTwinProperty;
+import com.zb.kl.kldtskeleton.skeleton.DigitalTwinProperty;
 
 import java.util.List;
 

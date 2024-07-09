@@ -2,7 +2,7 @@ package com.zb.kl.busi.aspectmodel.vo;
 
 
 import com.zb.kl.busi.digitaltwin.vo.ServerLinkInfoVo;
-import com.zb.kl.kldtcommons.types.OriginType;
+import com.zb.kl.kldtmetadata.types.OriginType;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;

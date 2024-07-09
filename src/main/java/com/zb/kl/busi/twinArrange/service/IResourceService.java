@@ -1,7 +1,7 @@
 package com.zb.kl.busi.twinArrange.service;
 
-import com.zb.kl.kldtcommons.metadata.ResourceDefinition;
-import com.zb.kl.kldtcommons.metadata.ScriptFunctionLibraryDefinition;
+import com.zb.kl.kldtmetadata.metadata.ResourceDefinition;
+import com.zb.kl.kldtmetadata.metadata.ScriptFunctionLibraryDefinition;
 
 import java.util.List;
 

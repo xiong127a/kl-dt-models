@@ -25,7 +25,7 @@ import com.zb.kl.common.Constants;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.rule.RuleText;
 import com.zb.kl.kldtcommons.rule.RuleTextObject;
-import com.zb.kl.kldtcommons.utils.RedisUtil;
+import com.zb.kl.kldtskeleton.utils.RedisUtil;
 import com.zb.kl.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
