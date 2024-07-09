@@ -42,20 +42,20 @@ public class AbilityCenterVo {
     private String userName;
 
     @ApiModelProperty("数字线程定义数")
-    private Integer threadDefinition;
+    private Integer threadCount;
 
     @ApiModelProperty("数字线程运行数")
-    private Integer threadRun;
+    private Integer threadRunCount;
 
     @ApiModelProperty("任务定义数")
-    private Integer taskDefinition;
+    private Integer taskCount;
 
     @ApiModelProperty("任务运行数")
-    private Integer taskRun;
+    private Integer taskRunCount;
 
     @ApiModelProperty("孪生体定义数")
-    private Integer twinDefinition;
+    private Integer twinCount;
 
     @ApiModelProperty("孪生体运行数")
-    private Integer twinRun;
+    private Integer twinRunCount;
 }

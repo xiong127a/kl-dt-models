@@ -2,7 +2,6 @@ package com.zb.kl.busi.abilityCenter.service.impl;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -12,9 +11,9 @@ import com.zb.kl.busi.abilityCenter.vo.AbilityCenterDigitalTwinDbVo;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
 import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
-import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
-import com.zb.kl.busi.digital_thread.entity.TaskEntity;
+import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
+import com.zb.kl.busi.digital_thread.service.IDigitalThreadTaskRelationService;
 import com.zb.kl.busi.digital_thread.service.ITaskService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
@@ -24,6 +23,7 @@ import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
+import com.zb.kl.kldtcommons.enums.RunningStateEnum;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +33,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,6 +61,8 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
 
     @Autowired
     private IDigitalThreadService digitalThreadService;
+    @Resource
+    private IDigitalThreadTaskRelationService digitalThreadTaskRelationService;
 
     @Autowired
     private ITaskService taskService;
@@ -89,30 +92,74 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
         if (CollectionUtils.isEmpty(totalList)) {
             return abilityCenterPage;
         }
-        List<String> abilityIds = totalList.stream().map(AbilityCenterVo::getId).collect(Collectors.toList());
+        List<String> abilityIds = totalList.stream().map(AbilityCenterVo::getCode).collect(Collectors.toList());
         //查找孪生体定义数
-        Integer twinDefitinition = getTwinDefinition();
+        Integer twinCount = getTwinCount();
         //查找线程定义数
-        Map<String, Integer> threadDefinition = getThreadDefinition(abilityIds);
+        Map<String, Integer> threadCountMap = getThreadCount(abilityIds);
         //查找任务定义数
-        Map<String, Integer> taskDefinition = getTaskDefinition(abilityIds);
+        Map<String, Integer> taskCountMap = getTaskCount(abilityIds);
         totalList.forEach(ability -> {
-            ability.setTwinDefinition(twinDefitinition);
-            ability.setTaskDefinition(Objects.isNull(taskDefinition.get(ability.getId())) ? 0 : taskDefinition.get(ability.getId()));
-            ability.setThreadDefinition(Objects.isNull(threadDefinition.get(ability.getId())) ? 0 : threadDefinition.get(ability.getId()));
+            ability.setTwinCount(twinCount);
+            ability.setTwinRunCount(getTwinRunCount(ability.getCode()));
+            ability.setTaskCount(Objects.isNull(taskCountMap.get(ability.getId())) ? 0 : taskCountMap.get(ability.getId()));
+            ability.setTaskRunCount(getTaskRunCount(ability.getCode()));
+            ability.setThreadCount(Objects.isNull(threadCountMap.get(ability.getId())) ? 0 : threadCountMap.get(ability.getId()));
+            ability.setThreadRunCount(getThreadRunCount(ability.getCode()));
         });
         return abilityCenterPage;
 
     }
 
-    private Integer getTwinDefinition() {
+    /**
+     * 根据能力中心code统计运行任务数
+     * @param projectCode 能力中心code
+     * @return 运行任务数
+     */
+    private Integer getTaskRunCount(String projectCode) {
+        LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(DefinitionEntity::getProjectCode, projectCode);
+        wrapper.eq(DigitalThreadEntity::getRunningState, RunningStateEnum.RUNNING);
+        List<DigitalThreadEntity> threadList = digitalThreadService.list(wrapper);
+        long sumCount = 0;
+        for (DigitalThreadEntity threadEntity : threadList) {
+            LambdaQueryWrapper<DigitalThreadTaskRelationEntity> relationWrapper = new LambdaQueryWrapper<>();
+            relationWrapper.eq(RelationEntity::getProjectCode, projectCode);
+            relationWrapper.eq(DigitalThreadTaskRelationEntity::getDigitalThreadCode, threadEntity.getCode());
+            long count = digitalThreadTaskRelationService.count(relationWrapper);
+            sumCount += count;
+        }
+        return Integer.parseInt(sumCount + "");
+    }
+
+    /**
+     * 根据能力中心code统计运行线程数
+     * @param projectCode 能力中心code
+     * @return 运行线程数
+     */
+    private Integer getThreadRunCount(String projectCode) {
+        LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(DefinitionEntity::getProjectCode, projectCode);
+        wrapper.eq(DigitalThreadEntity::getRunningState, RunningStateEnum.RUNNING);
+        List<DigitalThreadEntity> list = digitalThreadService.list(wrapper);
+        return list == null ? 0 : list.size();
+    }
+
+    private Integer getTwinCount() {
         LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
         wrapper.isNull(ArrangeDigitalTwinManageMenu::getAbilityId);
         wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinState, Constent.PUBLISH_FINISH_STATE);
         return Integer.parseInt(arrangeDigitalTwinManageMenuService.count(wrapper) + "");
     }
 
-    private Map<String, Integer> getTaskDefinition(List<String> abilityIds) {
+    private Integer getTwinRunCount(String abilityId) {
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, abilityId);
+        wrapper.eq(ArrangeDigitalTwinManageMenu::getTwinState, Constent.PUBLISH_FINISH_STATE);
+        return Integer.parseInt(arrangeDigitalTwinManageMenuService.count(wrapper) + "");
+    }
+
+    private Map<String, Integer> getTaskCount(List<String> abilityIds) {
         LambdaQueryWrapper<TaskEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(TaskEntity::getProjectCode, abilityIds);
         List<TaskEntity> list = taskService.list(wrapper);
@@ -128,7 +175,7 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
         return map;
     }
 
-    private Map<String, Integer> getThreadDefinition(List<String> abilityIds) {
+    private Map<String, Integer> getThreadCount(List<String> abilityIds) {
         LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(DigitalThreadEntity::getProjectCode, abilityIds);
         List<DigitalThreadEntity> list = digitalThreadService.list(wrapper);
