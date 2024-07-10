@@ -1,10 +1,12 @@
 package com.zb.kl.busi.abilityCenter.service;
 
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.busi.abilityCenter.vo.*;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
+import com.zb.kl.kldtmetadata.types.ModelType;
 
 import java.util.List;
 import java.util.Map;
@@ -59,4 +61,15 @@ public interface IAbilityCenterService {
      * @param id 项目id
      */
     void deleteProject(String id);
+
+    /**
+     * 能力中心服务列表
+     * @param code 能力中心code
+     * @param modelType 服务类型  数字线程、孪生体
+     * @param serviceName 服务名字
+     * @param current 当前页数
+     * @param size 当前页大小
+     * @return 服务列表page
+     */
+    IPage<AbilityCenterServiceVo> services(String code, ModelType modelType, String serviceName, int current, int size);
 }

@@ -2,21 +2,26 @@ package com.zb.kl.busi.abilityCenter.service.impl;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.norinrd.interfaces.api.CommonInterface;
+import com.norinrd.interfaces.dto.UserDto;
 import com.zb.kl.busi.abilityCenter.service.IAbilityCenterService;
-import com.zb.kl.busi.abilityCenter.vo.AbilityCenterDigitalTwinDbVo;
-import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
-import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
-import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
+import com.zb.kl.busi.abilityCenter.vo.*;
 import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadTaskRelationService;
 import com.zb.kl.busi.digital_thread.service.ITaskService;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
+import com.zb.kl.busi.twinArrange.enums.ArrangeTwinState;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
+import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
 import com.zb.kl.client.ProjectClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
@@ -24,6 +29,7 @@ import com.zb.kl.common.PageInfo;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.kl.kldtcommons.enums.RunningStateEnum;
+import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
@@ -34,11 +40,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -53,25 +55,22 @@ import java.util.stream.Collectors;
 @Service
 public class AbilityCenterServiceImpl implements IAbilityCenterService {
 
-
-
-
     @Autowired
     private IArrangeDigitalTwinManageMenuService arrangeDigitalTwinManageMenuService;
-
     @Autowired
     private IDigitalThreadService digitalThreadService;
     @Resource
     private IDigitalThreadTaskRelationService digitalThreadTaskRelationService;
-
+    @Resource
+    private IArrangeDigitalTwinServiceService arrangeDigitalTwinServiceService;
     @Autowired
     private ITaskService taskService;
-
     @Autowired
     private ObjectMapper objectMapper;
-
     @Autowired
     private ProjectClient projectClient;
+    @Autowired
+    private CommonInterface commonInterface;
 
     @Value("${out.url.online-statistics-url}")
     private String onlineStatisticsUrl;
@@ -286,5 +285,47 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
         }
         //调用删除
         projectClient.deleteAbilityCenter(id);
+    }
+
+    @Override
+    public IPage<AbilityCenterServiceVo> services(String code, ModelType modelType, String serviceName, int current, int size) {
+        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> twinWrapper = new LambdaQueryWrapper<>();
+        twinWrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, code);
+        twinWrapper.eq(ArrangeDigitalTwinManageMenu::getArrangeState, ArrangeTwinState.PUBLISH.getCode());
+        List<ArrangeDigitalTwinManageMenu> twinList = arrangeDigitalTwinManageMenuService.list(twinWrapper);
+        List<String> twinIdList = twinList.stream().map(ArrangeDigitalTwinManageMenu::getId).toList();
+        LambdaQueryWrapper<ArrangeDigitalTwinService> serviceWrapper = new LambdaQueryWrapper<>();
+        serviceWrapper.in(ArrangeDigitalTwinService::getArrangeTwinId, twinIdList);
+        if (StrUtil.isNotEmpty(serviceName)) {
+            serviceWrapper.like(ArrangeDigitalTwinService::getName, serviceName);
+            serviceWrapper.or();
+            serviceWrapper.like(ArrangeDigitalTwinService::getCode, serviceName);
+        }
+        serviceWrapper.orderByDesc(ArrangeDigitalTwinService::getCreateTime);
+        Page<ArrangeDigitalTwinService> page = arrangeDigitalTwinServiceService.page(new Page<>(current, size), serviceWrapper);
+        List<AbilityCenterServiceVo> serviceVoList = new ArrayList<>();
+        if (page.getRecords() != null) {
+            page.getRecords().forEach(e -> {
+                AbilityCenterServiceVo serviceVo = new AbilityCenterServiceVo();
+                serviceVo.setId(e.getId());
+                serviceVo.setArrangeTwinId(e.getArrangeTwinId());
+                serviceVo.setCode(e.getCode());
+                serviceVo.setName(e.getName());
+                serviceVo.setModelType(ModelType.DigitalTwin);
+                UserDto realTimeUser = commonInterface.getRealTimeUsersById(e.getCreateUserId());
+                if (realTimeUser != null) {
+                    serviceVo.setCreator(realTimeUser.getUserName());
+                }
+                serviceVo.setCreateTime(e.getCreateTime());
+                serviceVo.setUpdateTime(e.getUpdateTime());
+                serviceVoList.add(serviceVo);
+            });
+        }
+        Page<AbilityCenterServiceVo> servicePage = new Page<>();
+        servicePage.setRecords(serviceVoList);
+        servicePage.setCurrent(page.getCurrent());
+        servicePage.setSize(page.getSize());
+        servicePage.setTotal(page.getTotal());
+        return servicePage;
     }
 }
