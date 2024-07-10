@@ -102,9 +102,9 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
         totalList.forEach(ability -> {
             ability.setTwinCount(twinCount);
             ability.setTwinRunCount(getTwinRunCount(ability.getCode()));
-            ability.setTaskCount(Objects.isNull(taskCountMap.get(ability.getId())) ? 0 : taskCountMap.get(ability.getId()));
+            ability.setTaskCount(Objects.isNull(taskCountMap.get(ability.getCode())) ? 0 : taskCountMap.get(ability.getCode()));
             ability.setTaskRunCount(getTaskRunCount(ability.getCode()));
-            ability.setThreadCount(Objects.isNull(threadCountMap.get(ability.getId())) ? 0 : threadCountMap.get(ability.getId()));
+            ability.setThreadCount(Objects.isNull(threadCountMap.get(ability.getCode())) ? 0 : threadCountMap.get(ability.getCode()));
             ability.setThreadRunCount(getThreadRunCount(ability.getCode()));
         });
         return abilityCenterPage;
