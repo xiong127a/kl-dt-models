@@ -370,7 +370,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 }
 
                 //组装连接请求参数
-                Map<String, Object> requestParam = parameterList.stream().collect(Collectors.toMap(DigitalTwinAspectModelServiceInfoVo::getName, DigitalTwinAspectModelServiceInfoVo::getDescription));
+                Map<String, Object> requestParam = parameterList.stream()
+                        .collect(HashMap::new, (map, item) -> map.put(item.getName(), item.getDescription()), HashMap::putAll);
 
                 AspectModelInformation modelInformation = this.getById(id);
                 String twinName = ""; //孪生体名称
