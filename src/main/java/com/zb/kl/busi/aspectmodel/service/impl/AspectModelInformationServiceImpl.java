@@ -4,7 +4,6 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -16,17 +15,19 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.aspectmodel.entity.*;
-import com.zb.kl.busi.aspectmodel.service.*;
-import com.zb.kl.busi.aspectmodel.vo.*;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelInformationMapper;
 import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
 import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
+import com.zb.kl.busi.aspectmodel.service.*;
+import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
+import com.zb.kl.busi.aspectmodel.vo.DigitalTwinAspectModelServiceInfoVo;
+import com.zb.kl.busi.aspectmodel.vo.DigitalTwinAspectModelServiceVo;
+import com.zb.kl.busi.aspectmodel.vo.ServerInfoVo;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
 import com.zb.kl.busi.digitaltwin.vo.ServerLinkInfoVo;
-import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constants;
@@ -152,7 +153,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             List<AspectModelProperty> list = propertyService.list(qw);  //属性列表
             List<AspectModelProperty> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "ordinal");
 
-            response.setData(AspectModelInformationRequest.builder()
+            response = APIResponse.success(AspectModelInformationRequest.builder()
                     .modelInformation(information)
                     .propertyList(resultList)
                     .build());
@@ -369,7 +370,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 }
 
                 //组装连接请求参数
-                Map<String, Object> requestParam = parameterList.stream().collect(Collectors.toMap(DigitalTwinAspectModelServiceInfoVo::getName, DigitalTwinAspectModelServiceInfoVo::getDescription));
+                Map<String, Object> requestParam = parameterList.stream()
+                        .collect(HashMap::new, (map, item) -> map.put(item.getName(), item.getDescription()), HashMap::putAll);
 
                 AspectModelInformation modelInformation = this.getById(id);
                 String twinName = ""; //孪生体名称
