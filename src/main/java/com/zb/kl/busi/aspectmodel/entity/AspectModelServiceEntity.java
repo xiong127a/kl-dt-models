@@ -43,6 +43,14 @@ public class AspectModelServiceEntity implements Serializable {
     private String serviceId;
 
     /**
+     * 参数编码
+     */
+
+    @ApiModelProperty("参数编码")
+    @TableField("code")
+    private String code;
+
+    /**
      * 参数名称
      */
 
