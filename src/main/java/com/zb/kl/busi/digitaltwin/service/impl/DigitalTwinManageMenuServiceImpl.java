@@ -353,7 +353,11 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                            response = APIResponse.failure(1, "该孪生体有属性数据，请先删除或者移出该孪生体的属性。");
                         }else {
                             LambdaQueryWrapper<DigitalTwinRelation> relationQw=new LambdaQueryWrapper<>();
-                            relationQw.in(DigitalTwinRelation::getTwinId,idList);
+
+                            relationQw.and(condition -> condition.in(DigitalTwinRelation::getTwinId, idList)
+                                    .or()
+                                    .in(DigitalTwinRelation::getTwinRelationId, idList));
+
                             List<DigitalTwinRelation> relationList = relationService.list(relationQw);
 
                             if(!CollectionUtils.isEmpty(relationList)){
