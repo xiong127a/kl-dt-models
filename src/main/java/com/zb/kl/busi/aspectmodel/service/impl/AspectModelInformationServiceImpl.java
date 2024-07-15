@@ -763,6 +763,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             List<SubscriptionDefinition> subscriptionDefinitionList = subscriptionList.stream().filter(ObjectUtil::isNotEmpty).map(v -> {
                 SubscriptionDefinition sub = new SubscriptionDefinition();
                 sub.setName(v.getSubscriptionName());
+                sub.setCode(v.getCode());
                 sub.setDescription(v.getDescription());
 
                 sub.setSourceType(Enum.valueOf(ModelType.class, CharSequenceUtil.isNotBlank(v.getSourceType()) ? v.getSourceType() : ModelType.DigitalSystem.name()));
