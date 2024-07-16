@@ -271,6 +271,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
         if (CharSequenceUtil.isNotBlank(serviceId)) {
             LambdaQueryWrapper<AspectModelServiceImplEntity> qw = new LambdaQueryWrapper<>();
             qw.eq(AspectModelServiceImplEntity::getCode, serviceCode);
+            qw.eq(AspectModelServiceImplEntity::getAmiId, aspectModelService.getAmiId());
             List<AspectModelServiceImplEntity> aspectModelServiceEntities = this.list(qw);
             if (!CollectionUtils.isEmpty(aspectModelServiceEntities)) {
                 AspectModelServiceImplEntity aspectModelServiceEntity = aspectModelServiceEntities.get(0);
