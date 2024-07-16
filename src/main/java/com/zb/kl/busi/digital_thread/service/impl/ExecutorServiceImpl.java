@@ -27,7 +27,7 @@ import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.enums.ComplementDependentMode;
 import com.zb.kl.kldtcommons.enums.ExecutionOrder;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
-import com.zb.kl.kldtskeleton.utils.RedisUtil;
+import com.zb.kl.kldtcommons.utils.RedisUtil;
 import com.zb.kl.util.DateTimeUtil;
 import com.zb.kl.util.UserUtil;
 import lombok.RequiredArgsConstructor;

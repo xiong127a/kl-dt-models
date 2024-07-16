@@ -3,26 +3,29 @@ package com.zb.kl.busi.aspectmodel.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceImplEntity;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceEntity;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceImplEntity;
+import com.zb.kl.busi.aspectmodel.mapper.AspectModelServiceMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceInfoService;
-import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceVo;
-import com.zb.kl.busi.aspectmodel.mapper.AspectModelServiceMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceService;
+import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceVo;
 import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constent;
+import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.api.DtBuilderApi;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
@@ -34,10 +37,10 @@ import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
@@ -46,11 +49,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.Constent;
-import com.zb.kl.common.PageInfo;
 
 /**
  * <p>
@@ -340,6 +338,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
             definition.setParameters(fieldDefinitionList);
         }
         FieldDefinition result = new FieldDefinition();
+        result.setCode(service.getResponseName());
         result.setName(service.getResponseName());
         result.setDescription(service.getDescription());
         result.setDataType(service.getResponseType());
@@ -351,6 +350,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
 
     private FieldDefinition buildFieldDefinition(AspectModelServiceEntity info) {
         FieldDefinition field = new FieldDefinition();
+        field.setCode(info.getCode());
         field.setName(info.getName());
         field.setDescription(info.getDescription());
         field.setDataType(info.getDataType());
