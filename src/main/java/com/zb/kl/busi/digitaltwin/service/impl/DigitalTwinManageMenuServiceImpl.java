@@ -506,6 +506,7 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
                             relationList = relations.stream().filter(v -> ObjectUtil.isNotEmpty(v)).map(r -> {
                                 ArrangeDigitalTwinRelation relation = ArrangeDigitalTwinRelation.builder()
                                         .id(r.getId())
+                                        .code(r.getCode())
                                         .name(r.getName())
                                         .twinId(r.getTwinId())
                                         .twinRelationId(r.getTwinRelationId())
