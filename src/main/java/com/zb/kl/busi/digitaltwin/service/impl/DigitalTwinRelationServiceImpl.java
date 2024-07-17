@@ -157,7 +157,7 @@ public class DigitalTwinRelationServiceImpl extends ServiceImpl<DigitalTwinRelat
                 }
 
                 if (ObjectUtil.isEmpty(digitalTwinRelation.getCode())) {
-                    digitalTwinRelation.setCode(CodeGenerateUtil.getInstance().genCode());
+                    digitalTwinRelation.setCode(String.valueOf(CodeGenerateUtil.getInstance().genCode()));
                 }
 
                 if (CharSequenceUtil.isNotBlank(twinId)) {
