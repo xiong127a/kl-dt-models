@@ -168,10 +168,10 @@ public class AspectModelInformationController {
 
     @ApiOperation(value = "数字系统-模型列表", notes = "数字系统-模型列表(数字系统选择)")
     @GetMapping(value = "/getDigitalSystemListModels")
-    public APIResponse getDigitalSystemListModels() {
+    public APIResponse getDigitalSystemListModels(String name, String description) {
         log.info("AspectModelInformationController.getDigitalSystemListModels:服务查看接口请求参数的为:{}", "");
         APIResponse response = new APIResponse<>();
-        response = aspectModelInformationService.getDigitalSystemListModels();
+        response = aspectModelInformationService.getDigitalSystemListModels(name, description);
         log.info("AspectModelInformationController.getDigitalSystemListModels:服务查看接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }

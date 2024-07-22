@@ -4,6 +4,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -1091,9 +1092,17 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     }
 
     @Override
-    public APIResponse getDigitalSystemListModels() {
+    public APIResponse getDigitalSystemListModels(String name, String description) {
         /*获取数字系统-模型列表*/
-        return APIResponse.success(dtBuilderApi.getDigitalSystemModelList());
+        List<DigitalSystemDefinition> list = dtBuilderApi.getDigitalSystemModelList();
+        if (StrUtil.isNotEmpty(name) && StrUtil.isNotEmpty(description)) {
+            list = list.stream().filter(e -> e.getName().toUpperCase().contains(name.toUpperCase()) || e.getDescription().toUpperCase().contains(description.toUpperCase())).toList();
+        } else if (StrUtil.isNotEmpty(name)) {
+            list = list.stream().filter(e -> e.getName().toUpperCase().contains(name.toUpperCase())).toList();
+        } else if (StrUtil.isNotEmpty(description)) {
+            list = list.stream().filter(e -> e.getDescription().toUpperCase().contains(description.toUpperCase())).toList();
+        }
+        return APIResponse.success(list);
     }
 
     @Override
