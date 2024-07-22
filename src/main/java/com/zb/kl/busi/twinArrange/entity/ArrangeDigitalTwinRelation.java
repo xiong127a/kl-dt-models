@@ -37,6 +37,9 @@ public class ArrangeDigitalTwinRelation implements Serializable {
     @TableId("id")
     private String id;
 
+    @ApiModelProperty("code")
+    private String code;
+
     /**
      * 关系名称
     */

@@ -38,7 +38,7 @@ public class DigitalTwinRelation implements Serializable {
     private String id;
 
     @ApiModelProperty("编码")
-    private Long code;
+    private String code;
 
     /**
      * 关系名称
