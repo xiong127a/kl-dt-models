@@ -1,15 +1,11 @@
 package com.zb.kl.busi.digitaltwin.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation;
 import com.zb.kl.busi.digitaltwin.vo.DigitalTwinRelationVo;
-import org.apache.ibatis.annotations.Param;
-import org.springframework.web.multipart.MultipartFile;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.entity.DigitalTwinRelation;
+
 import java.util.List;
 
 
