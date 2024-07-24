@@ -54,5 +54,10 @@ public interface IDigitalTwinRelationService extends IService<DigitalTwinRelatio
      */
     APIResponse deleteDigitalTwinRelation(String ids);
 
-   
+    /**
+     * 根据孪生体Id查询孪生体关系列表
+     * @param twinId
+     * @return
+     */
+    APIResponse<List<DigitalTwinRelation>> getDigitalTwinRelationByTwinId(String twinId);
 }

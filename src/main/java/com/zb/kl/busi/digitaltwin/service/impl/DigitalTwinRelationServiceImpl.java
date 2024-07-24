@@ -6,6 +6,7 @@ import cn.hutool.core.util.ObjectUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -223,5 +224,12 @@ public class DigitalTwinRelationServiceImpl extends ServiceImpl<DigitalTwinRelat
         return response;
     }
 
-  
+    @Override
+    public APIResponse<List<DigitalTwinRelation>> getDigitalTwinRelationByTwinId(String twinId) {
+        List<DigitalTwinRelation> twinRelations = list(Wrappers.lambdaQuery(DigitalTwinRelation.class).eq(DigitalTwinRelation::getTwinId, twinId));
+
+        return APIResponse.success(twinRelations);
+    }
+
+
 }
