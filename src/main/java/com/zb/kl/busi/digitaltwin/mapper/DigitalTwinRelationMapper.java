@@ -2,8 +2,8 @@ package com.zb.kl.busi.digitaltwin.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation;
 import com.zb.kl.busi.digitaltwin.vo.DigitalTwinRelationVo;
+import com.zb.kl.kldtcommons.entity.DigitalTwinRelation;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

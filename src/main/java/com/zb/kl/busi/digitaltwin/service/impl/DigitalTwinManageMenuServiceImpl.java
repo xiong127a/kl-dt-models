@@ -1,33 +1,35 @@
 package com.zb.kl.busi.digitaltwin.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.zb.kl.busi.digitaltwin.service.IDigitalTwinServiceService;
+import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation;
-import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
-import com.zb.kl.busi.digitaltwin.service.IDigitalTwinRelationService;
-import com.zb.kl.busi.digitaltwin.vo.DigitalTwinManageMenuVo;
 import com.zb.kl.busi.digitaltwin.mapper.DigitalTwinManageMenuMapper;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
+import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
+import com.zb.kl.busi.digitaltwin.service.IDigitalTwinRelationService;
+import com.zb.kl.busi.digitaltwin.service.IDigitalTwinServiceService;
+import com.zb.kl.busi.digitaltwin.vo.DigitalTwinManageMenuVo;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constent;
+import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.entity.DigitalTwinRelation;
 import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.tree.MenuUtils;
 import com.zb.kl.util.tree.Node;
@@ -37,16 +39,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.Constent;
-import com.zb.kl.common.PageInfo;
-
-import javax.annotation.Resource;
 
 /**
  * <p>

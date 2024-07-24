@@ -1,46 +1,33 @@
 package com.zb.kl.busi.digitaltwin.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation;
-import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
-import com.zb.kl.busi.digitaltwin.vo.DigitalTwinRelationVo;
 import com.zb.kl.busi.digitaltwin.mapper.DigitalTwinRelationMapper;
+import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinRelationService;
+import com.zb.kl.busi.digitaltwin.vo.DigitalTwinRelationVo;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.entity.DigitalTwinRelation;
 import com.zb.kl.util.CodeGenerateUtil;
-import com.zb.util.ObjectValue.GetDataByObjectUtill;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.beans.factory.annotation.Autowired;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.Constent;
-import com.zb.kl.common.PageInfo;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * <p>
