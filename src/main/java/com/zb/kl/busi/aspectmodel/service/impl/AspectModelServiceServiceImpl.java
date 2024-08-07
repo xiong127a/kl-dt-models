@@ -113,7 +113,10 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
 
     private ServiceImplementationDefinition buildServiceImplementationDefinition(AspectModelServiceImplEntity service) {
         ServiceImplementationDefinition definition = new ServiceImplementationDefinition();
+        definition.setId(service.getId());
+        definition.setName(service.getName());
         definition.setCode(service.getCode());
+        definition.setDescription(service.getDescription());
         definition.setProcessType(service.getProcessType());
         Map<String, Object> map = new HashMap<>();
         map.put("source", service.getSource());
