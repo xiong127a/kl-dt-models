@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -31,11 +32,7 @@ import javax.annotation.Resource;
 import java.net.UnknownHostException;
 import java.text.ParseException;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -274,6 +271,11 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     @Transactional(rollbackFor = {GlobalException.class})
     @Override
     public void crudList(List<ArrangeDigitalTwinProperty> list, String twinId, String abilityId) {
+        //Delete property relation first. Avoid delete all property.
+        this.remove(Wrappers.lambdaQuery(ArrangeDigitalTwinProperty.class)
+                .eq(ArrangeDigitalTwinProperty::getDtmmId, twinId)
+                .eq(ArrangeDigitalTwinProperty::getAbilityId, abilityId));
+
         LambdaQueryWrapper<ArrangeDigitalTwinProperty> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ArrangeDigitalTwinProperty::getDtmmId, twinId);
         wrapper.eq(ArrangeDigitalTwinProperty::getAbilityId, abilityId);
@@ -331,7 +333,6 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
             }
         }
     }
-
 
 
     public static void main(String args[]) throws UnknownHostException, ParseException {
