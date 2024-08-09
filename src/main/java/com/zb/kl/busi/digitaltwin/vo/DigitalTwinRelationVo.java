@@ -1,16 +1,10 @@
 package com.zb.kl.busi.digitaltwin.vo;
 
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.zb.kl.busi.aspectmodel.vo.BasePageInfo;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinRelation;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-
-import java.io.Serializable;
-
 
 
 /**

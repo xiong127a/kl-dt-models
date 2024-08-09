@@ -185,6 +185,8 @@ public class ExecutorServiceImpl implements IExecutorService {
 
             //任务节点
             List<TaskEntity> tasksList = digitalThread.getTasks();
+            // 创建一个HashSet用于存储已处理的twinCode
+            Set<String> processedTwinCodes = new HashSet<>();
             for (TaskEntity taskEntity : tasksList) {
                 //孪生体类型节点时启动孪生体服务
                 if (DIGITAL_TWIN.equalsIgnoreCase(taskEntity.getTaskType())){
@@ -201,8 +203,17 @@ public class ExecutorServiceImpl implements IExecutorService {
                     //孪生体编码
                     //String twinName = twinningDefinition.getName();
                     String twinCode = twinningDefinition.getCode();
+                    /**
+                     * 此处判断一个孪生体是否在同一个数字线程中编排过多次，编排过多次时只创建一次，不用重复创建
+                     */
+                    // 检查twinCode是否已经被初始化过，初始化过就进行下一个节点
+                    if (processedTwinCodes.contains(twinCode)) {
+                        continue;
+                    }
+                    processedTwinCodes.add(twinCode);
 
-                    try {
+
+                        try {
                         /**
                          * 网关调用
                          * 入参={"twinId":"da1d10eadf5948fd9cabb8d0340c4210_12771259453344","method":"kunlun/digitalTwin/create","requestType":"POST","port":"7667","processCode":1174294953024,"params":"{\"twinId\":\"da1d10eadf5948fd9cabb8d0340c4210_12771259453344\",\"center\":12771259453344,\"abilityId\":12771259453344,\"flowId\":1174294953024}","flowId":1174294953024}
@@ -269,6 +280,8 @@ public class ExecutorServiceImpl implements IExecutorService {
 
             //任务节点
             List<TaskEntity> tasksList = digitalThread.getTasks();
+            // 创建一个HashSet用于存储已处理的twinCode
+            Set<String> processedTwinCodes = new HashSet<>();
             for (TaskEntity taskEntity : tasksList) {
                 //孪生体类型节点时启动孪生体服务
                 if (DIGITAL_TWIN.equalsIgnoreCase(taskEntity.getTaskType())){
@@ -283,6 +296,14 @@ public class ExecutorServiceImpl implements IExecutorService {
                     String twinId = twinningDefinition.getId();
                     //String twinName = twinningDefinition.getName();
                     String twinCode = twinningDefinition.getCode();
+                    /**
+                     * 此处判断一个孪生体是否在同一个数字线程中编排过多次，编排过多次时只创建一次，不用重复创建
+                     */
+                    // 检查twinCode是否已经被初始化过，初始化过就进行下一个节点
+                    if (processedTwinCodes.contains(twinCode)) {
+                        continue;
+                    }
+                    processedTwinCodes.add(twinCode);
 
                     try {
                         //网关调用
@@ -675,6 +696,8 @@ public class ExecutorServiceImpl implements IExecutorService {
 
             //任务节点
             List<TaskEntity> tasksList = digitalThreadInfoVo.getTasks();
+            // 创建一个HashSet用于存储已处理的twinCode
+            Set<String> processedTwinCodes = new HashSet<>();
             for (TaskEntity taskEntity : tasksList) {
                 //孪生体类型节点时启动孪生体服务
                 if (DIGITAL_TWIN.equalsIgnoreCase(taskEntity.getTaskType())){
@@ -688,6 +711,17 @@ public class ExecutorServiceImpl implements IExecutorService {
                     TwinningDefinition twinningDefinition = dtDefine.getTwin();
                     //孪生体id
                     String twinId = twinningDefinition.getId();
+                    //孪生体code
+                    String twinCode = twinningDefinition.getCode();
+
+                    /**
+                     * 此处判断一个孪生体是否在同一个数字线程中编排过多次，编排过多次时只创建一次，不用重复创建
+                     */
+                    // 检查twinCode是否已经被初始化过，初始化过就进行下一个节点
+                    if (processedTwinCodes.contains(twinCode)) {
+                        continue;
+                    }
+                    processedTwinCodes.add(twinCode);
 
                     try {
                         //网关调用
@@ -706,7 +740,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                         methodParam.put(ABILITY_CODE, digitalThreadEntity.getProjectCode());
                         methodParam.put(PROCESS_CODE, digitalThreadEntity.getCode());
                         methodParam.put(TWIN_ID, twinId);
-                        methodParam.put("twinCode", twinningDefinition.getCode());
+                        methodParam.put("twinCode", twinCode);
                         requestParamDto.setParams(JSON.toJSONString(methodParam));
                         log.info("销毁孪生体服务开始,url={},入参={}", url, JSON.toJSON(requestParamDto));
                         String resultStr = HttpUtil.post(url, JSON.toJSONString(requestParamDto));

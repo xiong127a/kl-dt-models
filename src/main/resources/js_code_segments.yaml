@@ -369,9 +369,9 @@ segments:
   - name: Iterate schema
     segment: |
       var schemas = yourdatadet.schema.fields;
-      for (var fieldname in schemas) {
+      for (var fieldcode in schemas) {
           
-          //logger.info(fieldname);
+          //logger.info(fieldcode);
       }
   - name: Iterate data 
     segment: |
@@ -379,13 +379,14 @@ segments:
       for (var idx = 0; idx < rowCounts; idx++) {
 
         var row = yourdataset.data[idx];
-        //var value1 = row.yourfieldname;
-        //var value2 = row[yourfieldname2];
+        //var value1 = row.yourfieldcode;
+        //var value2 = row[yourfieldcode2];
         
       }
   - name: Add Field Definition 
     segment: |
       var newfield = {
+        code: 'YOURFIELDCODE' /* STRING */,
         name: 'YOURFIELDNAME' /* STRING */,
         dataType: 'YOURFIELDTYPE' /* STRING */,
         ordinal: 0 /* INTEGER */
@@ -394,20 +395,20 @@ segments:
       yourdataset.addField(newfield);
   - name: Remove Field Definition 
     segment: |
-      yourdataset.removeField("YOURFIELDNAME");
+      yourdataset.removeField("YOURfieldcode");
   - name: Add Row
     segment: |
       var yourObject = {
-        fieldname1: "value1",
-        fieldname2: "value2",
-        fieldnameN: "valueN"
+        fieldcode1: "value1",
+        fieldcode2: "value2",
+        fieldcodeN: "valueN"
       };
 
       yourDataSet.addRow(yourObject);
   - name: Get Row
     segment: |
       var row = yourDataSet.getRow(rowIndex);
-      //var value1 = row.yourfieldname;
+      //var value1 = row.yourfieldcode;
   - name: Remove Row
     segment: |
       yourDataSet.removeRow(rowIndex);
@@ -423,25 +424,25 @@ segments:
   - name: Sort
     segment: |
       var sort = {
-        name: 'yourwantsortfieldname' /* STRING */,
+        name: 'yourwantsortfieldcode' /* STRING */,
         ascending: true /* BOOLEAN, default is true */
       };
       yourDataSet.sort(sort);
   - name: Filter
     segment: |
       var filter = {
-        fieldname1: "value1",
-        fieldname2: "value2",
-        fieldnameN: "valueN",
+        fieldcode1: "value1",
+        fieldcode2: "value2",
+        fieldcodeN: "valueN",
       };
 
       yourDataSet.filter(filter);
   - name: Delete
     segment: |
       var filter = {
-        fieldname1: "value1",
-        fieldname2: "value2",
-        fieldnameN: "valueN",
+        fieldcode1: "value1",
+        fieldcode2: "value2",
+        fieldcodeN: "valueN",
       };
 
       var deltetCount = yourDataSet.delete(filter);
