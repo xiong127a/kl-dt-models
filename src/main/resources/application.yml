@@ -8,6 +8,7 @@ spring:
   profiles:
    active : dev
 #   active : dm
+#   active : demo
   jackson:
     time-zone: GMT+8
     date-format: "yyyy-MM-dd HH:mm:ss"
@@ -34,7 +35,7 @@ spring:
       druid: # Druid 【连接池】相关的全局配置
         initial-size: 10 # 初始连接数
         min-idle: 10 # 最小连接池数量
-        max-active: 10 # 最大连接池数量
+        max-active: 50 # 最大连接池数量
         max-wait: 600000 # 配置获取连接等待超时的时间，单位：毫秒
         time-between-eviction-runs-millis: 60000 # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位：毫秒
         min-evictable-idle-time-millis: 300000 # 配置一个连接在池中最小生存的时间，单位：毫秒
