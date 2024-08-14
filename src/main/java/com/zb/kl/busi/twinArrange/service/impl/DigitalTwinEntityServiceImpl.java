@@ -41,12 +41,13 @@ public class DigitalTwinEntityServiceImpl implements IDigitalTwinEntityService {
                 Map<String, Object> responseMap = objectMapper.readValue(response, new TypeReference<>() {
                 });
 
-                String data = "data";
-                if (null == responseMap.get(data)){
+                String dataFlag = "data";
+                Object data;
+                if (null == (data = responseMap.get(dataFlag))){
                     return 0L;
                 }
 
-                return Long.parseLong(Convert.toStr(responseMap.get(data)));
+                return Long.parseLong(Convert.toStr(data));
             } catch (Exception e) {
                 log.error("Request gateway error. Please check response data.", e);
 
