@@ -2,7 +2,6 @@ package com.zb.kl.busi.aspectmodel.service.impl;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -181,6 +180,7 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
             if (StringUtils.isEmpty(service.getId())) {
                 service.setId(UuidUtil.getUuid());
             }
+            service.setCode(service.getName());
             service.setServiceId(serviceId);
             service.setExtraInfo(JSON.toJSONString(service.getExtraInfos()));
         });
