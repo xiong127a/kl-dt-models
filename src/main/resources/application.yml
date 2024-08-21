@@ -129,6 +129,8 @@ app:
     list-task-instance-page: ${twin.dolphin-server-prefix}/taskInstance/listTaskInstancePage
     # 执行数字线程
     dolphin-start-process-url: ${twin.dolphin-server-prefix}/digitalThread/startProcessInstance
+    #gateway
+    gateway-count-entity-url: ${app.http.gatewayURL}/instanceTwin/countTwinEntity
 
 out:
   url:

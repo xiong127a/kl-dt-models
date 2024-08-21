@@ -1,27 +1,19 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinManageMenu;
-import com.zb.kl.busi.twinArrange.mapper.DigitalTwinEntityMapper;
-import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.http.HttpUtil;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.twinArrange.service.IDigitalTwinEntityService;
-import com.zb.kl.busi.twinArrange.vo.InstanceTwinQueryVo;
-import com.zb.kl.common.PageInfo;
-import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtcommons.common.Constant;
-import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
-import com.zb.kl.kldtcommons.utils.RedisUtil;
+import com.zb.kl.kldtcommons.common.exceptions.CommonException;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
+import javax.annotation.Resource;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 
 /**
  * <p>
@@ -33,84 +25,36 @@ import java.util.Objects;
  */
 @Slf4j
 @Service
-public class DigitalTwinEntityServiceImpl extends ServiceImpl<DigitalTwinEntityMapper, DigitalTwinEntity> implements IDigitalTwinEntityService {
+public class DigitalTwinEntityServiceImpl implements IDigitalTwinEntityService {
+    @Resource
+    private ObjectMapper objectMapper;
 
-//
-//    @Value("${app.http.builder-instance-twin-url}")
-//    private String instanceTwinPageUrl;
-
-    @Autowired
-    private IArrangeDigitalTwinManageMenuService menuService;
-
-
-    @Override
-    public PageInfo<DigitalTwinEntity> findPage(InstanceTwinQueryVo vo) {
-        long pageSize = Objects.isNull(vo.getPageSize()) ? 10L : vo.getPageSize();
-        long pageNo = Objects.isNull(vo.getPageNo()) ? 1L : vo.getPageNo();
-        try {
-            LambdaQueryWrapper<DigitalTwinEntity> wrapper = new LambdaQueryWrapper<>();
-
-            if (StringUtils.isNotEmpty(vo.getAbilityCode())) {
-                wrapper.eq(DigitalTwinEntity::getAbilityCode, vo.getAbilityCode());
-            }
-            if (StringUtils.isNotEmpty(vo.getName())) {
-                wrapper.like(DigitalTwinEntity::getEntityName, vo.getName());
-            }
-            if (StringUtils.isNotEmpty(vo.getArrangeTwinId())) {
-                wrapper.eq(DigitalTwinEntity::getTwinId, vo.getArrangeTwinId());
-            } else if (StringUtils.isNotEmpty(vo.getTwinId()) && StringUtils.isNotEmpty(vo.getAbilityCode())) {
-                ArrangeDigitalTwinManageMenu arrangeTwin = menuService.findArrangeTwinByTwinId(vo.getTwinId(), vo.getAbilityCode());
-                if (Objects.nonNull(arrangeTwin)) {
-                    wrapper.eq(DigitalTwinEntity::getTwinId, arrangeTwin.getId());
-
-                } else {
-                    return new PageInfo<>(new ArrayList<>(), 0L, 0L, pageNo, pageSize);
-                }
-            }
-            wrapper.orderByDesc(DigitalTwinEntity::getCreateTime);
-            Page<DigitalTwinEntity> page = this.page(new Page<>(pageNo, pageSize), wrapper);
-            return PageInfo.page(page);
-
-        } catch (Exception e) {
-            log.error("查询孪生体实体失败!", e);
-            throw new GlobalException("查询孪生体实体失败");
-        }
-
-    }
+    @Value("${app.http.gateway-count-entity-url}")
+    private String twinEntityCountUrl;
 
     @Override
     public Long instanceTwinCount(List<String> arrangeTwinIdList) {
-        LambdaQueryWrapper<DigitalTwinEntity> wrapper = new LambdaQueryWrapper<>();
-        if (CollectionUtils.isNotEmpty(arrangeTwinIdList)) {
-            wrapper.in(DigitalTwinEntity::getTwinId, arrangeTwinIdList);
-        }
-        return this.count(wrapper);
-    }
-
-    @Override
-    public boolean deleteEntityCode(String id) {
         try {
-            DigitalTwinEntity twinEntity = getById(id);
+            String response = HttpUtil.post(twinEntityCountUrl, objectMapper.writeValueAsString(arrangeTwinIdList));
 
-            String entityCode = twinEntity.getEntityCode();
+            try {
+                Map<String, Object> responseMap = objectMapper.readValue(response, new TypeReference<>() {
+                });
 
-            //remove already created entityCode of cache
-            RedisUtil.setDelete(Constant.DIGITAL_TWIN_ENTITY_CODE, entityCode);
+                String dataFlag = "data";
+                Object data;
+                if (null == (data = responseMap.get(dataFlag))){
+                    return 0L;
+                }
 
-            //remove dbEntityCode mapping entityCode relation
-            RedisUtil.delete(Constant.RELATION_ENTITY_MAPPING_PRE + entityCode);
+                return Long.parseLong(Convert.toStr(data));
+            } catch (Exception e) {
+                log.error("Request gateway error. Please check response data.", e);
 
-            //remove entityDataId of cache
-            RedisUtil.delete(Constant.DIGITAL_TWIN_ENTITY_PRE + twinEntity.getAbilityCode() +
-                    ":" + twinEntity.getTwinName() + ":"  + twinEntity.getEntityDataId());
-
-            removeById(id);
-
-            return true;
-        } catch (Exception e) {
-            log.error("Delete entityCode [{}] error !", id, e);
-
-            throw new RuntimeException(String.format("Delete entityCode [%s] error !", id));
+                throw CommonException.error("Request gateway error. Please check response data.", e);
+            }
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
         }
     }
 }
