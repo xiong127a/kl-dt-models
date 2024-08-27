@@ -1,0 +1,74 @@
+package com.zb.kl.busi.model.service;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.model.entity.ModelInformation;
+import com.zb.kl.busi.model.vo.ModelInformationVo;
+import com.zb.kl.util.tree.Node;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.PageInfo;
+
+import java.util.List;
+
+
+/**
+ * <p>
+ * 模型（孪生体、数字模型）表 服务类
+ * </p>
+ *
+ * @author qianyue
+ * @since 2024-08-26 11:15:32
+ */
+public interface IModelInformationService extends IService<ModelInformation> {
+
+    /**
+     * 分页查询列表
+     * @param search 查询关键字
+     * @param current 当前页
+     * @param size 页大小
+     * @return 分页列表
+     */
+    APIResponse<IPage<ModelInformation>> getModelInformationPageList(String search, long current, long size);
+
+    /**
+     * 按条件查询列表
+     * @param modelInformation 查询的数据的字段名和字段值
+     * @return
+     */
+    APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation);
+
+    /**
+     * 根据id查询详情
+     * @param id 主键id
+     * @return
+     */
+    APIResponse<ModelInformation> getModelInformationDetailById(String id);
+
+    /**
+     * 新增或者更新
+     * @param modelInformationVo 需要处理的对象
+     * @return
+     */
+    APIResponse<Object> saveOrUpdateModelInformation(ModelInformationVo modelInformationVo);
+
+    /**
+     * 按条件进行删除
+     * @param ids 主键id,多个之间用逗号分隔
+     * @return
+     */
+    APIResponse<String> deleteModelInformation(String ids);
+
+    /**
+     * 获取树形菜单
+     * @param id
+     * @param operationType 操作类型: all:全部节点 part:部分节点（只加载已发布和待更新的）
+     * @return
+     */
+    APIResponse<List<Node>> getTreeNode(String id);
+}

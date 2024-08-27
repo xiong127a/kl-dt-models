@@ -1,0 +1,112 @@
+package com.zb.kl.busi.model.controller;
+
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.zb.kl.common.PageInfo;
+import com.zb.kl.busi.model.entity.ModelInformation;
+import com.zb.kl.busi.model.vo.ModelInformationVo;
+import com.zb.kl.busi.model.service.IModelInformationService;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.util.tree.Node;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+/**
+ * <p>
+ * 模型（孪生体、数字模型）表控制器
+ * </p>
+ *
+ * @author qianyue
+ * @since 2024-08-26 11:15:32
+ */
+@Slf4j
+@Api(value = "模型（孪生体、数字模型）",tags = "模型（孪生体、数字模型）")
+@RestController
+@RequestMapping("/modelInformation")
+public class ModelInformationController {
+
+    @Resource
+    private IModelInformationService modelInformationService;
+
+    @ApiOperation(value = "查询列表（分页）",notes = "模型（孪生体、数字模型）的分页查询列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字",dataType = "String",required = false,example = "小学"),
+            @ApiImplicitParam(paramType = "query",name = "current",value = "当前页",dataType = "Long",required = true,example = "1"),
+            @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")
+    })
+    @GetMapping(value = "/getModelInformationPageList")
+    public APIResponse<IPage<ModelInformation>> getModelInformationPageList(String search,
+                                                                            @RequestParam(value = "current", defaultValue = "0") long current,
+                                                                            @RequestParam(value = "size", defaultValue = "20") long size){
+        log.info("ModelInformationController.getModelInformationPageList:模型（孪生体、数字模型）的分页查询列表请求参数为:{}，{}，{}", search, current, size);
+        APIResponse<IPage<ModelInformation>> response=new APIResponse<>();
+        response = modelInformationService.getModelInformationPageList(search, current, size);
+        log.info("ModelInformationController.getModelInformationPageList:模型（孪生体、数字模型）的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "查询列表",notes = "模型（孪生体、数字模型）的查询列表")
+    @GetMapping(value = "/getModelInformationList")
+    public APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation){
+        log.info("ModelInformationController.getModelInformationList:模型（孪生体、数字模型）的查询列表请求参数为:{}", JSONObject.toJSONString(modelInformation));
+        APIResponse<List<ModelInformation>> response=new APIResponse<>();
+        response=modelInformationService.getModelInformationList(modelInformation);
+        log.info("ModelInformationController.getModelInformationList:模型（孪生体、数字模型）的查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "查询模型（id）",notes = "根据id查询模型（孪生体、数字模型）表的详情")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
+    })
+    @GetMapping(value = "/getModelInformationDetailById")
+    public APIResponse<ModelInformation> getModelInformationDetailById(String id){
+        log.info("ModelInformationController.getModelInformationDetailById:根据id查询模型（孪生体、数字模型）的详情的请求参数id为:{}", id);
+        APIResponse<ModelInformation> response=new APIResponse<>();
+        response=modelInformationService.getModelInformationDetailById(id);
+        log.info("ModelInformationController.getModelInformationDetailById:根据id查询模型（孪生体、数字模型）的详情的响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "新增或保存",notes = "模型（孪生体、数字模型）表的新增或者保存接口")
+    @PostMapping(value = "/saveOrUpdate")
+    public APIResponse<Object> saveOrUpdate(@RequestBody ModelInformationVo modelInformationVo){
+        log.info("ModelInformationController.saveOrUpdate:模型（孪生体、数字模型）表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(modelInformationVo));
+        APIResponse<Object> response = modelInformationService.saveOrUpdateModelInformation(modelInformationVo);
+        log.info("ModelInformationController.saveOrUpdate:模型（孪生体、数字模型）表的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "删除",notes = "模型（孪生体、数字模型）表的删除接口")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
+    })
+    @GetMapping(value = "/delete")
+    public APIResponse<String> delete(String ids){
+        log.info("ModelInformationController.delete:模型（孪生体、数字模型）表的删除接口请求参数为:{}", ids);
+        APIResponse<String> response = modelInformationService.deleteModelInformation(ids);
+        log.info("ModelInformationController.delete:模型（孪生体、数字模型）表的删除接口响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "树形菜单",notes = "孪生体管理的树形菜单的加载")
+    @GetMapping(value = "/getTreeNode")
+    public APIResponse<List<Node>> getTreeNode(){
+        log.info("ModelInformationController.getTreeNode:孪生体管理的树形菜单的加载请求参数,operationType为:{}", "");
+        APIResponse<List<Node>> response=new APIResponse<>();
+        response=modelInformationService.getTreeNode("");
+        log.info("ModelInformationController.getTreeNode:孪生体管理的树形菜单的加载响应参数为:{}", JSON.toJSONString(response));
+        return response;
+    }
+   
+
+}

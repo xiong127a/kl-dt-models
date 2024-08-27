@@ -100,3 +100,10 @@ twin:
   link-info-prefix: http://192.168.7.110:7667/kunlun/dt/api/entity/
   dolphin-server-prefix: http://192.168.7.110:12345/dolphinscheduler
 
+minio:
+  endpoint: http://192.168.7.78:9000
+  endpointNginx: http://192.168.7.78:9000
+  accessKey: OPS
+  secretKey: OPS@1234
+  secure: false
+  bucketName: digital-twin-icon

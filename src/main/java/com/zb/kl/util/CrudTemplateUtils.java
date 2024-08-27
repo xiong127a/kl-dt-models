@@ -15,12 +15,12 @@ public class CrudTemplateUtils {
                 .url("jdbc:mysql://192.168.5.163:3306/kl_dt_models?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8")
                 .username("root")
                 .password("Jd2019")
-                .author(TemplateConfig.AUTHOR)
+                .author("qianyue")
 //                .outPutPath(TemplateConfig.OUTPUTPATH)
-                .outPutPath("D:\\Project\\new-git_path\\norinaviation-project\\kl-dt-models")
-                .classComment("自定义模型的事件订阅信息")
-                .packages("com.zb.kl.busi.aspectmodel")
-                .tablename("aspect_model_subscription")
+                .outPutPath("D:\\sources2\\kl-dt-models")
+//                .classComment("自定义模型的事件订阅信息")
+                .packages("com.zb.kl.busi.model")
+                .tablename("model_information")
                 .schema("kl_dt_models")
                 .build();
 
