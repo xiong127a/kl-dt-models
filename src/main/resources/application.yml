@@ -53,6 +53,11 @@ spring:
   main:
     allow-circular-references: true
     allow-bean-definition-overriding: true
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+      enabled: true
 
 mybatis-plus:
   type-aliases-package: com.zb.kl

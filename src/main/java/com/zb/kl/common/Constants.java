@@ -41,4 +41,6 @@ public class Constants {
     //redis,存储初始化后的孪生体服务所在机器IP
     public static final String DT_CLUSTER = "dt_gateway_cluster_";
 
+    public static final String MINIO_BUCKET_FILE_PATH = "ability-file";
+
 }

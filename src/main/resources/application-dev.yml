@@ -98,7 +98,13 @@ app:
     kl-dt-engine: 7667
 
 twin:
-   builder-server-prefix: http://192.168.6.87:7887/builder
+   builder-server-prefix: http://127.0.0.1:7887/builder    #http://192.168.6.87:7887/builder
    link-info-prefix: http://192.168.6.104:7667/kunlun/dt/api/entity/
    dolphin-server-prefix: http://192.168.6.104:12345/dolphinscheduler
 
+
+minio:
+  endpoint: http://192.168.5.224:80    #安装minio的服务器ip
+  accessKey: root            #minio登录账号
+  secretKey: 1234qwer       #minio登录密码
+  bucketName: tsmpdspfile       #存储桶名
