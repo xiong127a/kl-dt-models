@@ -22,6 +22,7 @@ import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.enums.ArrangeTwinState;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
+import com.zb.kl.client.EngineClient;
 import com.zb.kl.client.ProjectClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
@@ -63,14 +64,16 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
     private IDigitalThreadTaskRelationService digitalThreadTaskRelationService;
     @Resource
     private IArrangeDigitalTwinServiceService arrangeDigitalTwinServiceService;
-    @Autowired
+    @Resource
     private ITaskService taskService;
-    @Autowired
+    @Resource
     private ObjectMapper objectMapper;
-    @Autowired
+    @Resource
     private ProjectClient projectClient;
-    @Autowired
+    @Resource
     private CommonInterface commonInterface;
+    @Resource
+    private EngineClient engineClient;
 
     @Value("${out.url.online-statistics-url}")
     private String onlineStatisticsUrl;
@@ -202,7 +205,12 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
 
     @Override
     public void saveAbilityCenter(SaveAbilityCenterVo abilityCenterVo) {
-           projectClient.saveAbilityCenter(abilityCenterVo);
+        //调用DS创建能力中心
+        projectClient.saveAbilityCenter(abilityCenterVo);
+
+        //调用Nebula创建能力中心(space)
+        engineClient.saveAbilityCenterInNebula(abilityCenterVo);
+
     }
 
     @Override
@@ -283,8 +291,11 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
         if(CollectionUtils.isNotEmpty(taskList)){
             throw new GlobalException("本能力中心下存在任务,不能删除");
         }
-        //调用删除
+        //删除DS项目
         projectClient.deleteAbilityCenter(id);
+
+        //调用Nebula创建能力中心(space)
+        engineClient.deleteAbilityCenter(id);
     }
 
     @Override
