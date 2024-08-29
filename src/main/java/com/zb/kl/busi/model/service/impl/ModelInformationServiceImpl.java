@@ -214,9 +214,9 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
         }
         // 检查默认图片
-        if (StrUtil.isEmpty(modelInformationVo.getIconStr())) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，图片[iconStr]缺失！");
-        }
+//        if (StrUtil.isEmpty(modelInformationVo.getIconStr())) {
+//            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，图片[iconStr]缺失！");
+//        }
         return APIResponse.success();
     }
 

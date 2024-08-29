@@ -40,10 +40,14 @@ public interface IModelPropertyService extends IService<ModelProperty> {
 
     /**
      * 按条件查询列表
-     * @param modelProperty 查询的数据的字段名和字段值
+     * @param search 搜索关键字（名称、编码、描述）
+     * @param originType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
+     * @param aspectId 数字模型id
+     * @param current 当前页
+     * @param size 页大小
      * @return 属性列表
      */
-    APIResponse<List<ModelProperty>> getModelPropertyList(ModelProperty modelProperty);
+    APIResponse<List<ModelProperty>> getModelPropertyList(String search, OriginType originType, String aspectId, long current, long size);
 
     /**
      * 根据id查询详情
