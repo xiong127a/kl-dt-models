@@ -19,8 +19,10 @@ import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
 import com.zb.kl.busi.model.mapper.ModelInformationMapper;
 import com.zb.kl.busi.model.service.IModelInformationService;
+import com.zb.kl.common.ResponseCode;
 import com.zb.kl.config.MinioComponent;
 import com.zb.kl.config.MinioConfig;
+import com.zb.kl.constant.DefaultImageConst;
 import com.zb.kl.enumerate.DeleteStatus;
 import com.zb.kl.enumerate.TwinningStatus;
 import com.zb.kl.kldtmetadata.types.ModelType;
@@ -137,7 +139,11 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     public APIResponse<Object> saveOrUpdateModelInformation(ModelInformationVo modelInformationVo){
         APIResponse<Object> response=new APIResponse<>();
         try{
-            log.info("ModelInformationServiceImpl.saveOrUpdateModelInformation,模型（孪生体、数字模型）表新增或者修改的请求参数为:{}",JSONObject.toJSONString(modelInformationVo));
+            log.info("ModelInformationServiceImpl.saveOrUpdateModelInformation,模型（孪生体、数字模型）表新增或者修改的请求参数为:{}", JSONObject.toJSONString(modelInformationVo));
+            APIResponse<Object> checkResponse = checkModelInformation(modelInformationVo);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
+                return checkResponse;
+            }
             //保存图片到MinIO
             ModelInformation modelInformation = new ModelInformation();
             if (StrUtil.isNotEmpty(modelInformationVo.getId())) {
@@ -171,6 +177,10 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 modelInformation.setUpdateTime(LocalDateTime.now());
             }
             String iconStr = modelInformationVo.getIconStr();
+            if (StrUtil.isEmpty(iconStr)) {
+                // 添加孪生体默认图片
+                iconStr = DefaultImageConst.DEFAULT_IMG_TWINNING;
+            }
             minioComponent.putObject(minioConfig.getBucketName(), modelInformation.getIcon(), ImageUtil.toInputStream(iconStr), MimeTypeUtils.IMAGE_PNG.getType());
             String iconUrl = minioComponent.getObjectURL(minioConfig.getBucketName(), modelInformation.getIcon());
             modelInformation.setUrl(iconUrl);
@@ -185,6 +195,29 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             log.error("ModelInformationServiceImpl.saveOrUpdateModelInformation,模型（孪生体、数字模型）表新增或者修改的异常:",e);
         }
         return response;
+    }
+
+    private APIResponse<Object> checkModelInformation(ModelInformationVo modelInformationVo) {
+        // 检查parentId是否填写
+        if (StrUtil.isEmpty(modelInformationVo.getParentId())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，[parentId]缺失！");
+        }
+        // 检查code是否填写
+        if (StrUtil.isEmpty(modelInformationVo.getCode())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，[code]缺失！");
+        }
+        // 检查code是否重复
+        LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelInformation::getCode, modelInformationVo.getCode());
+        List<ModelInformation> list = this.list(wrapper);
+        if (!list.isEmpty()) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
+        }
+        // 检查默认图片
+        if (StrUtil.isEmpty(modelInformationVo.getIconStr())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，图片[iconStr]缺失！");
+        }
+        return APIResponse.success();
     }
 
     @Override
