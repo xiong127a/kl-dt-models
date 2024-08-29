@@ -196,6 +196,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
+                // TODO 需要删除属性、服务、订阅、事件、关系等，且需发布更新
                 if(flag){
                     response=APIResponse.success(0,"删除成功!");
                 }else {
@@ -247,5 +248,11 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             log.error("ModelInformationServiceImpl.getTreeNode,孪生体管理的树形菜单加载异常:", e);
         }
         return response;
+    }
+
+    @Override
+    public APIResponse<Object> release() {
+        System.out.println("发布成功了！");
+        return APIResponse.success();
     }
 }

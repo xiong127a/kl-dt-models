@@ -39,36 +39,37 @@ public interface IModelInformationService extends IService<ModelInformation> {
     /**
      * 按条件查询列表
      * @param modelInformation 查询的数据的字段名和字段值
-     * @return
+     * @return 列表
      */
     APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation);
 
     /**
      * 根据id查询详情
      * @param id 主键id
-     * @return
+     * @return 模型详情
      */
     APIResponse<ModelInformation> getModelInformationDetailById(String id);
 
     /**
      * 新增或者更新
      * @param modelInformationVo 需要处理的对象
-     * @return
+     * @return 是否成功
      */
     APIResponse<Object> saveOrUpdateModelInformation(ModelInformationVo modelInformationVo);
 
     /**
      * 按条件进行删除
      * @param ids 主键id,多个之间用逗号分隔
-     * @return
+     * @return 是否成功
      */
     APIResponse<String> deleteModelInformation(String ids);
 
     /**
      * 获取树形菜单
-     * @param id
-     * @param operationType 操作类型: all:全部节点 part:部分节点（只加载已发布和待更新的）
-     * @return
+     * @param id 根id
+     * @return 树形菜单
      */
     APIResponse<List<Node>> getTreeNode(String id);
+
+    APIResponse<Object> release();
 }
