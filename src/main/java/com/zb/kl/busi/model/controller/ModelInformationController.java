@@ -39,17 +39,18 @@ public class ModelInformationController {
 
     @ApiOperation(value = "查询列表（分页）",notes = "模型（孪生体、数字模型）的分页查询列表")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字",dataType = "String",required = false,example = "小学"),
+            @ApiImplicitParam(paramType = "query",name = "parentId",value = "父孪生体id",dataType = "String",required = false,example = "c0771e783a83473c9d2bf1b627c9cc99"),
+            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
             @ApiImplicitParam(paramType = "query",name = "current",value = "当前页",dataType = "Long",required = true,example = "1"),
             @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")
     })
     @GetMapping(value = "/getModelInformationPageList")
-    public APIResponse<IPage<ModelInformation>> getModelInformationPageList(String search,
+    public APIResponse<IPage<ModelInformation>> getModelInformationPageList(String parentId, String search,
                                                                             @RequestParam(value = "current", defaultValue = "0") long current,
                                                                             @RequestParam(value = "size", defaultValue = "20") long size){
         log.info("ModelInformationController.getModelInformationPageList:模型（孪生体、数字模型）的分页查询列表请求参数为:{}，{}，{}", search, current, size);
         APIResponse<IPage<ModelInformation>> response=new APIResponse<>();
-        response = modelInformationService.getModelInformationPageList(search, current, size);
+        response = modelInformationService.getModelInformationPageList(parentId, search, current, size);
         log.info("ModelInformationController.getModelInformationPageList:模型（孪生体、数字模型）的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }

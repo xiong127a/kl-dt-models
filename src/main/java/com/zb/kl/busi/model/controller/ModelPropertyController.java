@@ -40,7 +40,7 @@ public class ModelPropertyController {
     @Resource
     private IModelPropertyService modelPropertyService;
 
-    @ApiOperation(value = "列表（分页）",notes = "模型属性（孪生体、数字模型等）的分页查询列表")
+    @ApiOperation(value = "列表（分页、搜索）",notes = "模型属性（孪生体、数字模型等）的分页查询列表")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
             @ApiImplicitParam(paramType = "query",name = "originType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）",dataType = "OriginType",required = false,example = "UserDef"),

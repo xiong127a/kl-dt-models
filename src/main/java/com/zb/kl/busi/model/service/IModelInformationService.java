@@ -29,12 +29,13 @@ public interface IModelInformationService extends IService<ModelInformation> {
 
     /**
      * 分页查询列表
+     * @param parentId 父孪生体id
      * @param search 查询关键字
      * @param current 当前页
      * @param size 页大小
      * @return 分页列表
      */
-    APIResponse<IPage<ModelInformation>> getModelInformationPageList(String search, long current, long size);
+    APIResponse<IPage<ModelInformation>> getModelInformationPageList(String parentId, String search, long current, long size);
 
     /**
      * 按条件查询列表

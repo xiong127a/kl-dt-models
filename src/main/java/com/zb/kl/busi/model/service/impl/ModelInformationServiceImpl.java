@@ -92,20 +92,19 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     }
 
     @Override
-    public APIResponse<IPage<ModelInformation>> getModelInformationPageList(String search, long current, long size){
+    public APIResponse<IPage<ModelInformation>> getModelInformationPageList(String parentId, String search, long current, long size){
         APIResponse<IPage<ModelInformation>> response = new APIResponse<>();
         try{
             log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的请求参数为:{}，{}，{}", search, current, size);
             IPage<ModelInformation> page = null;
+            LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
             if (StrUtil.isNotEmpty(search)) {
-                LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
                 wrapper.like(ModelInformation::getName, search).or();
                 wrapper.like(ModelInformation::getCode, search).or();
                 wrapper.like(ModelInformation::getDescription, search);
-                page = this.page(new Page<>(current, size), wrapper);
-            } else {
-                page = this.page(new Page<>(current, size));
             }
+            wrapper.eq(ModelInformation::getParentId, parentId);
+            page = this.page(new Page<>(current, size), wrapper);
             response=APIResponse.success(page);
             log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
