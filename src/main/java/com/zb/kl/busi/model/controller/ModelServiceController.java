@@ -86,10 +86,10 @@ public class ModelServiceController {
             @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
     })
     @GetMapping(value = "/delete")
-    public APIResponse delete(String ids){
+    public APIResponse<Object> delete(String ids){
         log.info("ModelServiceController.delete:服务（孪生体、数字模型等）的删除接口请求参数为:{}", ids);
-        APIResponse<List<ModelService>> response=new APIResponse<>();
-        response=modelServiceService.deleteModelService(ids);
+        APIResponse<Object> response = new APIResponse<>();
+        response = modelServiceService.deleteModelService(ids);
         log.info("ModelServiceController.delete:服务（孪生体、数字模型等）的删除接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }

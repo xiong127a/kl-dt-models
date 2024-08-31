@@ -250,18 +250,22 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
     }
 
     @Override
-    public APIResponse deleteModelService(String ids) {
-        APIResponse response=new APIResponse();
+    public APIResponse<Object> deleteModelService(String ids) {
+        APIResponse<Object> response=new APIResponse<>();
         try{
             log.info("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
+                for (String serviceId : idList) {
+                    LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
+                    wrapper.eq(ModelServiceInfo::getServiceId, serviceId);
+                    modelServiceInfoService.remove(wrapper);
+                }
                 boolean flag = this.removeByIds(idList);
                 if(flag){
                     response=APIResponse.success(0,"删除成功!");
                 }else {
                     response=APIResponse.failure(1,"删除失败!");
-
                 }
             }
             log.info("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除的响应参数为:{}",JSONObject.toJSONString(response));
