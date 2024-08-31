@@ -178,7 +178,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             /**
              * 先删除再新增，因为属性列表数据条数可能会变化，这样最简便
              */
-            //根据modelId删除modelRelationPropertyService表中数据
+            //根据relationId删除modelRelationPropertyService表中数据
             LambdaQueryWrapper<ModelRelationProperty> deleteWrapper = new LambdaQueryWrapper<ModelRelationProperty>();
             deleteWrapper.eq(ModelRelationProperty::getRelationId, relationId);
             modelRelationPropertyMapper.delete(deleteWrapper);
@@ -206,10 +206,13 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
                 List<String> idList = StrUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
                 if(flag){
+                    //根据relationId删除modelRelationPropertyService表中数据
+                    LambdaQueryWrapper<ModelRelationProperty> deleteWrapper = new LambdaQueryWrapper<ModelRelationProperty>();
+                    deleteWrapper.in(ModelRelationProperty::getRelationId, idList);
+                    modelRelationPropertyMapper.delete(deleteWrapper);
                     response=APIResponse.success(0,"删除成功!");
                 }else {
                     response=APIResponse.failure(1,"删除失败!");
-
                 }
             }
             log.info("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除的响应参数为:{}",JSONObject.toJSONString(response));
