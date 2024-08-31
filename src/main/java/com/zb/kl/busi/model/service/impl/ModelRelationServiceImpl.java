@@ -4,7 +4,6 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -18,6 +17,8 @@ import com.zb.kl.busi.model.mapper.ModelRelationMapper;
 import com.zb.kl.busi.model.mapper.ModelRelationPropertyMapper;
 import com.zb.kl.busi.model.service.IModelRelationPropertyService;
 import com.zb.kl.busi.model.service.IModelRelationService;
+import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
+import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
 import com.zb.kl.busi.model.vo.ModelRelationInsertVo;
 import com.zb.kl.busi.model.vo.ModelRelationVo;
 import com.zb.kl.common.APIResponse;
@@ -50,6 +51,8 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
     private  ObjectMapper objectMapper;
     @Resource
     private IModelRelationPropertyService modelRelationPropertyService;
+    @Resource
+    private ModelRelationMapper modelRelationMapper;
     @Resource
     private ModelRelationPropertyMapper modelRelationPropertyMapper;
 
@@ -166,8 +169,6 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             }else {//新增
                 relationId = IdUtil.getSnowflakeNextIdStr();
                 modelRelation.setId(relationId);
-                //将code前加上REF_
-                modelRelation.setCode("REF_"+modelRelation.getCode());
                 boolean flag = this.save(modelRelation);
                 if(flag){
                     response=APIResponse.success(0,"新增成功!");
@@ -223,5 +224,24 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
         return response;
     }
 
-  
+    /**
+     * 查询孪生体关系图
+     * @param request
+     * @return
+     */
+    @Override
+    public APIResponse<List<ModelRelationGraphResponseVo>> getTwinRelationGraph(ModelRelationGraphRequestVo request) {
+        APIResponse response=new APIResponse();
+        try{
+            log.info("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除的请求参数为:{}",JSONObject.toJSONString(request));
+            List<ModelRelationGraphResponseVo> list = modelRelationMapper.getTwinRelationGraph(request);
+            response = APIResponse.success(list);
+            log.info("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除异常:",e);
+        }
+        return response;
+    }
+
 }

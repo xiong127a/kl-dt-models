@@ -53,8 +53,10 @@
     </select>
     <select id="getRelationalGraphList" resultType="com.zb.kl.kldtcommons.entity.DigitalTwinRelation"
             parameterType="java.lang.String">
-        select t1.*,concat(t2.name,'-',t2.code) as twinName,concat(t3.name,'-',t3.code) as twinRelation from digital_twin_relation t1 inner join digital_twin_manage_menu t2
-        on t1.twin_id=t2.id left outer join digital_twin_manage_menu t3 on t1.twin_relation_id=t3.id
+        select t1.*,concat(t2.name,'-',t2.code) as twinName,concat(t3.name,'-',t3.code) as twinRelation
+        from digital_twin_relation t1
+        inner join digital_twin_manage_menu t2 on t1.twin_id=t2.id
+        left outer join digital_twin_manage_menu t3 on t1.twin_relation_id=t3.id
         <where>
             1=1
             <if test="twinId!=null and twinId!=''">
