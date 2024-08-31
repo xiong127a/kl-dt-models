@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.zb.kl.kldtmetadata.types.OriginType;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -147,7 +148,7 @@ public class ModelService implements Serializable {
     
     @ApiModelProperty("来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）")
     @TableField("origin_type")
-    private String originType;
+    private OriginType originType;
 
     /**
      * 来源模型id（关联model_information表id），可能会有内置模型id
@@ -171,7 +172,7 @@ public class ModelService implements Serializable {
     
     @ApiModelProperty("扩展信息")
     @TableField("extra_info")
-    private JSONObject extraInfo;
+    private String extraInfo;
 
     /**
      * 是否删除 （0:否 1:是）

@@ -1,8 +1,10 @@
 package com.zb.kl.busi.model.service.impl;
 
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -13,6 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.model.entity.ModelService;
 import com.zb.kl.busi.model.entity.ModelServiceInfo;
+import com.zb.kl.busi.model.service.IModelServiceInfoService;
 import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.busi.model.mapper.ModelServiceMapper;
@@ -21,8 +24,12 @@ import com.zb.kl.busi.twinArrange.enums.ProcessTypeEnum;
 import com.zb.kl.busi.twinArrange.service.RuleService;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.types.DataType;
+import com.zb.kl.kldtmetadata.types.OriginType;
+import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,6 +66,8 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
     private CommonInterface commonInterface;
     @Resource
     private RuleService ruleService;
+    @Resource
+    private IModelServiceInfoService modelServiceInfoService;
 
     @Override
     public APIResponse<List<ModelService>> getModelServiceList(ModelService modelService){
@@ -154,18 +163,21 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 modelService.setUpdaterId(commonInterface.getUserId());
                 modelService.setUpdateTime(LocalDateTime.now());
             } else {
+                modelService.setId(IdUtil.simpleUUID());
                 modelService.setDeleted(false);
                 modelService.setCreatorId(commonInterface.getUserId());
                 modelService.setUpdaterId(commonInterface.getUserId());
                 modelService.setCreateTime(LocalDateTime.now());
                 modelService.setUpdateTime(LocalDateTime.now());
+                modelService.setOriginType(OriginType.UserDef);
+                modelService.setOriginId(modelService.getModelId());
             }
             String processType = modelService.getProcessType();
             if (processType.equalsIgnoreCase(ProcessTypeEnum.DROOLS.getDesc())) {
                 //生成规则drl内容
                 String drl = ruleService.generateDrl(modelService);
                 if (CharSequenceUtil.isEmpty(drl)){
-                    return APIResponse.failure(-1, "规则DRL内容生成失败！");
+                    return APIResponse.failure(1, "规则DRL内容生成失败！");
                 }
                 modelService.setSource(drl);
                 modelService.setResponseName("result");
@@ -178,6 +190,28 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 response=APIResponse.failure(1,"失败!");
             }
             List<ModelServiceInfoVo> modelServiceInfoList = modelServiceVo.getServiceInfos();
+            LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelServiceInfo::getServiceId, modelService.getId());
+            modelServiceInfoService.remove(wrapper);
+            if(CollectionUtils.isNotEmpty(modelServiceInfoList)){
+                modelServiceInfoList.forEach(service ->{
+                    if(StringUtils.isEmpty(service.getId())){
+                        service.setId(UuidUtil.getUuid());
+                    }
+                    service.setServiceId(modelService.getId());
+                });
+                List<ModelServiceInfo> infoList = new ArrayList<>();
+                for (ModelServiceInfoVo vo : modelServiceInfoList) {
+                    ModelServiceInfo info = (ModelServiceInfo) vo;
+                    info.setUpdaterId(commonInterface.getUserId());
+                    info.setCreatorId(commonInterface.getUserId());
+                    info.setDeleted(false);
+                    info.setCreateTime(LocalDateTime.now());
+                    info.setUpdateTime(LocalDateTime.now());
+                    infoList.add(info);
+                }
+                modelServiceInfoService.saveBatch(infoList);
+            }
 
             log.info("ModelServiceServiceImpl.saveOrUpdateModelService,服务（孪生体、数字模型等）新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
@@ -196,12 +230,12 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]缺失！");
         }
         // 检查code是否重复
-        LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ModelService::getCode, modelServiceVo.getCode());
-        List<ModelService> list = this.list(wrapper);
-        if (!list.isEmpty()) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
-        }
+//        LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
+//        wrapper.eq(ModelService::getCode, modelServiceVo.getCode());
+//        List<ModelService> list = this.list(wrapper);
+//        if (!list.isEmpty()) {
+//            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
+//        }
         return APIResponse.success();
     }
 

@@ -269,7 +269,7 @@ public class RuleServiceImpl implements RuleService {
             JSONObject extraInfo = new JSONObject();
             //规则用到的属性
             extraInfo.putAll(ruleTextObjectsMap);
-            modelService.setExtraInfo(extraInfo);
+            modelService.setExtraInfo(extraInfo.toJSONString());
             log.info("extraInfos={}", JSON.toJSON(extraInfo));
 
         } catch (Exception e) {
