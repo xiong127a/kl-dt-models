@@ -2,6 +2,10 @@ package com.zb.kl.busi.model.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.zb.kl.busi.model.entity.ModelRelation;
+import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
+import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
+
+import java.util.List;
 
 
 /**
@@ -13,5 +17,12 @@ import com.zb.kl.busi.model.entity.ModelRelation;
  * @since 2024-08-31 10:25:53
  */
 public interface ModelRelationMapper extends BaseMapper<ModelRelation>{
+
+    /**
+     * 查询孪生体关系图
+     * @param request
+     * @return
+     */
+    List<ModelRelationGraphResponseVo> getTwinRelationGraph(ModelRelationGraphRequestVo request);
 
 }

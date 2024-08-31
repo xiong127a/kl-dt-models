@@ -19,7 +19,6 @@ import java.util.List;
  * @since 2024-08-31 10:25:53
  */
 @Data
-@TableName("model_relation")
 @ApiModel(value = "孪生体关系新增入参", description = "孪生体关系新增入参")
 public class ModelRelationInsertVo implements Serializable {
 

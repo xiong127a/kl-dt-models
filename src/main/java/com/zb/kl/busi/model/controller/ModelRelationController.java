@@ -2,6 +2,8 @@ package com.zb.kl.busi.model.controller;
 
 
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
+import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
 import com.zb.kl.busi.model.vo.ModelRelationInsertVo;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.model.entity.ModelRelation;
@@ -14,12 +16,8 @@ import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.io.File;
 import java.util.List;
 
 /**
@@ -95,7 +93,14 @@ public class ModelRelationController {
         return response;
     }
 
-
-   
+    @ApiOperation(value = "查询孪生体关系图",notes = "查询孪生体关系图")
+    @PostMapping(value = "/getTwinRelationGraph")
+    public APIResponse getTwinRelationGraph(@RequestBody ModelRelationGraphRequestVo request){
+        log.info("ModelRelationController.getTwinRelationGraph:查询孪生体关系图请求参数为:{}", JSONObject.toJSONString(request));
+        APIResponse<List<ModelRelationGraphResponseVo>> response=new APIResponse<>();
+        response=modelRelationService.getTwinRelationGraph(request);
+        log.info("ModelRelationController.getTwinRelationGraph:查询孪生体关系图响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
 
 }

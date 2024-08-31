@@ -2,10 +2,14 @@ package com.zb.kl.busi.model.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.model.entity.ModelRelation;
+import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
+import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
 import com.zb.kl.busi.model.vo.ModelRelationInsertVo;
 import com.zb.kl.busi.model.vo.ModelRelationVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+
+import java.util.List;
 
 
 /**
@@ -53,5 +57,11 @@ public interface IModelRelationService extends IService<ModelRelation> {
      */
     APIResponse deleteModelRelation(String ids);
 
-    
+    /**
+     * 查询孪生体关系图
+     * @param request
+     * @return
+     */
+    APIResponse<List<ModelRelationGraphResponseVo>> getTwinRelationGraph(ModelRelationGraphRequestVo request);
+
 }
