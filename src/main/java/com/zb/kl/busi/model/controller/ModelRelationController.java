@@ -64,9 +64,9 @@ public class ModelRelationController {
             @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
     })
     @GetMapping(value = "/getModelRelationDetailById")
-    public APIResponse<ModelRelation> getModelRelationDetailById(String id){
+    public APIResponse<ModelRelationInsertVo> getModelRelationDetailById(String id){
         log.info("ModelRelationController.getModelRelationDetailById:根据id查询关系（孪生体）的详情的请求参数id为:{}", id);
-        APIResponse<ModelRelation> response=new APIResponse<>();
+        APIResponse<ModelRelationInsertVo> response=new APIResponse<>();
         response=modelRelationService.getModelRelationDetailById(id);
         log.info("ModelRelationController.getModelRelationDetailById:根据id查询关系（孪生体）的详情的响应参数为:{}", JSONObject.toJSONString(response));
         return response;

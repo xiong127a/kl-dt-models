@@ -37,7 +37,7 @@ public interface IModelRelationService extends IService<ModelRelation> {
      * @param id 主键id
      * @return
      */
-    APIResponse<ModelRelation> getModelRelationDetailById(String id);
+    APIResponse<ModelRelationInsertVo> getModelRelationDetailById(String id);
 
     /**
      * 新增或者更新

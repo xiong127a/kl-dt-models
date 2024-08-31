@@ -117,15 +117,23 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
     }
 
     @Override
-    public APIResponse<ModelRelation> getModelRelationDetailById(String id) {
-        APIResponse<ModelRelation> response = new APIResponse<>();
+    public APIResponse<ModelRelationInsertVo> getModelRelationDetailById(String id) {
+        APIResponse<ModelRelationInsertVo> response = new APIResponse<>();
         try {
             log.info("ModelRelationServiceImpl.getModelRelationDetailById,关系（孪生体）的详情的请求参数id为:{}", id);
+            ModelRelationInsertVo modelRelationInsertVo = new ModelRelationInsertVo();
             ModelRelation modelRelation = new ModelRelation();
             if (StrUtil.isNotBlank(id)) {
                 modelRelation=this.getById(id);
+                BeanUtils.copyProperties(modelRelation, modelRelationInsertVo);
             }
-            response = APIResponse.success(modelRelation);
+            //查询孪生体属性列表
+            LambdaQueryWrapper<ModelRelationProperty> queryWrapper = new LambdaQueryWrapper<ModelRelationProperty>();
+            queryWrapper.eq(ModelRelationProperty::getRelationId, id);
+            List<ModelRelationProperty> modelRelationPropertyList = modelRelationPropertyMapper.selectList(queryWrapper);
+            modelRelationInsertVo.setModelRelationPropertyList(modelRelationPropertyList);
+
+            response = APIResponse.success(modelRelationInsertVo);
             log.info("ModelRelationServiceImpl.getModelRelationDetailById,关系（孪生体）的详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
