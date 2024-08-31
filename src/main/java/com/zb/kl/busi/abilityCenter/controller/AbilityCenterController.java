@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,13 +42,7 @@ public class AbilityCenterController {
 
     @ApiOperation(value = "保存能力中心",notes = "保存能力中心")
     @PostMapping(value = "/saveAbilityCenter")
-    public APIResponse<String> saveAbilityCenter(@RequestBody SaveAbilityCenterVo abilityCenterVo){
-//    public APIResponse<String> saveAbilityCenter(@RequestParam String projectName,
-//                                                 @RequestParam String description){
-//        SaveAbilityCenterVo abilityCenterVo = new SaveAbilityCenterVo();
-//        abilityCenterVo.setDescription(description);
-//        abilityCenterVo.setProjectName(projectName);
-        log.info("AbilityCenterController.saveAbilityCenter:保存能力中心的请求参数为:{}", JSON.toJSONString(abilityCenterVo));
+    public APIResponse<String> saveAbilityCenter(@ModelAttribute SaveAbilityCenterVo abilityCenterVo){
         abilityCenterService.saveAbilityCenter(abilityCenterVo);
         return APIResponse.success("保存成功");
     }
@@ -77,6 +72,12 @@ public class AbilityCenterController {
         log.info("AbilityCenterController.deleteProject:删除项目的请求参数id:{}", id);
         abilityCenterService.deleteProject(id);
         return APIResponse.success();
+    }
+
+    @GetMapping(value = "/imageUrl/{imageName}")
+    @ApiOperation(value = "图片下载")
+    public void fileDownload(@PathVariable String imageName, HttpServletResponse response){
+        abilityCenterService.fileDownload(imageName, response);
     }
 
     @ApiOperation(value = "服务查看",notes = "能力中心的整体服务查看功能")

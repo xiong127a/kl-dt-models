@@ -3,6 +3,7 @@ package com.zb.kl.busi.abilityCenter.vo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * <p>
@@ -24,4 +25,7 @@ public class SaveAbilityCenterVo {
 
     @ApiModelProperty("项目描述")
     private String description;
+
+    @ApiModelProperty("上传文件")
+    private MultipartFile multipartFile;
 }

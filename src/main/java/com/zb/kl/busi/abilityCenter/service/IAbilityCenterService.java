@@ -8,6 +8,7 @@ import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.kl.kldtmetadata.types.ModelType;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -61,6 +62,14 @@ public interface IAbilityCenterService {
      * @param id 项目id
      */
     void deleteProject(String id);
+
+    /**
+     * 图片下载
+     * @param imageName 应用id
+     * @param response
+     * @return
+     */
+    void fileDownload(String imageName, HttpServletResponse response);
 
     /**
      * 能力中心服务列表

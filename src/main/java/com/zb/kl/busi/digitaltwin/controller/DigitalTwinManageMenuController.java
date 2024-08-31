@@ -128,5 +128,12 @@ public class DigitalTwinManageMenuController {
         return response;
     }
 
-
+    @ApiOperation(value = "根据名称获取孪生体",notes = "根据名称获取孪生体")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "name",value = "孪生体名称",dataType = "String",required = true,example = "组织")
+    })
+    @GetMapping(value = "/getTwinByName")
+    public APIResponse<DigitalTwinManageMenu> getTwinByName(String name){
+        return APIResponse.success(digitalTwinManageMenuService.getTwinByName(name));
+    }
 }

@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xxl.sso.core.util.UserInfoUtil;
+import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.digitaltwin.mapper.DigitalTwinRelationMapper;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
@@ -229,6 +230,47 @@ public class DigitalTwinRelationServiceImpl extends ServiceImpl<DigitalTwinRelat
         List<DigitalTwinRelation> twinRelations = list(Wrappers.lambdaQuery(DigitalTwinRelation.class).eq(DigitalTwinRelation::getTwinId, twinId));
 
         return APIResponse.success(twinRelations);
+    }
+
+    @Override
+    public List<TwinRelation> getOrganizationRelation(String twinCode, String twinRelationCode) {
+        LambdaQueryWrapper<DigitalTwinRelation> qw = new LambdaQueryWrapper<>();
+        qw.eq(DigitalTwinRelation::getCode, twinCode).eq(DigitalTwinRelation::getTwinRelationCode, twinRelationCode);
+        List<DigitalTwinRelation> list = this.list(qw);
+        if(list.isEmpty()){
+            return null;
+        }
+        List<TwinRelation> result = new ArrayList<>();
+        for(DigitalTwinRelation dtr : list){
+            TwinRelation tr = new TwinRelation();
+            tr.setId(dtr.getId());
+            tr.setCode(dtr.getCode());
+            tr.setName(dtr.getName());
+            result.add(tr);
+        }
+        return result;
+    }
+
+    @Override
+    public List<TwinRelation> getRelationTwin(String twinCode) {
+        LambdaQueryWrapper<DigitalTwinRelation> qw = new LambdaQueryWrapper<>();
+        qw.eq(DigitalTwinRelation::getCode, twinCode);
+        List<DigitalTwinRelation> list = this.list(qw);
+        if(list.isEmpty()){
+            return null;
+        }
+        List<TwinRelation> result = new ArrayList<>();
+        for(DigitalTwinRelation dtr : list){
+            if("上级组织".equals(dtr.getName()) || "下级组织".equals(dtr.getName())){
+                continue;
+            }
+            TwinRelation tr = new TwinRelation();
+            tr.setId(dtr.getTwinId());
+            tr.setCode(dtr.getTwinCode());
+            tr.setName(dtr.getTwinName());
+            result.add(tr);
+        }
+        return result;
     }
 
 

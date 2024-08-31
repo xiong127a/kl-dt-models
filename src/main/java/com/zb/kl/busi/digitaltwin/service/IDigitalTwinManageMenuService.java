@@ -74,5 +74,7 @@ public interface IDigitalTwinManageMenuService extends IService<DigitalTwinManag
      * @return
      */
     APIResponse twinPublishOrRevocation(String ids,String operateType);
+
+    DigitalTwinManageMenu getTwinByName(String name);
    
 }

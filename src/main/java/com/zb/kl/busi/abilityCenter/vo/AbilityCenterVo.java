@@ -58,4 +58,8 @@ public class AbilityCenterVo {
 
     @ApiModelProperty("孪生体运行数")
     private Integer twinRunCount;
+
+    private String fileUrl;
+
+    private String imageUrl;
 }

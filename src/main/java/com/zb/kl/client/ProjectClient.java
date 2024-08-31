@@ -13,14 +13,16 @@ import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.utils.HttpClient;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
-import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -55,8 +57,8 @@ public class ProjectClient {
      *
      * @return Httpclient
      */
-    private Httpclient httpclient() {
-        return new Httpclient(new HashMap<>());
+    private HttpClient httpclient() {
+        return new HttpClient(new HashMap<>());
     }
 
 
@@ -108,11 +110,20 @@ public class ProjectClient {
      */
     public void saveAbilityCenter(SaveAbilityCenterVo abilityCenterVo) {
 
-        log.info("ProjectClient.saveAbilityCenter,保存能力中心接口请求参数:{}", JSON.toJSONString(abilityCenterVo));
+//        log.info("ProjectClient.saveAbilityCenter,保存能力中心接口请求参数:{}", JSON.toJSONString(abilityCenterVo));
+        HttpClient httpclient = httpclient();
         String code = abilityCenterVo.getCode();
         String projectName = abilityCenterVo.getProjectName();
         String description = abilityCenterVo.getDescription();
+
         Map<String, Object> param = new HashMap<>();
+        MultipartFile multipartFile = abilityCenterVo.getMultipartFile();
+        if(multipartFile != null){
+            String fileName = multipartFile.getOriginalFilename();
+            File file = HttpClient.multiToFile(multipartFile);
+            param.put("file", file);
+            param.put("fileName", fileName);
+        }
         String requestUrl;
         if (StrUtil.isNotEmpty(code) && StrUtil.isNotEmpty(projectName)) {
             param.put("code", code);
@@ -126,7 +137,7 @@ public class ProjectClient {
         } else {
             throw new GlobalException("参数错误！");
         }
-        String result = httpclient().postJSON(requestUrl, param);
+        String result = httpclient.postForm(requestUrl, param);
         log.info("saveAbilityCenter.result:{}", result);
         if (CharSequenceUtil.isNotBlank(result)) {
             JSONObject responseJson = JSON.parseObject(result);
@@ -138,8 +149,6 @@ public class ProjectClient {
                 throw new GlobalException(invokeResMsg);
             }
         }
-
-
     }
 
     /**

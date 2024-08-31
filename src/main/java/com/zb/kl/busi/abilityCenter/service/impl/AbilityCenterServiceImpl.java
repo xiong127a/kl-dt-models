@@ -24,11 +24,13 @@ import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinManageMenuService;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinServiceService;
 import com.zb.kl.client.ProjectClient;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constants;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.kl.kldtcommons.enums.RunningStateEnum;
+import com.zb.kl.kldtcommons.utils.MinIoUtils;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
@@ -40,6 +42,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -72,6 +75,9 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
     @Autowired
     private CommonInterface commonInterface;
 
+    @Autowired
+    private MinIoUtils minIoUtils;
+
     @Value("${out.url.online-statistics-url}")
     private String onlineStatisticsUrl;
 
@@ -91,23 +97,7 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
         if (CollectionUtils.isEmpty(totalList)) {
             return abilityCenterPage;
         }
-        List<String> abilityIds = totalList.stream().map(AbilityCenterVo::getCode).collect(Collectors.toList());
-        //查找孪生体定义数
-        Integer twinCount = getTwinCount();
-        //查找线程定义数
-        Map<String, Integer> threadCountMap = getThreadCount(abilityIds);
-        //查找任务定义数
-        Map<String, Integer> taskCountMap = getTaskCount(abilityIds);
-        totalList.forEach(ability -> {
-            ability.setTwinCount(twinCount);
-            ability.setTwinRunCount(getTwinRunCount(ability.getCode()));
-            ability.setTaskCount(Objects.isNull(taskCountMap.get(ability.getCode())) ? 0 : taskCountMap.get(ability.getCode()));
-            ability.setTaskRunCount(getTaskRunCount(ability.getCode()));
-            ability.setThreadCount(Objects.isNull(threadCountMap.get(ability.getCode())) ? 0 : threadCountMap.get(ability.getCode()));
-            ability.setThreadRunCount(getThreadRunCount(ability.getCode()));
-        });
         return abilityCenterPage;
-
     }
 
     /**
@@ -285,6 +275,12 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
         }
         //调用删除
         projectClient.deleteAbilityCenter(id);
+    }
+
+    @Override
+    public void fileDownload(String imageName, HttpServletResponse response) {
+        String filePath = Constants.MINIO_BUCKET_FILE_PATH + "/" + imageName;
+        minIoUtils.download(response, MinIoUtils.BUCKET_NAME, filePath);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.zb.kl.busi.digitaltwin.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
 import com.zb.kl.busi.digitaltwin.vo.DigitalTwinRelationVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
@@ -60,4 +61,8 @@ public interface IDigitalTwinRelationService extends IService<DigitalTwinRelatio
      * @return
      */
     APIResponse<List<DigitalTwinRelation>> getDigitalTwinRelationByTwinId(String twinId);
+
+    List<TwinRelation> getOrganizationRelation(String twinCode, String twinRelationCode);
+
+    List<TwinRelation> getRelationTwin(String twinCode);
 }
