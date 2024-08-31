@@ -44,7 +44,7 @@ public interface IModelServiceService extends IService<ModelService> {
      * @param id 主键id
      * @return
      */
-    APIResponse<ModelService> getModelServiceDetailById(String id);
+    APIResponse<ModelServiceVo> getModelServiceDetailById(String id);
 
     /**
      * 新增或者更新

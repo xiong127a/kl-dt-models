@@ -63,10 +63,10 @@ public class ModelServiceController {
             @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
     })
     @GetMapping(value = "/detailById")
-    public APIResponse<ModelService> detailById(String id){
+    public APIResponse<ModelServiceVo> detailById(String id){
         log.info("ModelServiceController.detailById:根据id查询服务（孪生体、数字模型等）的详情的请求参数id为:{}", id);
-        APIResponse<ModelService> response=new APIResponse<>();
-        response=modelServiceService.getModelServiceDetailById(id);
+        APIResponse<ModelServiceVo> response = new APIResponse<>();
+        response = modelServiceService.getModelServiceDetailById(id);
         log.info("ModelServiceController.detailById:根据id查询服务（孪生体、数字模型等）的详情的响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }

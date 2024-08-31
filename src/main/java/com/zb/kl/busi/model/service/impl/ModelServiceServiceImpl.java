@@ -5,6 +5,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -128,18 +129,27 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
     }
 
     @Override
-    public APIResponse<ModelService> getModelServiceDetailById(String id) {
-        APIResponse<ModelService> response = new APIResponse<>();
+    public APIResponse<ModelServiceVo> getModelServiceDetailById(String id) {
+        APIResponse<ModelServiceVo> response = new APIResponse<>();
         try {
             log.info("ModelServiceServiceImpl.getModelServiceDetailById,服务（孪生体、数字模型等）的详情的请求参数id为:{}", id);
-            ModelService modelService = new ModelService();
+            ModelServiceVo modelServiceVo = new ModelServiceVo();
             if (StrUtil.isNotBlank(id)) {
-                modelService=this.getById(id);
+                ModelService modelService = this.getById(id);
+                if (modelService != null) {
+//                    modelServiceVo = (ModelServiceVo) modelService; // cast error.
+                    modelServiceVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelServiceVo.class);
+                    LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
+                    wrapper.eq(ModelServiceInfo::getServiceId, id);
+                    List<ModelServiceInfo> list = modelServiceInfoService.list(wrapper);
+//                    List<ModelServiceInfoVo> listVo = list.stream().map(e -> (ModelServiceInfoVo) e).toList(); // cast error.
+                    List<ModelServiceInfoVo> listVo = JSONObject.parseArray(JSONArray.toJSONString(list), ModelServiceInfoVo.class);
+                            modelServiceVo.setServiceInfos(listVo);
+                }
             }
-            response = APIResponse.success(modelService);
+            response = APIResponse.success(modelServiceVo);
             log.info("ModelServiceServiceImpl.getModelServiceDetailById,服务（孪生体、数字模型等）的详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
-            e.printStackTrace();
             log.error("ModelServiceServiceImpl.getModelServiceDetailById,服务（孪生体、数字模型等）的详情的请求异常,异常信息为:{}", e);
             response = APIResponse.failure(1, e.getMessage());
         }
