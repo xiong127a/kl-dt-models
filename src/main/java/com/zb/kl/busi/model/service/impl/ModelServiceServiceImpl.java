@@ -7,6 +7,7 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -15,13 +16,17 @@ import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.model.entity.ModelService;
 import com.zb.kl.busi.model.entity.ModelServiceInfo;
 import com.zb.kl.busi.model.service.IModelServiceInfoService;
+import com.zb.kl.busi.model.vo.ModelServiceExternalVo;
 import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.busi.model.mapper.ModelServiceMapper;
 import com.zb.kl.busi.model.service.IModelServiceService;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
+import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
 import com.zb.kl.busi.twinArrange.enums.ProcessTypeEnum;
 import com.zb.kl.busi.twinArrange.service.RuleService;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.kldtmetadata.types.DataType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.util.UuidUtil;
@@ -33,10 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.common.APIResponse;
@@ -257,11 +259,29 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
             }
             log.info("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
-            e.printStackTrace();
             log.error("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除异常:",e);
         }
         return response;
     }
 
-  
+    public APIResponse<Object> external(List<ModelServiceExternalVo> externalVoList) {
+        log.info("ModelServiceServiceImpl.external,服务（孪生体、数字模型等）对外操作的请求参数为:{}",JSONObject.toJSONString(externalVoList));
+        APIResponse<Object> response = null;
+        if (CollectionUtils.isNotEmpty(externalVoList)) {
+            try {
+                for (ModelServiceExternalVo externalVo : externalVoList) {
+                    LambdaUpdateWrapper<ModelService> wrapper = new LambdaUpdateWrapper<>();
+                    wrapper.eq(ModelService::getId, externalVo.getId());
+                    wrapper.set(ModelService::getExternal, externalVo.isExternal());
+                    this.update(wrapper);
+                }
+                response = APIResponse.success(0, "成功!");
+            } catch (Exception e) {
+                log.error(e.getMessage());
+                response = APIResponse.success(0, "失败!");
+            }
+        }
+        log.info("ModelServiceServiceImpl.external,服务（孪生体、数字模型等）对外操作的响应结果为:{}",JSONObject.toJSONString(response));
+        return APIResponse.success(0, "成功!");
+    }
 }

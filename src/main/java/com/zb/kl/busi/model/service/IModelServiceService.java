@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.model.entity.ModelService;
+import com.zb.kl.busi.model.vo.ModelServiceExternalVo;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import org.springframework.web.multipart.MultipartFile;
@@ -66,6 +67,13 @@ public interface IModelServiceService extends IService<ModelService> {
      * @return 是否成功
      */
     APIResponse<Object> deleteModelService(String ids);
+
+    /**
+     * 对外服务操作
+     * @param externalVoList 对外服务列表
+     * @return 是否成功
+     */
+    APIResponse<Object> external(List<ModelServiceExternalVo> externalVoList);
 
     
 }

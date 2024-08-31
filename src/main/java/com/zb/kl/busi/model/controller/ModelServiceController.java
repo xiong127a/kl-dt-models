@@ -3,6 +3,7 @@ package com.zb.kl.busi.model.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.zb.kl.busi.model.vo.ModelServiceExternalVo;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.model.entity.ModelService;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
@@ -110,7 +111,15 @@ public class ModelServiceController {
         return response;
     }
 
-
+    @ApiOperation(value = "对外服务",notes = "对外服务操作接口")
+    @PostMapping(value = "/external")
+    public APIResponse<Object> external(@RequestBody List<ModelServiceExternalVo> externalVoList){
+        log.info("ModelServiceController.external:服务（孪生体、数字模型等）的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(externalVoList));
+        APIResponse<Object> response = new APIResponse<>();
+        response = modelServiceService.external(externalVoList);
+        log.info("ModelServiceController.external:服务（孪生体、数字模型等）的新增或者保存接口响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
    
 
 }
