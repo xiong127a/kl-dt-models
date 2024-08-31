@@ -2,11 +2,14 @@ package com.zb.kl.busi.model.controller;
 
 
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.model.entity.ModelService;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.busi.model.service.IModelServiceService;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtmetadata.types.OriginType;
+import com.zb.kl.kldtmetadata.types.ProcessType;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -39,11 +42,24 @@ public class ModelServiceController {
     private IModelServiceService modelServiceService;
 
     @ApiOperation(value = "列表（分页、搜索）",notes = "服务（孪生体、数字模型等）的分页查询列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "44d41970353849fd816352badbfc1017"),
+            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
+            @ApiImplicitParam(paramType = "query",name = "originType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）",dataType = "OriginType",required = false,example = "UserDef"),
+            @ApiImplicitParam(paramType = "query",name = "processType",value = "辅助代码类型（js、drools）",dataType = "String",required = false,example = "js"),
+            @ApiImplicitParam(paramType = "query",name = "current",value = "当前页",dataType = "Long",required = true,example = "1"),
+            @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")
+    })
     @GetMapping(value = "/getModelServicePageList")
-    public APIResponse<PageInfo<ModelService>> getModelServicePageList(ModelServiceVo modelService){
-        log.info("ModelServiceController.getModelServicePageList:服务（孪生体、数字模型等）的分页查询列表请求参数为:{}", JSONObject.toJSONString(modelService));
-        APIResponse<PageInfo<ModelService>> response=new APIResponse<>();
-        response=modelServiceService.getModelServicePageList(modelService);
+    public APIResponse<IPage<ModelService>> getModelServicePageList(String modelId,
+                                                                    String search,
+                                                                    OriginType originType,
+                                                                    String processType,
+                                                                    @RequestParam(value = "current", defaultValue = "0") long current,
+                                                                    @RequestParam(value = "size", defaultValue = "20") long size){
+        log.info("ModelServiceController.getModelServicePageList:服务（孪生体、数字模型等）的分页查询列表请求参数为: modelId:{}，search:{}，originType:{}，processType:{}，current:{}，size:{}", modelId, search, originType, processType, current, size);
+        APIResponse<IPage<ModelService>> response = new APIResponse<>();
+        response = modelServiceService.getModelServicePageList(modelId, search, originType, processType, current, size);
         log.info("ModelServiceController.getModelServicePageList:服务（孪生体、数字模型等）的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }

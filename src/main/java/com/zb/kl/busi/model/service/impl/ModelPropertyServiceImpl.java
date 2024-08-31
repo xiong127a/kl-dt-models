@@ -33,11 +33,12 @@ import com.zb.kl.common.APIResponse;
 public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, ModelProperty> implements IModelPropertyService {
 
     @Override
-    public APIResponse<List<ModelProperty>> getModelPropertyList(String search, OriginType originType, String aspectId, long current, long size){
+    public APIResponse<List<ModelProperty>> getModelPropertyList(String modelId, String search, OriginType originType, String aspectId){
         APIResponse<List<ModelProperty>> response=new APIResponse<>();
         try{
-            log.info("ModelPropertyServiceImpl.getModelPropertyList,模型属性（孪生体、数字模型等）查询列表的请求参数为: search:{}，originType:{}，aspectId:{}，current:{}，size:{}", search, originType, aspectId, current, size);
+            log.info("ModelPropertyServiceImpl.getModelPropertyList,模型属性（孪生体、数字模型等）查询列表的请求参数为: modelId:{}，search:{}，originType:{}，aspectId:{}", modelId, search, originType, aspectId);
             LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelProperty::getModelId, modelId);
             if (StrUtil.isNotEmpty(search)) {
                 wrapper.like(ModelProperty::getName, search).or();
                 wrapper.like(ModelProperty::getCode, search).or();
@@ -58,12 +59,13 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
     }
 
     @Override
-    public APIResponse<IPage<ModelProperty>> getModelPropertyPageList(String search, OriginType originType, String aspectId, long current, long size){
+    public APIResponse<IPage<ModelProperty>> getModelPropertyPageList(String modelId, String search, OriginType originType, String aspectId, long current, long size){
         APIResponse<IPage<ModelProperty>> response=new APIResponse<>();
         try{
-            log.info("ModelPropertyServiceImpl.getModelPropertyPageList,模型属性（孪生体、数字模型等）分页查询列表的请求参数为: search:{}，originType:{}，aspectId:{}，current:{}，size:{}", search, originType, aspectId, current, size);
+            log.info("ModelPropertyServiceImpl.getModelPropertyPageList,模型属性（孪生体、数字模型等）分页查询列表的请求参数为: modelId:{}，search:{}，originType:{}，aspectId:{}，current:{}，size:{}", modelId, search, originType, aspectId, current, size);
             IPage<ModelProperty> page = null;
             LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelProperty::getModelId, modelId);
             if (StrUtil.isNotEmpty(search)) {
                 wrapper.like(ModelProperty::getName, search).or();
                 wrapper.like(ModelProperty::getCode, search).or();

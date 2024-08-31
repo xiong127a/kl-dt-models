@@ -4,11 +4,9 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -27,7 +25,6 @@ import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.types.DataType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.util.UuidUtil;
-import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -43,8 +40,6 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.Constent;
-import com.zb.kl.common.PageInfo;
 
 import javax.annotation.Resource;
 
@@ -85,41 +80,33 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
             }
             log.info("ModelServiceServiceImpl.getModelServiceList,服务（孪生体、数字模型等）查询列表的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
-            e.printStackTrace();
             log.error("ModelServiceServiceImpl.getModelServiceList,服务（孪生体、数字模型等）查询列表异常:",e);
         }
         return response;
     }
 
     @Override
-    public APIResponse<PageInfo<ModelService>> getModelServicePageList(ModelServiceVo modelService){
-        APIResponse<PageInfo<ModelService>> response=new APIResponse<>();
+    public APIResponse<IPage<ModelService>> getModelServicePageList(String modelId, String search, OriginType originType, String processType, long current, long size){
+        APIResponse<IPage<ModelService>> response=new APIResponse<>();
         try{
-            log.info("ModelServiceServiceImpl.getModelServicePageList,服务（孪生体、数字模型等）分页查询列表的请求参数为:{}",JSONObject.toJSONString(modelService));
-            if(ObjectUtil.isNotEmpty(modelService)){
-                QueryWrapper<ModelService> qw=new QueryWrapper<>();
-                Map<String, Object> map = objectMapper.convertValue(modelService, new TypeReference<Map<String, Object>>() {
-                });
-                String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
-                String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
-                size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
-                Long pageNo = Long.parseLong(current); //开始页
-                Long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
-                for(Map.Entry<String,Object> mp:columnMap.entrySet()){
-                    String key = mp.getKey();
-                    Object value= mp.getValue();
-                    if(ObjectUtil.isNotEmpty(value)){
-                        qw.eq(key,value);
-                    }
-                }
+            log.info("ModelServiceServiceImpl.getModelServicePageList,服务（孪生体、数字模型等）分页查询列表的请求参数为: modelId:{}，search:{}，originType:{}，processType:{}，current:{}，size:{}", modelId, search, originType, processType, current, size);
+            IPage<ModelService> page = null;
+            LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelService::getModelId, modelId);
+            if (StrUtil.isNotEmpty(search)) {
+                wrapper.like(ModelService::getName, search).or();
+                wrapper.like(ModelService::getCode, search).or();
+                wrapper.like(ModelService::getDescription, search);
 
-                IPage<ModelService> page = new Page<>(pageNo, pageSize);
-                IPage<ModelService> pageInfo = this.page(page, qw);
-                PageInfo<ModelService> result = PageInfo.page(pageInfo);
-                response=APIResponse.success(result);
             }
+            if (originType != null) {
+                wrapper.eq(ModelService::getOriginType, originType);
+            }
+            if (StrUtil.isNotEmpty(processType)) {
+                wrapper.eq(ModelService::getProcessType, processType);
+            }
+            page = this.page(new Page<>(current, size), wrapper);
+            response = APIResponse.success(page);
             log.info("ModelServiceServiceImpl.getModelServicePageList,服务（孪生体、数字模型等）分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
