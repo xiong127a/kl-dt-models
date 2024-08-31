@@ -1,18 +1,11 @@
 package com.zb.kl.busi.model.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.model.entity.ModelRelation;
+import com.zb.kl.busi.model.vo.ModelRelationInsertVo;
 import com.zb.kl.busi.model.vo.ModelRelationVo;
-import org.springframework.web.multipart.MultipartFile;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
-
-import java.util.List;
 
 
 /**
@@ -37,21 +30,21 @@ public interface IModelRelationService extends IService<ModelRelation> {
      * @param modelRelation 查询的数据的字段名和字段值
      * @return
      */
-    APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation);
+    //APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation);
 
     /**
      * 根据id查询详情
      * @param id 主键id
      * @return
      */
-    APIResponse<ModelRelation> getModelRelationDetailById(String id);
+    APIResponse<ModelRelationInsertVo> getModelRelationDetailById(String id);
 
     /**
      * 新增或者更新
      * @param modelRelation 需要处理的对象
      * @return
      */
-    APIResponse saveOrUpdateModelRelation(ModelRelation modelRelation);
+    APIResponse saveOrUpdateModelRelation(ModelRelationInsertVo modelRelation);
 
     /**
      * 按条件进行删除

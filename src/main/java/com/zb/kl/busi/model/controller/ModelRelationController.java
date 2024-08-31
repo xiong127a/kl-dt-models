@@ -2,6 +2,7 @@ package com.zb.kl.busi.model.controller;
 
 
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.busi.model.vo.ModelRelationInsertVo;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.model.entity.ModelRelation;
 import com.zb.kl.busi.model.vo.ModelRelationVo;
@@ -48,7 +49,7 @@ public class ModelRelationController {
         return response;
     }
 
-    @ApiOperation(value = "关系（孪生体）的查询列表",notes = "关系（孪生体）的查询列表")
+    /*@ApiOperation(value = "关系（孪生体）的查询列表",notes = "关系（孪生体）的查询列表")
     @GetMapping(value = "/getModelRelationList")
     public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
         log.info("ModelRelationController.getModelRelationList:关系（孪生体）的查询列表请求参数为:{}", JSONObject.toJSONString(modelRelation));
@@ -56,16 +57,16 @@ public class ModelRelationController {
         response=modelRelationService.getModelRelationList(modelRelation);
         log.info("ModelRelationController.getModelRelationList:关系（孪生体）的查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
-    }
+    }*/
 
     @ApiOperation(value = "根据id查询关系（孪生体）的详情",notes = "根据id查询关系（孪生体）的详情")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
     })
     @GetMapping(value = "/getModelRelationDetailById")
-    public APIResponse<ModelRelation> getModelRelationDetailById(String id){
+    public APIResponse<ModelRelationInsertVo> getModelRelationDetailById(String id){
         log.info("ModelRelationController.getModelRelationDetailById:根据id查询关系（孪生体）的详情的请求参数id为:{}", id);
-        APIResponse<ModelRelation> response=new APIResponse<>();
+        APIResponse<ModelRelationInsertVo> response=new APIResponse<>();
         response=modelRelationService.getModelRelationDetailById(id);
         log.info("ModelRelationController.getModelRelationDetailById:根据id查询关系（孪生体）的详情的响应参数为:{}", JSONObject.toJSONString(response));
         return response;
@@ -73,10 +74,10 @@ public class ModelRelationController {
 
     @ApiOperation(value = "关系（孪生体）的新增或者保存接口",notes = "关系（孪生体）的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateModelRelation")
-    public APIResponse saveOrUpdateModelRelation(@RequestBody ModelRelation modelRelation){
-        log.info("ModelRelationController.saveOrUpdateModelRelation:关系（孪生体）的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(modelRelation));
+    public APIResponse saveOrUpdateModelRelation(@RequestBody ModelRelationInsertVo modelRelationInsertVo){
+        log.info("ModelRelationController.saveOrUpdateModelRelation:关系（孪生体）的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(modelRelationInsertVo));
         APIResponse<List<ModelRelation>> response=new APIResponse<>();
-        response=modelRelationService.saveOrUpdateModelRelation(modelRelation);
+        response=modelRelationService.saveOrUpdateModelRelation(modelRelationInsertVo);
         log.info("ModelRelationController.saveOrUpdateModelRelation:关系（孪生体）的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }

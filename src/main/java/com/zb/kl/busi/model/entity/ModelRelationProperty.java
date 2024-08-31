@@ -71,15 +71,17 @@ public class ModelRelationProperty implements Serializable {
     /**
      * 数据类型
     */
-    
     @ApiModelProperty("数据类型")
     @TableField("data_type")
     private String dataType;
 
+    @ApiModelProperty("默认值")
+    @TableField("default_value")
+    private String defaultValue;
+
     /**
      * 序号
     */
-    
     @ApiModelProperty("序号")
     @TableField("ordinal")
     private String ordinal;
@@ -122,7 +124,7 @@ public class ModelRelationProperty implements Serializable {
     
     @ApiModelProperty("创建时间")
     @TableField("create_time")
-    private LocalDateTime createTime;
+    private Date createTime;
 
     /**
      * 更新时间
@@ -130,7 +132,7 @@ public class ModelRelationProperty implements Serializable {
     
     @ApiModelProperty("更新时间")
     @TableField("update_time")
-    private LocalDateTime updateTime;
+    private Date updateTime;
 
 
 }
