@@ -1,38 +1,38 @@
 package com.zb.kl.busi.model.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.model.entity.ModelRelation;
-import com.zb.kl.busi.model.vo.ModelRelationVo;
+import com.zb.kl.busi.model.entity.ModelRelationProperty;
 import com.zb.kl.busi.model.mapper.ModelRelationMapper;
+import com.zb.kl.busi.model.mapper.ModelRelationPropertyMapper;
+import com.zb.kl.busi.model.service.IModelRelationPropertyService;
 import com.zb.kl.busi.model.service.IModelRelationService;
+import com.zb.kl.busi.model.vo.ModelRelationInsertVo;
+import com.zb.kl.busi.model.vo.ModelRelationVo;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constent;
+import com.zb.kl.common.PageInfo;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
-import com.zb.util.excelOperate.ExcelOperateUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.beans.factory.annotation.Autowired;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.util.ArrayList;
+
+import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.Constent;
-import com.zb.kl.common.PageInfo;
 
 /**
  * <p>
@@ -46,10 +46,14 @@ import com.zb.kl.common.PageInfo;
 @Service
 public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, ModelRelation> implements IModelRelationService {
 
-    @Autowired
+    @Resource
     private  ObjectMapper objectMapper;
+    @Resource
+    private IModelRelationPropertyService modelRelationPropertyService;
+    @Resource
+    private ModelRelationPropertyMapper modelRelationPropertyMapper;
 
-    @Override
+    /*@Override
     public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
         APIResponse<List<ModelRelation>> response=new APIResponse<>();
         try{
@@ -68,7 +72,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             log.error("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表异常:",e);
         }
         return response;
-    }
+    }*/
 
     @Override
     public APIResponse<PageInfo<ModelRelation>> getModelRelationPageList(ModelRelationVo modelRelation){
@@ -90,7 +94,12 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
                     String key = mp.getKey();
                     Object value= mp.getValue();
                     if(ObjectUtil.isNotEmpty(value)){
-                        qw.eq(key,value);
+                        //如果是关系名称name时模糊查询
+                        if(StrUtil.equals(key,"name")){
+                            qw.like(key,value);
+                        }else{
+                            qw.eq(key,value);
+                        }
                     }
                 }
 
@@ -128,24 +137,49 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
 
 
     @Override
-    public APIResponse saveOrUpdateModelRelation(ModelRelation modelRelation){
+    public APIResponse saveOrUpdateModelRelation(ModelRelationInsertVo modelRelationVo){
         APIResponse response=new APIResponse();
         try{
-            log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的请求参数为:{}",JSONObject.toJSONString(modelRelation));
-            if(StrUtil.isNotBlank(modelRelation.getId())){
+            log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的请求参数为:{}",JSONObject.toJSONString(modelRelationVo));
+            ModelRelation modelRelation = new ModelRelation();
+            BeanUtils.copyProperties(modelRelationVo, modelRelation);
+            String relationId;
+
+            //属性列表
+            List<ModelRelationProperty> modelRelationPropertyList = modelRelationVo.getModelRelationPropertyList();
+            if(StrUtil.isNotBlank(modelRelationVo.getId())){//更新
+                relationId = modelRelationVo.getId();
                 boolean flag = this.saveOrUpdate(modelRelation);
                 if(flag){
                     response= APIResponse.success(0,"更新成功!");
                 }else {
                     response=APIResponse.failure(1,"更新失败!");
                 }
-            }else {
-                boolean flag = this.saveOrUpdate(modelRelation);
+            }else {//新增
+                relationId = IdUtil.getSnowflakeNextIdStr();
+                modelRelation.setId(relationId);
+                //将code前加上REF_
+                modelRelation.setCode("REF_"+modelRelation.getCode());
+                boolean flag = this.save(modelRelation);
                 if(flag){
                     response=APIResponse.success(0,"新增成功!");
                 }else {
                     response=APIResponse.failure(1,"新增失败!");
                 }
+            }
+            /**
+             * 先删除再新增，因为属性列表数据条数可能会变化，这样最简便
+             */
+            //根据modelId删除modelRelationPropertyService表中数据
+            LambdaQueryWrapper<ModelRelationProperty> deleteWrapper = new LambdaQueryWrapper<ModelRelationProperty>();
+            deleteWrapper.eq(ModelRelationProperty::getRelationId, relationId);
+            modelRelationPropertyMapper.delete(deleteWrapper);
+            //再新增
+            for (ModelRelationProperty modelRelationProperty : modelRelationPropertyList) {
+                modelRelationProperty.setId(IdUtil.getSnowflakeNextIdStr());
+                modelRelationProperty.setRelationId(relationId);
+                modelRelationProperty.setUpdateTime(new Date());
+                modelRelationPropertyService.save(modelRelationProperty);
             }
             log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
