@@ -1,0 +1,232 @@
+package com.zb.kl.busi.model.service.impl;
+
+import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.norinrd.interfaces.api.CommonInterface;
+import com.zb.kl.busi.model.entity.ModelService;
+import com.zb.kl.busi.model.entity.ModelServiceInfo;
+import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
+import com.zb.kl.busi.model.vo.ModelServiceVo;
+import com.zb.kl.busi.model.mapper.ModelServiceMapper;
+import com.zb.kl.busi.model.service.IModelServiceService;
+import com.zb.kl.busi.twinArrange.enums.ProcessTypeEnum;
+import com.zb.kl.busi.twinArrange.service.RuleService;
+import com.zb.kl.common.ResponseCode;
+import com.zb.kl.kldtmetadata.types.DataType;
+import com.zb.util.ObjectValue.GetDataByObjectUtill;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constent;
+import com.zb.kl.common.PageInfo;
+
+import javax.annotation.Resource;
+
+/**
+ * <p>
+ * 服务（孪生体、数字模型等） 服务实现类
+ * </p>
+ *
+ * @author qianyue
+ * @since 2024-08-29 14:26:31
+ */
+@Slf4j
+@Service
+@Transactional
+public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, ModelService> implements IModelServiceService {
+
+    @Autowired
+    private  ObjectMapper objectMapper;
+    @Resource
+    private CommonInterface commonInterface;
+    @Resource
+    private RuleService ruleService;
+
+    @Override
+    public APIResponse<List<ModelService>> getModelServiceList(ModelService modelService){
+        APIResponse<List<ModelService>> response=new APIResponse<>();
+        try{
+            log.info("ModelServiceServiceImpl.getModelServiceList,服务（孪生体、数字模型等）查询列表的请求参数为:{}",JSONObject.toJSONString(modelService));
+            List<ModelService> list=new ArrayList<>();
+            if(ObjectUtil.isNotEmpty(modelService)){
+                Map<String, Object> map = objectMapper.convertValue(modelService, new TypeReference<Map<String, Object>>() {
+                });
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                list = this.listByMap(columnMap);
+                response=APIResponse.success(list);
+            }
+            log.info("ModelServiceServiceImpl.getModelServiceList,服务（孪生体、数字模型等）查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("ModelServiceServiceImpl.getModelServiceList,服务（孪生体、数字模型等）查询列表异常:",e);
+        }
+        return response;
+    }
+
+    @Override
+    public APIResponse<PageInfo<ModelService>> getModelServicePageList(ModelServiceVo modelService){
+        APIResponse<PageInfo<ModelService>> response=new APIResponse<>();
+        try{
+            log.info("ModelServiceServiceImpl.getModelServicePageList,服务（孪生体、数字模型等）分页查询列表的请求参数为:{}",JSONObject.toJSONString(modelService));
+            if(ObjectUtil.isNotEmpty(modelService)){
+                QueryWrapper<ModelService> qw=new QueryWrapper<>();
+                Map<String, Object> map = objectMapper.convertValue(modelService, new TypeReference<Map<String, Object>>() {
+                });
+                String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
+                current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
+                String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
+                size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
+                Long pageNo = Long.parseLong(current); //开始页
+                Long pageSize = Long.parseLong(size);  //每页显示多少条
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                for(Map.Entry<String,Object> mp:columnMap.entrySet()){
+                    String key = mp.getKey();
+                    Object value= mp.getValue();
+                    if(ObjectUtil.isNotEmpty(value)){
+                        qw.eq(key,value);
+                    }
+                }
+
+                IPage<ModelService> page = new Page<>(pageNo, pageSize);
+                IPage<ModelService> pageInfo = this.page(page, qw);
+                PageInfo<ModelService> result = PageInfo.page(pageInfo);
+                response=APIResponse.success(result);
+            }
+            log.info("ModelServiceServiceImpl.getModelServicePageList,服务（孪生体、数字模型等）分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("ModelServiceServiceImpl.getModelServicePageList,服务（孪生体、数字模型等）分页查询列表的异常:",e);
+        }
+        return response;
+    }
+
+    @Override
+    public APIResponse<ModelService> getModelServiceDetailById(String id) {
+        APIResponse<ModelService> response = new APIResponse<>();
+        try {
+            log.info("ModelServiceServiceImpl.getModelServiceDetailById,服务（孪生体、数字模型等）的详情的请求参数id为:{}", id);
+            ModelService modelService = new ModelService();
+            if (StrUtil.isNotBlank(id)) {
+                modelService=this.getById(id);
+            }
+            response = APIResponse.success(modelService);
+            log.info("ModelServiceServiceImpl.getModelServiceDetailById,服务（孪生体、数字模型等）的详情的请求参数id为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error("ModelServiceServiceImpl.getModelServiceDetailById,服务（孪生体、数字模型等）的详情的请求异常,异常信息为:{}", e);
+            response = APIResponse.failure(1, e.getMessage());
+        }
+        return response;
+    }
+
+
+    @Override
+    public APIResponse<Object> saveOrUpdateModelService(ModelServiceVo modelServiceVo){
+        APIResponse<Object> response=new APIResponse<>();
+        try{
+            log.info("ModelServiceServiceImpl.saveOrUpdateModelService,服务（孪生体、数字模型等）新增或者修改的请求参数为:{}",JSONObject.toJSONString(modelServiceVo));
+            APIResponse<Object> checkResponse = checkService(modelServiceVo);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
+                return checkResponse;
+            }
+//            ModelService modelService = JSONObject.parseObject(JSONObject.toJSONString(modelServiceVo), ModelService.class);
+            ModelService modelService;
+            modelService = modelServiceVo;
+            if(StrUtil.isNotBlank(modelService.getId())){
+                modelService.setUpdaterId(commonInterface.getUserId());
+                modelService.setUpdateTime(LocalDateTime.now());
+            } else {
+                modelService.setDeleted(false);
+                modelService.setCreatorId(commonInterface.getUserId());
+                modelService.setUpdaterId(commonInterface.getUserId());
+                modelService.setCreateTime(LocalDateTime.now());
+                modelService.setUpdateTime(LocalDateTime.now());
+            }
+            String processType = modelService.getProcessType();
+            if (processType.equalsIgnoreCase(ProcessTypeEnum.DROOLS.getDesc())) {
+                //生成规则drl内容
+                String drl = ruleService.generateDrl(modelService);
+                if (CharSequenceUtil.isEmpty(drl)){
+                    return APIResponse.failure(-1, "规则DRL内容生成失败！");
+                }
+                modelService.setSource(drl);
+                modelService.setResponseName("result");
+                modelService.setResponseType(DataType.NOTHING.friendlyName());
+            }
+            boolean flag = this.saveOrUpdate(modelServiceVo);
+            if(flag){
+                response=APIResponse.success(0,"成功!");
+            }else {
+                response=APIResponse.failure(1,"失败!");
+            }
+            List<ModelServiceInfoVo> modelServiceInfoList = modelServiceVo.getServiceInfos();
+
+            log.info("ModelServiceServiceImpl.saveOrUpdateModelService,服务（孪生体、数字模型等）新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            log.error("ModelServiceServiceImpl.saveOrUpdateModelService,服务（孪生体、数字模型等）新增或者修改的异常:",e);
+        }
+        return response;
+    }
+
+    private APIResponse<Object> checkService(ModelServiceVo modelServiceVo) {
+        // 检查parentId是否填写
+        if (StrUtil.isEmpty(modelServiceVo.getName())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name]缺失！");
+        }
+        // 检查code是否填写
+        if (StrUtil.isEmpty(modelServiceVo.getCode())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]缺失！");
+        }
+        // 检查code是否重复
+        LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelService::getCode, modelServiceVo.getCode());
+        List<ModelService> list = this.list(wrapper);
+        if (!list.isEmpty()) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
+        }
+        return APIResponse.success();
+    }
+
+    @Override
+    public APIResponse deleteModelService(String ids) {
+        APIResponse response=new APIResponse();
+        try{
+            log.info("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除的请求参数为:{}",ids);
+            if(StrUtil.isNotBlank(ids)){
+                List<String> idList = StrUtil.split(ids, ",");
+                boolean flag = this.removeByIds(idList);
+                if(flag){
+                    response=APIResponse.success(0,"删除成功!");
+                }else {
+                    response=APIResponse.failure(1,"删除失败!");
+
+                }
+            }
+            log.info("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除异常:",e);
+        }
+        return response;
+    }
+
+  
+}
