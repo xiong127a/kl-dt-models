@@ -28,10 +28,11 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constants;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.config.MinioComponent;
+import com.zb.kl.config.MinioConfig;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.kl.kldtcommons.enums.RunningStateEnum;
-import com.zb.kl.kldtcommons.utils.MinIoUtils;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
@@ -78,8 +79,14 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
     @Resource
     private EngineClient engineClient;
 
-    @Autowired
-    private MinIoUtils minIoUtils;
+//    @Autowired
+//    private MinIoUtils minIoUtils;
+
+    @Resource
+    private MinioComponent minioComponent;
+
+    @Resource
+    private MinioConfig minioConfig;
 
     @Value("${out.url.online-statistics-url}")
     private String onlineStatisticsUrl;
@@ -291,7 +298,7 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
     @Override
     public void fileDownload(String imageName, HttpServletResponse response) {
         String filePath = Constants.MINIO_BUCKET_FILE_PATH + "/" + imageName;
-        minIoUtils.download(response, MinIoUtils.BUCKET_NAME, filePath);
+        minioComponent.download(response, minioConfig.getBucketName(), filePath);
     }
 
     @Override

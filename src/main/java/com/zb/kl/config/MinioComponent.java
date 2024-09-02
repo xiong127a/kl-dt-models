@@ -2,17 +2,23 @@ package com.zb.kl.config;
 
 import com.google.common.collect.Lists;
 import io.minio.*;
+import io.minio.errors.*;
 import io.minio.http.Method;
 import io.minio.messages.Bucket;
 import io.minio.messages.Item;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.http.fileupload.IOUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -234,6 +240,33 @@ public class MinioComponent {
 //                .expiry(60 * 60 * 24)
                 .build();
         return minio.getPresignedObjectUrl(build);
+    }
+
+    /**
+     * @param response
+     * @return java.lang.String
+     * @Description 下载文件
+     */
+    public void download(HttpServletResponse response, String bucketName, String minFileName)  {
+        InputStream fileInputStream = null;
+        try {
+            fileInputStream = minio.getObject(GetObjectArgs.builder()
+                    .bucket(bucketName)
+                    .object(minFileName).build());
+            response.setContentType("image/jpeg");
+            response.setCharacterEncoding("UTF-8");
+            IOUtils.copy(fileInputStream, response.getOutputStream());
+        } catch (ErrorResponseException | InternalException | InvalidKeyException | InvalidResponseException |
+                 IOException | NoSuchAlgorithmException | ServerException | XmlParserException | InsufficientDataException e) {
+            e.printStackTrace();
+        } finally {
+            //关闭流
+            try {
+                fileInputStream.close();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
     }
 }
 
