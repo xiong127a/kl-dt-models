@@ -9,6 +9,10 @@ spring:
    active : dev
 #   active : dm
 #   active : demo
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
   jackson:
     time-zone: GMT+8
     date-format: "yyyy-MM-dd HH:mm:ss"
@@ -136,6 +140,8 @@ app:
     dolphin-start-process-url: ${twin.dolphin-server-prefix}/digitalThread/startProcessInstance
     #gateway
     gateway-count-entity-url: ${app.http.gatewayURL}/instanceTwin/countTwinEntity
+    # 网关调用engine普通方法,与孪生体无关
+    engine-method-invoke-url: ${app.http.gatewayURL}/gateway/engineMethodInvoke
 
 out:
   url:

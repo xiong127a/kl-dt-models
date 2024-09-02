@@ -10,6 +10,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.zb.kl.busi.model.entity.ModelService;
 import com.zb.kl.busi.twinArrange.dto.rule.RuleJsonNode;
 import com.zb.kl.busi.twinArrange.dto.rule.RuleTextDto;
 import com.zb.kl.busi.twinArrange.dto.rule.ValueTypes;
@@ -184,6 +185,92 @@ public class RuleServiceImpl implements RuleService {
             extraInfos.putAll(ruleTextObjectsMap);
             arrangeDigitalTwinService.setExtraInfos(extraInfos);
             log.info("extraInfos={}", JSON.toJSON(extraInfos));
+
+        } catch (Exception e) {
+            log.error("generateDrl异常,e={}", e);
+        }
+        return ruleText;
+    }
+
+    public String generateDrl(ModelService modelService) {
+        String ruleText = null;
+        try {
+            String serviceId  = modelService.getId();
+            String ruleJson = modelService.getRuleJson();
+            //条件项
+            List<RuleText> ruleTextConditions = new ArrayList<>();
+            //结果项
+            List<RuleText> ruleTextResults = new ArrayList<>();
+            //规则用到的对象:ruleTextObjectsMap用来遍历前端json中对象去重,最后转成ruleTextObjects,key为【孪生体名称】_【属性面】_【属性】
+            Map<String, RuleTextObject> ruleTextObjectsMap = new HashMap<>();
+            List<RuleTextObject> ruleTextObjects = new ArrayList<>();
+
+            JSONObject ruleJsonObj = JSON.parseObject(ruleJson);
+            //条件项
+            Object whenObj = ruleJsonObj.get("if");
+            //结果项
+            Object thenObj = ruleJsonObj.get("so");
+            //入参校验
+            try {
+                Assert.notNull(whenObj, "条件项不能为空！");
+                Assert.notNull(thenObj, "结果项不能为空！");
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+
+            //条件项-when
+            List<RuleJsonNode> whenList = JSONUtil.parseArray(whenObj).toList(RuleJsonNode.class);
+            RuleJsonNode ruleJsonNodeWhen = whenList.get(0);
+            //递归组装when条件
+            dealWhenChildren(ruleTextConditions, ruleTextObjectsMap, ruleJsonNodeWhen.getChildren(), ruleJsonNodeWhen);
+
+            //结果项-then
+            JSONArray thenArr = (JSONArray) thenObj;
+            List<RuleJsonNode> ruleJsonNodeThenList = JSONUtil.parseArray(thenArr).toList(RuleJsonNode.class);
+            //组装then条件
+            dealThenChildren(ruleTextResults, ruleTextObjectsMap, ruleJsonNodeThenList);
+
+            //规则用到的数据项
+            ruleTextObjects = ruleTextObjectsMap.values().stream().collect(Collectors.toList());
+
+            RuleTextDto ruleTextDto = new RuleTextDto();
+            ruleTextDto.setServiceId(modelService.getId());
+            ruleTextDto.setRuleTextConditions(ruleTextConditions);
+            ruleTextDto.setRuleTextResults(ruleTextResults);
+            ruleTextDto.setRuleTextObjects(ruleTextObjects);
+
+            //1.生成规则文本drl内容,不操作表
+            Map<String, String> prefixCheckMap = new HashMap<>();
+            ruleText = this.generaRuleText(ruleTextDto);
+
+            //校验规则格式是否正确
+            APIResponse checkRes = this.checkRuleText(ruleText);
+            if (!checkRes.getCode().equals(ResponseCode.SUCCESS.getCode())) {
+                log.info("生成规则文本失败,ruleText={}", JSON.toJSON(ruleText), checkRes.getMsg());
+                return null;
+            }
+
+            //2.保存规则文本，表rule_text
+            ruleTextService.saveRuleText(ruleTextDto);
+
+            //3.保存规则对象，表rule_text_object
+            //arrangeDigitalTwinService.getExtraInfos().put("drools_rule_text_obj", )
+            ruleTextObjectService.saveRuleObjects(ruleTextObjects, serviceId);
+
+            //将规则关联的属性添加redis缓存
+            List<RuleTextObject> ruleTextObjectList = ruleTextObjectService.list(Wrappers.lambdaQuery(RuleTextObject.class)
+                    .eq(RuleTextObject::getServiceId, serviceId));
+            //先根据规则集id删除相关数据再添加
+            RedisUtil.delete(Constant.RULE_PROPERTY_RELATION.concat(serviceId));
+            for (RuleTextObject ruleTextObject : ruleTextObjectList) {
+                RedisUtil.leftPush(Constant.RULE_PROPERTY_RELATION.concat(serviceId), JSONUtil.toJsonStr(ruleTextObject));
+            }
+
+            JSONObject extraInfo = new JSONObject();
+            //规则用到的属性
+            extraInfo.putAll(ruleTextObjectsMap);
+            modelService.setExtraInfo(extraInfo.toJSONString());
+            log.info("extraInfos={}", JSON.toJSON(extraInfo));
 
         } catch (Exception e) {
             log.error("generateDrl异常,e={}", e);

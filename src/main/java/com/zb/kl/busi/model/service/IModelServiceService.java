@@ -1,0 +1,79 @@
+package com.zb.kl.busi.model.service;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.model.entity.ModelService;
+import com.zb.kl.busi.model.vo.ModelServiceExternalVo;
+import com.zb.kl.busi.model.vo.ModelServiceVo;
+import com.zb.kl.kldtmetadata.types.OriginType;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.PageInfo;
+
+import java.util.List;
+
+
+/**
+ * <p>
+ * 服务（孪生体、数字模型等） 服务类
+ * </p>
+ *
+ * @author qianyue
+ * @since 2024-08-29 14:26:31
+ */
+public interface IModelServiceService extends IService<ModelService> {
+
+    /**
+     * 分页查询列表
+     * @param modelId 模型id
+     * @param search 搜索关键字（名称、编码、描述）
+     * @param originType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
+     * @param processType 辅助代码类型（js、drools）
+     * @param current 当前页
+     * @param size 页大小
+     * @return 列表
+     */
+    APIResponse<IPage<ModelService>> getModelServicePageList(String modelId, String search, OriginType originType, String processType, long current, long size);
+
+    /**
+     * 按条件查询列表
+     * @param modelService 查询的数据的字段名和字段值
+     * @return 列表
+     */
+    APIResponse<List<ModelService>> getModelServiceList(ModelService modelService);
+
+    /**
+     * 根据id查询详情
+     * @param id 主键id
+     * @return 详情信息
+     */
+    APIResponse<ModelServiceVo> getModelServiceDetailById(String id);
+
+    /**
+     * 新增或者更新
+     * @param modelServiceVo 需要处理的对象
+     * @return 是否成功
+     */
+    APIResponse<Object> saveOrUpdateModelService(ModelServiceVo modelServiceVo);
+
+    /**
+     * 按条件进行删除
+     * @param ids 主键id,多个之间用逗号分隔
+     * @return 是否成功
+     */
+    APIResponse<Object> deleteModelService(String ids);
+
+    /**
+     * 对外服务操作
+     * @param externalVoList 对外服务列表
+     * @return 是否成功
+     */
+    APIResponse<Object> external(List<ModelServiceExternalVo> externalVoList);
+
+    
+}

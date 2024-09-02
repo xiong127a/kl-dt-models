@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zb.kl.busi.model.mapper.ModelRelationMapper">
+
+    <!-- 查询孪生体关系图 -->
+    <select id="getTwinRelationGraph" resultType="com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo">
+        SELECT
+            t1.id,
+            t1.code AS relaCode,
+            t1.name AS relaName,
+            t1.model_id modelId,
+            t2.name modelName,
+            t2.url modelImgUrl,
+            t1.relation_id relationModelId,
+            t3.name AS relationModelName,
+            t3.url AS relationModelImgUrl
+        FROM model_relation t1
+        LEFT JOIN model_information t2 ON t1.model_id = t2.id
+        LEFT JOIN model_information t3 ON t1.relation_id = t3.id
+        WHERE t1.model_id = #{modelId}
+        <if test="relationName!=null and relationName!=''">
+            and t1.name LIKE CONCAT('%',#{relationName},'%')
+        </if>
+    </select>
+
+</mapper>

@@ -1,0 +1,247 @@
+package com.zb.kl.busi.model.service.impl;
+
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.model.entity.ModelRelation;
+import com.zb.kl.busi.model.entity.ModelRelationProperty;
+import com.zb.kl.busi.model.mapper.ModelRelationMapper;
+import com.zb.kl.busi.model.mapper.ModelRelationPropertyMapper;
+import com.zb.kl.busi.model.service.IModelRelationPropertyService;
+import com.zb.kl.busi.model.service.IModelRelationService;
+import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
+import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
+import com.zb.kl.busi.model.vo.ModelRelationInsertVo;
+import com.zb.kl.busi.model.vo.ModelRelationVo;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constent;
+import com.zb.kl.common.PageInfo;
+import com.zb.util.ObjectValue.GetDataByObjectUtill;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * <p>
+ * 关系（孪生体） 服务实现类
+ * </p>
+ *
+ * @author qianyue
+ * @since 2024-08-31 10:25:53
+ */
+@Slf4j
+@Service
+public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, ModelRelation> implements IModelRelationService {
+
+    @Resource
+    private  ObjectMapper objectMapper;
+    @Resource
+    private IModelRelationPropertyService modelRelationPropertyService;
+    @Resource
+    private ModelRelationMapper modelRelationMapper;
+    @Resource
+    private ModelRelationPropertyMapper modelRelationPropertyMapper;
+
+    /*@Override
+    public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
+        APIResponse<List<ModelRelation>> response=new APIResponse<>();
+        try{
+            log.info("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表的请求参数为:{}",JSONObject.toJSONString(modelRelation));
+            List<ModelRelation> list=new ArrayList<>();
+            if(ObjectUtil.isNotEmpty(modelRelation)){
+                Map<String, Object> map = objectMapper.convertValue(modelRelation, new TypeReference<Map<String, Object>>() {
+                });
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                list = this.listByMap(columnMap);
+                response=APIResponse.success(list);
+            }
+            log.info("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表异常:",e);
+        }
+        return response;
+    }*/
+
+    @Override
+    public APIResponse<PageInfo<ModelRelation>> getModelRelationPageList(ModelRelationVo modelRelation){
+        APIResponse<PageInfo<ModelRelation>> response=new APIResponse<>();
+        try{
+            log.info("ModelRelationServiceImpl.getModelRelationPageList,关系（孪生体）分页查询列表的请求参数为:{}",JSONObject.toJSONString(modelRelation));
+            if(ObjectUtil.isNotEmpty(modelRelation)){
+                QueryWrapper<ModelRelation> qw=new QueryWrapper<>();
+                Map<String, Object> map = objectMapper.convertValue(modelRelation, new TypeReference<Map<String, Object>>() {
+                });
+                String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
+                current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
+                String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
+                size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
+                Long pageNo = Long.parseLong(current); //开始页
+                Long pageSize = Long.parseLong(size);  //每页显示多少条
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                for(Map.Entry<String,Object> mp:columnMap.entrySet()){
+                    String key = mp.getKey();
+                    Object value= mp.getValue();
+                    if(ObjectUtil.isNotEmpty(value)){
+                        //如果是关系名称name时模糊查询
+                        if(StrUtil.equals(key,"name")){
+                            qw.like(key,value);
+                        }else{
+                            qw.eq(key,value);
+                        }
+                    }
+                }
+
+                IPage<ModelRelation> page = new Page<>(pageNo, pageSize);
+                IPage<ModelRelation> pageInfo = this.page(page, qw);
+                PageInfo<ModelRelation> result = PageInfo.page(pageInfo);
+                response=APIResponse.success(result);
+            }
+            log.info("ModelRelationServiceImpl.getModelRelationPageList,关系（孪生体）分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("ModelRelationServiceImpl.getModelRelationPageList,关系（孪生体）分页查询列表的异常:",e);
+        }
+        return response;
+    }
+
+    @Override
+    public APIResponse<ModelRelationInsertVo> getModelRelationDetailById(String id) {
+        APIResponse<ModelRelationInsertVo> response = new APIResponse<>();
+        try {
+            log.info("ModelRelationServiceImpl.getModelRelationDetailById,关系（孪生体）的详情的请求参数id为:{}", id);
+            ModelRelationInsertVo modelRelationInsertVo = new ModelRelationInsertVo();
+            ModelRelation modelRelation = new ModelRelation();
+            if (StrUtil.isNotBlank(id)) {
+                modelRelation=this.getById(id);
+                BeanUtils.copyProperties(modelRelation, modelRelationInsertVo);
+            }
+            //查询孪生体属性列表
+            LambdaQueryWrapper<ModelRelationProperty> queryWrapper = new LambdaQueryWrapper<ModelRelationProperty>();
+            queryWrapper.eq(ModelRelationProperty::getRelationId, id);
+            List<ModelRelationProperty> modelRelationPropertyList = modelRelationPropertyMapper.selectList(queryWrapper);
+            modelRelationInsertVo.setModelRelationPropertyList(modelRelationPropertyList);
+
+            response = APIResponse.success(modelRelationInsertVo);
+            log.info("ModelRelationServiceImpl.getModelRelationDetailById,关系（孪生体）的详情的请求参数id为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error("ModelRelationServiceImpl.getModelRelationDetailById,关系（孪生体）的详情的请求异常,异常信息为:{}", e);
+            response = APIResponse.failure(1, e.getMessage());
+        }
+        return response;
+    }
+
+
+    @Override
+    public APIResponse saveOrUpdateModelRelation(ModelRelationInsertVo modelRelationVo){
+        APIResponse response=new APIResponse();
+        try{
+            log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的请求参数为:{}",JSONObject.toJSONString(modelRelationVo));
+            ModelRelation modelRelation = new ModelRelation();
+            BeanUtils.copyProperties(modelRelationVo, modelRelation);
+            String relationId;
+
+            //属性列表
+            List<ModelRelationProperty> modelRelationPropertyList = modelRelationVo.getModelRelationPropertyList();
+            if(StrUtil.isNotBlank(modelRelationVo.getId())){//更新
+                relationId = modelRelationVo.getId();
+                boolean flag = this.saveOrUpdate(modelRelation);
+                if(flag){
+                    response= APIResponse.success(0,"更新成功!");
+                }else {
+                    response=APIResponse.failure(1,"更新失败!");
+                }
+            }else {//新增
+                relationId = IdUtil.getSnowflakeNextIdStr();
+                modelRelation.setId(relationId);
+                boolean flag = this.save(modelRelation);
+                if(flag){
+                    response=APIResponse.success(0,"新增成功!");
+                }else {
+                    response=APIResponse.failure(1,"新增失败!");
+                }
+            }
+            /**
+             * 先删除再新增，因为属性列表数据条数可能会变化，这样最简便
+             */
+            //根据relationId删除modelRelationPropertyService表中数据
+            LambdaQueryWrapper<ModelRelationProperty> deleteWrapper = new LambdaQueryWrapper<ModelRelationProperty>();
+            deleteWrapper.eq(ModelRelationProperty::getRelationId, relationId);
+            modelRelationPropertyMapper.delete(deleteWrapper);
+            //再新增
+            for (ModelRelationProperty modelRelationProperty : modelRelationPropertyList) {
+                modelRelationProperty.setId(IdUtil.getSnowflakeNextIdStr());
+                modelRelationProperty.setRelationId(relationId);
+                modelRelationProperty.setUpdateTime(new Date());
+                modelRelationPropertyService.save(modelRelationProperty);
+            }
+            log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的异常:",e);
+        }
+        return response;
+    }
+
+    @Override
+    public APIResponse deleteModelRelation(String ids) {
+        APIResponse response=new APIResponse();
+        try{
+            log.info("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除的请求参数为:{}",ids);
+            if(StrUtil.isNotBlank(ids)){
+                List<String> idList = StrUtil.split(ids, ",");
+                boolean flag = this.removeByIds(idList);
+                if(flag){
+                    //根据relationId删除modelRelationPropertyService表中数据
+                    LambdaQueryWrapper<ModelRelationProperty> deleteWrapper = new LambdaQueryWrapper<ModelRelationProperty>();
+                    deleteWrapper.in(ModelRelationProperty::getRelationId, idList);
+                    modelRelationPropertyMapper.delete(deleteWrapper);
+                    response=APIResponse.success(0,"删除成功!");
+                }else {
+                    response=APIResponse.failure(1,"删除失败!");
+                }
+            }
+            log.info("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除异常:",e);
+        }
+        return response;
+    }
+
+    /**
+     * 查询孪生体关系图
+     * @param request
+     * @return
+     */
+    @Override
+    public APIResponse<List<ModelRelationGraphResponseVo>> getTwinRelationGraph(ModelRelationGraphRequestVo request) {
+        APIResponse response=new APIResponse();
+        try{
+            log.info("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除的请求参数为:{}",JSONObject.toJSONString(request));
+            List<ModelRelationGraphResponseVo> list = modelRelationMapper.getTwinRelationGraph(request);
+            response = APIResponse.success(list);
+            log.info("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除的响应参数为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除异常:",e);
+        }
+        return response;
+    }
+
+}
