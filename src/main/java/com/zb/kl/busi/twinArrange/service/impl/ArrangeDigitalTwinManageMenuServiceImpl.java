@@ -682,7 +682,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         List<RelationshipDefinition> list = new ArrayList<>();
         //绑定属性关系
         List<ArrangeDigitalTwinProperty> propertyList = arrangeDigitalTwinPropertyService.getTwinPropertyListByAbilityId(twinId, ability);
-        List<String> aspectIdList = propertyList.stream().map(ArrangeDigitalTwinProperty::getAspectId).collect(Collectors.toList());
+        List<String> aspectIdList = propertyList.stream().map(ArrangeDigitalTwinProperty::getAspectId).distinct().collect(Collectors.toList());
         Map<String, String> aspectMap= new HashMap<>();
         if(CollectionUtils.isNotEmpty(aspectIdList)){
             JSONArray jsonArray = builderAspectsClient.queryAspectsByIds(String.join(",", aspectIdList));

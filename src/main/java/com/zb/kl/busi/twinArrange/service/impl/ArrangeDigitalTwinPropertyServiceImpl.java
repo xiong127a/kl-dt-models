@@ -183,7 +183,7 @@ public class ArrangeDigitalTwinPropertyServiceImpl extends ServiceImpl<ArrangeDi
     }
 
     private void fillAspectName(List<ArrangeDigitalTwinProperty> list) {
-        List<String> aspectIdList = list.stream().map(ArrangeDigitalTwinProperty::getAspectId).collect(Collectors.toList());
+        List<String> aspectIdList = list.stream().map(ArrangeDigitalTwinProperty::getAspectId).distinct().collect(Collectors.toList());
         JSONArray aspectList = builderAspectsClient.queryAspectsByIds(String.join(",", aspectIdList));
 
         Map<String, String> aspectNameMap = new HashMap<>();
