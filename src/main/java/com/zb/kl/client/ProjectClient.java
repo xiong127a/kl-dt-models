@@ -10,11 +10,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.abilityCenter.vo.AbilityCenterVo;
 import com.zb.kl.busi.abilityCenter.vo.QueryAbilityCenterVo;
 import com.zb.kl.busi.abilityCenter.vo.SaveAbilityCenterVo;
+import com.zb.kl.common.Constants;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.config.MinioComponent;
+import com.zb.kl.config.MinioConfig;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.entity.dto.MinIoUploadResDTO;
 import com.zb.kl.kldtcommons.utils.HttpClient;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
+import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +27,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
@@ -48,6 +54,12 @@ public class ProjectClient {
     @Value("${app.http.builder-delete-project-url}")
     private String projectDeleteUrl;
 
+    @Resource
+    private MinioComponent minioComponent;
+
+    @Resource
+    private MinioConfig minioConfig;
+
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -57,8 +69,8 @@ public class ProjectClient {
      *
      * @return Httpclient
      */
-    private HttpClient httpclient() {
-        return new HttpClient(new HashMap<>());
+    private Httpclient httpclient() {
+        return new Httpclient(new HashMap<>());
     }
 
 
@@ -110,20 +122,26 @@ public class ProjectClient {
      */
     public void saveAbilityCenter(SaveAbilityCenterVo abilityCenterVo) {
 
-//        log.info("ProjectClient.saveAbilityCenter,保存能力中心接口请求参数:{}", JSON.toJSONString(abilityCenterVo));
-        HttpClient httpclient = httpclient();
         String code = abilityCenterVo.getCode();
         String projectName = abilityCenterVo.getProjectName();
         String description = abilityCenterVo.getDescription();
 
         Map<String, Object> param = new HashMap<>();
         MultipartFile multipartFile = abilityCenterVo.getMultipartFile();
-        if(multipartFile != null){
-            String fileName = multipartFile.getOriginalFilename();
-            File file = HttpClient.multiToFile(multipartFile);
-            param.put("file", file);
-            param.put("fileName", fileName);
+        if(multipartFile != null && multipartFile.getSize() > 0){
+            try {
+                String fileName = multipartFile.getOriginalFilename();
+                log.info("上传图片 :{}", fileName);
+                // 上传
+                MinIoUploadResDTO resFile = minioComponent.upload(multipartFile, minioConfig.getBucketName(), Constants.MINIO_BUCKET_FILE_PATH);
+                String path = fileName+","+resFile.getMinFileName();
+                log.info("图片地址 :{}", path);
+                param.put("fileName", path);
+            }catch (Exception e){
+                throw new GlobalException("图片上传失败！");
+            }
         }
+
         String requestUrl;
         if (StrUtil.isNotEmpty(code) && StrUtil.isNotEmpty(projectName)) {
             param.put("code", code);
@@ -137,7 +155,7 @@ public class ProjectClient {
         } else {
             throw new GlobalException("参数错误！");
         }
-        String result = httpclient.postForm(requestUrl, param);
+        String result = httpclient().postJSON(requestUrl, param);
         log.info("saveAbilityCenter.result:{}", result);
         if (CharSequenceUtil.isNotBlank(result)) {
             JSONObject responseJson = JSON.parseObject(result);

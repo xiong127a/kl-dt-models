@@ -49,6 +49,7 @@ public class EngineClient {
      */
     public Response saveAbilityCenterInNebula(SaveAbilityCenterVo saveAbilityCenterVo) {
         try {
+            saveAbilityCenterVo.setMultipartFile(null);
             log.info("EngineClient.saveAbilityCenterInNebula,创建能力中心接口请求参数:{}", JSON.toJSONString(saveAbilityCenterVo));
             String abilityCode = saveAbilityCenterVo.getCode();
             String abilityName = saveAbilityCenterVo.getProjectName();
