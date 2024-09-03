@@ -288,11 +288,29 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
         if(CollectionUtils.isNotEmpty(taskList)){
             throw new GlobalException("本能力中心下存在任务,不能删除");
         }
+
+        QueryAbilityCenterVo vo = new QueryAbilityCenterVo();
+        vo.setProjectName(id);
+        vo.setPageNo(1L);
+        vo.setPageSize(15L);
+        PageInfo<AbilityCenterVo> pageInfo = findAbilityCenterPage(vo);
+        if(pageInfo != null && pageInfo.getTotalList() != null && !pageInfo.getTotalList().isEmpty()){
+            AbilityCenterVo vo1 = pageInfo.getTotalList().get(0);
+            if(StrUtil.isNotEmpty(vo1.getFileUrl())){
+                String[] array = vo1.getFileUrl().split(",");
+                String filePath = array[1];
+                minioComponent.removeObject(minioConfig.getBucketName(), filePath);
+            }
+
+        }
+
         //删除DS项目
         projectClient.deleteAbilityCenter(id);
 
         //调用Nebula创建能力中心(space)
         engineClient.deleteAbilityCenter(id);
+
+
     }
 
     @Override

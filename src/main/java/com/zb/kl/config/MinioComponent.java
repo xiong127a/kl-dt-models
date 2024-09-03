@@ -1,6 +1,7 @@
 package com.zb.kl.config;
 
 import com.google.common.collect.Lists;
+import com.zb.kl.kldtcommons.entity.dto.MinIoUploadResDTO;
 import io.minio.*;
 import io.minio.errors.*;
 import io.minio.http.Method;
@@ -21,6 +22,8 @@ import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -28,6 +31,17 @@ import java.util.stream.Collectors;
 public class MinioComponent {
 
     private static final int DEFAULT_EXPIRY_TIME = 7 * 24 * 3600;
+
+    private static final String SEPARATOR_DOT = ".";
+
+    private static final String SEPARATOR_ACROSS = "-";
+
+    private static final String SEPARATOR_STR = "";
+
+    /**
+     * 默认过期时间(分钟)
+     */
+    private final static Integer DEFAULT_EXPIRY = 60;
 
     @Resource
     private MinioClient minio;
@@ -267,6 +281,81 @@ public class MinioComponent {
                 e.printStackTrace();
             }
         }
+    }
+
+    /**
+     * @param multipartFile
+     * @param bucketName
+     * @param directory image/
+     * @return java.lang.String
+     * @Description 文件上传
+     */
+    public MinIoUploadResDTO upload(MultipartFile multipartFile, String bucketName, String directory) throws Exception {
+        if (!this.bucketExists(bucketName)) {
+            this.makeBucket(bucketName);
+        }
+        InputStream inputStream = multipartFile.getInputStream();
+        directory = Optional.ofNullable(directory).orElse("");
+        String minFileName = directory +"/"+ minFileName(Objects.requireNonNull(multipartFile.getOriginalFilename()));
+        //上传文件到指定目录
+        minio.putObject(PutObjectArgs.builder()
+                .bucket(bucketName)
+                .object(minFileName)
+                .contentType(multipartFile.getContentType())
+                .stream(inputStream, inputStream.available(), -1)
+                .build());
+        inputStream.close();
+        // 返回生成文件名、访问路径
+        return new MinIoUploadResDTO(minFileName, getObjectUrl(bucketName, minFileName, DEFAULT_EXPIRY));
+    }
+
+    /**
+     * 获取访问对象的外链地址
+     * 获取文件的下载url
+     *
+     * @param bucketName 存储桶名称
+     * @param objectName 对象名称
+     * @param expiry     过期时间(分钟) 最大为7天 超过7天则默认最大值
+     * @return viewUrl
+     */
+    @SneakyThrows
+    public String getObjectUrl(String bucketName, String objectName, Integer expiry) {
+        expiry = expiryHandle(expiry);
+        return minio.getPresignedObjectUrl(
+                GetPresignedObjectUrlArgs.builder()
+                        .method(Method.GET)
+                        .bucket(bucketName)
+                        .object(objectName)
+                        .expiry(expiry)
+                        .build()
+        );
+    }
+
+    /**
+     * 将分钟数转换为秒数
+     *
+     * @param expiry 过期时间(分钟数)
+     * @return expiry
+     */
+    private static int expiryHandle(Integer expiry) {
+        expiry = expiry * 60;
+        if (expiry > 604800) {
+            return 604800;
+        }
+        return expiry;
+    }
+
+    /**
+     * @param originalFileName
+     * @return java.lang.String
+     * @Description 生成上传文件名
+     */
+    private String minFileName(String originalFileName) {
+        String suffix = originalFileName;
+        if (originalFileName.contains(SEPARATOR_DOT)) {
+            suffix = originalFileName.substring(originalFileName.lastIndexOf(SEPARATOR_DOT));
+        }
+        return UUID.randomUUID().toString().replace(SEPARATOR_ACROSS, SEPARATOR_STR).toUpperCase() + suffix;
     }
 }
 
