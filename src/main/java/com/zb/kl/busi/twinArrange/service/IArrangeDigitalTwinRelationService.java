@@ -1,8 +1,8 @@
 package com.zb.kl.busi.twinArrange.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinRelation;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.entity.ArrangeDigitalTwinRelation;
 
 import java.util.List;
 

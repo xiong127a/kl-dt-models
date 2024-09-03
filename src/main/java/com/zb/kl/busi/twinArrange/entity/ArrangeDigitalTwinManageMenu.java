@@ -5,16 +5,13 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.zb.kl.kldtcommons.entity.ArrangeDigitalTwinRelation;
 import com.zb.kl.kldtmetadata.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtmetadata.metadata.PropertyDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
+import lombok.*;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.io.Serializable;
