@@ -213,7 +213,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                     processedTwinCodes.add(twinCode);
 
 
-                        try {
+                    try {
                         /**
                          * 网关调用
                          * 入参={"twinId":"da1d10eadf5948fd9cabb8d0340c4210_12771259453344","method":"kunlun/digitalTwin/create","requestType":"POST","port":"7667","processCode":1174294953024,"params":"{\"twinId\":\"da1d10eadf5948fd9cabb8d0340c4210_12771259453344\",\"center\":12771259453344,\"abilityId\":12771259453344,\"flowId\":1174294953024}","flowId":1174294953024}
@@ -224,7 +224,6 @@ public class ExecutorServiceImpl implements IExecutorService {
                                 .abilityCode(digitalThreadEntity.getProjectCode())
                                 .processCode(digitalThreadCode)
                                 .twinId(twinId)
-                                //.twinName(twinName)
                                 .twinCode(twinCode)
                                 .port("7667")
                                 .method("kunlun/digitalTwin/create")
@@ -259,6 +258,48 @@ public class ExecutorServiceImpl implements IExecutorService {
         } catch (Exception e) {
             log.error("initTwinService异常,e={}", e);
             throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, digitalThreadEntity.getName(), e);
+        }
+        return Response.success("初始化孪生体服务成功！");
+    }
+
+    /**
+     * 使用twinCode初始化孪生体服务
+     * @param twinCode
+     * @return
+     */
+    public Response<Object> initTwinServiceByTwinCode(String twinCode) {
+        try {
+            /**
+             * 网关调用
+             * 入参={"method":"kunlun/digitalTwin/create","requestType":"POST","port":"7667","twinCode":"1174294953024","params":"{\"twinCode\":1174294953024}"}
+             * 结果={"msg":"请求成功！","code":0,"data":"{\"code\":100000,\"message\":\"Digital twin enabled completed !\"}","success":true,"failed":false}
+             */
+            String url = gatewayURL + GATEWAY_INVOKE_URL;
+            RequestParamDto requestParamDto = RequestParamDto.builder()
+                    .twinCode(twinCode)
+                    .port("7667")
+                    .method("kunlun/digitalTwin/create")
+                    .requestType("POST")
+                    .build();
+            Map methodParam = new HashMap();
+            methodParam.put("twinCode", twinCode);
+            requestParamDto.setParams(JSON.toJSONString(methodParam));
+            log.info("初始化孪生体服务开始,url={},入参={}", url, JSON.toJSON(requestParamDto));
+            String resultStr = HttpUtil.post(url, JSON.toJSONString(requestParamDto));
+            if (CharSequenceUtil.isNotEmpty(resultStr)) {
+                APIResponse apiResponse = JSON.parseObject(resultStr, APIResponse.class);
+                if (apiResponse.getCode() != 0) {
+                    return Response.failure("调用网关服务失败,失败原因：" + apiResponse.getMsg());
+                }else{
+                    Response engineResult = JSON.parseObject(apiResponse.getData().toString(), Response.class);
+                    if (engineResult.getCode() != Response.COMMON_SUCCESS){
+                        return Response.failure("调用执行引擎初始化孪生体失败,失败原因：" + engineResult.getMessage());
+                    }
+                }
+            }
+            log.info("初始化孪生体服务完成,出参={}", resultStr);
+        } catch (Exception e) {
+            log.error("初始化孪生体服务异常,e={}", e);
         }
         return Response.success("初始化孪生体服务成功！");
     }
@@ -478,73 +519,13 @@ public class ExecutorServiceImpl implements IExecutorService {
         digitalThread.setRunningState(RunningStateEnum.RUNNING);
 
         //2.调慧康接口初始化孪生体服务
-        Response initTwinServiceResponse = this.initTwinService(digitalThread);
+        /*Response initTwinServiceResponse = this.initTwinService(digitalThread);
         if (initTwinServiceResponse.getCode() != Response.COMMON_SUCCESS){
             return APIResponse.failure(-1, "调用执行引擎初始化孪生体服务失败,原因：" + initTwinServiceResponse.getMessage());
-        }
+        }*/
 
         this.digitalThreadMapper.updateById(digitalThread);
 
-       /* digitalThreadInstance = DigitalThreadInstanceEntity.builder()
-                .projectCode(digitalThread.getProjectCode())
-                .name(this.generateName(digitalThread.getName(), digitalThread.getVersion()))
-                .executorId(user.getUserId())
-                .executorName(user.getUsername())
-                .digitalThreadCode(digitalThread.getCode())
-                .digitalThreadVersion(digitalThread.getVersion())
-                .runningType(runningType)
-                .startTime(new Date())
-                .failureStrategy(failureStrategy)
-                .noticeStrategy(noticeStrategy)
-                .instancePriority(instancePriority)
-                .dependentType(dependentType)
-                .workerGroup(workerGroup)
-                .tenantCode(tenantCode)
-                .environmentCode(environmentCode)
-                .testFlag(testFlag)
-                .dryRun(dryRun)
-                .build();
-
-        // todo 补充 host、state 等信息
-
-        // todo 生成任务实例
-
-        this.digitalThreadMapper.updateById(digitalThread);
-
-        this.digitalThreadInstanceMapper.insert(digitalThreadInstance);
-
-        // todo 从数字孪生网关配置表获取任务 taskCodes 及其 host、state、执行路径、日志路径 等信息
-
-        Set<Long> taskCodes = new HashSet<>();
-
-        List<TaskEntity> tasks = this.taskMapper.selectList(new LambdaQueryWrapper<TaskEntity>()
-                .in(TaskEntity::getCode, taskCodes));
-
-        TaskInstanceEntity taskInstance;
-        List<TaskInstanceEntity> taskInstances = new ArrayList<>();
-        for (TaskEntity task : tasks) {
-            taskInstance = TaskInstanceEntity.builder()
-                    .projectCode(projectCode)
-                    .executorId(user.getUserId())
-                    .executorName(user.getUsername())
-                    .name(task.getName())
-                    .workerGroup(workerGroup)
-                    .environmentCode(environmentCode)
-                    .testFlag(testFlag)
-                    .dryRun(dryRun)
-                    .digitalThreadInstanceId(digitalThreadInstance.getId())
-                    .digitalThreadInstanceName(digitalThreadInstance.getName())
-                    .taskCode(task.getCode())
-                    .taskVersion(task.getVersion())
-                    .taskType(task.getTaskType())
-                    .taskExecuteType(task.getTaskExecuteType())
-                    .retryTimes(task.getFailRetryTimes())
-                    .build();
-
-            taskInstances.add(taskInstance);
-        }
-
-        this.taskInstanceService.saveBatch(taskInstances);*/
         return APIResponse.success();
     }
 
