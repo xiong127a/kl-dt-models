@@ -5,6 +5,7 @@ import com.zb.kl.common.enums.*;
 import com.zb.kl.kldtcommons.enums.*;
 import com.zb.kl.kldtcommons.enums.ComplementDependentMode;
 import com.zb.kl.kldtcommons.enums.ExecutionOrder;
+import com.zb.kl.kldtcommons.utils.response.Response;
 
 /**
  * @author: guo hao
@@ -82,5 +83,13 @@ public interface IExecutorService {
      * @param executionOrder
      */
     APIResponse startProcessInstance(long projectCode, long processDefinitionCode, String scheduleTime, CommandType execType, FailureStrategy failureStrategy, String startNodeList, TaskDependType taskDependType, WarningType warningType, Integer warningGroupId, RunMode runMode, Priority processInstancePriority, String workerGroup, String tenantCode, Long environmentCode, Integer timeout, String startParams, Integer expectedParallelismNumber, int dryRun, int testFlag, ComplementDependentMode complementDependentMode, Integer version, boolean allLevelDependent, ExecutionOrder executionOrder);
+
+
+    /**
+     * 使用twinCode初始化孪生体服务
+     * @param twinCode
+     * @return
+     */
+    Response<Object> initTwinServiceByTwinCode(String twinCode);
 
 }
