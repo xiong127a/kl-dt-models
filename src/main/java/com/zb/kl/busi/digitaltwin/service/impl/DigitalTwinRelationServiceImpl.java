@@ -266,7 +266,7 @@ public class DigitalTwinRelationServiceImpl extends ServiceImpl<DigitalTwinRelat
             }
             TwinRelation tr = new TwinRelation();
             tr.setId(dtr.getTwinRelationId());
-            tr.setCode(dtr.getTwinRelationName());
+            tr.setCode(dtr.getTwinRelationCode());
             DigitalTwinManageMenu twinManageMenu = menuService.getById(dtr.getTwinRelationId());
             if(twinManageMenu != null){
                 tr.setName(twinManageMenu.getName());
