@@ -102,13 +102,12 @@ public class DigitalTwinRelationController {
     @GetMapping(value = "/deleteDigitalTwinRelation")
     public APIResponse deleteDigitalTwinRelation(@RequestParam("ids") String ids) {
         log.info("DigitalTwinRelationController.deleteDigitalTwinRelation:孪生体关系的表的删除接口请求参数为:{}", ids);
-        APIResponse<List<DigitalTwinRelation>> response = new APIResponse<>();
-        response = digitalTwinRelationService.deleteDigitalTwinRelation(ids);
+        APIResponse<List<DigitalTwinRelation>> response = digitalTwinRelationService.deleteDigitalTwinRelation(ids);
         log.info("DigitalTwinRelationController.deleteDigitalTwinRelation:孪生体关系的表的删除接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "根据孪生体code和关联孪生体code获取关联信息", notes = "根据孪生体code和关联孪生体code获取关联信息")
+    @ApiOperation(value = "组织-关系名称", notes = "根据孪生体code和关联孪生体code获取关联信息")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "twinCode", value = "孪生体code", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "twinRelationCode", value = "关联孪生体code", dataType = "String", required = true)
@@ -121,15 +120,15 @@ public class DigitalTwinRelationController {
         return APIResponse.success(digitalTwinRelationService.getOrganizationRelation(twinCode, twinRelationCode));
     }
 
-//    @ApiOperation(value = "根据组织孪生体code获取所关联的所有孪生体",notes = "根据组织孪生体code获取所关联的所有孪生体")
-//    @ApiImplicitParams({
-//            @ApiImplicitParam(paramType = "query", name = "twinCode", value = "孪生体code", dataType = "String", required = true)
-//    })
-//    @GetMapping(value = "/getRelationTwin")
-//    public APIResponse<List<TwinRelation>> getRelationTwin(String twinCode){
-//        if(StringUtils.isEmpty(twinCode)){
-//            return APIResponse.failure(7,"孪生体code");
-//        }
-//        return APIResponse.success(digitalTwinRelationService.getRelationTwin(twinCode));
-//    }
+    @ApiOperation(value = "实体-所属孪生体",notes = "根据组织孪生体code获取所关联的所有孪生体")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinCode", value = "孪生体code", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/getRelationTwin")
+    public APIResponse<List<TwinRelation>> getRelationTwin(String twinCode){
+        if(StringUtils.isEmpty(twinCode)){
+            return APIResponse.failure(7,"孪生体code");
+        }
+        return APIResponse.success(digitalTwinRelationService.getRelationTwin(twinCode));
+    }
 }
