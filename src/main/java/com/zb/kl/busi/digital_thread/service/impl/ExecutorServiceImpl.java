@@ -59,6 +59,8 @@ public class ExecutorServiceImpl implements IExecutorService {
 
     private static final String GATEWAY_INVOKE_URL = "/gateway/invoke";
 
+    private static final String INIT_TWIN_SERVICE_BY_TWIN_CODE_URL = "/gateway/initTwinServiceByTwinCode";
+
     private static final String ABILITY_CODE = "abilityCode";
 
     private static final String PROCESS_CODE = "processCode";
@@ -274,7 +276,7 @@ public class ExecutorServiceImpl implements IExecutorService {
              * 入参={"method":"kunlun/digitalTwin/create","requestType":"POST","port":"7667","twinCode":"1174294953024","params":"{\"twinCode\":1174294953024}"}
              * 结果={"msg":"请求成功！","code":0,"data":"{\"code\":100000,\"message\":\"Digital twin enabled completed !\"}","success":true,"failed":false}
              */
-            String url = gatewayURL + GATEWAY_INVOKE_URL;
+            String url = gatewayURL + INIT_TWIN_SERVICE_BY_TWIN_CODE_URL;
             RequestParamDto requestParamDto = RequestParamDto.builder()
                     .twinCode(twinCode)
                     .port("7667")
