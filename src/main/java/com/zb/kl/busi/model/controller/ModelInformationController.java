@@ -9,6 +9,7 @@ import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.util.tree.Node;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -65,16 +66,29 @@ public class ModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "查询模型（id）",notes = "根据id查询模型（孪生体、数字模型）表的详情")
+    @ApiOperation(value = "模型详情（id）",notes = "根据id查询模型（孪生体、数字模型）的详情")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
     })
-    @GetMapping(value = "/getModelInformationDetailById")
-    public APIResponse<ModelInformation> getModelInformationDetailById(String id){
-        log.info("ModelInformationController.getModelInformationDetailById:根据id查询模型（孪生体、数字模型）的详情的请求参数id为:{}", id);
+    @GetMapping(value = "/detailById")
+    public APIResponse<ModelInformation> detailById(String id){
+        log.info("ModelInformationController.detailById:根据id查询模型（孪生体、数字模型）的详情的请求参数id为:{}", id);
         APIResponse<ModelInformation> response=new APIResponse<>();
         response=modelInformationService.getModelInformationDetailById(id);
-        log.info("ModelInformationController.getModelInformationDetailById:根据id查询模型（孪生体、数字模型）的详情的响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ModelInformationController.detailById:根据id查询模型（孪生体、数字模型）的详情的响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "模型定义详情（id）",notes = "根据id查询模型（孪生体、数字模型）定义的详情")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
+    })
+    @GetMapping(value = "/definitionDetailById")
+    public APIResponse<TwinningDefinition> definitionDetailById(String id){
+        log.info("ModelInformationController.definitionDetailById:根据id查询模型（孪生体、数字模型）的详情的请求参数id为:{}", id);
+        APIResponse<TwinningDefinition> response = new APIResponse<>();
+        response = modelInformationService.getModelInformationDefinitionDetailById(id);
+        log.info("ModelInformationController.definitionDetailById:根据id查询模型（孪生体、数字模型）的详情的响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

@@ -15,12 +15,14 @@ import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.mapper.ModelInformationMapper;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
+import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.config.MinioComponent;
 import com.zb.kl.config.MinioConfig;
 import com.zb.kl.constant.DefaultImageConst;
 import com.zb.kl.enumerate.TwinningStatus;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.util.ImageUtil;
@@ -58,6 +60,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private MinioComponent minioComponent;
     @Resource
     private MinioConfig minioConfig;
+    @Resource
+    private BuilderTwinningClient twinningClient;
 
     @Override
     public APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation){
@@ -98,6 +102,20 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             log.error("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的异常:",e);
+        }
+        return response;
+    }
+
+    public APIResponse<TwinningDefinition> getModelInformationDefinitionDetailById(String id) {
+        APIResponse<TwinningDefinition> response = new APIResponse<>();
+        try {
+            log.info("ModelInformationServiceImpl.getModelInformationBuildDetailById,模型（孪生体、数字模型）的构建定义详情的请求参数id为:{}", id);
+            TwinningDefinition detail = twinningClient.detail(id);
+            response = APIResponse.success(detail);
+            log.info("ModelInformationServiceImpl.getModelInformationBuildDetailById,模型（孪生体、数字模型）的构建定义详情的请求参数id为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            log.error("ModelInformationServiceImpl.getModelInformationBuildDetailById,模型（孪生体、数字模型）的构建定义详情的请求异常,异常信息为:{}", e.getMessage());
+            response = APIResponse.failure(1, "获取模型定义详情失败！");
         }
         return response;
     }

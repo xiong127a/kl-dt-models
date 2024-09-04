@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.util.tree.Node;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -43,6 +44,13 @@ public interface IModelInformationService extends IService<ModelInformation> {
      * @return 列表
      */
     APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation);
+
+    /**
+     * 根据id查询构建后的模型定义详情
+     * @param id 主键id
+     * @return 模型定义详情
+     */
+    APIResponse<TwinningDefinition> getModelInformationDefinitionDetailById(String id);
 
     /**
      * 根据id查询详情
