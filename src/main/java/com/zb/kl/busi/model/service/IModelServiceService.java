@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.model.entity.ModelService;
 import com.zb.kl.busi.model.vo.ModelServiceExternalVo;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
+import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -29,16 +30,23 @@ import java.util.List;
 public interface IModelServiceService extends IService<ModelService> {
 
     /**
+     * 查询孪生体模型构建的完整服务列表
+     * @param modelId 孪生体模型id
+     * @return 完整服务列表
+     */
+    APIResponse<List<ModelServiceVo>> getModelServiceFullList(String modelId, String search, String sourceType, String processType);
+
+    /**
      * 分页查询列表
      * @param modelId 模型id
      * @param search 搜索关键字（名称、编码、描述）
-     * @param originType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
+     * @param sourceType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
      * @param processType 辅助代码类型（js、drools）
      * @param current 当前页
      * @param size 页大小
      * @return 列表
      */
-    APIResponse<IPage<ModelService>> getModelServicePageList(String modelId, String search, OriginType originType, String processType, long current, long size);
+    APIResponse<IPage<ModelService>> getModelServicePageList(String modelId, String search, String sourceType, String processType, long current, long size);
 
     /**
      * 按条件查询列表

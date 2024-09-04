@@ -1,0 +1,59 @@
+package com.zb.kl.client;
+
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.common.ResponseCode;
+import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
+import com.zb.util.http.Httpclient;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import java.util.HashMap;
+import java.util.Objects;
+
+/**
+ * .
+ *
+ * @author qianyue
+ * @since 2024-09-03
+ */
+@Slf4j
+@Component
+public class BuilderTwinningClient {
+
+    @Value("${app.http.builder-twinning-detail-url}")
+    private String detailUrl;
+
+    @Value("${app.http.builder-twinning-release-url}")
+    private String releaseUrl;
+
+
+    /**
+     * 查询构建后的孪生体模型详情
+     * @param id 孪生体模型id
+     */
+    public TwinningDefinition detail(String id) {
+
+        log.info("BuilderTwinningClient.detail:孪生体模型详情的请求参数是:{}", id);
+        String result = httpclient().get(detailUrl + "?id=" + id);
+        log.info("BuilderTwinningClient.detail:孪生体模型详情的请求响应结果是:{}", result);
+        try {
+            JSONObject jsonObject = JSON.parseObject(result);
+            Integer code = jsonObject.getInteger("code");
+            if (Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
+                return jsonObject.getObject("data", TwinningDefinition.class);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    private Httpclient httpclient() {
+        return new Httpclient(new HashMap<>());
+    }
+}

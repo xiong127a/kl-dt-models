@@ -13,8 +13,10 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
+import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.entity.ModelService;
 import com.zb.kl.busi.model.entity.ModelServiceInfo;
+import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.busi.model.service.IModelServiceInfoService;
 import com.zb.kl.busi.model.vo.ModelServiceExternalVo;
 import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
@@ -25,8 +27,13 @@ import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
 import com.zb.kl.busi.twinArrange.enums.ProcessTypeEnum;
 import com.zb.kl.busi.twinArrange.service.RuleService;
+import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.common.ResponseEnum;
+import com.zb.kl.kldtmetadata.metadata.FieldDefinition;
+import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
+import com.zb.kl.kldtmetadata.metadata.ServiceImplementationDefinition;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.DataType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.util.UuidUtil;
@@ -38,7 +45,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.common.APIResponse;
@@ -66,6 +75,90 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
     private RuleService ruleService;
     @Resource
     private IModelServiceInfoService modelServiceInfoService;
+    @Resource
+    private IModelInformationService modelInformationService;
+    @Resource
+    private BuilderTwinningClient twinningClient;
+
+    public APIResponse<List<ModelServiceVo>> getModelServiceFullList(String modelId,
+                                                                        String search,
+                                                                        String sourceType,
+                                                                        String processType) {
+        log.info("ModelServiceServiceImpl.getModelServiceFullList,服务（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{},{}", modelId, search, sourceType, processType);
+        List<ModelServiceVo> retList = new ArrayList<>();
+        // 获取当前孪生体模型自定义服务（及服务实现）
+        LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelService::getModelId, modelId);
+        List<ModelService> modelServiceList = this.list(wrapper);
+        for (ModelService modelService : modelServiceList) {
+            retList.add(JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelServiceVo.class));
+        }
+        TwinningDefinition definition = twinningClient.detail(modelId);
+        if (definition != null) {
+            List<ServiceDefinition> services = definition.getServices();
+            List<ServiceImplementationDefinition> serviceImplementations = definition.getServiceImplementations();
+            if (definition.getServices().size() != serviceImplementations.size()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "孪生体定义异常！服务和服务实现大小不一致！code = " + definition.getCode());
+            }
+
+            // 去掉当前孪生体模型自定义服务及服务实现
+            Map<String, ServiceDefinition> serviceMap = services.stream().collect(Collectors.toMap(ServiceDefinition::getCode, Function.identity(), (value1, value2) -> value1));
+            Map<String, ServiceImplementationDefinition> serviceImplementationsMap = serviceImplementations.stream().collect(Collectors.toMap(ServiceImplementationDefinition::getCode, Function.identity(), (value1, value2) -> value1));
+            modelServiceList.forEach(e -> serviceMap.remove(e.getCode()));
+            modelServiceList.forEach(e -> serviceImplementationsMap.remove(e.getCode()));
+            // 组装新的VO
+            List<ServiceDefinition> tempList = new ArrayList<>(serviceMap.values());
+            for (ServiceDefinition serviceDefinition : tempList) {
+                ServiceImplementationDefinition serviceImplementationDefinition = serviceImplementationsMap.get(serviceDefinition.getCode());
+
+                ModelServiceVo serviceVo = new ModelServiceVo();
+                serviceVo.setId(serviceDefinition.getId());
+                serviceVo.setName(serviceDefinition.getName());
+                serviceVo.setCode(serviceDefinition.getCode());
+                serviceVo.setDescription(serviceDefinition.getDescription());
+//                serviceVo.setModelId(definition.getId());
+                // 来源
+                serviceVo.setSourceType(serviceDefinition.getSourceType());
+                serviceVo.setSourceCode(serviceDefinition.getSourceCode());
+                // 响应
+                FieldDefinition result = serviceDefinition.getResult();
+                serviceVo.setResponseName(result.getName());
+                serviceVo.setResponseType(result.getDataType());
+                serviceVo.setResponseDescription(result.getDescription());
+                // 服务类型
+                serviceVo.setProcessType(serviceImplementationDefinition.getProcessType());
+                // 代码
+                Map<String, Object> extraInfo = serviceImplementationDefinition.getExtraInfos();
+                if (extraInfo != null && null != extraInfo.get("source")) {
+                    serviceVo.setSource((String) extraInfo.get("source"));
+                }
+                // 时间
+                Date date = new Date(serviceDefinition.getTimestamp());
+                ZoneId zoneId = ZoneId.systemDefault();
+                LocalDateTime localDateTime = date.toInstant().atZone(zoneId).toLocalDateTime();
+                serviceVo.setCreateTime(localDateTime);
+                serviceVo.setUpdateTime(localDateTime);
+
+                retList.add(serviceVo);
+            }
+        }
+        // 搜索筛选
+        retList = serviceFiltration(retList, search, sourceType, processType);
+        return APIResponse.success(retList);
+    }
+
+    private List<ModelServiceVo> serviceFiltration(List<ModelServiceVo> list, String search, String sourceType, String processType) {
+        if (StrUtil.isNotEmpty(search)) {
+            list = list.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
+        }
+        if (sourceType != null) {
+            list = list.stream().filter(e -> e.getSourceType().equalsIgnoreCase(sourceType)).toList();
+        }
+        if (StrUtil.isNotEmpty(processType)) {
+            list = list.stream().filter(e -> e.getProcessType().equalsIgnoreCase(processType)).toList();
+        }
+        return list;
+    }
 
     @Override
     public APIResponse<List<ModelService>> getModelServiceList(ModelService modelService){
@@ -88,10 +181,10 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
     }
 
     @Override
-    public APIResponse<IPage<ModelService>> getModelServicePageList(String modelId, String search, OriginType originType, String processType, long current, long size){
+    public APIResponse<IPage<ModelService>> getModelServicePageList(String modelId, String search, String sourceType, String processType, long current, long size){
         APIResponse<IPage<ModelService>> response=new APIResponse<>();
         try{
-            log.info("ModelServiceServiceImpl.getModelServicePageList,服务（孪生体、数字模型等）分页查询列表的请求参数为: modelId:{}，search:{}，originType:{}，processType:{}，current:{}，size:{}", modelId, search, originType, processType, current, size);
+            log.info("ModelServiceServiceImpl.getModelServicePageList,服务（孪生体、数字模型等）分页查询列表的请求参数为: modelId:{}，search:{}，sourceType:{}，processType:{}，current:{}，size:{}", modelId, search, sourceType, processType, current, size);
             IPage<ModelService> page = null;
             LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ModelService::getModelId, modelId);
@@ -101,8 +194,8 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 wrapper.like(ModelService::getDescription, search);
 
             }
-            if (originType != null) {
-                wrapper.eq(ModelService::getOriginType, originType);
+            if (sourceType != null) {
+                wrapper.eq(ModelService::getSourceType, sourceType);
             }
             if (StrUtil.isNotEmpty(processType)) {
                 wrapper.eq(ModelService::getProcessType, processType);
@@ -168,8 +261,11 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 modelService.setUpdaterId(commonInterface.getUserId());
                 modelService.setCreateTime(LocalDateTime.now());
                 modelService.setUpdateTime(LocalDateTime.now());
-                modelService.setOriginType(OriginType.UserDef);
-                modelService.setOriginId(modelService.getModelId());
+                modelService.setSourceType(OriginType.UserDef.name());
+                ModelInformation modelInformation = modelInformationService.getById(modelService.getModelId());
+                if (modelInformation != null) {
+                    modelService.setSourceCode(modelInformation.getCode());
+                }
             }
             String processType = modelService.getProcessType();
             if (processType.equalsIgnoreCase(ProcessTypeEnum.DROOLS.getDesc())) {

@@ -9,6 +9,7 @@ import com.zb.kl.busi.model.entity.ModelService;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.busi.model.service.IModelServiceService;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtmetadata.types.ProcessType;
 import io.swagger.annotations.Api;
@@ -54,14 +55,14 @@ public class ModelServiceController {
     @GetMapping(value = "/getModelServicePageList")
     public APIResponse<IPage<ModelService>> getModelServicePageList(String modelId,
                                                                     String search,
-                                                                    OriginType originType,
+                                                                    String sourceType,
                                                                     String processType,
                                                                     @RequestParam(value = "current", defaultValue = "0") long current,
                                                                     @RequestParam(value = "size", defaultValue = "20") long size){
-        log.info("ModelServiceController.getModelServicePageList:服务（孪生体、数字模型等）的分页查询列表请求参数为: modelId:{}，search:{}，originType:{}，processType:{}，current:{}，size:{}", modelId, search, originType, processType, current, size);
+        log.info("ModelServiceController.getModelServicePageList:服务（孪生体、数字模型等）的分页查询列表请求参数为: modelId:{}，search:{}，sourceType:{}，processType:{}，current:{}，size:{}", modelId, search, sourceType, processType, current, size);
         APIResponse<IPage<ModelService>> response = new APIResponse<>();
-        response = modelServiceService.getModelServicePageList(modelId, search, originType, processType, current, size);
-        log.info("ModelServiceController.getModelServicePageList:服务（孪生体、数字模型等）的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        response = modelServiceService.getModelServicePageList(modelId, search, sourceType, processType, current, size);
+        log.info("ModelServiceController.getModelServicePageList:服务（孪生体、数字模型等）的分页查询列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
@@ -71,7 +72,26 @@ public class ModelServiceController {
         log.info("ModelServiceController.getModelServiceList:服务（孪生体、数字模型等）的查询列表请求参数为:{}", JSONObject.toJSONString(modelService));
         APIResponse<List<ModelService>> response=new APIResponse<>();
         response=modelServiceService.getModelServiceList(modelService);
-        log.info("ModelServiceController.getModelServiceList:服务（孪生体、数字模型等）的查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ModelServiceController.getModelServiceList:服务（孪生体、数字模型等）的查询列表响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "完整列表（搜索）",notes = "服务（孪生体、数字模型等）的构建后的完整服务查询列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String", required = true, example = "44d41970353849fd816352badbfc1017"),
+            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
+            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）",dataType = "String",required = false,example = "UserDef"),
+            @ApiImplicitParam(paramType = "query",name = "processType",value = "辅助代码类型（js、drools）",dataType = "String",required = false,example = "js")
+    })
+    @GetMapping(value = "/getModelServiceFullList")
+    public APIResponse<List<ModelServiceVo>> getModelServiceFullList(String modelId,
+                                                                        String search,
+                                                                        String sourceType,
+                                                                        String processType){
+        log.info("ModelServiceController.getModelServiceFullList:服务（孪生体、数字模型等）的查询构建后的完整服务列表请求参数为: modelId:{}，search:{}，sourceType:{}，processType:{}", modelId, search, sourceType, processType);
+        APIResponse<List<ModelServiceVo>> response = new APIResponse<>();
+        response = modelServiceService.getModelServiceFullList(modelId, search, sourceType, processType);
+        log.info("ModelServiceController.getModelServiceFullList:服务（孪生体、数字模型等）的查询构建后的完整服务列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
@@ -84,7 +104,7 @@ public class ModelServiceController {
         log.info("ModelServiceController.detailById:根据id查询服务（孪生体、数字模型等）的详情的请求参数id为:{}", id);
         APIResponse<ModelServiceVo> response = new APIResponse<>();
         response = modelServiceService.getModelServiceDetailById(id);
-        log.info("ModelServiceController.detailById:根据id查询服务（孪生体、数字模型等）的详情的响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ModelServiceController.detailById:根据id查询服务（孪生体、数字模型等）的详情的响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
@@ -94,7 +114,7 @@ public class ModelServiceController {
         log.info("ModelServiceController.saveOrUpdate:服务（孪生体、数字模型等）的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(modelServiceVo));
         APIResponse<Object> response = new APIResponse<>();
         response = modelServiceService.saveOrUpdateModelService(modelServiceVo);
-        log.info("ModelServiceController.saveOrUpdate:服务（孪生体、数字模型等）的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ModelServiceController.saveOrUpdate:服务（孪生体、数字模型等）的新增或者保存接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
@@ -107,7 +127,7 @@ public class ModelServiceController {
         log.info("ModelServiceController.delete:服务（孪生体、数字模型等）的删除接口请求参数为:{}", ids);
         APIResponse<Object> response = new APIResponse<>();
         response = modelServiceService.deleteModelService(ids);
-        log.info("ModelServiceController.delete:服务（孪生体、数字模型等）的删除接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ModelServiceController.delete:服务（孪生体、数字模型等）的删除接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
