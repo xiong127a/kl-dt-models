@@ -235,7 +235,7 @@ public class DigitalTwinRelationServiceImpl extends ServiceImpl<DigitalTwinRelat
     @Override
     public List<TwinRelation> getOrganizationRelation(String twinCode, String twinRelationCode) {
         LambdaQueryWrapper<DigitalTwinRelation> qw = new LambdaQueryWrapper<>();
-        qw.eq(DigitalTwinRelation::getCode, twinCode).eq(DigitalTwinRelation::getTwinRelationCode, twinRelationCode);
+        qw.eq(DigitalTwinRelation::getTwinCode, twinCode).eq(DigitalTwinRelation::getTwinRelationCode, twinRelationCode);
         List<DigitalTwinRelation> list = this.list(qw);
         if(list.isEmpty()){
             return null;
@@ -254,7 +254,7 @@ public class DigitalTwinRelationServiceImpl extends ServiceImpl<DigitalTwinRelat
     @Override
     public List<TwinRelation> getRelationTwin(String twinCode) {
         LambdaQueryWrapper<DigitalTwinRelation> qw = new LambdaQueryWrapper<>();
-        qw.eq(DigitalTwinRelation::getCode, twinCode);
+        qw.eq(DigitalTwinRelation::getTwinCode, twinCode);
         List<DigitalTwinRelation> list = this.list(qw);
         if(list.isEmpty()){
             return null;
