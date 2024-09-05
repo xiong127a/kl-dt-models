@@ -64,4 +64,10 @@ public interface IModelRelationService extends IService<ModelRelation> {
      */
     APIResponse<List<ModelRelationGraphResponseVo>> getTwinRelationGraph(ModelRelationGraphRequestVo request);
 
+    /**
+     * 根据模型id查询该模型下的所有关系
+     * @param modelId 模型id
+     * @return 模型下的所有关系
+     */
+    List<ModelRelation> listByModelId(String modelId);
 }

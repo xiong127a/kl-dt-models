@@ -1,20 +1,25 @@
 package com.zb.kl.busi.model.service.impl;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.zb.kl.busi.model.entity.ModelInformation;
+import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.mapper.ModelInformationMapper;
-import com.zb.kl.busi.model.service.IModelInformationService;
+import com.zb.kl.busi.model.service.*;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
+import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
+import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
@@ -22,12 +27,14 @@ import com.zb.kl.config.MinioComponent;
 import com.zb.kl.config.MinioConfig;
 import com.zb.kl.constant.DefaultImageConst;
 import com.zb.kl.enumerate.TwinningStatus;
-import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
-import com.zb.kl.kldtmetadata.types.ModelType;
-import com.zb.kl.kldtmetadata.types.OriginType;
+import com.zb.kl.kldtcommons.entity.ArrangeDigitalTwinRelation;
+import com.zb.kl.kldtmetadata.metadata.*;
+import com.zb.kl.kldtmetadata.types.*;
 import com.zb.kl.util.ImageUtil;
 import com.zb.kl.util.tree.Node;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,10 +42,7 @@ import org.springframework.util.MimeTypeUtils;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -62,6 +66,16 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private MinioConfig minioConfig;
     @Resource
     private BuilderTwinningClient twinningClient;
+    @Resource
+    private BuilderAspectsClient aspectsClient;
+    @Resource
+    private IModelPropertyService propertyService;
+    @Resource
+    private IModelServiceService serviceService;
+    @Resource
+    private IModelServiceInfoService serviceInfoService;
+    @Resource
+    private IModelRelationService relationService;
 
     @Override
     public APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation){
@@ -288,8 +302,155 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     }
 
     @Override
-    public APIResponse<Object> release() {
-        System.out.println("发布成功了！");
-        return APIResponse.success();
+    public APIResponse<Object> release(String id) {
+        // ---孪生体模型发布---
+        log.info("ModelInformationServiceImpl.release:孪生体模型发布:id:{}", id);
+        TwinningDefinition definition = this.definition(id);
+        String modelJson = JSON.toJSONString(definition, SerializerFeature.DisableCircularReferenceDetect);
+        log.info("ModelInformationServiceImpl.release:孪生体模型完整定义发布:modelJson:{}", modelJson);
+        String version = twinningClient.release(modelJson);
+        log.info("ModelInformationServiceImpl.release:孪生体模型发布结果:version:{}", version);
+        return APIResponse.success(version);
+    }
+
+    public TwinningDefinition definition(String id) {
+        // ---孪生体模型发布---
+        log.info("ModelInformationServiceImpl.definition:孪生体模型定义:id:{}", id);
+        TwinningDefinition definition = new TwinningDefinition();
+        // 孪生体模型基础信息
+        ModelInformation modelInformation = this.getById(id);
+        if (modelInformation == null) {
+            return null;
+        }
+        definition.setId(modelInformation.getId());
+        definition.setName(modelInformation.getName());
+        definition.setCode(modelInformation.getCode());
+        definition.setDescription(modelInformation.getDescription());
+        definition.setModelType(ModelType.DigitalTwin);
+        definition.setOriginType(OriginType.UserDef);
+        definition.setParentId(modelInformation.getParentId());
+        // 孪生体模型属性、孪生体模型属性绑定
+        List<PropertyDefinition> propertyDefinitionList = new ArrayList<>();
+        List<PropertyBindingDefinition> propertyBindingDefinitionList = new ArrayList<>();
+        List<ModelProperty> propertyList = propertyService.listByModelId(modelInformation.getId());
+        for (ModelProperty modelProperty : propertyList) {
+            PropertyDefinition propertyDefinition = new PropertyDefinition();
+            propertyDefinition.setId(modelProperty.getId());
+            propertyDefinition.setName(modelProperty.getName());
+            propertyDefinition.setCode(modelProperty.getCode());
+            propertyDefinition.setDescription(modelProperty.getDescription());
+            propertyDefinition.setSourceType(modelProperty.getSourceType());
+            propertyDefinition.setSourceCode(modelProperty.getSourceCode());
+            propertyDefinition.setSourceName(modelInformation.getName());
+            if (StrUtil.isNotEmpty(modelProperty.getAspectId())) {
+                propertyDefinition.setDataType("ASPECT");
+            }
+//            propertyDefinition.setOrder(modelProperty.getO);
+            propertyDefinitionList.add(propertyDefinition);
+            PropertyBindingDefinition propertyBindingDefinition = new PropertyBindingDefinition();
+            propertyBindingDefinition.setAspectId(modelProperty.getAspectId());
+            propertyBindingDefinition.setId(modelProperty.getId());
+            propertyBindingDefinition.setName(modelProperty.getName());
+            propertyBindingDefinition.setCode(modelProperty.getCode());
+            propertyBindingDefinition.setDescription(modelProperty.getDescription());
+            propertyBindingDefinitionList.add(propertyBindingDefinition);
+        }
+        definition.setProperties(propertyDefinitionList);
+        definition.setPropertyBindings(propertyBindingDefinitionList);
+        // 孪生体模型服务、孪生体模型服务实现
+        List<ServiceDefinition> serviceDefinitionList = new ArrayList<>();
+        List<ServiceImplementationDefinition> serviceImplementationDefinitionList = new ArrayList<>();
+        List<ModelService> modelServiceList = serviceService.listByModelId(modelInformation.getId());
+        for (ModelService modelService : modelServiceList) {
+            // 服务
+            ServiceDefinition serviceDefinition = new ServiceDefinition();
+            serviceDefinition.setId(modelService.getId());
+            serviceDefinition.setName(modelService.getName());
+            serviceDefinition.setCode(modelService.getCode());
+            serviceDefinition.setDescription(modelService.getDescription());
+            serviceDefinition.setExtraInfos(JSON.parseObject(modelService.getExtraInfo(), Map.class));
+            // parameter
+            List<ModelServiceInfo> modelServiceInfoList = serviceInfoService.listByServiceId(modelService.getId());
+            List<FieldDefinition> fieldDefinitionList = modelServiceInfoList.stream().map(e -> {
+                FieldDefinition field = new FieldDefinition();
+                field.setName(e.getName());
+                field.setCode(e.getName());
+                field.setDescription(e.getDescription());
+                field.setDataType(e.getDataType());
+                field.setExtraInfos(JSON.parseObject(e.getExtraInfo(), Map.class));
+                return field;
+            }).collect(Collectors.toList());
+            serviceDefinition.setParameters(fieldDefinitionList);
+            // result
+            FieldDefinition result = new FieldDefinition();
+            result.setCode(modelService.getResponseName());
+            result.setName(modelService.getResponseName());
+            result.setDescription(modelService.getDescription());
+            result.setDataType(modelService.getResponseType());
+            serviceDefinition.setResult(result);
+            serviceDefinitionList.add(serviceDefinition);
+            // 服务实现
+            ServiceImplementationDefinition serviceImplementationDefinition = new ServiceImplementationDefinition();
+            serviceImplementationDefinition.setName(modelService.getName());
+            serviceImplementationDefinition.setCode(modelService.getCode());
+            serviceImplementationDefinition.setProcessType(modelService.getProcessType());
+            Map<String, Object> map = new HashMap<>();
+            map.put("source", modelService.getSource());
+            //drools规则时，将规则用到的属性放到drools_rule_text_obj,规则执行时用
+            if (ProcessType.DROOLS.name().equalsIgnoreCase(modelService.getProcessType()) && !CharSequenceUtil.isEmpty(modelService.getExtraInfo())){
+                map.put("drools_rule_text_obj", modelService.getExtraInfo());
+            }
+            serviceImplementationDefinition.setExtraInfos(map);
+            serviceImplementationDefinitionList.add(serviceImplementationDefinition);
+        }
+        definition.setServices(serviceDefinitionList);
+        definition.setServiceImplementations(serviceImplementationDefinitionList);
+        // 孪生体模型关系
+        definition.setEntityReferences(getEntityReferences(modelInformation.getId()));
+        return definition;
+    }
+
+    private EntityReferencesDefinition getEntityReferences(String modelId) {
+        EntityReferencesDefinition referencesDefinition = new EntityReferencesDefinition();
+        List<RelationshipDefinition> list = new ArrayList<>();
+        //绑定属性关系
+        List<ModelProperty> propertyList = propertyService.listByModelId(modelId);
+        List<String> aspectIdList = propertyList.stream().map(ModelProperty::getAspectId).distinct().collect(Collectors.toList());
+        Map<String, String> aspectMap= new HashMap<>();
+        if(CollectionUtils.isNotEmpty(aspectIdList)){
+            JSONArray jsonArray = aspectsClient.queryAspectsByIds(String.join(",", aspectIdList));
+            jsonArray.forEach(json ->{
+                JSONObject jsonObject = (JSONObject) json;
+                aspectMap.put(jsonObject.getString("id"), jsonObject.getString("name"));
+            });
+        }
+        if (CollectionUtils.isNotEmpty(propertyList)) {
+            list.addAll(propertyList.stream().map(property -> {
+                RelationshipDefinition definition = new RelationshipDefinition();
+                definition.setModelId(property.getAspectId());
+                definition.setModelCode(aspectMap.get(property.getAspectId()));
+                definition.setModelType(ModelType.AspectModel);
+                definition.setRelationshipType(RelationshipType.DEPENDENCY);
+                definition.setMemberType(MemberType.Property);
+                return definition;
+            }).toList());
+        }
+        // 绑定孪生体关系
+        List<ModelRelation> relationList = relationService.listByModelId(modelId);
+        if (CollectionUtils.isNotEmpty(relationList)) {
+            list.addAll(relationList.stream().map(relation -> {
+                RelationshipDefinition definition = new RelationshipDefinition();
+                definition.setModelId(relation.getRelationId());
+                definition.setModelCode(relation.getRelationCode());
+                definition.setMemberName(relation.getName());
+                definition.setModelType(ModelType.DigitalTwin);
+                definition.setRelationshipType(RelationshipType.DEPENDENCY);
+                definition.setMemberType(MemberType.Service);
+                return definition;
+            }).toList());
+
+        }
+        referencesDefinition.setReferences(list);
+        return referencesDefinition;
     }
 }

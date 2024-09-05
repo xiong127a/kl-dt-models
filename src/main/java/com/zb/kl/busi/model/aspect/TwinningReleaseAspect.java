@@ -36,7 +36,7 @@ public class TwinningReleaseAspect {
     @AfterReturning(returning = "response", pointcut = "operate()")
     public void release(Object response) {
         System.out.println("调用切面发布！！！" + JSONObject.toJSONString(response));
-        modelInformationService.release();
+//        modelInformationService.release("");
     }
 
     @Before("operate()")

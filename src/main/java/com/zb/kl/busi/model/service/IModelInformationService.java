@@ -80,5 +80,17 @@ public interface IModelInformationService extends IService<ModelInformation> {
      */
     APIResponse<List<Node>> getTreeNode(String id);
 
-    APIResponse<Object> release();
+    /**
+     * 模型发布
+     * @param id 模型id
+     * @return 是否成功
+     */
+    APIResponse<Object> release(String id);
+
+    /**
+     * 模型定义
+     * @param id 模型id
+     * @return 模型定义
+     */
+    TwinningDefinition definition(String id);
 }

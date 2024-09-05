@@ -83,5 +83,10 @@ public interface IModelServiceService extends IService<ModelService> {
      */
     APIResponse<Object> external(List<ModelServiceExternalVo> externalVoList);
 
-    
+    /**
+     * 根据模型id查询该模型下的所有服务
+     * @param modelId 模型id
+     * @return 模型下的所有服务
+     */
+    List<ModelService> listByModelId(String modelId);
 }

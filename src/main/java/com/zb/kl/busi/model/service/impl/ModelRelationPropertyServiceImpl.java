@@ -6,6 +6,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -178,5 +179,10 @@ public class ModelRelationPropertyServiceImpl extends ServiceImpl<ModelRelationP
         return response;
     }
 
-  
+    public List<ModelRelationProperty> listByRelationId(String relationId, boolean isAsc) {
+        LambdaQueryWrapper<ModelRelationProperty> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelRelationProperty::getRelationId, relationId);
+        wrapper.orderBy(true, isAsc, ModelRelationProperty::getOrdinal);
+        return this.list(wrapper);
+    }
 }

@@ -380,4 +380,10 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
         log.info("ModelServiceServiceImpl.external,服务（孪生体、数字模型等）对外操作的响应结果为:{}",JSONObject.toJSONString(response));
         return APIResponse.success(0, "成功!");
     }
+
+    public List<ModelService> listByModelId(String modelId) {
+        LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelService::getModelId, modelId);
+        return this.list(wrapper);
+    }
 }

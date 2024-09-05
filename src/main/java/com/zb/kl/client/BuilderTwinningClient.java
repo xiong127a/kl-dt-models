@@ -53,6 +53,19 @@ public class BuilderTwinningClient {
         return null;
     }
 
+    public String release(String twinJson) {
+        String result = httpclient().postJSON(releaseUrl, JSON.parseObject(twinJson));
+        log.info("BuilderTwinningClient.release.result:{}", result);
+        if (StringUtils.isNotEmpty(result)) {
+            JSONObject jsonObject = JSON.parseObject(result);
+            Integer code = jsonObject.getInteger("code");
+            if (Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
+                return jsonObject.getString("data");
+            }
+        }
+        return null;
+    }
+
     private Httpclient httpclient() {
         return new Httpclient(new HashMap<>());
     }

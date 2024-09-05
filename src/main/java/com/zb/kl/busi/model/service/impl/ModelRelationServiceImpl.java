@@ -244,4 +244,9 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
         return response;
     }
 
+    public List<ModelRelation> listByModelId(String modelId) {
+        LambdaQueryWrapper<ModelRelation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelRelation::getModelId, modelId);
+        return this.list(wrapper);
+    }
 }

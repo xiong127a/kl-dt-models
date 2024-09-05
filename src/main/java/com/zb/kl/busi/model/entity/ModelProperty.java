@@ -78,12 +78,12 @@ public class ModelProperty implements Serializable {
     private String aspectId;
 
     @ApiModelProperty("来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）")
-    @TableField("origin_type")
-    private OriginType originType;
+    @TableField("source_type")
+    private String sourceType;
 
-    @ApiModelProperty("来源模型id（关联model_information表id），可能会有内置id")
-    @TableField("origin_id")
-    private String originId;
+    @ApiModelProperty("来源模型code（关联model_information表code），可能会有内置code")
+    @TableField("source_code")
+    private String sourceCode;
 
     /**
      * 类型: 1:自定义 2:模型引用

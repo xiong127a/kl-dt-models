@@ -28,26 +28,33 @@ import java.util.List;
 public interface IModelPropertyService extends IService<ModelProperty> {
 
     /**
+     * 根据模型id查询该模型下的所有属性
+     * @param modelId 模型id
+     * @return 模型下的所有属性
+     */
+    List<ModelProperty> listByModelId(String modelId);
+
+    /**
      * 分页查询列表
      * @param modelId 模型id
      * @param search 搜索关键字（名称、编码、描述）
-     * @param originType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
+     * @param sourceType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
      * @param aspectId 数字模型id
      * @param current 当前页
      * @param size 页大小
      * @return 分页列表数据
      */
-    APIResponse<IPage<ModelProperty>> getModelPropertyPageList(String modelId, String search, OriginType originType, String aspectId, long current, long size);
+    APIResponse<IPage<ModelProperty>> getModelPropertyPageList(String modelId, String search, String sourceType, String aspectId, long current, long size);
 
     /**
      * 按条件查询列表
      * @param modelId 模型id
      * @param search 搜索关键字（名称、编码、描述）
-     * @param originType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
+     * @param sourceType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
      * @param aspectId 数字模型id
      * @return 属性列表
      */
-    APIResponse<List<ModelProperty>> getModelPropertyList(String modelId, String search, OriginType originType, String aspectId);
+    APIResponse<List<ModelProperty>> getModelPropertyList(String modelId, String search, String sourceType, String aspectId);
 
     /**
      * 根据id查询详情

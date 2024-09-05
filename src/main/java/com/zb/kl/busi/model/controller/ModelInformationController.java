@@ -122,6 +122,28 @@ public class ModelInformationController {
         log.info("ModelInformationController.getTreeNode:孪生体管理的树形菜单的加载响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
-   
 
+    @ApiOperation(value = "测试-模型发布",notes = "模型（孪生体、数字模型）的发布接口")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "id",value = "模型id",dataType = "String",required = true,example = "44d41970353849fd816352badbfc1017")
+    })
+    @GetMapping(value = "/release")
+    public APIResponse<Object> release(String id){
+        log.info("ModelInformationController.release:模型（孪生体、数字模型）的发布接口请求参数为:{}", id);
+        APIResponse<Object> response = modelInformationService.release(id);
+        log.info("ModelInformationController.release:模型（孪生体、数字模型）的发布接口响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "测试-模型定义",notes = "模型（孪生体、数字模型）的定义接口")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "id",value = "模型id",dataType = "String",required = true,example = "44d41970353849fd816352badbfc1017")
+    })
+    @GetMapping(value = "/definition")
+    public APIResponse<TwinningDefinition> definition(String id){
+        log.info("ModelInformationController.definition:模型（孪生体、数字模型）的定义接口请求参数为:{}", id);
+        APIResponse<TwinningDefinition> response = APIResponse.success(modelInformationService.definition(id));
+        log.info("ModelInformationController.definition:模型（孪生体、数字模型）的定义接口响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
 }

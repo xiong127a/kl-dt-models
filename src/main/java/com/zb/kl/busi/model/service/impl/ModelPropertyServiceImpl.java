@@ -6,8 +6,10 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.busi.model.mapper.ModelPropertyMapper;
+import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.busi.model.service.IModelPropertyService;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.common.APIResponse;
+
+import javax.annotation.Resource;
 
 /**
  * <p>
@@ -32,11 +36,19 @@ import com.zb.kl.common.APIResponse;
 @Transactional
 public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, ModelProperty> implements IModelPropertyService {
 
+    @Resource
+    private IModelInformationService modelInformationService;
+
+    public List<ModelProperty> listByModelId(String modelId) {
+        LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelProperty::getModelId, modelId);
+        return this.list(wrapper);
+    }
     @Override
-    public APIResponse<List<ModelProperty>> getModelPropertyList(String modelId, String search, OriginType originType, String aspectId){
+    public APIResponse<List<ModelProperty>> getModelPropertyList(String modelId, String search, String sourceType, String aspectId){
         APIResponse<List<ModelProperty>> response=new APIResponse<>();
         try{
-            log.info("ModelPropertyServiceImpl.getModelPropertyList,模型属性（孪生体、数字模型等）查询列表的请求参数为: modelId:{}，search:{}，originType:{}，aspectId:{}", modelId, search, originType, aspectId);
+            log.info("ModelPropertyServiceImpl.getModelPropertyList,模型属性（孪生体、数字模型等）查询列表的请求参数为: modelId:{}，search:{}，sourceType:{}，aspectId:{}", modelId, search, sourceType, aspectId);
             LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ModelProperty::getModelId, modelId);
             if (StrUtil.isNotEmpty(search)) {
@@ -44,8 +56,8 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
                 wrapper.like(ModelProperty::getCode, search).or();
                 wrapper.like(ModelProperty::getDescription, search);
             }
-            if (originType != null) {
-                wrapper.eq(ModelProperty::getOriginType, originType);
+            if (sourceType != null) {
+                wrapper.eq(ModelProperty::getSourceType, sourceType);
             }
             if (StrUtil.isNotEmpty(aspectId)) {
                 wrapper.eq(ModelProperty::getAspectId, aspectId);
@@ -59,10 +71,10 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
     }
 
     @Override
-    public APIResponse<IPage<ModelProperty>> getModelPropertyPageList(String modelId, String search, OriginType originType, String aspectId, long current, long size){
+    public APIResponse<IPage<ModelProperty>> getModelPropertyPageList(String modelId, String search, String sourceType, String aspectId, long current, long size){
         APIResponse<IPage<ModelProperty>> response=new APIResponse<>();
         try{
-            log.info("ModelPropertyServiceImpl.getModelPropertyPageList,模型属性（孪生体、数字模型等）分页查询列表的请求参数为: modelId:{}，search:{}，originType:{}，aspectId:{}，current:{}，size:{}", modelId, search, originType, aspectId, current, size);
+            log.info("ModelPropertyServiceImpl.getModelPropertyPageList,模型属性（孪生体、数字模型等）分页查询列表的请求参数为: modelId:{}，search:{}，sourceType:{}，aspectId:{}，current:{}，size:{}", modelId, search, sourceType, aspectId, current, size);
             IPage<ModelProperty> page = null;
             LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ModelProperty::getModelId, modelId);
@@ -72,8 +84,8 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
                 wrapper.like(ModelProperty::getDescription, search);
 
             }
-            if (originType != null) {
-                wrapper.eq(ModelProperty::getOriginType, originType);
+            if (sourceType != null) {
+                wrapper.eq(ModelProperty::getSourceType, sourceType);
             }
             if (StrUtil.isNotEmpty(aspectId)) {
                 wrapper.eq(ModelProperty::getAspectId, aspectId);
@@ -125,8 +137,11 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
                 }
             }else {
                 modelProperty.setId(IdUtil.simpleUUID());
-                modelProperty.setOriginId(modelProperty.getModelId());
-                modelProperty.setOriginType(OriginType.UserDef);
+                ModelInformation modelInformation = modelInformationService.getById(modelProperty.getModelId());
+                if (modelInformation != null) {
+                    modelProperty.setSourceCode(modelInformation.getCode());
+                }
+                modelProperty.setSourceType(OriginType.UserDef.name());
                 modelProperty.setDeleted(false);
                 modelProperty.setCreatorId("");
                 modelProperty.setUpdaterId("");
