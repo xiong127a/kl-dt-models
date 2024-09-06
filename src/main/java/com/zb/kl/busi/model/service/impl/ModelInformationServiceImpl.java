@@ -229,7 +229,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelInformation::getCode, modelInformationVo.getCode());
         List<ModelInformation> list = this.list(wrapper);
-        if (!list.isEmpty()) {
+        if (StrUtil.isEmpty(modelInformationVo.getId()) && !list.isEmpty()) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
         }
         // 检查默认图片
