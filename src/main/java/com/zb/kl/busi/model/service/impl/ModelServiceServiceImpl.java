@@ -151,7 +151,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
         if (StrUtil.isNotEmpty(search)) {
             list = list.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
         }
-        if (sourceType != null) {
+        if (StrUtil.isNotEmpty(sourceType)) {
             list = list.stream().filter(e -> e.getSourceType().equalsIgnoreCase(sourceType)).toList();
         }
         if (StrUtil.isNotEmpty(processType)) {
