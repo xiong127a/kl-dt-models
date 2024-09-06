@@ -34,7 +34,7 @@ public interface IModelRelationService extends IService<ModelRelation> {
      * @param modelRelation 查询的数据的字段名和字段值
      * @return
      */
-    //APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation);
+    APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation);
 
     /**
      * 根据id查询详情

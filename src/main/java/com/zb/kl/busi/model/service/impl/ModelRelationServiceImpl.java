@@ -1,5 +1,6 @@
 package com.zb.kl.busi.model.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -30,6 +31,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -56,18 +58,18 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
     @Resource
     private ModelRelationPropertyMapper modelRelationPropertyMapper;
 
-    /*@Override
+    @Override
     public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
         APIResponse<List<ModelRelation>> response=new APIResponse<>();
         try{
             log.info("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表的请求参数为:{}",JSONObject.toJSONString(modelRelation));
-            List<ModelRelation> list=new ArrayList<>();
+            List<ModelRelation> list = new ArrayList<>();
             if(ObjectUtil.isNotEmpty(modelRelation)){
                 Map<String, Object> map = objectMapper.convertValue(modelRelation, new TypeReference<Map<String, Object>>() {
                 });
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
-                response=APIResponse.success(list);
+                response = APIResponse.success(list);
             }
             log.info("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
@@ -75,7 +77,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             log.error("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表异常:",e);
         }
         return response;
-    }*/
+    }
 
     @Override
     public APIResponse<PageInfo<ModelRelation>> getModelRelationPageList(ModelRelationVo modelRelation){
@@ -184,11 +186,13 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             deleteWrapper.eq(ModelRelationProperty::getRelationId, relationId);
             modelRelationPropertyMapper.delete(deleteWrapper);
             //再新增
-            for (ModelRelationProperty modelRelationProperty : modelRelationPropertyList) {
-                modelRelationProperty.setId(IdUtil.getSnowflakeNextIdStr());
-                modelRelationProperty.setRelationId(relationId);
-                modelRelationProperty.setUpdateTime(new Date());
-                modelRelationPropertyService.save(modelRelationProperty);
+            if(CollUtil.isNotEmpty(modelRelationPropertyList)){
+                for (ModelRelationProperty modelRelationProperty : modelRelationPropertyList) {
+                    modelRelationProperty.setId(IdUtil.getSnowflakeNextIdStr());
+                    modelRelationProperty.setRelationId(relationId);
+                    modelRelationProperty.setUpdateTime(new Date());
+                    modelRelationPropertyService.save(modelRelationProperty);
+                }
             }
             log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){

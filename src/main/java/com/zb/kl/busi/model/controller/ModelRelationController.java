@@ -41,21 +41,19 @@ public class ModelRelationController {
     @GetMapping(value = "/getModelRelationPageList")
     public APIResponse<PageInfo<ModelRelation>> getModelRelationPageList(ModelRelationVo modelRelation){
         log.info("ModelRelationController.getModelRelationPageList:关系（孪生体）的分页查询列表请求参数为:{}", JSONObject.toJSONString(modelRelation));
-        APIResponse<PageInfo<ModelRelation>> response=new APIResponse<>();
-        response=modelRelationService.getModelRelationPageList(modelRelation);
+        APIResponse<PageInfo<ModelRelation>> response = modelRelationService.getModelRelationPageList(modelRelation);
         log.info("ModelRelationController.getModelRelationPageList:关系（孪生体）的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    /*@ApiOperation(value = "关系（孪生体）的查询列表",notes = "关系（孪生体）的查询列表")
+    @ApiOperation(value = "关系（孪生体）的查询列表",notes = "关系（孪生体）的查询列表")
     @GetMapping(value = "/getModelRelationList")
     public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
         log.info("ModelRelationController.getModelRelationList:关系（孪生体）的查询列表请求参数为:{}", JSONObject.toJSONString(modelRelation));
-        APIResponse<List<ModelRelation>> response=new APIResponse<>();
-        response=modelRelationService.getModelRelationList(modelRelation);
+        APIResponse<List<ModelRelation>> response = modelRelationService.getModelRelationList(modelRelation);
         log.info("ModelRelationController.getModelRelationList:关系（孪生体）的查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
-    }*/
+    }
 
     @ApiOperation(value = "根据id查询关系（孪生体）的详情",notes = "根据id查询关系（孪生体）的详情")
     @ApiImplicitParams({
