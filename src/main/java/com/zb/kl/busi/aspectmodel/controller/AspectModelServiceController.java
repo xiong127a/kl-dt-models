@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceImplEntity;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceVo;
+import com.zb.kl.busi.aspectmodel.vo.ServiceDefinitionVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
@@ -48,10 +49,10 @@ public class AspectModelServiceController {
 
     @ApiOperation(value = "自定义模型的服务定义表的查询列表", notes = "自定义模型的服务定义表的查询列表")
     @GetMapping(value = "/getAspectModelServiceList")
-    public APIResponse<List<ServiceDefinition>> getAspectModelServiceList(AspectModelServiceImplEntity aspectModelService) {
+    public APIResponse<List<ServiceDefinitionVo>> getAspectModelServiceList(AspectModelServiceImplEntity aspectModelService) {
         log.info("AspectModelServiceController.getAspectModelServiceList:自定义模型的服务定义表的查询列表请求参数为:{}", JSON.toJSONString(aspectModelService));
-        APIResponse<List<ServiceDefinition>> response = new APIResponse<>();
-        List<ServiceDefinition> serviceDefinition = aspectModelServiceService.getAspectModelServiceList(aspectModelService);
+        APIResponse<List<ServiceDefinitionVo>> response = new APIResponse<>();
+        List<ServiceDefinitionVo> serviceDefinition = aspectModelServiceService.getAspectModelServices(aspectModelService);
         response = APIResponse.success(serviceDefinition);
         log.info("AspectModelServiceController.getAspectModelServiceList:自定义模型的服务定义表的查询列表响应参数为:{}", JSON.toJSONString(response));
         return response;

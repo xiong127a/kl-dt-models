@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceImplEntity;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceVo;
 
+import com.zb.kl.busi.aspectmodel.vo.ServiceDefinitionVo;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
@@ -38,6 +39,14 @@ public interface IAspectModelServiceService extends IService<AspectModelServiceI
      * @return
      */
     List<ServiceDefinition> getAspectModelServiceList(AspectModelServiceImplEntity aspectModelService);
+
+    /**
+     * 按条件查询列表
+     *
+     * @param aspectModelService 查询的数据的字段名和字段值
+     * @return
+     */
+    List<ServiceDefinitionVo> getAspectModelServices(AspectModelServiceImplEntity aspectModelService);
 
     /**
      * 按条件查询列表

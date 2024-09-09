@@ -18,6 +18,7 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -71,6 +72,22 @@ public class AspectModelInformationController {
         APIResponse<List<AspectModelInformation>> response = new APIResponse<>();
         response = aspectModelInformationService.saveOrUpdateAspectModelInformation(aspectModelInformation);
         log.info("AspectModelInformationController.saveOrUpdateAspectModelInformation:自定义模型列表的新增或者保存接口响应参数为:{}", JSON.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "自定义模型属性的新增或者保存接口", notes = "自定义模型列表的新增或者保存接口")
+    @PostMapping(value = "/aspectModelProperty")
+    public APIResponse saveOrUpdateAspectModelProperty(@RequestBody List<AspectModelProperty> propertyList) {
+        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:自定义模型属性的新增或者保存接口请求参数为:{}", JSON.toJSONString(propertyList));
+        APIResponse response = new APIResponse<>();
+        if (propertyList.isEmpty()) {
+            return APIResponse.failure(0, "属性数据不能为空");
+        }
+        if (StringUtils.isEmpty(propertyList.get(0).getAmiId())) {
+            return APIResponse.failure(0, "数字模型id不能为空");
+        }
+        response = aspectModelInformationService.aspectModelProperty(propertyList, propertyList.get(0).getAmiId());
+        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:自定义模型属性的新增或者保存接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 

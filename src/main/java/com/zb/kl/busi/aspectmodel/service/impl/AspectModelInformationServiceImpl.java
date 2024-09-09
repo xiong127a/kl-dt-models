@@ -20,10 +20,7 @@ import com.zb.kl.busi.aspectmodel.mapper.AspectModelInformationMapper;
 import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
 import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
 import com.zb.kl.busi.aspectmodel.service.*;
-import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
-import com.zb.kl.busi.aspectmodel.vo.DigitalTwinAspectModelServiceInfoVo;
-import com.zb.kl.busi.aspectmodel.vo.DigitalTwinAspectModelServiceVo;
-import com.zb.kl.busi.aspectmodel.vo.ServerInfoVo;
+import com.zb.kl.busi.aspectmodel.vo.*;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
@@ -250,11 +247,12 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         APIResponse<PageInfo<ServerInfoVo>> response = new APIResponse();
         try {
             log.info("AspectModelInformationServiceImpl.getAllServersPageList,自定义模型或者孪生体的服务列表的请求参数为:{}", JSON.toJSONString(request));
+            String serviceType = request.getServiceType();
             List<ServerInfoVo> serverInfoVoList = new ArrayList<>();
             String url = "";
-            if (Constent.ASPECT_MODEL.equals(request.getServiceType())) {
+            if (Constent.ASPECT_MODEL.equals(serviceType)) {
                 url = constants.modelServerUrl;
-            } else if (Constent.DIGITAL_TWIN.equals(request.getServiceType())) {
+            } else if (Constent.DIGITAL_TWIN.equals(serviceType)) {
                 url = constants.twinServerUrl;
             }
             String result = httpclient().get(url + "?id=" + request.getId());
@@ -271,9 +269,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     if ("0".equals(code)) {
                         JSONObject data = ja.getJSONObject("data");
 
-                        if (Constent.ASPECT_MODEL.equals(request.getServiceType())) {
+                        if (Constent.ASPECT_MODEL.equals(serviceType)) {
                             serverInfoVoList = modelService(data, request.getId());   //模型相关的服务解析
-                        } else if (Constent.DIGITAL_TWIN.equals(request.getServiceType())) {
+                        } else if (Constent.DIGITAL_TWIN.equals(serviceType)) {
                             serverInfoVoList = twinService(data, request.getId());   //孪生体相关的服务解析
                         }
                         PageInfo<ServerInfoVo> pageInfo = new PageInfo<>();
@@ -310,14 +308,14 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         aspectModelService.setAmiId(id);
         List<ServerInfoVo> serverInfoVoList = new ArrayList<>();
         /*自定义模型服务信息*/
-        List<ServiceDefinition> aspectModelServiceList = aspectModelServiceService.getAspectModelServiceList(aspectModelService);
+        List<ServiceDefinitionVo> aspectModelServiceList = aspectModelServiceService.getAspectModelServices(aspectModelService);
         serverInfoVoList = builderServerInfoVos(id, aspectModelServiceList, serverInfoVoList, OriginType.UserDef.name());
 
         /*内置服务*/
         AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
         if (ObjectUtil.isNotEmpty(definition)) {
             List<ServiceDefinition> services = definition.getServices();   //获取服务列表
-            serverInfoVoList = builderServerInfoVos(ModelType.AspectModel.name(), services, serverInfoVoList, OriginType.Builtin.name());
+            serverInfoVoList = builderServerInfo(ModelType.AspectModel.name(), services, serverInfoVoList, OriginType.Builtin.name());
         }
         return serverInfoVoList;
     }
@@ -325,7 +323,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     /**
      * 封装模型服务
      */
-    private List<ServerInfoVo> builderServerInfoVos(String id, List<ServiceDefinition> services, List<ServerInfoVo> serverInfoVoList, String originType) {
+    private List<ServerInfoVo> builderServerInfo(String id, List<ServiceDefinition> services, List<ServerInfoVo> serverInfoVoList, String originType) {
         if (!CollectionUtils.isEmpty(services)) {
             serverInfoVoList = services.stream().map(v -> {
 
@@ -343,6 +341,90 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 LocalDateTime localDateTime = zonedDateTime.toLocalDateTime();
                 serviceInfo.setCreateTime(localDateTime);
                 serviceInfo.setUpdateTime(localDateTime);
+                //获取参数列表
+                List<FieldDefinition> parameters = v.getParameters();
+                List<DigitalTwinAspectModelServiceInfoVo> serviceInfoList = new ArrayList<>();
+                List<DigitalTwinAspectModelServiceInfoVo> parameterList = parameters.stream().map(k -> {
+                    DigitalTwinAspectModelServiceInfoVo serverPro = DigitalTwinAspectModelServiceInfoVo.builder()
+                            .name(k.getName()).description(k.getDescription())
+                            .modelFieldTypemodelFieldType(k.getDataType())
+                            .modelFieldName(k.getName())
+                            .requestType(Constent.PARAMS)
+                            .paramFieldRelation(Constent.EQUALS_CONTENT).build();
+                    return serverPro;
+                }).collect(Collectors.toList());
+                //设置请求头的内容
+                DigitalTwinAspectModelServiceInfoVo headerParam = DigitalTwinAspectModelServiceInfoVo.builder()
+                        .name(Constent.XXL_SSO_SESSIONID)
+                        .description(Constent.SSO_NAME)
+                        .requestType(Constent.HEADERS)
+                        .build();
+                if (!CollectionUtils.isEmpty(parameterList)) {
+                    serviceInfoList.addAll(parameterList);
+                }
+                serviceInfoList.add(headerParam);
+                Map<String, List<DigitalTwinAspectModelServiceInfoVo>> paramMap = new HashMap<>();
+                if (!CollectionUtils.isEmpty(serviceInfoList)) {
+                    paramMap = serviceInfoList.stream().filter(obj -> ObjectUtil.isNotEmpty(obj)).collect(Collectors.groupingBy(DigitalTwinAspectModelServiceInfoVo::getRequestType));
+                }
+
+                //组装连接请求参数
+                Map<String, Object> requestParam = new HashMap<>();
+                String name;
+                for (DigitalTwinAspectModelServiceInfoVo vo : parameterList) {
+                    if (!StringUtils.hasText(name = vo.getName())) {
+                        continue;
+                    }
+
+                    requestParam.put(name, vo.getDescription());
+                }
+
+                AspectModelInformation modelInformation = this.getById(id);
+                String twinName = ""; //孪生体名称
+                if (ObjectUtil.isNotEmpty(modelInformation)) {
+                    twinName = modelInformation.getName();
+                }
+                String serviceName = v.getName(); //服务名称
+                String linkUrl = getLinkUrl(twinName, serviceName);
+                Map<String, Object> headerMap = new HashMap<>();
+                headerMap.put(headerParam.getName(), headerParam.getDescription());
+                ServerLinkInfoVo linkInfoVo = ServerLinkInfoVo.builder()
+                        .type(RequestMethod.POST.name())
+                        .params(requestParam)
+                        .headers(headerMap)
+                        .url(linkUrl)
+                        .build();
+                ServerInfoVo serverInfoVo = ServerInfoVo.builder()
+                        .digitalTwinService(serviceInfo)
+                        .paramList(paramMap)
+                        .linkInfoVo(linkInfoVo)
+                        .originType(originType)
+                        .build();
+                return serverInfoVo;
+            }).collect(Collectors.toList());
+
+        }
+
+        return serverInfoVoList;
+    }
+
+    /**
+     * 封装模型服务
+     */
+    private List<ServerInfoVo> builderServerInfoVos(String id, List<ServiceDefinitionVo> services, List<ServerInfoVo> serverInfoVoList, String originType) {
+        if (!CollectionUtils.isEmpty(services)) {
+            serverInfoVoList = services.stream().map(v -> {
+
+                DigitalTwinAspectModelServiceVo serviceInfo = DigitalTwinAspectModelServiceVo.builder()
+                        .id(v.getId())
+                        .code(v.getCode())
+                        .name(v.getName())
+                        .description(v.getDescription())
+                        .responseType(v.getResult().getDataType())
+                        .responseDescribe(v.getResult().getDescription())
+                        .createTime(v.getCreateTime())
+                        .updateTime(v.getUpdateTime())
+                        .build();
                 //获取参数列表
                 List<FieldDefinition> parameters = v.getParameters();
                 List<DigitalTwinAspectModelServiceInfoVo> serviceInfoList = new ArrayList<>();
@@ -566,8 +648,11 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             }
                             boolean flag = this.saveOrUpdate(modelInformation);
                             if (flag) {
-                                operateProperty(propertyList, modelId); //更新属性信息
+                                //需求变更-属性信息不同步保存
+                                //operateProperty(propertyList, modelId); //更新属性信息
                                 response = APIResponse.success(0, "更新成功!", modelId);
+                                //保存时同步更新模型状态
+                                modelInformationPublishOrRevocation(modelId,Constent.PUBLISH);
                             } else {
                                 response = APIResponse.failure(1, "更新失败!");
                             }
@@ -598,8 +683,11 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             }
                             boolean flag = this.saveOrUpdate(modelInformation);
                             if (flag) {
-                                operateProperty(propertyList, modelId); //新增属性信息
+                                //需求变更-属性信息不同步保存
+                                //operateProperty(propertyList, modelId); //新增属性信息
                                 response = APIResponse.success(0, "新增成功!", modelId);
+                                //保存时同步更新模型状态
+                                modelInformationPublishOrRevocation(modelId,Constent.PUBLISH);
                             } else {
                                 response = APIResponse.failure(1, "新增失败!");
                             }
@@ -616,6 +704,62 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             log.error("AspectModelInformationServiceImpl.saveOrUpdateAspectModelInformation,自定义模型列表新增或者修改的异常:", e);
             response = APIResponse.failure(1, e.getMessage());
         }
+        return response;
+    }
+
+    /**
+     * 操作属性的新增和修改
+     *
+     * @param propertyList 模型属性
+     * @param modelId 数字模型id
+     */
+    @Override
+    public APIResponse aspectModelProperty(List<AspectModelProperty> propertyList, String modelId) {
+        APIResponse response = new APIResponse();
+        //保存或者更新属性的信息
+        if (!CollectionUtils.isEmpty(propertyList)) {
+            List<AspectModelProperty> list = propertyList.stream().filter(v -> v.getSaveFlag() == true).map(aspectModelProperty -> {
+                AspectModelProperty amp = new AspectModelProperty();
+                String id = aspectModelProperty.getId();
+                if (CharSequenceUtil.isNotBlank(id)) {
+                    aspectModelProperty.setUpdateTime(LocalDateTime.now());
+                    if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
+                        aspectModelProperty.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                    }
+                } else {
+                    id = IdUtil.simpleUUID();
+                    aspectModelProperty.setId(id);
+                    aspectModelProperty.setAmiId(modelId);
+                    LocalDateTime localDateTime = LocalDateTime.now();
+                    aspectModelProperty.setCreateTime(localDateTime);
+                    aspectModelProperty.setUpdateTime(localDateTime);
+                    if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
+                        aspectModelProperty.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                        aspectModelProperty.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                    }
+                }
+                BeanUtils.copyProperties(aspectModelProperty, amp);
+                return amp;
+            }).collect(Collectors.toList());
+            LambdaQueryWrapper<AspectModelProperty> propertyWrapper = new LambdaQueryWrapper<>();
+            propertyWrapper.eq(AspectModelProperty::getAmiId, modelId);
+            List<AspectModelProperty> oldPropertyList = propertyService.list(propertyWrapper);
+            if (!CollectionUtils.isEmpty(list)) {
+                List<String> oldPropIdList = oldPropertyList.stream().map(AspectModelProperty::getId).toList();
+                if (!oldPropIdList.isEmpty()) {
+                    List<String> idList = list.stream().map(AspectModelProperty::getId).toList();
+                    List<String> collectIdList = oldPropIdList.stream().filter(e -> !idList.contains(e)).toList();
+                    propertyService.removeBatchByIds(collectIdList);
+                }
+                boolean b = propertyService.saveOrUpdateBatch(list);
+                if (b) {
+                    response = APIResponse.success(0, "保存成功!", modelId);
+                } else {
+                    response = APIResponse.failure(1, "保存失败!");
+                }
+            }
+        }
+
         return response;
     }
 
@@ -906,53 +1050,6 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
 
             aspectDefinition.setProperties(propertyDefinitionList); //设置属性定义列表
-        }
-    }
-
-    /**
-     * 操作属性的新增和修改
-     *
-     * @param propertyList
-     * @param modelId
-     */
-    private void operateProperty(List<AspectModelProperty> propertyList, String modelId) {
-        //保存或者更新属性的信息
-        if (!CollectionUtils.isEmpty(propertyList)) {
-            List<AspectModelProperty> list = propertyList.stream().filter(v -> v.getSaveFlag() == true).map(aspectModelProperty -> {
-                AspectModelProperty amp = new AspectModelProperty();
-                String id = aspectModelProperty.getId();
-                if (CharSequenceUtil.isNotBlank(id)) {
-                    aspectModelProperty.setUpdateTime(LocalDateTime.now());
-                    if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
-                        aspectModelProperty.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
-                    }
-                } else {
-                    id = IdUtil.simpleUUID();
-                    aspectModelProperty.setId(id);
-                    aspectModelProperty.setAmiId(modelId);
-                    LocalDateTime localDateTime = LocalDateTime.now();
-                    aspectModelProperty.setCreateTime(localDateTime);
-                    aspectModelProperty.setUpdateTime(localDateTime);
-                    if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
-                        aspectModelProperty.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
-                        aspectModelProperty.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
-                    }
-                }
-                BeanUtils.copyProperties(aspectModelProperty, amp);
-                return amp;
-            }).collect(Collectors.toList());
-            LambdaQueryWrapper<AspectModelProperty> propertyWrapper = new LambdaQueryWrapper<>();
-            propertyWrapper.eq(AspectModelProperty::getAmiId, modelId);
-            List<AspectModelProperty> oldPropertyList = propertyService.list(propertyWrapper);
-            if (!CollectionUtils.isEmpty(list)) {
-                List<String> oldPropIdList = oldPropertyList.stream().map(AspectModelProperty::getId).toList();
-                if (!oldPropIdList.isEmpty()) {
-                    List<String> idList = list.stream().map(AspectModelProperty::getId).toList();
-                    List<String> collectIdList = oldPropIdList.stream().filter(e -> !idList.contains(e)).toList();
-                    propertyService.removeBatchByIds(collectIdList);
-                }
-                propertyService.saveOrUpdateBatch(list);
-            }
         }
     }
 

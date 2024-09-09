@@ -156,6 +156,18 @@ public class AspectModelProperty implements Serializable {
     @TableField("ami_id")
     private String amiId;
 
+    @ApiModelProperty("单位")
+    @TableField("unit")
+    private String unit;
+
+    @ApiModelProperty("是否储存历史数据,1:是；0:否")
+    @TableField("store_historical_data")
+    private String storeHistoricalData;
+
+    @ApiModelProperty("是否持久化,1:是;0:否")
+    @TableField("persistence")
+    private String persistence;
+
     @TableField(exist = false)
     @ApiModelProperty("是否需要保存: true:需要保存 false:不需要保存")
     private Boolean saveFlag;

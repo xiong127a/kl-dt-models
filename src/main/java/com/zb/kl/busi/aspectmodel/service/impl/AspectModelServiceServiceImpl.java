@@ -22,6 +22,7 @@ import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceInfoService;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceVo;
+import com.zb.kl.busi.aspectmodel.vo.ServiceDefinitionVo;
 import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
@@ -88,6 +89,21 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
         } catch (Exception e) {
             e.printStackTrace();
             log.error("AspectModelServiceServiceImpl.getAspectModelServiceList,自定义模型的服务与内置服务列表查询异常:", e);
+        }
+        return serviceDefinition;
+    }
+
+    @Override
+    public List<ServiceDefinitionVo> getAspectModelServices(AspectModelServiceImplEntity aspectModelService) {
+        List<ServiceDefinitionVo> serviceDefinition = new ArrayList<>();
+        try {
+            log.info("AspectModelServiceServiceImpl.getAspectModelServices,自定义模型的服务与内置服务列表查询的请求参数为:{}", JSON.toJSONString(aspectModelService));
+            List<AspectModelServiceImplEntity> list = getAspectModelServiceImplEntityList(aspectModelService);
+            serviceDefinition = getServiceDefinitionVo(list);
+            log.info("AspectModelServiceServiceImpl.getAspectModelServices,自定义模型的服务与内置服务列表的响应参数为:{}", serviceDefinition);
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error("AspectModelServiceServiceImpl.getAspectModelServices,自定义模型的服务与内置服务列表查询异常:", e);
         }
         return serviceDefinition;
     }
@@ -348,6 +364,34 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
         definition.setResult(result);
         //definition.setOriginType(OriginType.UserDef);
         definition.setExtraInfos(JSON.parseObject(service.getExtraInfo(), Map.class));
+        return definition;
+    }
+
+    public List<ServiceDefinitionVo> getServiceDefinitionVo(List<AspectModelServiceImplEntity> list) {
+        List<String> serviceIds = list.stream().map(AspectModelServiceImplEntity::getId).collect(Collectors.toList());
+        Map<String, List<AspectModelServiceEntity>> serviceInfoMap = aspectModelServiceInfoService.getServiceInfoByServiceIds(serviceIds);
+        return list.stream()
+                .map(service -> buildServiceDefinitionVo(service, serviceInfoMap)).collect(Collectors.toList());
+    }
+
+    private ServiceDefinitionVo buildServiceDefinitionVo(AspectModelServiceImplEntity service, Map<String, List<AspectModelServiceEntity>> serviceInfoMap) {
+        ServiceDefinitionVo definition = BeanUtil.copyProperties(service, ServiceDefinitionVo.class);
+        //definition.setCode(null);
+        List<AspectModelServiceEntity> AspectModelServiceEntityInfos = serviceInfoMap.get(service.getId());
+        if (org.apache.commons.collections4.CollectionUtils.isNotEmpty(AspectModelServiceEntityInfos)) {
+            List<FieldDefinition> fieldDefinitionList = AspectModelServiceEntityInfos.stream().map(this::buildFieldDefinition).collect(Collectors.toList());
+            definition.setParameters(fieldDefinitionList);
+        }
+        FieldDefinition result = new FieldDefinition();
+        result.setCode(service.getResponseName());
+        result.setName(service.getResponseName());
+        result.setDescription(service.getDescription());
+        result.setDataType(service.getResponseType());
+        definition.setResult(result);
+        //definition.setOriginType(OriginType.UserDef);
+        definition.setExtraInfos(JSON.parseObject(service.getExtraInfo(), Map.class));
+        definition.setCreateTime(service.getCreateTime());
+        definition.setUpdateTime(service.getUpdateTime());
         return definition;
     }
 
