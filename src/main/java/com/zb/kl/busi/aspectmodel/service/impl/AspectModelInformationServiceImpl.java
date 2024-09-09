@@ -334,6 +334,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                         .description(v.getDescription())
                         .responseType(v.getResult().getDataType())
                         .responseDescribe(v.getResult().getDescription())
+                        .serviceType(Constent.DIGITAL_TWIN_TYPE_BUILD_IN)
                         .build();
                 Date date = new Date(v.getTimestamp());
                 Instant instant = date.toInstant();
@@ -366,6 +367,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                         .responseDescribe(v.getResult().getDescription())
                         .createTime(v.getCreateTime())
                         .updateTime(v.getUpdateTime())
+                        .serviceType(Constent.DIGITAL_TWIN_TYPE_CUSTOM)
                         .build();
                 //封装参数列表
                 return getServerInfoVo(id, originType, v, serviceInfo);

@@ -137,4 +137,8 @@ public class DigitalTwinAspectModelServiceVo implements Serializable {
     private String model;
 
 
+    @ApiModelProperty("服务类型:自定义、内置")
+    private String serviceType;
+
+
 }

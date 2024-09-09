@@ -11,6 +11,8 @@ public class Constent {
     public static final String PAGE_NO_KEY ="pageNo";  //当前页数的key值
     public static final String PAGE_SIZE_KEY = "pageSize"; //每页显示多少条key值
     public static final String ASPECT_MODEL_TYPE = "1";  //自定义模型分类
+    public static final String DIGITAL_TWIN_TYPE_CUSTOM = "自定义";  //数字模型服务类型-自定义 = "1";
+    public static final String DIGITAL_TWIN_TYPE_BUILD_IN = "内置";  //数字模型服务类型-内置 = "2";
     public static final String ASPECT_MODEL="AspectModel"; //模型类型：AspectModel(数字模型) DigitalTwin(孪生体模型)
     public static final String DIGITAL_TWIN="DigitalTwin"; //孪生体模型
     public static final String ORIGIN_TYPE="UserDef"; //模型定义来源类型:自定义模型和孪生体管理
