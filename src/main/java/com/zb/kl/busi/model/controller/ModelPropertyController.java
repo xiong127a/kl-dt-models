@@ -78,7 +78,26 @@ public class ModelPropertyController {
         log.info("ModelPropertyController.getModelPropertyList:模型属性（孪生体、数字模型等）的查询列表请求参数为: modelId:{}，search:{}，sourceType:{}，aspectId:{}", modelId, search, sourceType, aspectId);
         APIResponse<List<ModelProperty>> response = new APIResponse<>();
         response = modelPropertyService.getModelPropertyList(modelId, search, sourceType, aspectId);
-        log.info("ModelPropertyController.getModelPropertyList:模型属性（孪生体、数字模型等）的查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ModelPropertyController.getModelPropertyList:模型属性（孪生体、数字模型等）的查询列表响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "完整列表（搜索）",notes = "模型属性（孪生体、数字模型等）的查询构建后的完整列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "a1950f4d9ab042eca9daa405661f8eb4"),
+            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
+            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）",dataType = "String",required = false,example = "UserDef"),
+            @ApiImplicitParam(paramType = "query",name = "aspectId",value = "数字模型id",dataType = "String",required = false,example = "5deffbc687c84f6985a4d0bb7bc7a615")
+    })
+    @GetMapping(value = "/getModelPropertyFullList")
+    public APIResponse<List<ModelProperty>> getModelPropertyFullList(String modelId,
+                                                                 String search,
+                                                                 String sourceType,
+                                                                 String aspectId){
+        log.info("ModelPropertyController.getModelPropertyFullList:模型属性（孪生体、数字模型等）的查询构建后的完整列表请求参数为: modelId:{}，search:{}，sourceType:{}，aspectId:{}", modelId, search, sourceType, aspectId);
+        APIResponse<List<ModelProperty>> response = new APIResponse<>();
+        response = modelPropertyService.getModelPropertyFullList(modelId, search, sourceType, aspectId);
+        log.info("ModelPropertyController.getModelPropertyFullList:模型属性（孪生体、数字模型等）的查询构建后的完整列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

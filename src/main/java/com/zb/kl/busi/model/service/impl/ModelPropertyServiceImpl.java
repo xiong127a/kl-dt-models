@@ -11,13 +11,22 @@ import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.busi.model.mapper.ModelPropertyMapper;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.busi.model.service.IModelPropertyService;
+import com.zb.kl.client.BuilderTwinningClient;
+import com.zb.kl.common.ResponseCode;
+import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.common.APIResponse;
 
@@ -38,12 +47,75 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
 
     @Resource
     private IModelInformationService modelInformationService;
+    @Resource
+    private BuilderTwinningClient twinningClient;
 
     public List<ModelProperty> listByModelId(String modelId) {
         LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelProperty::getModelId, modelId);
         return this.list(wrapper);
     }
+
+    public APIResponse<List<ModelProperty>> getModelPropertyFullList(String modelId, String search, String sourceType, String aspectId) {
+        List<ModelProperty> retList = new ArrayList<>();
+        // 获取当前孪生体模型自定义服务（及服务实现）
+        LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelProperty::getModelId, modelId);
+        List<ModelProperty> modelPropertyList = this.list(wrapper);
+        TwinningDefinition definition = twinningClient.detail(modelId);
+        if (definition != null) {
+            List<PropertyDefinition> properties = definition.getProperties();
+            List<PropertyBindingDefinition> propertyBindings = definition.getPropertyBindings();
+            if (properties.size() != propertyBindings.size()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "孪生体定义异常！属性和属性绑定大小不一致！code = " + definition.getCode());
+            }
+            // 去掉当前孪生体模型自定义服务及服务实现
+            Map<String, PropertyDefinition> propertyMap = properties.stream().collect(Collectors.toMap(PropertyDefinition::getCode, Function.identity(), (value1, value2) -> value1));
+            Map<String, PropertyBindingDefinition> PropertyBindingMap = propertyBindings.stream().collect(Collectors.toMap(PropertyBindingDefinition::getCode, Function.identity(), (value1, value2) -> value1));
+            modelPropertyList.forEach(e -> propertyMap.remove(e.getCode()));
+            modelPropertyList.forEach(e -> PropertyBindingMap.remove(e.getCode()));
+            // 组装新的VO
+            List<PropertyDefinition> tempList = new ArrayList<>(propertyMap.values());
+            for (PropertyDefinition propertyDefinition : tempList) {
+                PropertyBindingDefinition propertyBindingDefinition = PropertyBindingMap.get(propertyDefinition.getCode());
+
+                ModelProperty modelProperty = new ModelProperty();
+                modelProperty.setId(propertyDefinition.getId());
+                modelProperty.setName(propertyDefinition.getName());
+                modelProperty.setCode(propertyDefinition.getCode());
+                modelProperty.setDescription(propertyDefinition.getDescription());
+                // 数字模型
+                modelProperty.setAspectId(propertyBindingDefinition.getAspectId());
+                // 来源
+                modelProperty.setSourceType(propertyDefinition.getSourceType());
+                modelProperty.setSourceCode(propertyDefinition.getSourceCode());
+                // 时间
+                Date date = new Date(definition.getLastModifiedTimestamp());
+                ZoneId zoneId = ZoneId.systemDefault();
+                LocalDateTime localDateTime = date.toInstant().atZone(zoneId).toLocalDateTime();
+                modelProperty.setCreateTime(localDateTime);
+                modelProperty.setUpdateTime(localDateTime);
+                retList.add(modelProperty);
+            }
+        }
+        // 搜索筛选
+        retList = serviceFiltration(retList, search, sourceType, aspectId);
+        return APIResponse.success(retList);
+    }
+
+    private List<ModelProperty> serviceFiltration(List<ModelProperty> list, String search, String sourceType, String aspectId) {
+        if (StrUtil.isNotEmpty(search)) {
+            list = list.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
+        }
+        if (StrUtil.isNotEmpty(sourceType)) {
+            list = list.stream().filter(e -> e.getSourceType().equalsIgnoreCase(sourceType)).toList();
+        }
+        if (StrUtil.isNotEmpty(aspectId)) {
+            list = list.stream().filter(e -> e.getAspectId().equalsIgnoreCase(aspectId)).toList();
+        }
+        return list;
+    }
+
     @Override
     public APIResponse<List<ModelProperty>> getModelPropertyList(String modelId, String search, String sourceType, String aspectId){
         APIResponse<List<ModelProperty>> response=new APIResponse<>();
@@ -131,7 +203,7 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
                 modelProperty.setUpdateTime(LocalDateTime.now());
                 boolean flag = this.saveOrUpdate(modelProperty);
                 if(flag){
-                    response= APIResponse.success(0,"更新成功!");
+                    response= APIResponse.success(0,"更新成功!", modelProperty.getModelId());
                 }else {
                     response=APIResponse.failure(1,"更新失败!");
                 }
@@ -149,7 +221,7 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
                 modelProperty.setUpdateTime(LocalDateTime.now());
                 boolean flag = this.saveOrUpdate(modelProperty);
                 if(flag){
-                    response=APIResponse.success(0,"新增成功!");
+                    response=APIResponse.success(0,"新增成功!", modelProperty.getModelId());
                 }else {
                     response=APIResponse.failure(1,"新增失败!");
                 }
