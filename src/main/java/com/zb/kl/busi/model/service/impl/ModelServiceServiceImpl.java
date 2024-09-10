@@ -97,7 +97,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
         if (definition != null) {
             List<ServiceDefinition> services = definition.getServices();
             List<ServiceImplementationDefinition> serviceImplementations = definition.getServiceImplementations();
-            if (definition.getServices().size() != serviceImplementations.size()) {
+            if (services.size() != serviceImplementations.size()) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "孪生体定义异常！服务和服务实现大小不一致！code = " + definition.getCode());
             }
 
@@ -280,7 +280,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
             }
             boolean flag = this.saveOrUpdate(modelServiceVo);
             if(flag){
-                response=APIResponse.success(0,"成功!");
+                response=APIResponse.success(0,"成功!", modelService.getModelId());
             }else {
                 response=APIResponse.failure(1,"失败!");
             }

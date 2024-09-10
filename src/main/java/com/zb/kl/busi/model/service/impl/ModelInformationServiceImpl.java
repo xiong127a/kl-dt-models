@@ -205,7 +205,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             modelInformation.setUrl(iconUrl);
             boolean flag = this.saveOrUpdate(modelInformation);
             if(flag){
-                response= APIResponse.success(0,"成功!");
+                response= APIResponse.success(0,"成功!", modelInformation.getId());
             }else {
                 response=APIResponse.failure(1,"失败!");
             }
