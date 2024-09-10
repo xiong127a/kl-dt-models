@@ -59,6 +59,11 @@ public class DefinitionEntity extends BaseEntity {
     private String name;
 
     /**
+     * 孪生体所属实体code
+     */
+    private String entityCode;
+
+    /**
      * 当前版本
      */
     private Integer version;

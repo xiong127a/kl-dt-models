@@ -40,21 +40,23 @@ public class DigitalThreadController {
 
     private final IDigitalThreadService digitalThreadService;
 
-    @ApiOperation(value = "数字线程编排")
+    @ApiOperation(value = "数字线程分布列表")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "pageNo", value = "当前页", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "pageSize", value = "页面大小", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "searchVal", value = "查询内容", paramType = "query", dataType = "String")
+            @ApiImplicitParam(name = "searchVal", value = "数字线程名称", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "entityCode", value = "所属实体code", paramType = "query", dataType = "String")
     })
     @PostMapping("/listDigitalThreadPage")
     public APIResponse<PageInfo<DigitalThreadEntity>> listDigitalThreadPage(@RequestParam("projectCode") Long projectCode,
                                                                             @RequestParam("pageNo") Long currentPage,
                                                                             @RequestParam("pageSize") Long pageSize,
-                                                                            @RequestParam(value = "searchVal", required = false) String searchVal) {
+                                                                            @RequestParam(value = "searchVal", required = false) String digitalThreadName,
+                                                                            @RequestParam(value = "entityCode", required = false) String entityCode) {
         log.info("enter DigitalThreadController.listDigitalThreadPage()");
 
-        return APIResponse.success(this.digitalThreadService.listDigitalThreadPage(projectCode, currentPage, pageSize, searchVal));
+        return APIResponse.success(this.digitalThreadService.listDigitalThreadPage(projectCode, currentPage, pageSize, digitalThreadName, entityCode));
     }
 
     @ApiOperation(value = "数字线程详情")
@@ -100,6 +102,7 @@ public class DigitalThreadController {
     @PostMapping("/addDigitalThread")
     public APIResponse<Object> addDigitalThread(@RequestParam("projectCode") Long projectCode,
                                    @RequestParam("name") String name,
+                                   @RequestParam(value = "entityCode", required = false) String entityCode,
                                    @RequestParam("taskDefinitionJson") String taskDefinitionJson,
                                    @RequestParam("taskRelationJson") String taskRelationJson,
                                    @RequestParam("locations") String locations,
@@ -110,7 +113,7 @@ public class DigitalThreadController {
                                    @RequestParam(value = "description", required = false) String description) {
         log.info("enter DigitalThreadController.addDigitalThread()");
 
-        this.digitalThreadService.addDigitalThread(projectCode, name, taskDefinitionJson, taskRelationJson, locations,
+        this.digitalThreadService.addDigitalThread(projectCode, name, entityCode, taskDefinitionJson, taskRelationJson, locations,
                 executionType, timeout, globalParams, otherParamsJson, description);
 
         return APIResponse.success();
