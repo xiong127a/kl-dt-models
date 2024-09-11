@@ -27,10 +27,12 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
 
     /**
      * 自定义模型的详情查询
-     * @param id  自定义模型的主键id
+     *
+     * @param id   自定义模型的主键id
+     * @param name
      * @return
      */
-    APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(String id);
+    APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(String id, String name);
 
     /**
      * 根据模型id获取属性列表
@@ -74,6 +76,21 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
      * @return
      */
     APIResponse modelInformationPublishOrRevocation(String ids,String operateType);
+
+    /**
+     * 按条件进行删除
+     * @param ids 主键id,多个之间用逗号分隔
+     * @return
+     */
+    APIResponse deleteAspectModelProperty(String ids);
+
+
+    /**
+     * 根据模型的id集合查询模型属性信息
+     * @param id 主键id
+     * @return
+     */
+    APIResponse queryModelPropertyById(String id);
 
     /**
      * 按条件进行删除

@@ -131,7 +131,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     }
 
     @Override
-    public APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(String id) {
+    public APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(String id, String name) {
         APIResponse<AspectModelInformationRequest> response = new APIResponse<>();
         try {
             log.info("AspectModelInformationServiceImpl.getAspectModelInformationList,自定义模型列表查询列表的请求参数为:{}", id);
@@ -148,6 +148,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
             LambdaQueryWrapper<AspectModelProperty> qw = new LambdaQueryWrapper<>();
             qw.eq(AspectModelProperty::getAmiId, id);
+            qw.like(AspectModelProperty::getName, name);
+            qw.like(AspectModelProperty::getCode, name);
             List<AspectModelProperty> list = propertyService.list(qw);  //属性列表
             List<AspectModelProperty> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "ordinal");
 
@@ -1012,13 +1014,14 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             log.info("AspectModelInformationServiceImpl.deleteAspectModelInformation,自定义模型列表删除的请求参数为:{}", ids);
             if (CharSequenceUtil.isNotBlank(ids)) {
                 List<String> idList = CharSequenceUtil.split(ids, ",");
-                LambdaQueryWrapper<AspectModelInformation> wrapper = new LambdaQueryWrapper<>();
-                wrapper.in(AspectModelInformation::getId, idList);
-                wrapper.in(AspectModelInformation::getModelState, Arrays.asList(Constent.PUBLISH_FINISH_STATE, Constent.UPDATE_STATE));
-                List<AspectModelInformation> list = this.list(wrapper);
-                if (!CollectionUtils.isEmpty(list)) {
-                    response = APIResponse.failure(1, "该记录的状态为“已发布”或“待更新”，不可删除!");
-                } else {
+                //需求修改状态不做判断
+//                LambdaQueryWrapper<AspectModelInformation> wrapper = new LambdaQueryWrapper<>();
+//                wrapper.in(AspectModelInformation::getId, idList);
+//                wrapper.in(AspectModelInformation::getModelState, Arrays.asList(Constent.PUBLISH_FINISH_STATE, Constent.UPDATE_STATE));
+//                List<AspectModelInformation> list = this.list(wrapper);
+//                if (!CollectionUtils.isEmpty(list)) {
+//                    response = APIResponse.failure(1, "该记录的状态为“已发布”或“待更新”，不可删除!");
+//                } else {
                     LambdaQueryWrapper<DigitalTwinProperty2> twinProQw = new LambdaQueryWrapper<>();
                     twinProQw.in(DigitalTwinProperty2::getAspectId, idList);
                     List<DigitalTwinProperty2> twinProperty2List = twinPropertyService.list(twinProQw);
@@ -1053,7 +1056,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             response = APIResponse.failure(1, "删除失败!");
                         }
                     }
-                }
+//                }
             }
             log.info("AspectModelInformationServiceImpl.deleteAspectModelInformation,自定义模型列表删除的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
@@ -1062,6 +1065,27 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             response = APIResponse.failure(1, e.getMessage());
         }
         return response;
+    }
+
+    @Override
+    public APIResponse deleteAspectModelProperty(String ids) {
+        if (CharSequenceUtil.isNotBlank(ids)) {
+            List<String> idList = CharSequenceUtil.split(ids, ",");
+            //删除自定义模型列表
+            boolean flag = propertyService.removeByIds(idList);
+            return flag ? APIResponse.success(0, "删除成功!") : APIResponse.failure(1, "删除失败!");
+        }
+        return APIResponse.failure(1,"模型属性id为空.");
+    }
+
+    @Override
+    public APIResponse queryModelPropertyById(String id) {
+        try {
+            return APIResponse.success(propertyService.getById(id));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return APIResponse.failure(1,"查询失败.");
+        }
     }
 
     @Override

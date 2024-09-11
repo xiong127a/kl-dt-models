@@ -47,10 +47,10 @@ public class AspectModelInformationController {
             @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
     })
     @GetMapping(value = "/getModelAndPropertyDetailById")
-    public APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(@RequestParam("id") String id) {
-        log.info("AspectModelInformationController.getModelAndPropertyDetailById:根据id查询自定义模型的详情的请求参数为:{}", id);
+    public APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(@RequestParam("id") String id, @RequestParam("name") String name) {
+        log.info("AspectModelInformationController.getModelAndPropertyDetailById:根据id查询自定义模型的详情的请求参数为:{},{}", id,name);
         APIResponse<AspectModelInformationRequest> response = new APIResponse<>();
-        response = aspectModelInformationService.getModelAndPropertyDetailById(id);
+        response = aspectModelInformationService.getModelAndPropertyDetailById(id, name);
         log.info("AspectModelInformationController.getModelAndPropertyDetailById:根据id查询自定义模型的详情的响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
@@ -91,6 +91,32 @@ public class AspectModelInformationController {
         return response;
     }
 
+    @ApiOperation(value = "自定义模型属性的删除接口", notes = "自定义模型属性的删除接口")
+    @PostMapping(value = "/deleteAspectModelProperty")
+    public APIResponse deleteAspectModelProperty(String ids) {
+        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:自定义模型属性的删除接口:{}", ids);
+        APIResponse response = new APIResponse<>();
+        response = aspectModelInformationService.deleteAspectModelProperty(ids);
+        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:自定义模型属性的删除接口:{}", JSON.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "根据id查询自定义模型属性详情接口", notes = "根据id查询自定义模型列表的接口")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
+    })
+    @GetMapping(value = "/queryModelPropertyById")
+    public APIResponse<AspectModelProperty> queryModelPropertyById(String id) {
+        log.info("AspectModelInformationController.queryModelsByIds:根据id查询自定义模型属性详情接口:{}", id);
+        APIResponse response = new APIResponse<>();
+        if (StringUtils.isEmpty(id)){
+            return APIResponse.failure(0,"id不能为空");
+        }
+        response = aspectModelInformationService.queryModelPropertyById(id);
+        log.info("AspectModelInformationController.queryModelsByIds:根据id查询自定义模型属性详情接口:{}", JSON.toJSONString(response));
+        return response;
+    }
+
     @ApiOperation(value = "自定义模型列表的删除接口", notes = "自定义模型列表的删除接口")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "ids", value = "主键id,多个之间用逗号分隔", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
@@ -98,7 +124,7 @@ public class AspectModelInformationController {
     @GetMapping(value = "/deleteAspectModelInformation")
     public APIResponse deleteAspectModelInformation(String ids) {
         log.info("AspectModelInformationController.deleteAspectModelInformation:自定义模型列表的删除接口请求参数为:{}", ids);
-        APIResponse<List<AspectModelInformation>> response = new APIResponse<>();
+        APIResponse response = new APIResponse<>();
         response = aspectModelInformationService.deleteAspectModelInformation(ids);
         log.info("AspectModelInformationController.deleteAspectModelInformation:自定义模型列表的删除接口响应参数为:{}", JSON.toJSONString(response));
         return response;
