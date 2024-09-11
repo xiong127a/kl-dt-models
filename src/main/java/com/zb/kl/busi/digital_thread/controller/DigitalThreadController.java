@@ -40,7 +40,7 @@ public class DigitalThreadController {
 
     private final IDigitalThreadService digitalThreadService;
 
-    @ApiOperation(value = "数字线程分布列表")
+    @ApiOperation(value = "数字线程分页列表")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "pageNo", value = "当前页", paramType = "query", dataType = "Long"),
