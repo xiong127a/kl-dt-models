@@ -61,8 +61,4 @@ public interface IDigitalTwinRelationService extends IService<DigitalTwinRelatio
      * @return
      */
     APIResponse<List<DigitalTwinRelation>> getDigitalTwinRelationByTwinId(String twinId);
-
-    List<TwinRelation> getOrganizationRelation(String twinCode, String twinRelationCode);
-
-    List<TwinRelation> getRelationTwin(String twinCode);
 }

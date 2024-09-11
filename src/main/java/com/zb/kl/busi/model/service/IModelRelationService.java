@@ -1,6 +1,7 @@
 package com.zb.kl.busi.model.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
 import com.zb.kl.busi.model.entity.ModelRelation;
 import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
 import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
@@ -77,4 +78,7 @@ public interface IModelRelationService extends IService<ModelRelation> {
      * @return 模型下的所有关系
      */
     List<ModelRelation> listByModelId(String modelId);
+
+    List<TwinRelation> getOrganizationRelation(String twinCode, String twinRelationCode);
+
 }

@@ -232,49 +232,4 @@ public class DigitalTwinRelationServiceImpl extends ServiceImpl<DigitalTwinRelat
         return APIResponse.success(twinRelations);
     }
 
-    @Override
-    public List<TwinRelation> getOrganizationRelation(String twinCode, String twinRelationCode) {
-        LambdaQueryWrapper<DigitalTwinRelation> qw = new LambdaQueryWrapper<>();
-        qw.eq(DigitalTwinRelation::getTwinCode, twinCode).eq(DigitalTwinRelation::getTwinRelationCode, twinRelationCode);
-        List<DigitalTwinRelation> list = this.list(qw);
-        if(list.isEmpty()){
-            return null;
-        }
-        List<TwinRelation> result = new ArrayList<>();
-        for(DigitalTwinRelation dtr : list){
-            TwinRelation tr = new TwinRelation();
-            tr.setId(dtr.getId());
-            tr.setCode(dtr.getCode());
-            tr.setName(dtr.getName());
-            result.add(tr);
-        }
-        return result;
-    }
-
-    @Override
-    public List<TwinRelation> getRelationTwin(String twinCode) {
-        LambdaQueryWrapper<DigitalTwinRelation> qw = new LambdaQueryWrapper<>();
-        qw.eq(DigitalTwinRelation::getTwinCode, twinCode);
-        List<DigitalTwinRelation> list = this.list(qw);
-        if(list.isEmpty()){
-            return null;
-        }
-        List<TwinRelation> result = new ArrayList<>();
-        for(DigitalTwinRelation dtr : list){
-            if("上级组织".equals(dtr.getName()) || "下级组织".equals(dtr.getName())){
-                continue;
-            }
-            TwinRelation tr = new TwinRelation();
-            tr.setId(dtr.getTwinRelationId());
-            tr.setCode(dtr.getTwinRelationCode());
-            DigitalTwinManageMenu twinManageMenu = menuService.getById(dtr.getTwinRelationId());
-            if(twinManageMenu != null){
-                tr.setName(twinManageMenu.getName());
-            }
-            result.add(tr);
-        }
-        return result;
-    }
-
-
 }
