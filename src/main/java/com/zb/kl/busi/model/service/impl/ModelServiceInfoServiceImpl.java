@@ -8,6 +8,7 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -177,6 +178,13 @@ public class ModelServiceInfoServiceImpl extends ServiceImpl<ModelServiceInfoMap
             log.error("ModelServiceInfoServiceImpl.deleteModelServiceInfo,模型（孪生体、数字模型等）服务参数（输入）删除异常:",e);
         }
         return response;
+    }
+
+    @Override
+    public boolean deleteByServiceId(String serviceId) {
+        LambdaUpdateWrapper<ModelServiceInfo> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(ModelServiceInfo::getServiceId, serviceId);
+        return this.remove(wrapper);
     }
 
     public List<ModelServiceInfo> listByServiceId(String serviceId) {

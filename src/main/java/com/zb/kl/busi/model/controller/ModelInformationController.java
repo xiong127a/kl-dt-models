@@ -4,6 +4,7 @@ package com.zb.kl.busi.model.controller;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
@@ -106,9 +107,9 @@ public class ModelInformationController {
             @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
     })
     @GetMapping(value = "/delete")
-    public APIResponse<String> delete(String ids){
+    public APIResponse<List<String>> delete(String ids){
         log.info("ModelInformationController.delete:模型（孪生体、数字模型）表的删除接口请求参数为:{}", ids);
-        APIResponse<String> response = modelInformationService.deleteModelInformation(ids);
+        APIResponse<List<String>> response = modelInformationService.deleteModelInformation(ids);
         log.info("ModelInformationController.delete:模型（孪生体、数字模型）表的删除接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -145,5 +146,20 @@ public class ModelInformationController {
         APIResponse<TwinningDefinition> response = APIResponse.success(modelInformationService.definition(id));
         log.info("ModelInformationController.definition:模型（孪生体、数字模型）的定义接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
+    }
+
+    @ApiOperation(value = "获取全部孪生体",notes = "获取全部孪生体")
+    @GetMapping(value = "/getAllDigitalTwin")
+    public APIResponse<List<ModelInformation>> getAllDigitalTwin(){
+        return APIResponse.success(modelInformationService.getAllDigitalTwin());
+    }
+
+    @ApiOperation(value = "根据名称获取孪生体",notes = "根据名称获取孪生体")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "name",value = "孪生体名称",dataType = "String",required = true,example = "组织")
+    })
+    @GetMapping(value = "/getTwinByName")
+    public APIResponse<ModelInformation> getTwinByName(String name){
+        return APIResponse.success(modelInformationService.getTwinByName(name));
     }
 }

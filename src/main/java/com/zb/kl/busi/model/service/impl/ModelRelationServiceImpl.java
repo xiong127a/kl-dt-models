@@ -7,11 +7,13 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
 import com.zb.kl.busi.model.entity.ModelRelation;
 import com.zb.kl.busi.model.entity.ModelRelationProperty;
 import com.zb.kl.busi.model.mapper.ModelRelationMapper;
@@ -25,6 +27,7 @@ import com.zb.kl.busi.model.vo.ModelRelationVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.entity.DigitalTwinRelation;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -52,7 +55,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
     @Resource
     private  ObjectMapper objectMapper;
     @Resource
-    private IModelRelationPropertyService modelRelationPropertyService;
+    private IModelRelationPropertyService relationPropertyService;
     @Resource
     private ModelRelationMapper modelRelationMapper;
     @Resource
@@ -191,7 +194,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
                     modelRelationProperty.setId(IdUtil.getSnowflakeNextIdStr());
                     modelRelationProperty.setRelationId(relationId);
                     modelRelationProperty.setUpdateTime(new Date());
-                    modelRelationPropertyService.save(modelRelationProperty);
+                    relationPropertyService.save(modelRelationProperty);
                 }
             }
             log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
@@ -228,6 +231,18 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
         return response;
     }
 
+    @Override
+    public boolean deleteByModelId(String modelId) {
+        LambdaUpdateWrapper<ModelRelation> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(ModelRelation::getModelId, modelId);
+        List<ModelRelation> list = this.list(wrapper);
+        for (ModelRelation modelRelation : list) {
+            relationPropertyService.deleteByRelationId(modelRelation.getId());
+            this.removeById(modelRelation.getId());
+        }
+        return true;
+    }
+
     /**
      * 查询孪生体关系图
      * @param request
@@ -253,4 +268,24 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
         wrapper.eq(ModelRelation::getModelId, modelId);
         return this.list(wrapper);
     }
+
+    @Override
+    public List<TwinRelation> getOrganizationRelation(String twinCode, String twinRelationCode) {
+        LambdaQueryWrapper<ModelRelation> qw = new LambdaQueryWrapper<>();
+        qw.eq(ModelRelation::getModelCode, twinCode).eq(ModelRelation::getRelationCode, twinRelationCode);
+        List<ModelRelation> list = this.list(qw);
+        if(list.isEmpty()){
+            return null;
+        }
+        List<TwinRelation> result = new ArrayList<>();
+        for(ModelRelation dtr : list){
+            TwinRelation tr = new TwinRelation();
+            tr.setId(dtr.getId());
+            tr.setCode(dtr.getCode());
+            tr.setName(dtr.getName());
+            result.add(tr);
+        }
+        return result;
+    }
+
 }

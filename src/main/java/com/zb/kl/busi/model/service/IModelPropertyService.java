@@ -57,6 +57,16 @@ public interface IModelPropertyService extends IService<ModelProperty> {
     APIResponse<List<ModelProperty>> getModelPropertyList(String modelId, String search, String sourceType, String aspectId);
 
     /**
+     * 按条件查询构建后的完整属性列表
+     * @param modelId 模型id
+     * @param search 搜索关键字（名称、编码、描述）
+     * @param sourceType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
+     * @param aspectId 数字模型id
+     * @return 属性列表
+     */
+    APIResponse<List<ModelProperty>> getModelPropertyFullList(String modelId, String search, String sourceType, String aspectId);
+
+    /**
      * 根据id查询详情
      * @param id 主键id
      * @return 属性详情
@@ -77,5 +87,10 @@ public interface IModelPropertyService extends IService<ModelProperty> {
      */
     APIResponse<Object> deleteModelProperty(String ids);
 
-    
+    /**
+     * 根据模型id删除属性
+     * @param modelId 模型id
+     * @return 是否删除
+     */
+    boolean deleteByModelId(String modelId);
 }

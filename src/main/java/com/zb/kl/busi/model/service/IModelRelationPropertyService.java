@@ -61,6 +61,13 @@ public interface IModelRelationPropertyService extends IService<ModelRelationPro
     APIResponse deleteModelRelationProperty(String ids);
 
     /**
+     * 根据关系id删除模型关系属性
+     * @param relationId 关系id
+     * @return 是否删除
+     */
+    boolean deleteByRelationId(String relationId);
+
+    /**
      * 根据关系id查询该关系的所有属性
      * @param relationId 关系id
      * @param isAsc 是否升序

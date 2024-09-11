@@ -77,13 +77,16 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     private String twinBodyTreeUrl;
 
     @Override
-    public PageInfo<DigitalThreadEntity> listDigitalThreadPage(Long projectCode, Long currentPage, Long pageSize, String searchContent) {
+    public PageInfo<DigitalThreadEntity> listDigitalThreadPage(Long projectCode, Long currentPage, Long pageSize, String digitalThreadName, String entityCode) {
         log.info("enter DigitalThreadServiceImpl.listDigitalThreadPage() projectCode = {} currentPage = {} pageSize = {} searchContent = {}",
-                projectCode, currentPage, pageSize, searchContent);
+                projectCode, currentPage, pageSize, digitalThreadName);
 
         LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
-        if (StringUtils.hasText(searchContent)) {
-            wrapper.like(DigitalThreadEntity::getName, searchContent);
+        if (StringUtils.hasText(digitalThreadName)) {
+            wrapper.like(DigitalThreadEntity::getName, digitalThreadName);
+        }
+        if (StringUtils.hasText(entityCode)) {
+            wrapper.like(DigitalThreadEntity::getEntityCode, entityCode);
         }
         wrapper.eq(DigitalThreadEntity::getProjectCode, projectCode);
 
@@ -208,7 +211,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
     @Override
     @Transactional
-    public void addDigitalThread(Long projectCode, String name, String taskDefinitionJson, String relationJson, String locations,
+    public void addDigitalThread(Long projectCode, String name, String entityCode, String taskDefinitionJson, String relationJson, String locations,
                                  ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description) {
         log.info("enter DigitalThreadServiceImpl.addDigitalThread() projectCode = {} name = {} taskDefinitionJson = {} " +
                 "relationJson = {} locations = {} executionType = {} timeout = {} globalParams = {} otherParamsJson = {} description = {}",
@@ -235,6 +238,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 .username(user.getNickName())
                 .code(CodeGenerateUtil.getInstance().genCode())
                 .name(name)
+                .entityCode(entityCode)
                 .executionType(executionType)
                 .timeout(timeout)
                 .locations(locations)

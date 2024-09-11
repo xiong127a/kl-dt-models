@@ -1,6 +1,7 @@
 package com.zb.kl.busi.model.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
 import com.zb.kl.busi.model.entity.ModelRelation;
 import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
 import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
@@ -58,6 +59,13 @@ public interface IModelRelationService extends IService<ModelRelation> {
     APIResponse deleteModelRelation(String ids);
 
     /**
+     * 根据模型id删除模型关系
+     * @param modelId 模型id
+     * @return 是否删除
+     */
+    boolean deleteByModelId(String modelId);
+
+    /**
      * 查询孪生体关系图
      * @param request
      * @return
@@ -70,4 +78,7 @@ public interface IModelRelationService extends IService<ModelRelation> {
      * @return 模型下的所有关系
      */
     List<ModelRelation> listByModelId(String modelId);
+
+    List<TwinRelation> getOrganizationRelation(String twinCode, String twinRelationCode);
+
 }

@@ -14,6 +14,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.mapper.ModelInformationMapper;
 import com.zb.kl.busi.model.service.*;
@@ -84,8 +85,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             log.info("ModelInformationServiceImpl.getModelInformationList,模型（孪生体、数字模型）表查询列表的请求参数为:{}",JSONObject.toJSONString(modelInformation));
             List<ModelInformation> list=new ArrayList<>();
             if(ObjectUtil.isNotEmpty(modelInformation)){
-                Map<String, Object> map = objectMapper.convertValue(modelInformation, new TypeReference<Map<String, Object>>() {
-                });
+                Map<String, Object> map = objectMapper.convertValue(modelInformation, new TypeReference<>() {});
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
                 response=APIResponse.success(list);
@@ -205,7 +205,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             modelInformation.setUrl(iconUrl);
             boolean flag = this.saveOrUpdate(modelInformation);
             if(flag){
-                response= APIResponse.success(0,"成功!");
+                response= APIResponse.success(0,"成功!", modelInformation.getId());
             }else {
                 response=APIResponse.failure(1,"失败!");
             }
@@ -240,19 +240,32 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     }
 
     @Override
-    public APIResponse<String> deleteModelInformation(String ids) {
-        APIResponse<String> response=new APIResponse<>();
+    public APIResponse<List<String>> deleteModelInformation(String ids) {
+        APIResponse<List<String>> response=new APIResponse<>();
         try{
             log.info("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
+
+                for (String modelId : idList) {
+                    if (StrUtil.isNotEmpty(modelId)) {
+                        // 删除模型属性
+                        propertyService.deleteByModelId(modelId);
+                        // 删除模型服务
+                        serviceService.deleteByModelId(modelId);
+                        // 删除模型关系
+                        relationService.deleteByModelId(modelId);
+                        // 删除模型事件
+                        // 删除模型订阅
+                    }
+                }
+                // 删除模型基本信息
                 boolean flag = this.removeByIds(idList);
                 // TODO 需要删除属性、服务、订阅、事件、关系等，且需发布更新
                 if(flag){
-                    response=APIResponse.success(0,"删除成功!");
+                    response = APIResponse.success(0,"删除成功!", idList);
                 }else {
-                    response=APIResponse.failure(1,"删除失败!");
-
+                    response = APIResponse.failure(1,"删除失败!");
                 }
             }
             log.info("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除的响应参数为:{}",JSONObject.toJSONString(response));
@@ -305,6 +318,9 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     public APIResponse<Object> release(String id) {
         // ---孪生体模型发布---
         log.info("ModelInformationServiceImpl.release:孪生体模型发布:id:{}", id);
+        if (StrUtil.isEmpty(id)) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "发布的模型id不能为空！");
+        }
         TwinningDefinition definition = this.definition(id);
         String modelJson = JSON.toJSONString(definition, SerializerFeature.DisableCircularReferenceDetect);
         log.info("ModelInformationServiceImpl.release:孪生体模型完整定义发布:modelJson:{}", modelJson);
@@ -408,6 +424,25 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         // 孪生体模型关系
         definition.setEntityReferences(getEntityReferences(modelInformation.getId()));
         return definition;
+    }
+
+    @Override
+    public ModelInformation getTwinByName(String name) {
+        LambdaQueryWrapper<ModelInformation> lqw = new LambdaQueryWrapper<>();
+        lqw.eq(ModelInformation::getName, name);
+        lqw.eq(ModelInformation::getModelType, ModelType.DigitalTwin);
+        List<ModelInformation> list = this.list(lqw);
+        if(list.isEmpty()){
+            return null;
+        }
+        return list.get(0);
+    }
+
+    @Override
+    public List<ModelInformation> getAllDigitalTwin() {
+        LambdaQueryWrapper<ModelInformation> lqw = new LambdaQueryWrapper<>();
+        lqw.eq(ModelInformation::getModelType, ModelType.DigitalTwin);
+        return this.list(lqw);
     }
 
     private EntityReferencesDefinition getEntityReferences(String modelId) {

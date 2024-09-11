@@ -458,17 +458,6 @@ public class DigitalTwinManageMenuServiceImpl extends ServiceImpl<DigitalTwinMan
         return response;
     }
 
-    @Override
-    public DigitalTwinManageMenu getTwinByName(String name) {
-        LambdaQueryWrapper<DigitalTwinManageMenu> lqw = new LambdaQueryWrapper<>();
-        lqw.eq(DigitalTwinManageMenu::getName, name);
-        List<DigitalTwinManageMenu> list = this.list(lqw);
-        if(list.isEmpty()){
-            return null;
-        }
-        return list.get(0);
-    }
-
     /**
      * 孪生体发布或者撤回元数据的方法
      * @param id   孪生体的id

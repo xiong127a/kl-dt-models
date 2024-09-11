@@ -6,6 +6,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -23,13 +24,10 @@ import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.busi.model.mapper.ModelServiceMapper;
 import com.zb.kl.busi.model.service.IModelServiceService;
-import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
-import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
 import com.zb.kl.busi.twinArrange.enums.ProcessTypeEnum;
 import com.zb.kl.busi.twinArrange.service.RuleService;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
-import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.kldtmetadata.metadata.FieldDefinition;
 import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
 import com.zb.kl.kldtmetadata.metadata.ServiceImplementationDefinition;
@@ -74,9 +72,9 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
     @Resource
     private RuleService ruleService;
     @Resource
-    private IModelServiceInfoService modelServiceInfoService;
+    private IModelServiceInfoService serviceInfoService;
     @Resource
-    private IModelInformationService modelInformationService;
+    private IModelInformationService informationService;
     @Resource
     private BuilderTwinningClient twinningClient;
 
@@ -91,13 +89,19 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
         wrapper.eq(ModelService::getModelId, modelId);
         List<ModelService> modelServiceList = this.list(wrapper);
         for (ModelService modelService : modelServiceList) {
-            retList.add(JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelServiceVo.class));
+            ModelServiceVo modelServiceVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelServiceVo.class);
+            // 添加服务参数
+            List<ModelServiceInfo> modelServiceInfoList = serviceInfoService.listByServiceId(modelServiceVo.getId());
+            List<ModelServiceInfoVo> modelServiceInfoVoList = new ArrayList<>();
+            modelServiceInfoList.forEach(modelServiceInfo -> modelServiceInfoVoList.add(JSONObject.parseObject(JSONObject.toJSONString(modelServiceInfo), ModelServiceInfoVo.class)));
+            modelServiceVo.setServiceInfos(modelServiceInfoVoList);
+            retList.add(modelServiceVo);
         }
         TwinningDefinition definition = twinningClient.detail(modelId);
         if (definition != null) {
             List<ServiceDefinition> services = definition.getServices();
             List<ServiceImplementationDefinition> serviceImplementations = definition.getServiceImplementations();
-            if (definition.getServices().size() != serviceImplementations.size()) {
+            if (services.size() != serviceImplementations.size()) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "孪生体定义异常！服务和服务实现大小不一致！code = " + definition.getCode());
             }
 
@@ -120,6 +124,28 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 // 来源
                 serviceVo.setSourceType(serviceDefinition.getSourceType());
                 serviceVo.setSourceCode(serviceDefinition.getSourceCode());
+                // 时间
+                Date date = new Date(serviceDefinition.getTimestamp());
+                ZoneId zoneId = ZoneId.systemDefault();
+                LocalDateTime localDateTime = date.toInstant().atZone(zoneId).toLocalDateTime();
+                serviceVo.setCreateTime(localDateTime);
+                serviceVo.setUpdateTime(localDateTime);
+                // 参数
+                List<ModelServiceInfoVo> paramList = new ArrayList<>();
+                for (FieldDefinition parameter : serviceDefinition.getParameters()) {
+                    ModelServiceInfoVo serviceInfoVo = new ModelServiceInfoVo();
+                    serviceInfoVo.setId(parameter.getId());
+                    serviceInfoVo.setName(parameter.getName());
+                    serviceInfoVo.setCode(parameter.getCode());
+                    serviceInfoVo.setDescription(parameter.getDescription());
+                    serviceInfoVo.setDataType(parameter.getDataType());
+                    serviceInfoVo.setOrdinal(parameter.getOrder());
+                    serviceInfoVo.setExtraInfo(JSON.toJSONString(parameter.getExtraInfos()));
+                    serviceInfoVo.setCreateTime(localDateTime);
+                    serviceInfoVo.setUpdateTime(localDateTime);
+                    paramList.add(serviceInfoVo);
+                }
+                serviceVo.setServiceInfos(paramList);
                 // 响应
                 FieldDefinition result = serviceDefinition.getResult();
                 serviceVo.setResponseName(result.getName());
@@ -132,12 +158,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 if (extraInfo != null && null != extraInfo.get("source")) {
                     serviceVo.setSource((String) extraInfo.get("source"));
                 }
-                // 时间
-                Date date = new Date(serviceDefinition.getTimestamp());
-                ZoneId zoneId = ZoneId.systemDefault();
-                LocalDateTime localDateTime = date.toInstant().atZone(zoneId).toLocalDateTime();
-                serviceVo.setCreateTime(localDateTime);
-                serviceVo.setUpdateTime(localDateTime);
+
 
                 retList.add(serviceVo);
             }
@@ -223,7 +244,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                     modelServiceVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelServiceVo.class);
                     LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
                     wrapper.eq(ModelServiceInfo::getServiceId, id);
-                    List<ModelServiceInfo> list = modelServiceInfoService.list(wrapper);
+                    List<ModelServiceInfo> list = serviceInfoService.list(wrapper);
 //                    List<ModelServiceInfoVo> listVo = list.stream().map(e -> (ModelServiceInfoVo) e).toList(); // cast error.
                     List<ModelServiceInfoVo> listVo = JSONObject.parseArray(JSONArray.toJSONString(list), ModelServiceInfoVo.class);
                             modelServiceVo.setServiceInfos(listVo);
@@ -262,7 +283,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 modelService.setCreateTime(LocalDateTime.now());
                 modelService.setUpdateTime(LocalDateTime.now());
                 modelService.setSourceType(OriginType.UserDef.name());
-                ModelInformation modelInformation = modelInformationService.getById(modelService.getModelId());
+                ModelInformation modelInformation = informationService.getById(modelService.getModelId());
                 if (modelInformation != null) {
                     modelService.setSourceCode(modelInformation.getCode());
                 }
@@ -280,14 +301,14 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
             }
             boolean flag = this.saveOrUpdate(modelServiceVo);
             if(flag){
-                response=APIResponse.success(0,"成功!");
+                response=APIResponse.success(0,"成功!", modelService.getModelId());
             }else {
                 response=APIResponse.failure(1,"失败!");
             }
             List<ModelServiceInfoVo> modelServiceInfoList = modelServiceVo.getServiceInfos();
             LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ModelServiceInfo::getServiceId, modelService.getId());
-            modelServiceInfoService.remove(wrapper);
+            serviceInfoService.remove(wrapper);
             if(CollectionUtils.isNotEmpty(modelServiceInfoList)){
                 modelServiceInfoList.forEach(service ->{
                     if(StringUtils.isEmpty(service.getId())){
@@ -305,7 +326,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                     info.setUpdateTime(LocalDateTime.now());
                     infoList.add(info);
                 }
-                modelServiceInfoService.saveBatch(infoList);
+                serviceInfoService.saveBatch(infoList);
             }
 
             log.info("ModelServiceServiceImpl.saveOrUpdateModelService,服务（孪生体、数字模型等）新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
@@ -334,6 +355,17 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
         return APIResponse.success();
     }
 
+    public boolean deleteByModelId(String modelId) {
+        LambdaUpdateWrapper<ModelService> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(ModelService::getModelId, modelId);
+        List<ModelService> modelServiceList = this.list(wrapper);
+        for (ModelService modelService : modelServiceList) {
+            serviceInfoService.deleteByServiceId(modelService.getId());
+            this.removeById(modelService.getId());
+        }
+        return true;
+    }
+
     @Override
     public APIResponse<Object> deleteModelService(String ids) {
         APIResponse<Object> response=new APIResponse<>();
@@ -344,7 +376,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 for (String serviceId : idList) {
                     LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
                     wrapper.eq(ModelServiceInfo::getServiceId, serviceId);
-                    modelServiceInfoService.remove(wrapper);
+                    serviceInfoService.remove(wrapper);
                 }
                 boolean flag = this.removeByIds(idList);
                 if(flag){

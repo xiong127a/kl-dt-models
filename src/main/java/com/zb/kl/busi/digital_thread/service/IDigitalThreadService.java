@@ -20,12 +20,14 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
 
     /**
      * 分页查询数字线程
+     *
      * @param currentPage
      * @param pageSize
      * @param searchContent
+     * @param entityCode
      * @return
      */
-    PageInfo<DigitalThreadEntity> listDigitalThreadPage(Long projectCode, Long currentPage, Long pageSize, String searchContent);
+    PageInfo<DigitalThreadEntity> listDigitalThreadPage(Long projectCode, Long currentPage, Long pageSize, String searchContent, String entityCode);
 
     /**
      * 根据数字线程 code 获取详情
@@ -57,7 +59,7 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * @param otherParamsJson
      * @param description
      */
-    void addDigitalThread(Long projectCode, String name, String taskDefinitionJson, String relationJson, String locations,
+    void addDigitalThread(Long projectCode, String name, String entityCode, String taskDefinitionJson, String relationJson, String locations,
                           ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description);
 
     /**

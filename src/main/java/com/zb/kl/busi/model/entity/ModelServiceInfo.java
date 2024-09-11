@@ -83,7 +83,7 @@ public class ModelServiceInfo implements Serializable {
     
     @ApiModelProperty("序号（从0开始）")
     @TableField("ordinal")
-    private String ordinal;
+    private Integer ordinal;
 
     /**
      * 示例
