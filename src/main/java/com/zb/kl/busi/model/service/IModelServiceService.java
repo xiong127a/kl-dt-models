@@ -70,6 +70,13 @@ public interface IModelServiceService extends IService<ModelService> {
     APIResponse<Object> saveOrUpdateModelService(ModelServiceVo modelServiceVo);
 
     /**
+     * 根据模型id删除模型服务
+     * @param modelId 模型id
+     * @return 是否删除
+     */
+    boolean deleteByModelId(String modelId);
+
+    /**
      * 按条件进行删除
      * @param ids 主键id,多个之间用逗号分隔
      * @return 是否成功

@@ -7,6 +7,7 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -52,7 +53,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
     @Resource
     private  ObjectMapper objectMapper;
     @Resource
-    private IModelRelationPropertyService modelRelationPropertyService;
+    private IModelRelationPropertyService relationPropertyService;
     @Resource
     private ModelRelationMapper modelRelationMapper;
     @Resource
@@ -191,7 +192,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
                     modelRelationProperty.setId(IdUtil.getSnowflakeNextIdStr());
                     modelRelationProperty.setRelationId(relationId);
                     modelRelationProperty.setUpdateTime(new Date());
-                    modelRelationPropertyService.save(modelRelationProperty);
+                    relationPropertyService.save(modelRelationProperty);
                 }
             }
             log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
@@ -226,6 +227,18 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             log.error("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除异常:",e);
         }
         return response;
+    }
+
+    @Override
+    public boolean deleteByModelId(String modelId) {
+        LambdaUpdateWrapper<ModelRelation> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(ModelRelation::getModelId, modelId);
+        List<ModelRelation> list = this.list(wrapper);
+        for (ModelRelation modelRelation : list) {
+            relationPropertyService.deleteByRelationId(modelRelation.getId());
+            this.removeById(modelRelation.getId());
+        }
+        return true;
     }
 
     /**

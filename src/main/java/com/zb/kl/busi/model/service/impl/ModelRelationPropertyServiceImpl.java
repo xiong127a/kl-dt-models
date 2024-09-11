@@ -179,6 +179,11 @@ public class ModelRelationPropertyServiceImpl extends ServiceImpl<ModelRelationP
         return response;
     }
 
+    @Override
+    public boolean deleteByRelationId(String relationId) {
+        return false;
+    }
+
     public List<ModelRelationProperty> listByRelationId(String relationId, boolean isAsc) {
         LambdaQueryWrapper<ModelRelationProperty> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelRelationProperty::getRelationId, relationId);

@@ -58,6 +58,13 @@ public interface IModelRelationService extends IService<ModelRelation> {
     APIResponse deleteModelRelation(String ids);
 
     /**
+     * 根据模型id删除模型关系
+     * @param modelId 模型id
+     * @return 是否删除
+     */
+    boolean deleteByModelId(String modelId);
+
+    /**
      * 查询孪生体关系图
      * @param request
      * @return

@@ -71,7 +71,7 @@ public interface IModelInformationService extends IService<ModelInformation> {
      * @param ids 主键id,多个之间用逗号分隔
      * @return 是否成功
      */
-    APIResponse<String> deleteModelInformation(String ids);
+    APIResponse<List<String>> deleteModelInformation(String ids);
 
     /**
      * 获取树形菜单

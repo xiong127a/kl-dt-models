@@ -87,5 +87,10 @@ public interface IModelPropertyService extends IService<ModelProperty> {
      */
     APIResponse<Object> deleteModelProperty(String ids);
 
-    
+    /**
+     * 根据模型id删除属性
+     * @param modelId 模型id
+     * @return 是否删除
+     */
+    boolean deleteByModelId(String modelId);
 }

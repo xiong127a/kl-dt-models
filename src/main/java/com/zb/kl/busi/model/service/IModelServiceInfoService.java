@@ -61,6 +61,13 @@ public interface IModelServiceInfoService extends IService<ModelServiceInfo> {
     APIResponse deleteModelServiceInfo(String ids);
 
     /**
+     * 根据服务id删除服务信息（参数）
+     * @param serviceId 服务id
+     * @return 是否删除
+     */
+    boolean deleteByServiceId(String serviceId);
+
+    /**
      * 根据服务id查询服务参数详情
      * @param serviceId 服务id
      * @return 服务参数详情
