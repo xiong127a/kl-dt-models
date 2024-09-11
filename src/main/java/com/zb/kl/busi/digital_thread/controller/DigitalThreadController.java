@@ -152,6 +152,7 @@ public class DigitalThreadController {
     @ApiOperation(value = "更新数字线程")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "entityCode", value = "实体编码", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "code", value = "数字线程 code", paramType = "query", dataType = "Long"),
             @ApiImplicitParam(name = "name", value = "名称", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "taskDefinitionJson", value = "任务定义 json", paramType = "query", dataType = "String"),
@@ -165,6 +166,7 @@ public class DigitalThreadController {
     })
     @PostMapping("/updateDigitalThread")
     public APIResponse<Object> updateDigitalThread(@RequestParam("projectCode") Long projectCode,
+                                                   @RequestParam("entityCode") String entityCode,
                                                    @RequestParam("code") Long code,
                                                 @RequestParam("name") String name,
                                                 @RequestParam("taskDefinitionJson") String taskDefinitionJson,
@@ -177,7 +179,7 @@ public class DigitalThreadController {
                                                 @RequestParam(value = "description", required = false) String description) {
         log.info("enter DigitalThreadController.updateDigitalThread()");
 
-        this.digitalThreadService.updateDigitalThread(projectCode, code, name, taskDefinitionJson, taskRelationJson, locations,
+        this.digitalThreadService.updateDigitalThread(projectCode, entityCode, code, name, taskDefinitionJson, taskRelationJson, locations,
                 executionType, timeout, globalParams, otherParamsJson, description);
 
         return APIResponse.success();

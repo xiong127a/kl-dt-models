@@ -319,11 +319,11 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
     @Override
     @Transactional
-    public void updateDigitalThread(Long projectCode, Long code, String name, String taskDefinitionJson, String relationJson, String locations,
+    public void updateDigitalThread(Long projectCode, String entityCode, Long code, String name, String taskDefinitionJson, String relationJson, String locations,
                                     ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description) {
-        log.info("enter DigitalThreadServiceImpl.updateDigitalThread() projectCode = {} code = {} name = {} taskDefinitionJson = {} " +
+        log.info("enter DigitalThreadServiceImpl.updateDigitalThread() projectCode = {} entityCode = {} code = {} name = {} taskDefinitionJson = {} " +
                         "relationJson = {} locations = {} executionType = {} timeout = {} globalParams = {} otherParamsJson = {} description = {}",
-                projectCode, code, name, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
+                projectCode, entityCode, code, name, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
 
         UserDto user = UserUtil.getUser();
 
@@ -349,6 +349,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         DigitalThreadEntity digitalThread = DigitalThreadEntity.builder()
                 .id(entity.getId())
                 .projectCode(entity.getProjectCode())
+                .entityCode(entityCode)
                 .userId(entity.getUserId())
                 .username(entity.getUsername())
                 .code(code)
