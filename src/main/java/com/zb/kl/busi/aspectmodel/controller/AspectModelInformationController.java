@@ -92,7 +92,7 @@ public class AspectModelInformationController {
     }
 
     @ApiOperation(value = "自定义模型属性的删除接口", notes = "自定义模型属性的删除接口")
-    @PostMapping(value = "/deleteAspectModelProperty")
+    @GetMapping(value = "/deleteAspectModelProperty")
     public APIResponse deleteAspectModelProperty(String ids) {
         log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:自定义模型属性的删除接口请求参数为:{}", ids);
         APIResponse response = new APIResponse<>();

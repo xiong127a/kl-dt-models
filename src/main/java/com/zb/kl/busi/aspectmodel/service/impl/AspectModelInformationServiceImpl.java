@@ -1074,8 +1074,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             //删除自定义模型列表
             boolean flag = propertyService.removeByIds(idList);
             return flag ? APIResponse.success(0, "删除成功!") : APIResponse.failure(1, "删除失败!");
+        }else {
+            return APIResponse.failure(1,"模型属性id为空.");
         }
-        return APIResponse.failure(1,"模型属性id为空.");
     }
 
     @Override
