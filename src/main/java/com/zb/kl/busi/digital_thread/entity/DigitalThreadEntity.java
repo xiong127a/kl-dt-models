@@ -31,6 +31,11 @@ public class DigitalThreadEntity extends DefinitionEntity {
     private static final long serialVersionUID = 9177979485039399713L;
 
     /**
+     * 孪生体所属实体code
+     */
+    private String entityCode;
+
+    /**
      * 发布撤销状态 0: 撤销; 1: 发布
      */
     private LineStateEnum releaseState;
