@@ -93,4 +93,17 @@ public interface IModelInformationService extends IService<ModelInformation> {
      * @return 模型定义
      */
     TwinningDefinition definition(String id);
+
+    /**
+     * 根据名称获取孪生体
+     * @param name
+     * @return
+     */
+    ModelInformation getTwinByName(String name);
+
+    /**
+     * 获取全部孪生体
+     * @return
+     */
+    List<ModelInformation> getAllDigitalTwin();
 }

@@ -2,6 +2,7 @@ package com.zb.kl.busi.model.controller;
 
 
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
 import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
 import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
 import com.zb.kl.busi.model.vo.ModelRelationInsertVo;
@@ -15,6 +16,7 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -99,6 +101,19 @@ public class ModelRelationController {
         response=modelRelationService.getTwinRelationGraph(request);
         log.info("ModelRelationController.getTwinRelationGraph:查询孪生体关系图响应参数为:{}", JSONObject.toJSONString(response));
         return response;
+    }
+
+    @ApiOperation(value = "组织-关系名称", notes = "根据孪生体code和关联孪生体code获取关联信息")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinCode", value = "孪生体code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "twinRelationCode", value = "关联孪生体code", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/getOrganizationRelation")
+    public APIResponse<List<TwinRelation>> getOrganizationRelation(String twinCode, String twinRelationCode){
+        if(StringUtils.isEmpty(twinCode) || StringUtils.isEmpty(twinRelationCode)){
+            return APIResponse.failure(7,"孪生体code和孪生体关系code不能为空");
+        }
+        return APIResponse.success(modelRelationService.getOrganizationRelation(twinCode, twinRelationCode));
     }
 
 }

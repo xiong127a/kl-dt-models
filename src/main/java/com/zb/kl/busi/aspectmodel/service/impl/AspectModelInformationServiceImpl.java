@@ -669,7 +669,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         APIResponse response = new APIResponse();
         //保存或者更新属性的信息
         if (!CollectionUtils.isEmpty(propertyList)) {
-            List<AspectModelProperty> list = propertyList.stream().filter(v -> v.getSaveFlag() == true).map(aspectModelProperty -> {
+            List<AspectModelProperty> list = propertyList.stream().map(aspectModelProperty -> {
                 AspectModelProperty amp = new AspectModelProperty();
                 String id = aspectModelProperty.getId();
                 if (CharSequenceUtil.isNotBlank(id)) {

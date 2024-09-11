@@ -14,6 +14,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.mapper.ModelInformationMapper;
 import com.zb.kl.busi.model.service.*;
@@ -84,8 +85,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             log.info("ModelInformationServiceImpl.getModelInformationList,模型（孪生体、数字模型）表查询列表的请求参数为:{}",JSONObject.toJSONString(modelInformation));
             List<ModelInformation> list=new ArrayList<>();
             if(ObjectUtil.isNotEmpty(modelInformation)){
-                Map<String, Object> map = objectMapper.convertValue(modelInformation, new TypeReference<Map<String, Object>>() {
-                });
+                Map<String, Object> map = objectMapper.convertValue(modelInformation, new TypeReference<>() {});
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
                 response=APIResponse.success(list);
@@ -424,6 +424,25 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         // 孪生体模型关系
         definition.setEntityReferences(getEntityReferences(modelInformation.getId()));
         return definition;
+    }
+
+    @Override
+    public ModelInformation getTwinByName(String name) {
+        LambdaQueryWrapper<ModelInformation> lqw = new LambdaQueryWrapper<>();
+        lqw.eq(ModelInformation::getName, name);
+        lqw.eq(ModelInformation::getModelType, ModelType.DigitalTwin);
+        List<ModelInformation> list = this.list(lqw);
+        if(list.isEmpty()){
+            return null;
+        }
+        return list.get(0);
+    }
+
+    @Override
+    public List<ModelInformation> getAllDigitalTwin() {
+        LambdaQueryWrapper<ModelInformation> lqw = new LambdaQueryWrapper<>();
+        lqw.eq(ModelInformation::getModelType, ModelType.DigitalTwin);
+        return this.list(lqw);
     }
 
     private EntityReferencesDefinition getEntityReferences(String modelId) {
