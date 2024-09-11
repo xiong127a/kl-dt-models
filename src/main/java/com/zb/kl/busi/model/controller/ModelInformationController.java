@@ -4,8 +4,7 @@ package com.zb.kl.busi.model.controller;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
-import com.zb.kl.common.PageInfo;
+import com.zb.kl.busi.digital_thread.service.IExecutorService;
 import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
 import com.zb.kl.busi.model.service.IModelInformationService;
@@ -38,6 +37,8 @@ public class ModelInformationController {
 
     @Resource
     private IModelInformationService modelInformationService;
+    @Resource
+    private IExecutorService executorService;
 
     @ApiOperation(value = "查询列表（分页）",notes = "模型（孪生体、数字模型）的分页查询列表")
     @ApiImplicitParams({
@@ -132,6 +133,8 @@ public class ModelInformationController {
     public APIResponse<Object> release(String id){
         log.info("ModelInformationController.release:模型（孪生体、数字模型）的发布接口请求参数为:{}", id);
         APIResponse<Object> response = modelInformationService.release(id);
+        ModelInformation modelInformation = modelInformationService.getById(id);
+        executorService.initTwinServiceByTwinCode(modelInformation.getCode());
         log.info("ModelInformationController.release:模型（孪生体、数字模型）的发布接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
