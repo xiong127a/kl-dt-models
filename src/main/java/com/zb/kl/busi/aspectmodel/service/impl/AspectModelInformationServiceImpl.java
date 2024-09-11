@@ -694,16 +694,16 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 BeanUtils.copyProperties(aspectModelProperty, amp);
                 return amp;
             }).collect(Collectors.toList());
-            LambdaQueryWrapper<AspectModelProperty> propertyWrapper = new LambdaQueryWrapper<>();
-            propertyWrapper.eq(AspectModelProperty::getAmiId, modelId);
-            List<AspectModelProperty> oldPropertyList = propertyService.list(propertyWrapper);
+//            LambdaQueryWrapper<AspectModelProperty> propertyWrapper = new LambdaQueryWrapper<>();
+//            propertyWrapper.eq(AspectModelProperty::getAmiId, modelId);
+//            List<AspectModelProperty> oldPropertyList = propertyService.list(propertyWrapper);
             if (!CollectionUtils.isEmpty(list)) {
-                List<String> oldPropIdList = oldPropertyList.stream().map(AspectModelProperty::getId).toList();
-                if (!oldPropIdList.isEmpty()) {
-                    List<String> idList = list.stream().map(AspectModelProperty::getId).toList();
-                    List<String> collectIdList = oldPropIdList.stream().filter(e -> !idList.contains(e)).toList();
-                    propertyService.removeBatchByIds(collectIdList);
-                }
+//                List<String> oldPropIdList = oldPropertyList.stream().map(AspectModelProperty::getId).toList();
+//                if (!oldPropIdList.isEmpty()) {
+//                    List<String> idList = list.stream().map(AspectModelProperty::getId).toList();
+//                    List<String> collectIdList = oldPropIdList.stream().filter(e -> !idList.contains(e)).toList();
+//                    propertyService.removeBatchByIds(collectIdList);
+//                }
                 boolean b = propertyService.saveOrUpdateBatch(list);
                 if (b) {
                     response = APIResponse.success(0, "保存成功!", modelId);
