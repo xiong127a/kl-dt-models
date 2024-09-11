@@ -7,10 +7,11 @@
             1=1
             <if test="model.name!=null and model.name!=''">
                 and LOWER(t1.name) like LOWER(concat('%',concat(#{model.name},'%')))
+                or LOWER(t1.code) like LOWER(concat('%',concat(#{model.code},'%')))
             </if>
-            <if test="model.code!=null and model.code!=''">
-                and LOWER(t1.code) like LOWER(concat('%',concat(#{model.code},'%')))
-            </if>
+<!--            <if test="model.code!=null and model.code!=''">-->
+<!--                and LOWER(t1.code) like LOWER(concat('%',concat(#{model.code},'%')))-->
+<!--            </if>-->
             <if test="model.modelState!=null and model.modelState!=''">
                 and t1.model_state=#{model.modelState}
             </if>
