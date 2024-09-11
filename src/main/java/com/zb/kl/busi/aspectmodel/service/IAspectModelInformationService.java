@@ -68,6 +68,7 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
      * @param modelId 数字模型id
      */
     APIResponse aspectModelProperty(List<AspectModelProperty> propertyList, String modelId);
+    APIResponse saveAspectModelProperty(AspectModelProperty property);
 
     /**
      * 模型信息发布和撤回

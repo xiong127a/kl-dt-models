@@ -91,6 +91,19 @@ public class AspectModelInformationController {
         return response;
     }
 
+    @ApiOperation(value = "自定义模型属性的保存接口", notes = "自定义模型属性的保存接口")
+    @PostMapping(value = "/saveAspectModelProperty")
+    public APIResponse saveAspectModelProperty(@RequestBody AspectModelProperty property) {
+        log.info("AspectModelInformationController.saveAspectModelProperty:自定义模型属性的保存接口请求参数为:{}", JSON.toJSONString(property));
+        APIResponse response = new APIResponse<>();
+        if (StringUtils.isEmpty(property.getAmiId())) {
+            return APIResponse.failure(0, "数字模型id不能为空");
+        }
+        response = aspectModelInformationService.saveAspectModelProperty(property);
+        log.info("AspectModelInformationController.saveAspectModelProperty:自定义模型属性的保存接口响应参数为:{}", JSON.toJSONString(response));
+        return response;
+    }
+
     @ApiOperation(value = "自定义模型属性的删除接口", notes = "自定义模型属性的删除接口")
     @GetMapping(value = "/deleteAspectModelProperty")
     public APIResponse deleteAspectModelProperty(String ids) {

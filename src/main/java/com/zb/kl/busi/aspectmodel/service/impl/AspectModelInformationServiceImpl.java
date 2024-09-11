@@ -716,6 +716,16 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         return response;
     }
 
+    /**
+     * 操作属性的新增和修改
+     *
+     * @param property 模型属性
+     */
+    @Override
+    public APIResponse saveAspectModelProperty(AspectModelProperty property) {
+        return propertyService.saveOrUpdateAspectModelProperty(property);
+    }
+
     @Override
     public APIResponse modelInformationPublishOrRevocation(String ids, String operateType) {
         APIResponse response = new APIResponse();
