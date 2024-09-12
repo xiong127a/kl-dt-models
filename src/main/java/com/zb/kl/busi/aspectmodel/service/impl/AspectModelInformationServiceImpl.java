@@ -151,11 +151,11 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             qw.like(AspectModelProperty::getName, name);
             qw.like(AspectModelProperty::getCode, name);
             List<AspectModelProperty> list = propertyService.list(qw);  //属性列表
-            List<AspectModelProperty> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "ordinal");
+//            List<AspectModelProperty> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "ordinal");
 
             response = APIResponse.success(AspectModelInformationRequest.builder()
                     .modelInformation(information)
-                    .propertyList(resultList)
+                    .propertyList(list)
                     .build());
 
             log.info("AspectModelInformationServiceImpl.getAspectModelInformationList,自定义模型列表查询列表的响应参数为:{}", JSON.toJSONString(response));
