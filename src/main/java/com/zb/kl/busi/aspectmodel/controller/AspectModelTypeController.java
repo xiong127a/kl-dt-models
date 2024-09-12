@@ -45,13 +45,14 @@ public class AspectModelTypeController {
 
     @ApiOperation(value = "自定义模型的树形菜单的查询列表",notes = "自定义模型的树形菜单的查询列表")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(paramType = "query",name = "name", value = "菜单名称", required = false, dataType = "String")
+            @ApiImplicitParam(paramType = "query",name = "name", value = "菜单名称", required = false, dataType = "String"),
+            @ApiImplicitParam(paramType = "query",name = "aspectModelType", value = "数字模型类型", required = true, dataType = "String")
     })
     @GetMapping(value = "/getAspectModelTypeList")
-    public APIResponse<List<AspectModelType>> getAspectModelTypeList(String name){
+    public APIResponse<List<AspectModelType>> getAspectModelTypeList(String name, String aspectModelType){
         log.info("AspectModelTypeController.getAspectModelTypeList:自定义模型的树形菜单的查询列表请求参数为:{}", name);
         APIResponse<List<AspectModelType>> response=new APIResponse<>();
-        response=aspectModelTypeService.getAspectModelTypeList(name);
+        response=aspectModelTypeService.getAspectModelTypeList(name, aspectModelType);
         log.info("AspectModelTypeController.getAspectModelTypeList:自定义模型的树形菜单的查询列表响应参数为:{}", JSON.toJSONString(response));
         return response;
     }

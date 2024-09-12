@@ -3,9 +3,7 @@ package com.zb.kl.busi.aspectmodel.service.impl;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -16,7 +14,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelTypeMapper;
-import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelTypeVo;
 import com.zb.kl.common.APIResponse;
@@ -25,7 +22,6 @@ import com.zb.kl.util.CodeGenerateUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.util.collection.ListOperationUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.checkerframework.checker.units.qual.A;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -61,7 +57,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
     public static int orderNum=0;
 
     @Override
-    public APIResponse<List<AspectModelType>> getAspectModelTypeList(String name){
+    public APIResponse<List<AspectModelType>> getAspectModelTypeList(String name, String aspectModelType){
         APIResponse<List<AspectModelType>> response=new APIResponse<>();
         try{
             log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表的请求参数为:{}",name);
@@ -69,6 +65,9 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
             LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
             if(CharSequenceUtil.isNotEmpty(name)){
                 qw.like(AspectModelType::getName,name);
+            }
+            if (CharSequenceUtil.isNotEmpty(aspectModelType)){
+                qw.eq(AspectModelType::getModel,aspectModelType);
             }
             list = this.list(qw);
             List<AspectModelType> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "orderNum");

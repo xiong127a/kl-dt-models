@@ -27,10 +27,12 @@ public interface IAspectModelTypeService extends IService<AspectModelType> {
 
     /**
      * 按条件查询列表
-     * @param name 查询的数据的字段名和字段值
+     *
+     * @param name            查询的数据的字段名和字段值
+     * @param aspectModelType
      * @return
      */
-    APIResponse<List<AspectModelType>> getAspectModelTypeList(String name);
+    APIResponse<List<AspectModelType>> getAspectModelTypeList(String name, String aspectModelType);
 
     /**
      * 模型分类的查看

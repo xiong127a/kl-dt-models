@@ -43,6 +43,10 @@ public class AspectModelInformationVo extends BasePageInfo {
 
     @ApiModelProperty("操作类型: desc:降序 asc:升序")
     private String orderOperate;
+
+
+    @ApiModelProperty("数字模型类型：1(时空模型) 、2(几何模型)、3(地理模型)、4(气象模型)")
+    private String aspectModelType;
    
 
 }

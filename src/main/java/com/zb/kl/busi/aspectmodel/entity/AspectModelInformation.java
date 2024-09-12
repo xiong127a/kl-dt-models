@@ -84,6 +84,11 @@ public class AspectModelInformation implements Serializable {
     @TableField("model_type")
     private String modelType;
 
+
+    @ApiModelProperty("数字模型类型：1(时空模型) 、2(几何模型)、3(地理模型)、4(气象模型)")
+    @TableField("aspect_model_type")
+    private String aspectModelType;
+
     /**
      * 来源类型:UserDef
     */
