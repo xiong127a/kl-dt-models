@@ -90,7 +90,7 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * @param otherParamsJson
      * @param description
      */
-    void updateDigitalThread(Long projectCode, Long code, String name, String taskDefinitionJson, String relationJson, String locations,
+    void updateDigitalThread(Long projectCode, String entityCode, Long code, String name, String taskDefinitionJson, String relationJson, String locations,
                              ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description);
 
     /**
