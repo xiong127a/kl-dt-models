@@ -47,7 +47,7 @@ public class AspectModelInformationController {
             @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
     })
     @GetMapping(value = "/getModelAndPropertyDetailById")
-    public APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(@RequestParam("id") String id, @RequestParam("name") String name) {
+    public APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(@RequestParam("id") String id, String name) {
         log.info("AspectModelInformationController.getModelAndPropertyDetailById:根据id查询自定义模型的详情的请求参数为:{},{}", id,name);
         APIResponse<AspectModelInformationRequest> response = new APIResponse<>();
         response = aspectModelInformationService.getModelAndPropertyDetailById(id, name);

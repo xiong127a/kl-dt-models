@@ -148,8 +148,10 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
             LambdaQueryWrapper<AspectModelProperty> qw = new LambdaQueryWrapper<>();
             qw.eq(AspectModelProperty::getAmiId, id);
-            qw.like(AspectModelProperty::getName, name);
-            qw.like(AspectModelProperty::getCode, name);
+            if (StrUtil.isNotBlank(name)){
+                qw.like(AspectModelProperty::getName, name);
+                qw.like(AspectModelProperty::getCode, name);
+            }
             List<AspectModelProperty> list = propertyService.list(qw);  //属性列表
 //            List<AspectModelProperty> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "ordinal");
 
