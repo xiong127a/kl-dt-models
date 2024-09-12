@@ -36,6 +36,12 @@ public class DigitalThreadEntity extends DefinitionEntity {
     private String entityCode;
 
     /**
+     * 孪生体所属实体code
+     */
+    @TableField(exist = false)
+    private String entityName;
+
+    /**
      * 发布撤销状态 0: 撤销; 1: 发布
      */
     private LineStateEnum releaseState;

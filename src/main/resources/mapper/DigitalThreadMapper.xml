@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper">
+
+    <!-- 查询数字线程分页列表 -->
+    <select id="getDigitalThreadPageList" resultType="com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity">
+        SELECT
+            dtd.*,
+            dte.entity_name entityName
+        FROM digital_thread_definition dtd
+        LEFT JOIN digital_twin_entity dte ON dte.entity_code = dtd.entity_code
+        <where>
+            project_code = #{queryParam.projectCode}
+            <if test="queryParam.entityCode!=null and queryParam.entityCode!=''">
+                and dtd.entity_code = #{queryParam.entityCode}
+            </if>
+            <if test="queryParam.name!=null and queryParam.name!=''">
+                and dtd.name = #{queryParam.name}
+            </if>
+        </where>
+    </select>
+
+</mapper>

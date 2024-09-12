@@ -81,7 +81,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         log.info("enter DigitalThreadServiceImpl.listDigitalThreadPage() projectCode = {} currentPage = {} pageSize = {} searchContent = {}",
                 projectCode, currentPage, pageSize, digitalThreadName);
 
-        LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
+        /*LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
         if (StringUtils.hasText(digitalThreadName)) {
             wrapper.like(DigitalThreadEntity::getName, digitalThreadName);
         }
@@ -89,11 +89,21 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             wrapper.like(DigitalThreadEntity::getEntityCode, entityCode);
         }
         wrapper.eq(DigitalThreadEntity::getProjectCode, projectCode);
-
         wrapper.orderByDesc(DigitalThreadEntity::getCreateTime);
-
         IPage<DigitalThreadEntity> page = new Page<>(currentPage, pageSize);
-        IPage<DigitalThreadEntity> result = this.digitalThreadMapper.selectPage(page, wrapper);
+        IPage<DigitalThreadEntity> result = this.digitalThreadMapper.selectPage(page, wrapper);*/
+
+        DigitalThreadEntity queryParam = new DigitalThreadEntity();
+        queryParam.setProjectCode(projectCode);
+        if (StringUtils.hasText(digitalThreadName)) {
+            queryParam.setName(digitalThreadName);
+        }
+        if (StringUtils.hasText(entityCode)) {
+            queryParam.setEntityCode(entityCode);
+        }
+        IPage<DigitalThreadEntity> page = new Page<>(currentPage, pageSize);
+        //查询数字线程分页列表
+        IPage<DigitalThreadEntity> result = this.digitalThreadMapper.getDigitalThreadPageList(page, queryParam);
 
         // todo 根据 codes 获取数字线程定时任务并填充定时任务上线状态（第一版无定时任务 故跳过）
 
