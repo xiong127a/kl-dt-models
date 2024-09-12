@@ -27,4 +27,8 @@ public class AspectModelTypeVo extends BasePageInfo implements Serializable {
 
     @ApiModelProperty("描述")
     private String description;
+
+
+    @ApiModelProperty("数字模型类型：1(时空模型) 、2(几何模型)、3(地理模型)、4(气象模型)")
+    private String aspectModelType;
 }

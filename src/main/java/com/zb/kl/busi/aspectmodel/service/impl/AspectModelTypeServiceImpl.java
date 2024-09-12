@@ -3,6 +3,7 @@ package com.zb.kl.busi.aspectmodel.service.impl;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -116,8 +117,12 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                     String key = mp.getKey();
                     Object value= mp.getValue();
                     if(ObjectUtil.isNotEmpty(value)){
-                        //qw.like(key,value);
-                        qw.like("LOWER("+key+")", String.valueOf(value).toLowerCase());
+                        if (key.equals("aspectModelType")){
+                            qw.eq(StrUtil.toUnderlineCase(key), value);
+                        }else {
+                            //qw.like(key,value);
+                            qw.like("LOWER("+key+")", String.valueOf(value).toLowerCase());
+                        }
                     }
                 }
                 //达梦中不能用下面写法，直接把字段改成Integer了
