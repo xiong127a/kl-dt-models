@@ -24,6 +24,9 @@ public class AspectModelServersRequest extends BasePageInfo {
     @ApiModelProperty("数据类型")
     private String dataType;
 
+    @ApiModelProperty("服务所属分类")
+    private String serviceCategory;
+
     @ApiModelProperty(value = "服务类型: AspectModel:模型定义对应的服务 DigitalTwin:孪生体对应的服务",required = true,example = "AspectModel")
     private String serviceType;
 

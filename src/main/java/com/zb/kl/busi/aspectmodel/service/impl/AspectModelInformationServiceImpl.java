@@ -272,12 +272,13 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                         JSONObject data = ja.getJSONObject("data");
 
                         if (Constent.ASPECT_MODEL.equals(serviceType)) {
-                            serverInfoVoList = modelService(data, request.getId());   //模型相关的服务解析
+                            serverInfoVoList = modelService(data, request.getId(), request.getServiceCategory());   //模型相关的服务解析
                         } else if (Constent.DIGITAL_TWIN.equals(serviceType)) {
                             serverInfoVoList = twinService(data, request.getId());   //孪生体相关的服务解析
                         }
                         PageInfo<ServerInfoVo> pageInfo = new PageInfo<>();
                         if (!CollectionUtils.isEmpty(serverInfoVoList)) {
+                            // 获取服务列表
                             List<ServerInfoVo> serverList = getServerList(serverInfoVoList, request);
                             pageInfo = PageUtils.getPageList(serverList, request.getPageNo(), request.getPageSize());
                         }
@@ -305,20 +306,34 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      * @param data
      * @param id
      */
-    private List<ServerInfoVo> modelService(JSONObject data, String id) {
+    private List<ServerInfoVo> modelService(JSONObject data, String id, String serviceCategory) {
         AspectModelServiceImplEntity aspectModelService = new AspectModelServiceImplEntity();
         aspectModelService.setAmiId(id);
         List<ServerInfoVo> serverInfoVoList = new ArrayList<>();
-        /*自定义模型服务信息*/
-        List<ServiceDefinitionVo> aspectModelServiceList = aspectModelServiceService.getAspectModelServices(aspectModelService);
-        serverInfoVoList = builderServerInfoVos(id, aspectModelServiceList, serverInfoVoList, OriginType.UserDef.name());
+        if (Constent.DIGITAL_TWIN_TYPE_CUSTOM.equals(serviceCategory)) {
+            /*自定义模型服务信息*/
+            List<ServiceDefinitionVo> aspectModelServiceList = aspectModelServiceService.getAspectModelServices(aspectModelService);
+            serverInfoVoList = builderServerInfoVos(id, aspectModelServiceList, serverInfoVoList, OriginType.UserDef.name());
+        } else if (Constent.DIGITAL_TWIN_TYPE_BUILD_IN.equals(serviceCategory)) {
+            /*内置服务*/
+            AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
+            if (ObjectUtil.isNotEmpty(definition)) {
+                List<ServiceDefinition> services = definition.getServices();   //获取服务列表
+                serverInfoVoList = builderServerInfo(ModelType.AspectModel.name(), services, serverInfoVoList, OriginType.Builtin.name());
+            }
+        } else {
+            /*自定义模型服务信息*/
+            List<ServiceDefinitionVo> aspectModelServiceList = aspectModelServiceService.getAspectModelServices(aspectModelService);
+            serverInfoVoList = builderServerInfoVos(id, aspectModelServiceList, serverInfoVoList, OriginType.UserDef.name());
 
-        /*内置服务*/
-        AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
-        if (ObjectUtil.isNotEmpty(definition)) {
-            List<ServiceDefinition> services = definition.getServices();   //获取服务列表
-            serverInfoVoList = builderServerInfo(ModelType.AspectModel.name(), services, serverInfoVoList, OriginType.Builtin.name());
+            /*内置服务*/
+            AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
+            if (ObjectUtil.isNotEmpty(definition)) {
+                List<ServiceDefinition> services = definition.getServices();   //获取服务列表
+                serverInfoVoList = builderServerInfo(ModelType.AspectModel.name(), services, serverInfoVoList, OriginType.Builtin.name());
+            }
         }
+
         return serverInfoVoList;
     }
 
@@ -542,17 +557,23 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      */
     private static List<ServerInfoVo> getServerList(List<ServerInfoVo> serverInfoVoList, AspectModelServersRequest request) {
         List<ServerInfoVo> result = serverInfoVoList;
-        if (CharSequenceUtil.isNotBlank(request.getCode())) {
-            result = result.stream().filter(k -> CharSequenceUtil.isNotBlank(k.getDigitalTwinService().getName())).collect(Collectors.toList());
-            if (!CollectionUtils.isEmpty(result)) {
-                result = result.stream().filter(v -> v.getDigitalTwinService().getName().toUpperCase().contains(request.getCode().toUpperCase())).collect(Collectors.toList());
-            }
-        }
+//        if (CharSequenceUtil.isNotBlank(request.getCode())) {
+//            result = result.stream().filter(k -> CharSequenceUtil.isNotBlank(k.getDigitalTwinService().getName())).collect(Collectors.toList());
+//            if (!CollectionUtils.isEmpty(result)) {
+//                result = result.stream().filter(v -> v.getDigitalTwinService().getName().toUpperCase().contains(request.getCode().toUpperCase())).collect(Collectors.toList());
+//            }
+//        }
 
         if (CharSequenceUtil.isNotBlank(request.getName())) {
-            result = result.stream().filter(k -> CharSequenceUtil.isNotBlank(k.getDigitalTwinService().getName())).collect(Collectors.toList());
+            result = result.stream()
+                    .filter(k -> CharSequenceUtil.isNotBlank(k.getDigitalTwinService().getName()))
+                    .filter(k -> CharSequenceUtil.isNotBlank(k.getDigitalTwinService().getCode()))
+                    .collect(Collectors.toList());
             if (!CollectionUtils.isEmpty(result)) {
-                result = result.stream().filter(v -> v.getDigitalTwinService().getName().toUpperCase().contains(request.getName().toUpperCase())).collect(Collectors.toList());
+                result = result.stream()
+                        .filter(v -> v.getDigitalTwinService().getName().toUpperCase().contains(request.getName().toUpperCase())
+                                || v.getDigitalTwinService().getCode().toUpperCase().contains(request.getName().toUpperCase()))
+                        .collect(Collectors.toList());
             }
         }
 
