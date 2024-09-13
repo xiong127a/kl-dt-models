@@ -150,7 +150,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             qw.eq(AspectModelProperty::getAmiId, id);
             if (StrUtil.isNotBlank(name)){
                 qw.like(AspectModelProperty::getName, name);
-                qw.like(AspectModelProperty::getCode, name);
+                qw.or().like(AspectModelProperty::getCode, name);
             }
             List<AspectModelProperty> list = propertyService.list(qw);  //属性列表
 //            List<AspectModelProperty> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "ordinal");
