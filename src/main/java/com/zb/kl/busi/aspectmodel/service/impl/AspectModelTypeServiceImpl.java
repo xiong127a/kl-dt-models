@@ -68,7 +68,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                 qw.like(AspectModelType::getName,name);
             }
             if (CharSequenceUtil.isNotEmpty(aspectModelType)){
-                qw.eq(AspectModelType::getModel,aspectModelType);
+                qw.eq(AspectModelType::getAspectModelType,aspectModelType);
             }
             list = this.list(qw);
             List<AspectModelType> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "orderNum");
