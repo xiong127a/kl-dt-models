@@ -371,7 +371,10 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
             wrapper.eq(ModelService::getModelId, modelServiceVo.getModelId());
             wrapper.eq(ModelService::getCode, modelServiceVo.getCode());
             List<ModelService> list = this.list(wrapper);
-            if (!list.isEmpty()) {
+            if (list.isEmpty()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该Id下无数据！");
+            }
+            if (list.size() > 1) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
             }
         }
