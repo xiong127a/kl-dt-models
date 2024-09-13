@@ -33,7 +33,17 @@ public class DigitalThreadEntity extends DefinitionEntity {
     /**
      * 孪生体所属实体code
      */
+    private String belongEntityCode;
+
+    /**
+     * 实体code（当 task_type 为 ENTITY 时有效）
+     */
     private String entityCode;
+
+    /**
+     * 数字系统id（当 task_type 为 DIGITALSYSTEM 时有效）
+     */
+    private String digitalSystemId;
 
     /**
      * 孪生体所属实体code

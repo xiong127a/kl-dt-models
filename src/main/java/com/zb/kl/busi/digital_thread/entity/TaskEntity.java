@@ -42,6 +42,16 @@ public class TaskEntity extends DefinitionEntity {
     private String twinBodyId;
 
     /**
+     * 孪生体实体code
+     */
+    private String entityCode;
+
+    /**
+     * 数字系统id
+     */
+    private String digitalSystemId;
+
+    /**
      * 孪生体服务名称
      */
     private String twinBodyServiceName;

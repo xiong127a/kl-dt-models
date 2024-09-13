@@ -77,9 +77,9 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     private String twinBodyTreeUrl;
 
     @Override
-    public PageInfo<DigitalThreadEntity> listDigitalThreadPage(Long projectCode, Long currentPage, Long pageSize, String digitalThreadName, String entityCode) {
-        log.info("enter DigitalThreadServiceImpl.listDigitalThreadPage() projectCode = {} currentPage = {} pageSize = {} searchContent = {}",
-                projectCode, currentPage, pageSize, digitalThreadName);
+    public PageInfo<DigitalThreadEntity> listDigitalThreadPage(Long projectCode, Long currentPage, Long pageSize, String digitalThreadName, String belongEntityCode) {
+        log.info("enter DigitalThreadServiceImpl.listDigitalThreadPage() projectCode = {} currentPage = {} pageSize = {} digitalThreadName = {} belongEntityCode = {}",
+                projectCode, currentPage, pageSize, digitalThreadName, belongEntityCode);
 
         /*LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
         if (StringUtils.hasText(digitalThreadName)) {
@@ -98,8 +98,8 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         if (StringUtils.hasText(digitalThreadName)) {
             queryParam.setName(digitalThreadName);
         }
-        if (StringUtils.hasText(entityCode)) {
-            queryParam.setEntityCode(entityCode);
+        if (StringUtils.hasText(belongEntityCode)) {
+            queryParam.setBelongEntityCode(belongEntityCode);
         }
         IPage<DigitalThreadEntity> page = new Page<>(currentPage, pageSize);
         //查询数字线程分页列表
