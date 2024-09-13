@@ -11,8 +11,8 @@
         LEFT JOIN digital_twin_entity dte ON dte.entity_code = dtd.entity_code
         <where>
             project_code = #{queryParam.projectCode}
-            <if test="queryParam.entityCode!=null and queryParam.entityCode!=''">
-                and dtd.entity_code = #{queryParam.entityCode}
+            <if test="queryParam.belongEntityCode!=null and queryParam.belongEntityCode!=''">
+                and dtd.belong_entity_code = #{queryParam.belongEntityCode}
             </if>
             <if test="queryParam.name!=null and queryParam.name!=''">
                 and dtd.name = #{queryParam.name}

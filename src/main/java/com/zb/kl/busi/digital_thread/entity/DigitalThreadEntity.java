@@ -33,10 +33,10 @@ public class DigitalThreadEntity extends DefinitionEntity {
     /**
      * 孪生体所属实体code
      */
-    private String entityCode;
+    private String belongEntityCode;
 
     /**
-     * 孪生体所属实体code
+     * 孪生体所属实体名称
      */
     @TableField(exist = false)
     private String entityName;

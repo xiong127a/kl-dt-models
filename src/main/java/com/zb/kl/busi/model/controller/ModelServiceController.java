@@ -66,6 +66,29 @@ public class ModelServiceController {
         return response;
     }
 
+    @ApiOperation(value = "完整列表（分页、搜索）",notes = "服务（孪生体、数字模型等）的完整分页查询列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "44d41970353849fd816352badbfc1017"),
+            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
+            @ApiImplicitParam(paramType = "query",name = "originType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）",dataType = "OriginType",required = false,example = "UserDef"),
+            @ApiImplicitParam(paramType = "query",name = "processType",value = "辅助代码类型（js、drools）",dataType = "String",required = false,example = "js"),
+            @ApiImplicitParam(paramType = "query",name = "current",value = "当前页",dataType = "Long",required = true,example = "1"),
+            @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")
+    })
+    @GetMapping(value = "/getModelServiceFullPageList")
+    public APIResponse<IPage<ModelServiceVo>> getModelServiceFullPageList(String modelId,
+                                                                    String search,
+                                                                    String sourceType,
+                                                                    String processType,
+                                                                    @RequestParam(value = "current", defaultValue = "0") long current,
+                                                                    @RequestParam(value = "size", defaultValue = "20") long size){
+        log.info("ModelServiceController.getModelServiceFullPageList:服务（孪生体、数字模型等）的分页查询列表请求参数为: modelId:{}，search:{}，sourceType:{}，processType:{}，current:{}，size:{}", modelId, search, sourceType, processType, current, size);
+        APIResponse<IPage<ModelServiceVo>> response = new APIResponse<>();
+        response = modelServiceService.getModelServiceFullPageList(modelId, search, sourceType, processType, current, size);
+        log.info("ModelServiceController.getModelServiceFullPageList:服务（孪生体、数字模型等）的分页查询列表响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
     @ApiOperation(value = "列表（搜索）",notes = "服务（孪生体、数字模型等）的查询列表")
     @GetMapping(value = "/getModelServiceList")
     public APIResponse<List<ModelService>> getModelServiceList(ModelService modelService){
