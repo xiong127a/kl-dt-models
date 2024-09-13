@@ -34,6 +34,7 @@ import com.zb.kl.kldtmetadata.metadata.ServiceImplementationDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.DataType;
 import com.zb.kl.kldtmetadata.types.OriginType;
+import com.zb.kl.util.PageUtils;
 import com.zb.kl.util.UuidUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -232,6 +233,12 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
     }
 
     @Override
+    public APIResponse<IPage<ModelServiceVo>> getModelServiceFullPageList(String modelId, String search, String sourceType, String processType, long current, long size) {
+        APIResponse<List<ModelServiceVo>> modelServiceFullList = getModelServiceFullList(modelId, search, sourceType, processType);
+        return APIResponse.success(PageUtils.pageList(modelServiceFullList.getData(), current, size));
+    }
+
+    @Override
     public APIResponse<ModelServiceVo> getModelServiceDetailById(String id) {
         APIResponse<ModelServiceVo> response = new APIResponse<>();
         try {
@@ -299,7 +306,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 modelService.setResponseName("result");
                 modelService.setResponseType(DataType.NOTHING.friendlyName());
             }
-            boolean flag = this.saveOrUpdate(modelServiceVo);
+            boolean flag = this.saveOrUpdate(modelService);
             if(flag){
                 response=APIResponse.success(0,"成功!", modelService.getModelId());
             }else {
@@ -319,6 +326,8 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 List<ModelServiceInfo> infoList = new ArrayList<>();
                 for (ModelServiceInfoVo vo : modelServiceInfoList) {
                     ModelServiceInfo info = (ModelServiceInfo) vo;
+                    info.setId(IdUtil.simpleUUID());
+                    info.setServiceId(modelService.getId());
                     info.setUpdaterId(commonInterface.getUserId());
                     info.setCreatorId(commonInterface.getUserId());
                     info.setDeleted(false);
@@ -346,12 +355,26 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]缺失！");
         }
         // 检查code是否重复
-//        LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
-//        wrapper.eq(ModelService::getCode, modelServiceVo.getCode());
-//        List<ModelService> list = this.list(wrapper);
-//        if (!list.isEmpty()) {
-//            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
-//        }
+        // 新增code不能重复
+        if (StrUtil.isEmpty(modelServiceVo.getId())) {
+            LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelService::getCode, modelServiceVo.getCode());
+            wrapper.eq(ModelService::getModelId, modelServiceVo.getModelId());
+            List<ModelService> list = this.list(wrapper);
+            if (!list.isEmpty()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
+            }
+        // 编辑code不能重复
+        } else {
+            LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelService::getId, modelServiceVo.getId());
+            wrapper.eq(ModelService::getModelId, modelServiceVo.getModelId());
+            wrapper.eq(ModelService::getCode, modelServiceVo.getCode());
+            List<ModelService> list = this.list(wrapper);
+            if (!list.isEmpty()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
+            }
+        }
         return APIResponse.success();
     }
 
