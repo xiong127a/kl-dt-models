@@ -57,7 +57,7 @@ public class TaskDefinition implements Serializable {
     private Integer flag;
 
     /**
-     * 任务类型,孪生体类型: TWIN_BODY
+     * 任务类型,孪生体-TWIN_BODY、实体-ENTITY、数字系统-DIGITALSYSTEM
      */
     private String taskType;
 
@@ -65,6 +65,16 @@ public class TaskDefinition implements Serializable {
      * 孪生体 id（当 task_type 为 TWIN_BODY 时有效）
      */
     private String twinBodyId;
+
+    /**
+     * 实体code（当 task_type 为 ENTITY 时有效）
+     */
+    private String entityCode;
+
+    /**
+     * 数字系统id（当 task_type 为 DIGITALSYSTEM 时有效）
+     */
+    private String digitalSystemId;
 
     /**
      * 孪生体服务名称
