@@ -6,6 +6,7 @@ import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
 import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
 import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
+import com.zb.kl.busi.aspectmodel.vo.AspectModelPropertyVo;
 import com.zb.kl.busi.aspectmodel.vo.ServerInfoVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
@@ -42,11 +43,18 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
     APIResponse<List<AspectModelProperty>> getPropertyByModelId(String id);
 
     /**
-     * 分页查询列表
+     * 数字模型列表分页查询列表
      * @param aspectModelInformation 查询条件,包括当前页数的key: page,以及每页显示的条数的key: size
      * @return
      */
     APIResponse<PageInfo<AspectModelInformation>> getAspectModelInformationPageList(AspectModelInformationVo aspectModelInformation);
+
+    /**
+     * 数字模型属性列表分页查询列表
+     * @param aspectModelProperty 查询条件,包括当前页数的key: page,以及每页显示的条数的key: size
+     * @return
+     */
+    APIResponse<PageInfo<AspectModelProperty>> getAspectModelPropertyPageList(AspectModelPropertyVo aspectModelProperty);
 
     /**
      * 查询服务列表

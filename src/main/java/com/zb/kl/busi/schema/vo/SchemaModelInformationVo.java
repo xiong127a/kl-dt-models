@@ -2,13 +2,15 @@ package com.zb.kl.busi.schema.vo;
 
 import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
 import com.zb.kl.busi.schema.entity.SchemaModelInformation;
+import com.zb.kl.busi.schema.entity.SchemaModelProperty;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
-
+import java.util.List;
 
 
 /**
@@ -31,6 +33,9 @@ public class SchemaModelInformationVo extends SchemaModelInformation implements 
     @ApiModelProperty("每页显示条数")
     private Long pageSize;
 
+    @TableField(exist = false)
+    @ApiModelProperty("模型定义的属性列表")
+    private List<SchemaModelProperty> propertyList;
    
 
 }

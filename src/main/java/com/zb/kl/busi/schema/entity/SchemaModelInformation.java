@@ -141,14 +141,6 @@ public class SchemaModelInformation implements Serializable {
     private String digitalSystemCode;
 
     /**
-     * 数字系统类型
-    */
-    
-    @ApiModelProperty("数字系统类型")
-    @TableField("aspect_model_type")
-    private String aspectModelType;
-
-    /**
      * 显示名称
     */
     

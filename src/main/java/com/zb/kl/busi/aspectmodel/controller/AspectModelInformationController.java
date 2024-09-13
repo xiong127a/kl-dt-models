@@ -8,6 +8,7 @@ import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
 import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
+import com.zb.kl.busi.aspectmodel.vo.AspectModelPropertyVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
@@ -64,6 +65,16 @@ public class AspectModelInformationController {
         return response;
     }
 
+    @ApiOperation(value = "数字模型属性列表的分页查询", notes = "数字模型列表的分页查询")
+    @GetMapping(value = "/getAspectModelPropertyPageList")
+    public APIResponse<PageInfo<AspectModelProperty>> getAspectModelPropertyPageList(AspectModelPropertyVo aspectModelProperty) {
+        log.info("AspectModelInformationController.getAspectModelInformationPageList:数字模型属性列表的分页查询请求参数为:{}", JSON.toJSONString(aspectModelProperty));
+        APIResponse<PageInfo<AspectModelProperty>> response = new APIResponse<>();
+        response = aspectModelInformationService.getAspectModelPropertyPageList(aspectModelProperty);
+        log.info("AspectModelInformationController.getAspectModelInformationPageList:数字模型属性列表的分页查询应参数为:{}", JSON.toJSONString(response));
+        return response;
+    }
+
     @ApiOperation(value = "数字模型列表的新增或者保存接口", notes = "数字模型列表的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateAspectModelInformation")
     public APIResponse saveOrUpdateAspectModelInformation(@RequestBody AspectModelInformationRequest aspectModelInformation) {
@@ -103,16 +114,6 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "数字模型属性的删除接口", notes = "数字模型属性的删除接口")
-    @GetMapping(value = "/deleteAspectModelProperty")
-    public APIResponse deleteAspectModelProperty(String ids) {
-        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:数字模型属性的删除接口请求参数为:{}", ids);
-        APIResponse response = new APIResponse<>();
-        response = aspectModelInformationService.deleteAspectModelProperty(ids);
-        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:数字模型属性的删除接口响应参数为:{}", JSON.toJSONString(response));
-        return response;
-    }
-
     @ApiOperation(value = "根据id查询数字模型属性详情接口", notes = "根据id查询数字模型列表的接口")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
@@ -139,6 +140,16 @@ public class AspectModelInformationController {
         APIResponse response = new APIResponse<>();
         response = aspectModelInformationService.deleteAspectModelInformation(ids);
         log.info("AspectModelInformationController.deleteAspectModelInformation:数字模型列表的删除接口响应参数为:{}", JSON.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "数字模型属性的删除接口", notes = "数字模型属性的删除接口")
+    @GetMapping(value = "/deleteAspectModelProperty")
+    public APIResponse deleteAspectModelProperty(String ids) {
+        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:数字模型属性的删除接口请求参数为:{}", ids);
+        APIResponse response = new APIResponse<>();
+        response = aspectModelInformationService.deleteAspectModelProperty(ids);
+        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:数字模型属性的删除接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 

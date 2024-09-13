@@ -212,6 +212,11 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         return response;
     }
 
+    @Override
+    public APIResponse<PageInfo<AspectModelProperty>> getAspectModelPropertyPageList(AspectModelPropertyVo aspectModelProperty) {
+        return propertyService.getAspectModelPropertyPageList(aspectModelProperty);
+    }
+
     /**
      * 填充数字系统信息
      * @param digitalSystemCode
@@ -609,6 +614,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                         String code = modelInformation.getCode();
                         LambdaQueryWrapper<AspectModelInformation> qw = new LambdaQueryWrapper<>();
                         qw.eq(AspectModelInformation::getCode, code);
+                        //判断编码是否重复
                         List<AspectModelInformation> list = this.list(qw);
                         List<AspectModelInformation> result = list.stream().filter(v -> !v.getId().equals(modelInformation.getId())).collect(Collectors.toList());
                         if (result.size() > 0) {

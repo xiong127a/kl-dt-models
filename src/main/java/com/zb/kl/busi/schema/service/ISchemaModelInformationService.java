@@ -1,13 +1,9 @@
 package com.zb.kl.busi.schema.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.busi.schema.entity.SchemaModelInformation;
 import com.zb.kl.busi.schema.vo.SchemaModelInformationVo;
-import org.springframework.web.multipart.MultipartFile;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
@@ -48,10 +44,11 @@ public interface ISchemaModelInformationService extends IService<SchemaModelInfo
 
     /**
      * 新增或者更新
-     * @param schemaModelInformation 需要处理的对象
+     *
+     * @param schemaModelInformation
      * @return
      */
-    APIResponse saveOrUpdateSchemaModelInformation(SchemaModelInformation schemaModelInformation);
+    APIResponse saveOrUpdateSchemaModelInformation(SchemaModelCmd cmd);
 
     /**
      * 按条件进行删除

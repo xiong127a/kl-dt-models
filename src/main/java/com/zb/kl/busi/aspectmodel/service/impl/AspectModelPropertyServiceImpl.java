@@ -87,7 +87,8 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
                     String key = mp.getKey();
                     Object value= mp.getValue();
                     if(ObjectUtil.isNotEmpty(value)){
-                        qw.eq(key,value);
+                        //qw.eq(key,value);
+                        qw.like("LOWER("+key+")", String.valueOf(value).toLowerCase());
                     }
                 }
 

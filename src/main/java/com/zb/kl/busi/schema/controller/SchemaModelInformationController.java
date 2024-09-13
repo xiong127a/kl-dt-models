@@ -2,6 +2,7 @@ package com.zb.kl.busi.schema.controller;
 
 
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.schema.entity.SchemaModelInformation;
 import com.zb.kl.busi.schema.vo.SchemaModelInformationVo;
@@ -13,12 +14,8 @@ import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.io.File;
 import java.util.List;
 
 /**
@@ -73,10 +70,10 @@ public class SchemaModelInformationController {
 
     @ApiOperation(value = "自定义模型列表的新增或者保存接口",notes = "自定义模型列表的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateSchemaModelInformation")
-    public APIResponse saveOrUpdateSchemaModelInformation(@RequestBody SchemaModelInformation schemaModelInformation){
-        log.info("SchemaModelInformationController.saveOrUpdateSchemaModelInformation:自定义模型列表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(schemaModelInformation));
-        APIResponse<List<SchemaModelInformation>> response=new APIResponse<>();
-        response=schemaModelInformationService.saveOrUpdateSchemaModelInformation(schemaModelInformation);
+    public APIResponse saveOrUpdateSchemaModelInformation(@RequestBody SchemaModelCmd cmd){
+        log.info("SchemaModelInformationController.saveOrUpdateSchemaModelInformation:自定义模型列表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(cmd));
+        APIResponse response=new APIResponse<>();
+        response=schemaModelInformationService.saveOrUpdateSchemaModelInformation(cmd);
         log.info("SchemaModelInformationController.saveOrUpdateSchemaModelInformation:自定义模型列表的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
