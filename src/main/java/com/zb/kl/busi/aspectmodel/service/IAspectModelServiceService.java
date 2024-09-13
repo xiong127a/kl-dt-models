@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * <p>
- * 自定义模型的服务定义表 服务类
+ * 数字模型的服务定义表 服务类
  * </p>
  *
  * @author hhw

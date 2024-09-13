@@ -39,7 +39,7 @@ import javax.annotation.Resource;
 
 /**
  * <p>
- * 自定义模型的树形菜单 服务实现类
+ * 数字模型的树形菜单 服务实现类
  * </p>
  *
  * @author hhw
@@ -61,7 +61,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
     public APIResponse<List<AspectModelType>> getAspectModelTypeList(String name, String aspectModelType){
         APIResponse<List<AspectModelType>> response=new APIResponse<>();
         try{
-            log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表的请求参数为:{}",name);
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,数字模型的树形菜单查询列表的请求参数为:{}",name);
             List<AspectModelType> list=new ArrayList<>();
             LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
             if(CharSequenceUtil.isNotEmpty(name)){
@@ -73,10 +73,10 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
             list = this.list(qw);
             List<AspectModelType> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "orderNum");
             response=APIResponse.success(resultList);
-            log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表的响应参数为:{}", JSON.toJSONString(response));
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,数字模型的树形菜单查询列表的响应参数为:{}", JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
-            log.error("AspectModelTypeServiceImpl.getAspectModelTypeList,自定义模型的树形菜单查询列表异常:",e);
+            log.error("AspectModelTypeServiceImpl.getAspectModelTypeList,数字模型的树形菜单查询列表异常:",e);
         }
         return response;
     }
@@ -85,14 +85,14 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
     public APIResponse<AspectModelType> getAspectModelTypeDetailsById(String id) {
         APIResponse<AspectModelType> response=new APIResponse<>();
         try{
-            log.info("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,自定义模型的查看的请求参数id为:{}",id);
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,数字模型的查看的请求参数id为:{}",id);
             AspectModelType modelType = this.getById(id);
             response=APIResponse.success(modelType);
-            log.info("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,自定义模型的查看的响应参数为:{}",JSON.toJSONString(response));
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,数字模型的查看的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
             response=APIResponse.failure(1,e.getMessage());
-            log.error("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,自定义模型的查看的异常信息为:{}",e);
+            log.error("AspectModelTypeServiceImpl.getAspectModelTypeDetailsById,数字模型的查看的异常信息为:{}",e);
         }
         return response;
     }
@@ -101,7 +101,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
     public APIResponse<PageInfo<AspectModelType>> getAspectModelTypePageList(AspectModelTypeVo aspectModelType){
         APIResponse<PageInfo<AspectModelType>> response=new APIResponse<>();
         try{
-            log.info("AspectModelTypeServiceImpl.getAspectModelTypePageList,自定义模型的树形菜单分页查询列表的请求参数为:{}",JSON.toJSONString(aspectModelType));
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypePageList,数字模型的树形菜单分页查询列表的请求参数为:{}",JSON.toJSONString(aspectModelType));
             if(ObjectUtil.isNotEmpty(aspectModelType)){
                 QueryWrapper<AspectModelType> qw=new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(aspectModelType, new TypeReference<Map<String, Object>>() {
@@ -134,10 +134,10 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                 PageInfo<AspectModelType> result = PageInfo.page(pageInfo);
                 response=APIResponse.success(result);
             }
-            log.info("AspectModelTypeServiceImpl.getAspectModelTypePageList,自定义模型的树形菜单分页查询列表的响应参数为:{}",JSON.toJSONString(response));
+            log.info("AspectModelTypeServiceImpl.getAspectModelTypePageList,数字模型的树形菜单分页查询列表的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
-            log.error("AspectModelTypeServiceImpl.getAspectModelTypePageList,自定义模型的树形菜单分页查询列表的异常:",e);
+            log.error("AspectModelTypeServiceImpl.getAspectModelTypePageList,数字模型的树形菜单分页查询列表的异常:",e);
         }
         return response;
     }
@@ -146,7 +146,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
     public APIResponse saveOrUpdateAspectModelType(AspectModelType aspectModelType){
         APIResponse response=new APIResponse();
         try{
-            log.info("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的请求参数为:{}",JSON.toJSONString(aspectModelType));
+            log.info("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,数字模型的树形菜单新增或者修改的请求参数为:{}",JSON.toJSONString(aspectModelType));
             if(CharSequenceUtil.isNotBlank(aspectModelType.getId())){
                 String name = aspectModelType.getName();
                 LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
@@ -198,10 +198,10 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                     }
                 }
             }
-            log.info("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的响应参数为:{}",JSON.toJSONString(response));
+            log.info("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,数字模型的树形菜单新增或者修改的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
-            log.error("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,自定义模型的树形菜单新增或者修改的异常:",e);
+            log.error("AspectModelTypeServiceImpl.saveOrUpdateAspectModelType,数字模型的树形菜单新增或者修改的异常:",e);
         }
         return response;
     }
@@ -210,11 +210,11 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
     public APIResponse deleteAspectModelType(String ids) {
         APIResponse response=new APIResponse();
         try{
-            log.info("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除的请求参数为:{}",ids);
+            log.info("AspectModelTypeServiceImpl.deleteAspectModelType,数字模型的树形菜单删除的请求参数为:{}",ids);
             if(CharSequenceUtil.isNotBlank(ids)){
                 List<AspectModelInformation> list = aspectModelInformationService.queryModelsByModelTypeIds(ids);
                 if (null!=list && list.size()>0){
-                    return APIResponse.failure(1,"该自定义模型分类下存在模型,请先删除模型后在删除分类!");
+                    return APIResponse.failure(1,"该数字模型分类下存在模型,请先删除模型后在删除分类!");
                 }
                 List<String> idList = CharSequenceUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
@@ -225,10 +225,10 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
 
                 }
             }
-            log.info("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除的响应参数为:{}",JSON.toJSONString(response));
+            log.info("AspectModelTypeServiceImpl.deleteAspectModelType,数字模型的树形菜单删除的响应参数为:{}",JSON.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
-            log.error("AspectModelTypeServiceImpl.deleteAspectModelType,自定义模型的树形菜单删除异常:",e);
+            log.error("AspectModelTypeServiceImpl.deleteAspectModelType,数字模型的树形菜单删除异常:",e);
         }
         return response;
     }

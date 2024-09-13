@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * <p>
- * 自定义模型列表 服务类
+ * 数字模型列表 服务类
  * </p>
  *
  * @author hhw
@@ -26,9 +26,9 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
 
 
     /**
-     * 自定义模型的详情查询
+     * 数字模型的详情查询
      *
-     * @param id   自定义模型的主键id
+     * @param id   数字模型的主键id
      * @param name
      * @return
      */

@@ -53,7 +53,7 @@ import java.util.stream.Collectors;
 
 /**
  * <p>
- * 自定义模型的服务定义表 服务实现类
+ * 数字模型的服务定义表 服务实现类
  * </p>
  *
  * @author hhw
@@ -82,13 +82,13 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     public List<ServiceDefinition> getAspectModelServiceList(AspectModelServiceImplEntity aspectModelService) {
         List<ServiceDefinition> serviceDefinition = new ArrayList<>();
         try {
-            log.info("AspectModelServiceServiceImpl.getAspectModelServiceList,自定义模型的服务与内置服务列表查询的请求参数为:{}", JSON.toJSONString(aspectModelService));
+            log.info("AspectModelServiceServiceImpl.getAspectModelServiceList,数字模型的服务与内置服务列表查询的请求参数为:{}", JSON.toJSONString(aspectModelService));
             List<AspectModelServiceImplEntity> list = getAspectModelServiceImplEntityList(aspectModelService);
             serviceDefinition = getServiceDefinition(list);
-            log.info("AspectModelServiceServiceImpl.getAspectModelServiceList,自定义模型的服务与内置服务列表的响应参数为:{}", serviceDefinition);
+            log.info("AspectModelServiceServiceImpl.getAspectModelServiceList,数字模型的服务与内置服务列表的响应参数为:{}", serviceDefinition);
         } catch (Exception e) {
             e.printStackTrace();
-            log.error("AspectModelServiceServiceImpl.getAspectModelServiceList,自定义模型的服务与内置服务列表查询异常:", e);
+            log.error("AspectModelServiceServiceImpl.getAspectModelServiceList,数字模型的服务与内置服务列表查询异常:", e);
         }
         return serviceDefinition;
     }
@@ -97,13 +97,13 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     public List<ServiceDefinitionVo> getAspectModelServices(AspectModelServiceImplEntity aspectModelService) {
         List<ServiceDefinitionVo> serviceDefinition = new ArrayList<>();
         try {
-            log.info("AspectModelServiceServiceImpl.getAspectModelServices,自定义模型的服务与内置服务列表查询的请求参数为:{}", JSON.toJSONString(aspectModelService));
+            log.info("AspectModelServiceServiceImpl.getAspectModelServices,数字模型的服务与内置服务列表查询的请求参数为:{}", JSON.toJSONString(aspectModelService));
             List<AspectModelServiceImplEntity> list = getAspectModelServiceImplEntityList(aspectModelService);
             serviceDefinition = getServiceDefinitionVo(list);
-            log.info("AspectModelServiceServiceImpl.getAspectModelServices,自定义模型的服务与内置服务列表的响应参数为:{}", serviceDefinition);
+            log.info("AspectModelServiceServiceImpl.getAspectModelServices,数字模型的服务与内置服务列表的响应参数为:{}", serviceDefinition);
         } catch (Exception e) {
             e.printStackTrace();
-            log.error("AspectModelServiceServiceImpl.getAspectModelServices,自定义模型的服务与内置服务列表查询异常:", e);
+            log.error("AspectModelServiceServiceImpl.getAspectModelServices,数字模型的服务与内置服务列表查询异常:", e);
         }
         return serviceDefinition;
     }
@@ -144,7 +144,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     public APIResponse<PageInfo<AspectModelServiceImplEntity>> getAspectModelServicePageList(AspectModelServiceVo aspectModelService) {
         APIResponse<PageInfo<AspectModelServiceImplEntity>> response = new APIResponse<>();
         try {
-            log.info("AspectModelServiceServiceImpl.getAspectModelServicePageList,自定义模型的服务定义表分页查询列表的请求参数为:{}", JSON.toJSONString(aspectModelService));
+            log.info("AspectModelServiceServiceImpl.getAspectModelServicePageList,数字模型的服务定义表分页查询列表的请求参数为:{}", JSON.toJSONString(aspectModelService));
             if (ObjectUtil.isNotEmpty(aspectModelService)) {
                 QueryWrapper<AspectModelServiceImplEntity> qw = new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(aspectModelService, new TypeReference<Map<String, Object>>() {
@@ -169,10 +169,10 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                 PageInfo<AspectModelServiceImplEntity> result = PageInfo.page(pageInfo);
                 response = APIResponse.success(result);
             }
-            log.info("AspectModelServiceServiceImpl.getAspectModelServicePageList,自定义模型的服务定义表分页查询列表的响应参数为:{}", JSON.toJSONString(response));
+            log.info("AspectModelServiceServiceImpl.getAspectModelServicePageList,数字模型的服务定义表分页查询列表的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
-            log.error("AspectModelServiceServiceImpl.getAspectModelServicePageList,自定义模型的服务定义表分页查询列表的异常:", e);
+            log.error("AspectModelServiceServiceImpl.getAspectModelServicePageList,数字模型的服务定义表分页查询列表的异常:", e);
         }
         return response;
     }
@@ -181,7 +181,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     public APIResponse<AspectModelServiceImplEntity> getAspectModelServiceDetailById(String id) {
         APIResponse<AspectModelServiceImplEntity> response = new APIResponse<>();
         try {
-            log.info("AspectModelServiceServiceImpl.getAspectModelServiceDetailById,自定义模型的服务定义表的详情的请求参数id为:{}", id);
+            log.info("AspectModelServiceServiceImpl.getAspectModelServiceDetailById,数字模型的服务定义表的详情的请求参数id为:{}", id);
             AspectModelServiceImplEntity aspectModelService = new AspectModelServiceImplEntity();
             if (CharSequenceUtil.isNotBlank(id)) {
                 aspectModelService = this.getById(id);
@@ -197,10 +197,10 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
 
 
             response = APIResponse.success(aspectModelService);
-            log.info("AspectModelServiceServiceImpl.getAspectModelServiceDetailById,自定义模型的服务定义表的详情的请求参数id为:{}", JSON.toJSONString(response));
+            log.info("AspectModelServiceServiceImpl.getAspectModelServiceDetailById,数字模型的服务定义表的详情的请求参数id为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
-            log.error("AspectModelServiceServiceImpl.getAspectModelServiceDetailById,自定义模型的服务定义表的详情的请求异常,异常信息为:{}", e);
+            log.error("AspectModelServiceServiceImpl.getAspectModelServiceDetailById,数字模型的服务定义表的详情的请求异常,异常信息为:{}", e);
             response = APIResponse.failure(1, e.getMessage());
         }
         return response;
@@ -212,7 +212,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     public APIResponse saveOrUpdateAspectModelService(AspectModelServiceImplEntity aspectModelService) {
         APIResponse response = new APIResponse();
         try {
-            log.info("AspectModelServiceServiceImpl.saveOrUpdateAspectModelService,自定义模型的服务定义表新增或者修改的请求参数为:{}", JSON.toJSONString(aspectModelService));
+            log.info("AspectModelServiceServiceImpl.saveOrUpdateAspectModelService,数字模型的服务定义表新增或者修改的请求参数为:{}", JSON.toJSONString(aspectModelService));
 
             /*校验名称*/
             checkName(aspectModelService);
@@ -243,10 +243,10 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
             List<AspectModelServiceEntity> aspectModelServiceInfoEntities = aspectModelService.getAspectModelServiceInfoEntities();
             aspectModelServiceInfoService.saveOrUpdateAspectModelServiceInfoList(aspectModelServiceInfoEntities, aspectModelService.getId());
 
-            log.info("AspectModelServiceServiceImpl.saveOrUpdateAspectModelService,自定义模型的服务定义表新增或者修改的响应参数为:{}", JSON.toJSONString(response));
+            log.info("AspectModelServiceServiceImpl.saveOrUpdateAspectModelService,数字模型的服务定义表新增或者修改的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
-            log.error("AspectModelServiceServiceImpl.saveOrUpdateAspectModelService,自定义模型的服务定义表新增或者修改的异常:", e);
+            log.error("AspectModelServiceServiceImpl.saveOrUpdateAspectModelService,数字模型的服务定义表新增或者修改的异常:", e);
         }
         return response;
     }
@@ -256,7 +256,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     public APIResponse deleteAspectModelService(String ids) {
         APIResponse response = new APIResponse();
         try {
-            log.info("AspectModelServiceServiceImpl.deleteAspectModelService,自定义模型的服务定义表删除的请求参数为:{}", ids);
+            log.info("AspectModelServiceServiceImpl.deleteAspectModelService,数字模型的服务定义表删除的请求参数为:{}", ids);
             if (CharSequenceUtil.isNotBlank(ids)) {
                 List<String> idList = CharSequenceUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
@@ -269,10 +269,10 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                     response = APIResponse.failure(1, "删除失败!");
                 }
             }
-            log.info("AspectModelServiceServiceImpl.deleteAspectModelService,自定义模型的服务定义表删除的响应参数为:{}", JSON.toJSONString(response));
+            log.info("AspectModelServiceServiceImpl.deleteAspectModelService,数字模型的服务定义表删除的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
-            log.error("AspectModelServiceServiceImpl.deleteAspectModelService,自定义模型的服务定义表删除异常:", e);
+            log.error("AspectModelServiceServiceImpl.deleteAspectModelService,数字模型的服务定义表删除异常:", e);
         }
         return response;
     }
@@ -280,7 +280,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     /**
      * 校验名称
      *
-     * @param aspectModelService 自定义模型服务定义
+     * @param aspectModelService 数字模型服务定义
      */
     private void checkName(AspectModelServiceImplEntity aspectModelService) {
         String serviceCode = aspectModelService.getCode();
