@@ -145,9 +145,8 @@ public class AspectModelType implements Serializable {
     private String treeState;
 
 
-    @ApiModelProperty("数字模型类型：1(时空模型) 、2(几何模型)、3(地理模型)、4(气象模型)")
+    @ApiModelProperty("数字模型类型：时空模型 、几何模型、地理模型、气象模型、AI模型、LLM模型")
     @TableField("aspect_model_type")
     private String aspectModelType;
-
 
 }

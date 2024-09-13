@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * <p>
- * 自定义模型中的属性定义表 服务类
+ * 数字模型中的属性定义表 服务类
  * </p>
  *
  * @author hhw

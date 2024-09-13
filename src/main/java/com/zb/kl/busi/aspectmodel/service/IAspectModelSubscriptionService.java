@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * <p>
- * 自定义模型的事件订阅信息 服务类
+ * 数字模型的事件订阅信息 服务类
  * </p>
  *
  * @author hhw

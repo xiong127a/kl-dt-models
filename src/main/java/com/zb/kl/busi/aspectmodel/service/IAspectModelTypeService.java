@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * <p>
- * 自定义模型的树形菜单 服务类
+ * 数字模型的树形菜单 服务类
  * </p>
  *
  * @author hhw

@@ -13,7 +13,7 @@ import java.util.Map;
 
 /**
  * <p>
- * 自定义模型的服务实现表 服务类
+ * 数字模型的服务实现表 服务类
  * </p>
  *
  * @author hhw
