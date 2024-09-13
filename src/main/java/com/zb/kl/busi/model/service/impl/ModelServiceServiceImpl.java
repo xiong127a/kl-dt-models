@@ -381,6 +381,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
         return APIResponse.success();
     }
 
+    @Override
     public boolean deleteByModelId(String modelId) {
         LambdaUpdateWrapper<ModelService> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(ModelService::getModelId, modelId);
