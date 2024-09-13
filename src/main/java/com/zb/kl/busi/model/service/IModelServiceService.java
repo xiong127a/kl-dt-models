@@ -67,8 +67,6 @@ public interface IModelServiceService extends IService<ModelService> {
      */
     APIResponse<List<ModelService>> getModelServiceList(ModelService modelService);
 
-    APIResponse<IPage<ModelServiceVo>> getModelServiceFullPageList(String modelId, String search, String sourceType, String processType, long current, long size);
-
     /**
      * 根据id查询详情
      * @param id 主键id
