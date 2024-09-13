@@ -49,6 +49,18 @@ public interface IModelServiceService extends IService<ModelService> {
     APIResponse<IPage<ModelService>> getModelServicePageList(String modelId, String search, String sourceType, String processType, long current, long size);
 
     /**
+     * 完整分页查询列表（构建后）
+     * @param modelId 模型id
+     * @param search 搜索关键字（名称、编码、描述）
+     * @param sourceType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
+     * @param processType 辅助代码类型（js、drools）
+     * @param current 当前页
+     * @param size 页大小
+     * @return 列表
+     */
+    APIResponse<IPage<ModelServiceVo>> getModelServiceFullPageList(String modelId, String search, String sourceType, String processType, long current, long size);
+
+    /**
      * 按条件查询列表
      * @param modelService 查询的数据的字段名和字段值
      * @return 列表
