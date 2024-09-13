@@ -59,7 +59,7 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * @param otherParamsJson
      * @param description
      */
-    void addDigitalThread(Long projectCode, String name, String entityCode, String taskDefinitionJson, String relationJson, String locations,
+    void addDigitalThread(Long projectCode, String name, String belongEntityCode, String taskDefinitionJson, String relationJson, String locations,
                           ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description);
 
     /**
