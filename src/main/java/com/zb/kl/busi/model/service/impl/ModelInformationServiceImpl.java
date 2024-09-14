@@ -196,13 +196,19 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 modelInformation.setUpdateTime(LocalDateTime.now());
             }
             String iconStr = modelInformationVo.getIconStr();
-            if (StrUtil.isEmpty(iconStr)) {
-                // 添加孪生体默认图片
-                iconStr = DefaultImageConst.DEFAULT_IMG_TWINNING;
+//            if (StrUtil.isEmpty(iconStr)) {
+//                // 添加孪生体默认图片
+//                iconStr = DefaultImageConst.DEFAULT_IMG_TWINNING;
+//            }
+            if (StrUtil.isNotEmpty(iconStr)) {
+                if (StrUtil.isNotEmpty(modelInformation.getIcon())) {
+                    // 重新保存时删除MinIO图片
+                    minioComponent.removeObject(minioConfig.getBucketName(), modelInformation.getIcon());
+                }
+                minioComponent.putObject(minioConfig.getBucketName(), modelInformation.getIcon(), ImageUtil.toInputStream(iconStr), MimeTypeUtils.IMAGE_PNG.getType());
+                String iconUrl = minioComponent.getObjectURL(minioConfig.getBucketName(), modelInformation.getIcon());
+                modelInformation.setUrl(iconUrl);
             }
-            minioComponent.putObject(minioConfig.getBucketName(), modelInformation.getIcon(), ImageUtil.toInputStream(iconStr), MimeTypeUtils.IMAGE_PNG.getType());
-            String iconUrl = minioComponent.getObjectURL(minioConfig.getBucketName(), modelInformation.getIcon());
-            modelInformation.setUrl(iconUrl);
             boolean flag = this.saveOrUpdate(modelInformation);
             if(flag){
                 response= APIResponse.success(0,"成功!", modelInformation.getId());
