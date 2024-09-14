@@ -107,7 +107,7 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
             List<ModelEventField> modelEventFieldList = eventParamService.listByEventId(modelEventVo.getId());
             List<ModelEventFieldVo> modelEventFieldVoList = new ArrayList<>();
             modelEventFieldList.forEach(e -> modelEventFieldVoList.add(JSONObject.parseObject(JSONObject.toJSONString(e), ModelEventFieldVo.class)));
-            modelEventVo.setParams(modelEventFieldVoList);
+            modelEventVo.setFields(modelEventFieldVoList);
             retList.add(modelEventVo);
         }
         TwinningDefinition definition = twinningClient.detail(modelId);
@@ -135,7 +135,7 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                 eventVo.setCreateTime(localDateTime);
                 eventVo.setUpdateTime(localDateTime);
                 // 参数
-                List<ModelEventFieldVo> paramList = new ArrayList<>();
+                List<ModelEventFieldVo> fieldList = new ArrayList<>();
                 for (FieldDefinition parameter : eventDefinition.getFields()) {
                     ModelEventFieldVo eventParamVo = new ModelEventFieldVo();
                     eventParamVo.setId(parameter.getId());
@@ -147,9 +147,9 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                     eventParamVo.setExtraInfo(JSON.toJSONString(parameter.getExtraInfos()));
                     eventParamVo.setCreateTime(localDateTime);
                     eventParamVo.setUpdateTime(localDateTime);
-                    paramList.add(eventParamVo);
+                    fieldList.add(eventParamVo);
                 }
-                eventVo.setParams(paramList);
+                eventVo.setFields(fieldList);
                 retList.add(eventVo);
             }
         }
@@ -235,7 +235,7 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                     wrapper.eq(ModelEventField::getEventId, id);
                     List<ModelEventField> list = eventParamService.list(wrapper);
                     List<ModelEventFieldVo> listVo = JSONObject.parseArray(JSONArray.toJSONString(list), ModelEventFieldVo.class);
-                    eventVo.setParams(listVo);
+                    eventVo.setFields(listVo);
                 }
             }
             response = APIResponse.success(eventVo);
@@ -279,19 +279,19 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
             }else {
                 response=APIResponse.failure(1,"失败!");
             }
-            List<ModelEventFieldVo> eventParamList = modelEventVo.getParams();
+            List<ModelEventFieldVo> eventFieldList = modelEventVo.getFields();
             LambdaQueryWrapper<ModelEventField> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ModelEventField::getEventId, modelEventVo.getId());
             eventParamService.remove(wrapper);
-            if(CollectionUtils.isNotEmpty(eventParamList)){
-                eventParamList.forEach(service ->{
+            if(CollectionUtils.isNotEmpty(eventFieldList)){
+                eventFieldList.forEach(service ->{
                     if(StringUtils.isEmpty(service.getId())){
                         service.setId(UuidUtil.getUuid());
                     }
                     service.setEventId(modelEventVo.getId());
                 });
                 List<ModelEventField> infoList = new ArrayList<>();
-                for (ModelEventFieldVo vo : eventParamList) {
+                for (ModelEventFieldVo vo : eventFieldList) {
                     ModelEventField info = (ModelEventField) vo;
                     info.setUpdaterId(commonInterface.getUserId());
                     info.setCreatorId(commonInterface.getUserId());
