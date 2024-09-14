@@ -88,8 +88,10 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
                 }
                 qw.eq(AspectModelProperty::getAmiId, aspectModelProperty.getAmiId());
                 if (StrUtil.isNotBlank(aspectModelProperty.getName())){
-                    qw.like(AspectModelProperty::getName, aspectModelProperty.getName());
-                    qw.or().like(AspectModelProperty::getCode, aspectModelProperty.getName());
+                    qw.and(lq -> lq.like(AspectModelProperty::getName, aspectModelProperty.getName())
+                            .or().like(AspectModelProperty::getCode, aspectModelProperty.getName()));
+//                    qw.like(AspectModelProperty::getName, aspectModelProperty.getName());
+//                    qw.or().like(AspectModelProperty::getCode, aspectModelProperty.getName());
                 }
 
                 IPage<AspectModelProperty> page = new Page<>(pageNo, pageSize);

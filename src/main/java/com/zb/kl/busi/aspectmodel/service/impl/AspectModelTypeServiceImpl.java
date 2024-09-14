@@ -150,6 +150,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
             if(CharSequenceUtil.isNotBlank(aspectModelType.getId())){
                 String name = aspectModelType.getName();
                 LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
+                qw.eq(AspectModelType::getAspectModelType, aspectModelType.getAspectModelType());
                 qw.eq(AspectModelType::getName,name);
                 List<AspectModelType> list = this.list(qw);
                 List<AspectModelType> result = list.stream().filter(v -> !v.getId().equals(aspectModelType.getId())).collect(Collectors.toList());
