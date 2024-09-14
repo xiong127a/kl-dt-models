@@ -327,13 +327,12 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                     if (ObjectUtil.isNotEmpty(dataSchemaDefinition)) {
                         definitionList.add(dataSchemaDefinition);
                     }
-
                 }
                 Boolean modelFlag = false;
-                //此处需要调用刘成的模型定义的接口
+                //调用模型定义的接口
                 if (!CollectionUtils.isEmpty(definitionList)) {
                     DataSchemaDefinition v = definitionList.get(0);
-                    //TODO 调用模型定义的接口
+                    //TODO 调用模型定义的接口 新接口开发中。。。
                     modelFlag = invokeModelInterface(v);
                     if (modelFlag) {
                         log.info("AspectModelInformationServiceImpl.modelPublishOperate,调用模型定义接口成功!!");
