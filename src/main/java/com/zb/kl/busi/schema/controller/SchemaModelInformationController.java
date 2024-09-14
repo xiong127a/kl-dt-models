@@ -1,6 +1,7 @@
 package com.zb.kl.busi.schema.controller;
 
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.common.PageInfo;
@@ -90,8 +91,5 @@ public class SchemaModelInformationController {
         log.info("SchemaModelInformationController.deleteSchemaModelInformation:自定义模型列表的删除接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
-
-
-   
 
 }

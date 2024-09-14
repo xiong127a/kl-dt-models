@@ -45,7 +45,7 @@ public interface ISchemaModelInformationService extends IService<SchemaModelInfo
     /**
      * 新增或者更新
      *
-     * @param schemaModelInformation
+     * @param cmd
      * @return
      */
     APIResponse saveOrUpdateSchemaModelInformation(SchemaModelCmd cmd);
@@ -56,6 +56,4 @@ public interface ISchemaModelInformationService extends IService<SchemaModelInfo
      * @return
      */
     APIResponse deleteSchemaModelInformation(String ids);
-
-    
 }

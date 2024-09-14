@@ -48,7 +48,7 @@ public class AspectModelInformationController {
     })
     @GetMapping(value = "/getModelAndPropertyDetailById")
     public APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(@RequestParam("id") String id, String name) {
-        log.info("AspectModelInformationController.getModelAndPropertyDetailById:根据id查询数字模型的详情的请求参数为:{},{}", id,name);
+        log.info("AspectModelInformationController.getModelAndPropertyDetailById:根据id查询数字模型的详情的请求参数为:{},{}", id, name);
         APIResponse<AspectModelInformationRequest> response = new APIResponse<>();
         response = aspectModelInformationService.getModelAndPropertyDetailById(id, name);
         log.info("AspectModelInformationController.getModelAndPropertyDetailById:根据id查询数字模型的详情的响应参数为:{}", JSON.toJSONString(response));
@@ -122,8 +122,8 @@ public class AspectModelInformationController {
     public APIResponse<AspectModelProperty> queryModelPropertyById(String id) {
         log.info("AspectModelInformationController.queryModelsByIds:根据id查询数字模型属性详情接口请求参数为:{}", id);
         APIResponse response = new APIResponse<>();
-        if (StringUtils.isEmpty(id)){
-            return APIResponse.failure(0,"id不能为空");
+        if (StringUtils.isEmpty(id)) {
+            return APIResponse.failure(0, "id不能为空");
         }
         response = aspectModelInformationService.queryModelPropertyById(id);
         log.info("AspectModelInformationController.queryModelsByIds:根据id查询数字模型属性详情接口响应参数为:{}", JSON.toJSONString(response));
@@ -180,22 +180,6 @@ public class AspectModelInformationController {
         log.info("AspectModelInformationController.queryModelsByIds:数字模型列表的查询接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
-
-
-    @ApiOperation(value = "数字模型列表的发布接口", notes = "数字模型列表的发布接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "ids", value = "主键id,多个之间用逗号分隔", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60"),
-            @ApiImplicitParam(paramType = "query", name = "operateType", value = "操作类型: 发布:publish 、撤回:revocation 、更新:renewal ", dataType = "String", required = true, example = "publish")
-    })
-    @GetMapping(value = "/modelPublishOperate")
-    public APIResponse modelPublishOperate(String ids, String operateType) {
-        log.info("AspectModelInformationController.modelPublishOperate:数字模型列表的发布接口请求参数的id为:{},操作类型为:{}", ids, operateType);
-        APIResponse response = new APIResponse<>();
-        response = aspectModelInformationService.modelInformationPublishOrRevocation(ids, operateType);
-        log.info("AspectModelInformationController.modelPublishOperate:数字模型列表的发布接口响应参数为:{}", JSON.toJSONString(response));
-        return response;
-    }
-
 
     @ApiOperation(value = "服务查看接口", notes = "服务查看接口")
     @GetMapping(value = "/getAllServersPageList")
