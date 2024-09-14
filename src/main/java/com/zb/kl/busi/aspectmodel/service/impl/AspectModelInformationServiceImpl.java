@@ -614,9 +614,11 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     if (CharSequenceUtil.isNotBlank(modelId)) {
                         String code = modelInformation.getCode();
                         LambdaQueryWrapper<AspectModelInformation> qw = new LambdaQueryWrapper<>();
-                        qw.eq(AspectModelInformation::getAspectModelType, modelInformation.getAspectModelType());
-//                        qw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName());
-                        qw.and(lqw -> lqw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName()));
+                        //不加数字模型分类判断
+                        qw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName());
+                        //加数字模型分类判断
+//                        qw.eq(AspectModelInformation::getAspectModelType, modelInformation.getAspectModelType());
+//                        qw.and(lqw -> lqw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName()));
                         //判断编码是否重复
                         List<AspectModelInformation> list = this.list(qw);
                         List<AspectModelInformation> result = list.stream().filter(v -> !v.getId().equals(modelInformation.getId())).collect(Collectors.toList());
@@ -645,9 +647,11 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     } else {
                         String code = modelInformation.getCode();
                         LambdaQueryWrapper<AspectModelInformation> qw = new LambdaQueryWrapper<>();
-                        qw.eq(AspectModelInformation::getAspectModelType, modelInformation.getAspectModelType());
-//                        qw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName());
-                        qw.and(lqw -> lqw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName()));
+                        //不加数字模型分类判断
+                        qw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName());
+                        //加数字模型分类判断
+//                        qw.eq(AspectModelInformation::getAspectModelType, modelInformation.getAspectModelType());
+//                        qw.and(lqw -> lqw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName()));
                         List<AspectModelInformation> list = this.list(qw);
 
                         if (!CollectionUtils.isEmpty(list)) {
