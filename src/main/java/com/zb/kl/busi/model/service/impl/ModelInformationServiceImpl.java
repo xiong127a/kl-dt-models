@@ -77,6 +77,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private IModelServiceInfoService serviceInfoService;
     @Resource
     private IModelRelationService relationService;
+    @Resource
+    private IModelEventService eventService;
 
     @Override
     public APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation){
@@ -431,6 +433,24 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         definition.setServiceImplementations(serviceImplementationDefinitionList);
         // 孪生体模型关系
         definition.setEntityReferences(getEntityReferences(modelInformation.getId()));
+        // 孪生体模型事件
+        List<EventDefinition> eventDefinitionList = new ArrayList<>();
+        List<ModelEvent> modelEventList = eventService.listByModelId(modelInformation.getId());
+        for (ModelEvent modelEvent : modelEventList) {
+            EventDefinition eventDefinition = new EventDefinition();
+            eventDefinition.setId(modelEvent.getId());
+            eventDefinition.setName(modelEvent.getName());
+            eventDefinition.setCode(modelEvent.getCode());
+            eventDefinition.setDescription(modelEvent.getDescription());
+            eventDefinition.setCategory(modelEvent.getCategory());
+            eventDefinition.setEventType(modelEvent.getEventType());
+            eventDefinition.setMemberType(modelEvent.getMemberType());
+            eventDefinition.setSourceType(modelEvent.getSourceType());
+            eventDefinition.setSourceCode(modelEvent.getSourceCode());
+            eventDefinitionList.add(eventDefinition);
+        }
+        definition.setEvents(eventDefinitionList);
+        // 孪生体模型订阅
         return definition;
     }
 

@@ -13,11 +13,14 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
+import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.entity.ModelRelation;
 import com.zb.kl.busi.model.entity.ModelRelationProperty;
 import com.zb.kl.busi.model.mapper.ModelRelationMapper;
 import com.zb.kl.busi.model.mapper.ModelRelationPropertyMapper;
+import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.busi.model.service.IModelRelationPropertyService;
 import com.zb.kl.busi.model.service.IModelRelationService;
 import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
@@ -28,12 +31,15 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtcommons.entity.DigitalTwinRelation;
+import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -50,6 +56,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@Transactional
 public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, ModelRelation> implements IModelRelationService {
 
     @Resource
@@ -60,6 +67,10 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
     private ModelRelationMapper modelRelationMapper;
     @Resource
     private ModelRelationPropertyMapper modelRelationPropertyMapper;
+    @Resource
+    private CommonInterface commonInterface;
+    @Resource
+    private IModelInformationService informationService;
 
     @Override
     public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
@@ -163,37 +174,48 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
 
             //属性列表
             List<ModelRelationProperty> modelRelationPropertyList = modelRelationVo.getModelRelationPropertyList();
+            LocalDateTime localDateTime = LocalDateTime.now();
             if(StrUtil.isNotBlank(modelRelationVo.getId())){//更新
+
                 relationId = modelRelationVo.getId();
-                boolean flag = this.saveOrUpdate(modelRelation);
-                if(flag){
-                    response= APIResponse.success(0,"更新成功!");
-                }else {
-                    response=APIResponse.failure(1,"更新失败!");
-                }
+
             }else {//新增
                 relationId = IdUtil.getSnowflakeNextIdStr();
                 modelRelation.setId(relationId);
-                boolean flag = this.save(modelRelation);
-                if(flag){
-                    response=APIResponse.success(0,"新增成功!");
-                }else {
-                    response=APIResponse.failure(1,"新增失败!");
+                modelRelation.setCreateTime(localDateTime);
+                modelRelation.setUpdateTime(localDateTime);
+                modelRelation.setDeleted(false);
+                modelRelation.setUpdaterId(commonInterface.getUserId());
+                modelRelation.setCreatorId(commonInterface.getUserId());
+                modelRelation.setSourceType(OriginType.UserDef.name());
+                ModelInformation modelInformation = informationService.getById(modelRelation.getModelId());
+                if (modelInformation != null) {
+                    modelRelation.setSourceCode(modelInformation.getCode());
                 }
             }
-            /**
+            boolean flag = this.saveOrUpdate(modelRelation);
+            if(flag){
+                response= APIResponse.success(0,"成功!", modelRelation.getModelId());
+            }else {
+                response = APIResponse.failure(1,"失败!");
+            }
+            /*
              * 先删除再新增，因为属性列表数据条数可能会变化，这样最简便
              */
             //根据relationId删除modelRelationPropertyService表中数据
             LambdaQueryWrapper<ModelRelationProperty> deleteWrapper = new LambdaQueryWrapper<ModelRelationProperty>();
-            deleteWrapper.eq(ModelRelationProperty::getRelationId, relationId);
+            deleteWrapper.eq(ModelRelationProperty::getRelationId, modelRelation.getId());
             modelRelationPropertyMapper.delete(deleteWrapper);
             //再新增
             if(CollUtil.isNotEmpty(modelRelationPropertyList)){
                 for (ModelRelationProperty modelRelationProperty : modelRelationPropertyList) {
                     modelRelationProperty.setId(IdUtil.getSnowflakeNextIdStr());
                     modelRelationProperty.setRelationId(relationId);
-                    modelRelationProperty.setUpdateTime(new Date());
+                    modelRelationProperty.setCreateTime(localDateTime);
+                    modelRelationProperty.setUpdateTime(localDateTime);
+                    modelRelationProperty.setUpdaterId(commonInterface.getUserId());
+                    modelRelationProperty.setCreatorId(commonInterface.getUserId());
+                    modelRelationProperty.setDeleted(false);
                     relationPropertyService.save(modelRelationProperty);
                 }
             }

@@ -124,7 +124,7 @@ public class ModelRelationProperty implements Serializable {
     
     @ApiModelProperty("创建时间")
     @TableField("create_time")
-    private Date createTime;
+    private LocalDateTime createTime;
 
     /**
      * 更新时间
@@ -132,7 +132,7 @@ public class ModelRelationProperty implements Serializable {
     
     @ApiModelProperty("更新时间")
     @TableField("update_time")
-    private Date updateTime;
+    private LocalDateTime updateTime;
 
 
 }

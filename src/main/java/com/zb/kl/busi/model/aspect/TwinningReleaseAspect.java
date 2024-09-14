@@ -1,15 +1,14 @@
 package com.zb.kl.busi.model.aspect;
 
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.digital_thread.service.IExecutorService;
+import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.*;
-import org.checkerframework.checker.units.qual.A;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -53,8 +52,10 @@ public class TwinningReleaseAspect {
                 log.error("新增或编辑接口返回值未包含孪生体ID.");
                 return;
             }
-            APIResponse<Object> respRelease = modelInformationService.release("");
-            executorService.initTwinServiceByTwinCode((String) data);
+            String modelId = (String) data;
+            APIResponse<Object> respRelease = modelInformationService.release(modelId);
+            ModelInformation modelInformation = modelInformationService.getById(modelId);
+            executorService.initTwinServiceByTwinCode(modelInformation.getCode());
             log.info("TwinningReleaseAspect.release:initTwinServiceByTwinCode:{}", data);
         }
         log.info("[Method executed] {}", method);

@@ -133,6 +133,22 @@ public class ModelRelation implements Serializable {
     private String visible;
 
     /**
+     * 可见性
+     */
+
+    @ApiModelProperty("来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）")
+    @TableField("source_type")
+    private String sourceType;
+
+    /**
+     * 可见性
+     */
+
+    @ApiModelProperty("来源模型code（关联model_information表code），可能会有内置模型code")
+    @TableField("source_code")
+    private String sourceCode;
+
+    /**
      * 是否删除（0:否、1:是）
     */
     
