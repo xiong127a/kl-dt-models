@@ -39,7 +39,7 @@ public class DigitalThreadEntity extends DefinitionEntity {
      * 孪生体所属实体名称
      */
     @TableField(exist = false)
-    private String entityName;
+    private String belongEntityName;
 
     /**
      * 发布撤销状态 0: 撤销; 1: 发布

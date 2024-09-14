@@ -95,14 +95,6 @@ public class ModelEvent implements Serializable {
     private MemberType memberType;
 
     /**
-     * 内置事件类型（PROPERTY、RELATION、SERVICE、DIGITALTWIN、ENTITY）
-    */
-    
-    @ApiModelProperty("内置事件类型（PROPERTY、RELATION、SERVICE、DIGITALTWIN、ENTITY）")
-    @TableField("builtin_type")
-    private String builtinType;
-
-    /**
      * 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
      */
 

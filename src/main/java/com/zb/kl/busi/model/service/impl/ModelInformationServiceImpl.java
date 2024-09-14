@@ -14,12 +14,10 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.mapper.ModelInformationMapper;
 import com.zb.kl.busi.model.service.*;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
-import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinProperty;
 import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.APIResponse;
@@ -28,14 +26,12 @@ import com.zb.kl.config.MinioComponent;
 import com.zb.kl.config.MinioConfig;
 import com.zb.kl.constant.DefaultImageConst;
 import com.zb.kl.enumerate.TwinningStatus;
-import com.zb.kl.kldtcommons.entity.ArrangeDigitalTwinRelation;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.*;
 import com.zb.kl.util.ImageUtil;
 import com.zb.kl.util.tree.Node;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -80,7 +76,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     @Resource
     private IModelEventService eventService;
     @Resource
-    private IModelEventParamService eventParamService;
+    private IModelEventFieldService eventParamService;
 
     @Override
     public APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation){
@@ -200,13 +196,19 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 modelInformation.setUpdateTime(LocalDateTime.now());
             }
             String iconStr = modelInformationVo.getIconStr();
-            if (StrUtil.isEmpty(iconStr)) {
-                // 添加孪生体默认图片
-                iconStr = DefaultImageConst.DEFAULT_IMG_TWINNING;
+//            if (StrUtil.isEmpty(iconStr)) {
+//                // 添加孪生体默认图片
+//                iconStr = DefaultImageConst.DEFAULT_IMG_TWINNING;
+//            }
+            if (StrUtil.isNotEmpty(iconStr)) {
+                if (StrUtil.isNotEmpty(modelInformation.getIcon())) {
+                    // 重新保存时删除MinIO图片
+                    minioComponent.removeObject(minioConfig.getBucketName(), modelInformation.getIcon());
+                }
+                minioComponent.putObject(minioConfig.getBucketName(), modelInformation.getIcon(), ImageUtil.toInputStream(iconStr), MimeTypeUtils.IMAGE_PNG.getType());
+                String iconUrl = minioComponent.getObjectURL(minioConfig.getBucketName(), modelInformation.getIcon());
+                modelInformation.setUrl(iconUrl);
             }
-            minioComponent.putObject(minioConfig.getBucketName(), modelInformation.getIcon(), ImageUtil.toInputStream(iconStr), MimeTypeUtils.IMAGE_PNG.getType());
-            String iconUrl = minioComponent.getObjectURL(minioConfig.getBucketName(), modelInformation.getIcon());
-            modelInformation.setUrl(iconUrl);
             boolean flag = this.saveOrUpdate(modelInformation);
             if(flag){
                 response= APIResponse.success(0,"成功!", modelInformation.getId());
@@ -450,9 +452,9 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             eventDefinition.setSourceType(modelEvent.getSourceType());
             eventDefinition.setSourceCode(modelEvent.getSourceCode());
             // 事件字段
-            List<ModelEventParam> eventParamList = eventParamService.listByEventId(modelEvent.getId());
+            List<ModelEventField> eventParamList = eventParamService.listByEventId(modelEvent.getId());
             List<FieldDefinition> fieldDefinitionList = new ArrayList<>();
-            for (ModelEventParam eventField : eventParamList) {
+            for (ModelEventField eventField : eventParamList) {
                 FieldDefinition fieldDefinition = new FieldDefinition();
                 fieldDefinition.setId(eventField.getId());
                 fieldDefinition.setName(eventField.getName());

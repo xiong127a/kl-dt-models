@@ -30,6 +30,15 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
     PageInfo<DigitalThreadEntity> listDigitalThreadPage(Long projectCode, Long currentPage, Long pageSize, String searchContent, String entityCode);
 
     /**
+     * 获取数字线程列表，不分页
+     * @param projectCode
+     * @param digitalThreadName
+     * @param belongEntityCode
+     * @return
+     */
+    List<DigitalThreadEntity> getDigitalThreadList(Long projectCode, String digitalThreadName, String belongEntityCode);
+
+    /**
      * 根据数字线程 code 获取详情
      * @param projectCode
      * @param code

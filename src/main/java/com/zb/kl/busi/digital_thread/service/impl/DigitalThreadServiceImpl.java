@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -136,6 +137,30 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         }
 
         return PageInfo.page(result);
+    }
+
+    /**
+     * 获取数字线程列表，不分页
+     *
+     * @param projectCode
+     * @param digitalThreadName
+     * @param belongEntityCode
+     * @return
+     */
+    @Override
+    public List<DigitalThreadEntity> getDigitalThreadList(Long projectCode, String digitalThreadName, String belongEntityCode) {
+        LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
+        if (projectCode != null){
+            wrapper.eq(DigitalThreadEntity::getProjectCode, projectCode);
+        }
+        if (StrUtil.isNotEmpty(digitalThreadName)){
+            wrapper.eq(DigitalThreadEntity::getName, digitalThreadName);
+        }
+        if (StrUtil.isNotEmpty(belongEntityCode)){
+            wrapper.eq(DigitalThreadEntity::getBelongEntityCode, belongEntityCode);
+        }
+        List<DigitalThreadEntity> digitalThreadEntityList = this.digitalThreadMapper.selectList(wrapper);
+        return digitalThreadEntityList;
     }
 
     @Override
