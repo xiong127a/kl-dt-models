@@ -59,6 +59,20 @@ public class DigitalThreadController {
         return APIResponse.success(this.digitalThreadService.listDigitalThreadPage(projectCode, currentPage, pageSize, digitalThreadName, belongEntityCode));
     }
 
+    @ApiOperation(value = "数字线程列表,不分页")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "searchVal", value = "数字线程名称", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "belongEntityCode", value = "所属实体code", paramType = "query", dataType = "String")
+    })
+    @PostMapping("/getDigitalThreadList")
+    public APIResponse<List<DigitalThreadEntity>> getDigitalThreadList(@RequestParam("projectCode") Long projectCode,
+                                                                            @RequestParam(value = "digitalThreadName", required = false) String digitalThreadName,
+                                                                            @RequestParam(value = "belongEntityCode", required = false) String belongEntityCode) {
+        log.info("enter DigitalThreadController.getDigitalThreadList()");
+        return APIResponse.success(this.digitalThreadService.getDigitalThreadList(projectCode, digitalThreadName, belongEntityCode));
+    }
+
     @ApiOperation(value = "数字线程详情")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
