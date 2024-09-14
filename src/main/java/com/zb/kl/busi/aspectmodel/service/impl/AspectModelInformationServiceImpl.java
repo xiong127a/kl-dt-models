@@ -634,7 +634,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                                 //operateProperty(propertyList, modelId); //更新属性信息
                                 response = APIResponse.success(0, "更新成功!", modelId);
                                 //保存时同步更新模型状态
-                                modelInformationPublishOrRevocation(modelId,Constent.PUBLISH);
+                                modelInformationPublishOrRevocation(modelId,Constent.RENEWAL);
                             } else {
                                 response = APIResponse.failure(1, "更新失败!");
                             }
@@ -830,6 +830,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         try {
             log.info("最终提供给模型定义的json:{}", objectMapper.writeValueAsString(aspectDefinition));
             Map<String, Object> param = this.objectMapper.convertValue(aspectDefinition, Map.class);
+            // 调用模型定义的接口
             String result = httpclient().postJSON(constants.modelDefinetionUrl, param);
             if (CharSequenceUtil.isNotBlank(result)) {
                 JSONObject responseJson = JSON.parseObject(result);

@@ -1,9 +1,11 @@
 package com.zb.kl.busi.schema.service.impl;
 
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -14,7 +16,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.collect.Maps;
 import com.xxl.sso.core.util.UserInfoUtil;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.busi.schema.entity.SchemaModelInformation;
@@ -24,8 +28,19 @@ import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
 import com.zb.kl.busi.schema.service.ISchemaModelPropertyService;
 import com.zb.kl.busi.schema.vo.SchemaModelInformationVo;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constants;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
+import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
+import com.zb.kl.kldtmetadata.metadata.FieldDefinition;
+import com.zb.kl.kldtmetadata.metadata.PropertyDefinition;
+import com.zb.kl.kldtmetadata.types.ModelType;
+import com.zb.kl.kldtmetadata.types.OriginType;
+import com.zb.kl.kldtmetadata.types.collections.ExtraInfoCollection;
+import com.zb.kl.util.DateUtil;
+import com.zb.kl.util.HttpUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -35,6 +50,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -55,6 +71,11 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
     private ObjectMapper objectMapper;
     @Resource
     private ISchemaModelPropertyService propertyService;
+    @Resource
+    private HttpUtil httpUtil;
+
+    @Resource
+    private Constants constants;
 
     @Override
     public APIResponse<List<SchemaModelInformation>> getSchemaModelInformationList(SchemaModelInformation schemaModelInformation) {
@@ -153,6 +174,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                     } else {
                         schemaModelInformation.setId(IdUtil.simpleUUID());
                         schemaModelInformation.setUpdateTime(LocalDateTime.now());
+                        schemaModelInformation.setLastModifiedTimestamp(DateUtil.dateToTimestamp(new Date()));
                         if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
                             schemaModelInformation.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
                         }
@@ -163,6 +185,8 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                             //操作属性的新增和修改
                             operateProperty(cmd.getPropertyList(), modelId);
                             response = APIResponse.success(0, "更新成功!");
+                            //保存时同步更新模型状态
+                            modelPublishOperate(modelId);
                         } else {
                             response = APIResponse.failure(1, "更新失败!");
                         }
@@ -180,6 +204,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                         schemaModelInformation.setId(modelId);
                         schemaModelInformation.setCreateTime(LocalDateTime.now());
                         schemaModelInformation.setUpdateTime(LocalDateTime.now());
+                        schemaModelInformation.setLastModifiedTimestamp(DateUtil.dateToTimestamp(new Date()));
                         if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
                             schemaModelInformation.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
                             schemaModelInformation.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
@@ -189,6 +214,8 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                             //操作属性的新增和修改
                             operateProperty(cmd.getPropertyList(), modelId);
                             response = APIResponse.success(0, "新增成功!");
+                            //保存时同步更新模型状态
+                            modelPublishOperate(modelId);
                         } else {
                             response = APIResponse.failure(1, "新增失败!");
                         }
@@ -285,5 +312,146 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
         return response;
     }
 
+    public APIResponse modelPublishOperate(String ids) {
+        APIResponse response = new APIResponse();
+        try {
+            log.info("AspectModelInformationServiceImpl.saveOrUpdateAspectModelInformation,自定义模型列表发布或者撤回的请求参数id为:{},操作类型:{}", ids);
+            if (CharSequenceUtil.isNotBlank(ids)) {
+                List<DataSchemaDefinition> definitionList = new ArrayList<>();
+                List<String> idList = CharSequenceUtil.split(ids, ",");
+
+                for (String id : idList) {
+                    DataSchemaDefinition dataSchemaDefinition = new DataSchemaDefinition();
+                    //组合元数据的模型定义对象
+                    dataSchemaDefinition = modelCombination(id);
+                    if (ObjectUtil.isNotEmpty(dataSchemaDefinition)) {
+                        definitionList.add(dataSchemaDefinition);
+                    }
+
+                }
+                Boolean modelFlag = false;
+                //此处需要调用刘成的模型定义的接口
+                if (!CollectionUtils.isEmpty(definitionList)) {
+                    DataSchemaDefinition v = definitionList.get(0);
+                    //TODO 调用模型定义的接口
+                    modelFlag = invokeModelInterface(v);
+                    if (modelFlag) {
+                        log.info("AspectModelInformationServiceImpl.modelPublishOperate,调用模型定义接口成功!!");
+                    } else {
+                        throw new GlobalException("调用模型定义接口失败!!");
+                    }
+                }
+            }
+            log.info("AspectModelInformationServiceImpl.saveOrUpdateAspectModelInformation,自定义模型列表发布或者撤回的响应参数为:{}", JSON.toJSONString(response));
+        } catch (Exception e) {
+            e.printStackTrace();
+            response = APIResponse.success(1, e.getMessage());
+        }
+        return response;
+    }
+
+
+    /**
+     * 模型组合
+     *
+     * @param id 模型定义的主键id
+     * @return
+     */
+    public DataSchemaDefinition modelCombination(String id) {
+        DataSchemaDefinition dataSchemaDefinition = new DataSchemaDefinition();
+        if (CharSequenceUtil.isNotBlank(id)) {
+            /*数字模型基本信息*/
+            getModelInformation(id, dataSchemaDefinition);
+            /*数字模型属性信息*/
+            getModelProperty(id, dataSchemaDefinition);
+        }
+
+        return dataSchemaDefinition;
+    }
+
+    /**
+     * 数字模型基本信息
+     */
+    private void getModelInformation(String id, DataSchemaDefinition dataSchemaDefinition) {
+        SchemaModelInformation information = this.getById(id);  //获取模型定义的基本信息
+
+        if (ObjectUtil.isNotEmpty(information)) {
+            dataSchemaDefinition.setId(id);
+            dataSchemaDefinition.setCode(information.getCode()); // 编码
+            dataSchemaDefinition.setName(information.getName());
+            dataSchemaDefinition.setDescription(information.getDescription());
+            dataSchemaDefinition.setModelType(ModelType.AspectModel);
+            dataSchemaDefinition.setOriginType(OriginType.UserDef);
+            dataSchemaDefinition.setLastModifiedTimestamp(information.getLastModifiedTimestamp());
+            dataSchemaDefinition.setVersion(information.getVersion());
+
+        }
+    }
+
+    /**
+     * 数字模型属性
+     */
+    private void getModelProperty(String id, DataSchemaDefinition dataSchemaDefinition) {
+        LambdaQueryWrapper<SchemaModelProperty> qw = new LambdaQueryWrapper<>();
+        qw.eq(SchemaModelProperty::getAmiId, id);
+        qw.orderByAsc(SchemaModelProperty::getOrdinal);
+        List<SchemaModelProperty> list = propertyService.list(qw);   //获取属性定义的列表
+        //属性定义列表
+        if (!CollectionUtils.isEmpty(list)) {
+            List<FieldDefinition> fieldDefinitions = list.stream().filter(ObjectUtil::isNotEmpty).map(v -> {
+                FieldDefinition pro = new FieldDefinition();
+                pro.setCode(v.getCode());
+                pro.setName(v.getName());
+                pro.setDescription(v.getDescription());
+                pro.setDataType(v.getDataType());
+                pro.setOrder(v.getOrdinal());
+
+                //拓展信息的对象 去掉长度解析
+                Map<String, Object> extraInfoMap = Maps.newHashMap();
+                Object dataLength;
+                if (null != (dataLength = (v.getDataLength())) && CharSequenceUtil.isNumeric(Convert.toStr(dataLength))) {
+                    extraInfoMap.put("maxLength",Integer.parseInt(Convert.toStr(dataLength)));
+                }
+
+                pro.setExtraInfos(extraInfoMap);
+                pro.setExtraInfoCollection(new ExtraInfoCollection());
+                return pro;
+            }).collect(Collectors.toList());
+
+            dataSchemaDefinition.setFields(fieldDefinitions); //设置属性定义列表
+        }
+    }
+
+    /**
+     * 调用模型定义的接口
+     *
+     * @param dataSchemaDefinition 模型定义的对象
+     */
+    private boolean invokeModelInterface(DataSchemaDefinition dataSchemaDefinition) {
+        boolean modelFlag = false;
+        try {
+            log.info("最终提供给模型定义的json:{}", objectMapper.writeValueAsString(dataSchemaDefinition));
+            Map<String, Object> param = this.objectMapper.convertValue(dataSchemaDefinition, Map.class);
+            // 调用模型定义的接口
+            String result = httpUtil.httpclient().postJSON(constants.modelDefinetionUrl, param);
+            if (CharSequenceUtil.isNotBlank(result)) {
+                JSONObject responseJson = JSON.parseObject(result);
+
+                String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg"); //调用响应消息
+                String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code"); //调用响应码
+                if (ObjectUtil.isEmpty(responseJson) || !invokeResCode.equals("0")) {
+                    modelFlag = false;
+                    log.error("调用接口失败!返回标识为:{},响应码为:{},错误原因为:{}", modelFlag, invokeResCode, invokeResMsg);
+                } else {
+                    modelFlag = true;
+                    log.info("调用模型定义的接口成功!返回标识为:{},响应码为:{},原因为:{}", modelFlag, invokeResCode, invokeResMsg);
+                }
+            }
+        } catch (Exception e) {
+            modelFlag = false;
+            log.error("调用模型定义的接口失败，失败原因为:{}", e);
+        }
+        return modelFlag;
+    }
 
 }
