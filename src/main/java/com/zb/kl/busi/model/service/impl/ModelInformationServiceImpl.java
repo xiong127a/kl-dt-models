@@ -79,6 +79,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private IModelRelationService relationService;
     @Resource
     private IModelEventService eventService;
+    @Resource
+    private IModelEventParamService eventParamService;
 
     @Override
     public APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation){
@@ -447,6 +449,20 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             eventDefinition.setMemberType(modelEvent.getMemberType());
             eventDefinition.setSourceType(modelEvent.getSourceType());
             eventDefinition.setSourceCode(modelEvent.getSourceCode());
+            // 事件字段
+            List<ModelEventParam> eventParamList = eventParamService.listByEventId(modelEvent.getId());
+            List<FieldDefinition> fieldDefinitionList = new ArrayList<>();
+            for (ModelEventParam eventField : eventParamList) {
+                FieldDefinition fieldDefinition = new FieldDefinition();
+                fieldDefinition.setId(eventField.getId());
+                fieldDefinition.setName(eventField.getName());
+                fieldDefinition.setCode(eventField.getCode());
+                fieldDefinition.setDescription(eventField.getDescription());
+                fieldDefinition.setOrder(eventField.getOrdinal());
+                fieldDefinition.setDataType(eventField.getDataType());
+                fieldDefinition.setExtraInfos(JSON.parseObject(eventField.getExtraInfo(), Map.class));
+            }
+            eventDefinition.setFields(fieldDefinitionList);
             eventDefinitionList.add(eventDefinition);
         }
         definition.setEvents(eventDefinitionList);
