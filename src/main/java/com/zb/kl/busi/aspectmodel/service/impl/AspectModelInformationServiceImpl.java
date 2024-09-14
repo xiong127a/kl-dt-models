@@ -1022,7 +1022,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 pro.setName(v.getName());
                 pro.setDescription(v.getDescription());
                 pro.setDataType(v.getDataType());
-                pro.setOrder(v.getOrdinal());
+//                pro.setOrder(v.getOrdinal());
                 pro.setIsLocalOnly(true);
                 pro.setIsLogged(true);
                 pro.setIsPersistent(true);

@@ -154,7 +154,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                 qw.eq(AspectModelType::getName,name);
                 List<AspectModelType> list = this.list(qw);
                 List<AspectModelType> result = list.stream().filter(v -> !v.getId().equals(aspectModelType.getId())).collect(Collectors.toList());
-                if(result.size()>0){
+                if(list.size()>0){
                     response = APIResponse.failure(1, "模型分类名称已经存在,请重新输入!");
                 }else {
                     aspectModelType.setUpdateTime(LocalDateTime.now());
@@ -171,6 +171,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
             }else {
                 String name = aspectModelType.getName();
                 LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
+                qw.eq(AspectModelType::getAspectModelType, aspectModelType.getAspectModelType());
                 qw.eq(AspectModelType::getName,name);
                 List<AspectModelType> list = this.list(qw);
 
