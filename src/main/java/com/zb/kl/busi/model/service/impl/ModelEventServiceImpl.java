@@ -1,7 +1,5 @@
 package com.zb.kl.busi.model.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -17,14 +15,12 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.model.entity.*;
-import com.zb.kl.busi.model.service.IModelEventParamService;
+import com.zb.kl.busi.model.service.IModelEventFieldService;
 import com.zb.kl.busi.model.service.IModelInformationService;
-import com.zb.kl.busi.model.vo.ModelEventParamVo;
+import com.zb.kl.busi.model.vo.ModelEventFieldVo;
 import com.zb.kl.busi.model.vo.ModelEventVo;
 import com.zb.kl.busi.model.mapper.ModelEventMapper;
 import com.zb.kl.busi.model.service.IModelEventService;
-import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
-import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.*;
@@ -32,25 +28,20 @@ import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.util.PageUtils;
 import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
-import com.zb.util.excelOperate.ExcelOperateUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
@@ -75,7 +66,7 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
     @Resource
     private IModelInformationService informationService;
     @Resource
-    private IModelEventParamService eventParamService;
+    private IModelEventFieldService eventParamService;
     @Resource
     private BuilderTwinningClient twinningClient;
 
@@ -113,10 +104,10 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
         for (ModelEvent modelService : modelEventList) {
             ModelEventVo modelEventVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelEventVo.class);
             // 添加服务参数
-            List<ModelEventParam> modelEventParamList = eventParamService.listByEventId(modelEventVo.getId());
-            List<ModelEventParamVo> modelEventParamVoList = new ArrayList<>();
-            modelEventParamList.forEach(e -> modelEventParamVoList.add(JSONObject.parseObject(JSONObject.toJSONString(e), ModelEventParamVo.class)));
-            modelEventVo.setParams(modelEventParamVoList);
+            List<ModelEventField> modelEventFieldList = eventParamService.listByEventId(modelEventVo.getId());
+            List<ModelEventFieldVo> modelEventFieldVoList = new ArrayList<>();
+            modelEventFieldList.forEach(e -> modelEventFieldVoList.add(JSONObject.parseObject(JSONObject.toJSONString(e), ModelEventFieldVo.class)));
+            modelEventVo.setParams(modelEventFieldVoList);
             retList.add(modelEventVo);
         }
         TwinningDefinition definition = twinningClient.detail(modelId);
@@ -144,9 +135,9 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                 eventVo.setCreateTime(localDateTime);
                 eventVo.setUpdateTime(localDateTime);
                 // 参数
-                List<ModelEventParamVo> paramList = new ArrayList<>();
+                List<ModelEventFieldVo> paramList = new ArrayList<>();
                 for (FieldDefinition parameter : eventDefinition.getFields()) {
-                    ModelEventParamVo eventParamVo = new ModelEventParamVo();
+                    ModelEventFieldVo eventParamVo = new ModelEventFieldVo();
                     eventParamVo.setId(parameter.getId());
                     eventParamVo.setName(parameter.getName());
                     eventParamVo.setCode(parameter.getCode());
@@ -240,10 +231,10 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                 ModelEvent modelEvent = this.getById(id);
                 if (modelEvent != null) {
                     eventVo = JSONObject.parseObject(JSONObject.toJSONString(modelEvent), ModelEventVo.class);
-                    LambdaQueryWrapper<ModelEventParam> wrapper = new LambdaQueryWrapper<>();
-                    wrapper.eq(ModelEventParam::getEventId, id);
-                    List<ModelEventParam> list = eventParamService.list(wrapper);
-                    List<ModelEventParamVo> listVo = JSONObject.parseArray(JSONArray.toJSONString(list), ModelEventParamVo.class);
+                    LambdaQueryWrapper<ModelEventField> wrapper = new LambdaQueryWrapper<>();
+                    wrapper.eq(ModelEventField::getEventId, id);
+                    List<ModelEventField> list = eventParamService.list(wrapper);
+                    List<ModelEventFieldVo> listVo = JSONObject.parseArray(JSONArray.toJSONString(list), ModelEventFieldVo.class);
                     eventVo.setParams(listVo);
                 }
             }
@@ -288,9 +279,9 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
             }else {
                 response=APIResponse.failure(1,"失败!");
             }
-            List<ModelEventParamVo> eventParamList = modelEventVo.getParams();
-            LambdaQueryWrapper<ModelEventParam> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(ModelEventParam::getEventId, modelEventVo.getId());
+            List<ModelEventFieldVo> eventParamList = modelEventVo.getParams();
+            LambdaQueryWrapper<ModelEventField> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelEventField::getEventId, modelEventVo.getId());
             eventParamService.remove(wrapper);
             if(CollectionUtils.isNotEmpty(eventParamList)){
                 eventParamList.forEach(service ->{
@@ -299,9 +290,9 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                     }
                     service.setEventId(modelEventVo.getId());
                 });
-                List<ModelEventParam> infoList = new ArrayList<>();
-                for (ModelEventParamVo vo : eventParamList) {
-                    ModelEventParam info = (ModelEventParam) vo;
+                List<ModelEventField> infoList = new ArrayList<>();
+                for (ModelEventFieldVo vo : eventParamList) {
+                    ModelEventField info = (ModelEventField) vo;
                     info.setUpdaterId(commonInterface.getUserId());
                     info.setCreatorId(commonInterface.getUserId());
                     info.setDeleted(false);
@@ -371,8 +362,8 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
                 for (String eventId : idList) {
-                    LambdaQueryWrapper<ModelEventParam> wrapper = new LambdaQueryWrapper<>();
-                    wrapper.eq(ModelEventParam::getEventId, eventId);
+                    LambdaQueryWrapper<ModelEventField> wrapper = new LambdaQueryWrapper<>();
+                    wrapper.eq(ModelEventField::getEventId, eventId);
                     eventParamService.remove(wrapper);
                 }
                 boolean flag = this.removeByIds(idList);

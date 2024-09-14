@@ -1,7 +1,7 @@
 package com.zb.kl.busi.model.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.zb.kl.busi.model.entity.ModelEventParam;
+import com.zb.kl.busi.model.entity.ModelEventField;
 
 
 /**
@@ -12,6 +12,6 @@ import com.zb.kl.busi.model.entity.ModelEventParam;
  * @author qianyue
  * @since 2024-09-12 11:07:33
  */
-public interface ModelEventParamMapper extends BaseMapper<ModelEventParam>{
+public interface ModelEventFieldMapper extends BaseMapper<ModelEventField>{
 
 }

@@ -32,7 +32,7 @@ public class ModelEventVo extends ModelEvent implements Serializable {
 
     @TableField(exist = false)
     @ApiModelProperty("事件参数")
-    private List<ModelEventParamVo> params;
+    private List<ModelEventFieldVo> params;
 
     @TableField(exist = false)
     @ApiModelProperty("名称或编码")
