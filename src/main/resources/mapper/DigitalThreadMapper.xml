@@ -8,7 +8,7 @@
             dtd.*,
             dte.entity_name belongEntityName
         FROM digital_thread_definition dtd
-        LEFT JOIN digital_twin_entity dte ON dte.entity_code = dtd.entity_code
+        LEFT JOIN digital_twin_entity dte ON dte.entity_code = dtd.belong_entity_code
         <where>
             project_code = #{queryParam.projectCode}
             <if test="queryParam.belongEntityCode!=null and queryParam.belongEntityCode!=''">
