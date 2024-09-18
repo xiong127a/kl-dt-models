@@ -30,7 +30,7 @@ import java.util.List;
  * @since 2024-08-31 10:26:26
  */
 @Slf4j
-@Api(value = "关系（孪生体）属性控制器",tags = "关系（孪生体）属性控制器")
+@Api(value = "模型关系属性（孪生体）",tags = "模型关系属性（孪生体）")
 @RestController
 @RequestMapping("/modelRelationProperty")
 public class ModelRelationPropertyController {

@@ -448,7 +448,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             eventDefinition.setDescription(modelEvent.getDescription());
             eventDefinition.setCategory(modelEvent.getCategory());
             eventDefinition.setEventType(modelEvent.getEventType());
-            eventDefinition.setMemberType(modelEvent.getMemberType());
+            eventDefinition.setOriginType(modelEvent.getOriginType());
             eventDefinition.setSourceType(modelEvent.getSourceType());
             eventDefinition.setSourceCode(modelEvent.getSourceCode());
             // 事件字段

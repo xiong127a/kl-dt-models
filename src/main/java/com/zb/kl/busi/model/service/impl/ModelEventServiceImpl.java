@@ -97,7 +97,7 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                                                                  String sourceType) {
         log.info("ModelServiceServiceImpl.getModelEventFullList, 事件（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{}", modelId, search, sourceType);
         List<ModelEventVo> retList = new ArrayList<>();
-        // 获取当前孪生体模型自定义服务（及服务实现）
+        // 获取当前孪生体模型自定义事件
         LambdaQueryWrapper<ModelEvent> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelEvent::getModelId, modelId);
         List<ModelEvent> modelEventList = this.list(wrapper);

@@ -30,7 +30,7 @@ import java.util.List;
  * @since 2024-08-29 14:27:47
  */
 @Slf4j
-@Api(value = "模型（孪生体、数字模型等）服务参数（输入）控制器",tags = "模型（孪生体、数字模型等）服务参数（输入）控制器")
+@Api(value = "模型服务参数（孪生体、数字模型等）",tags = "模型服务参数（孪生体、数字模型等）")
 @RestController
 @RequestMapping("/modelServiceInfo")
 public class ModelServiceInfoController {

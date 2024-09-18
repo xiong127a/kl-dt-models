@@ -14,12 +14,8 @@ import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.io.File;
 import java.util.List;
 
 /**
@@ -31,7 +27,7 @@ import java.util.List;
  * @since 2024-09-12 11:05:43
  */
 @Slf4j
-@Api(value = "模型（孪生体）事件",tags = "模型（孪生体）事件")
+@Api(value = "模型事件（孪生体）",tags = "模型事件（孪生体）")
 @RestController
 @RequestMapping("/modelEvent")
 public class ModelEventController {

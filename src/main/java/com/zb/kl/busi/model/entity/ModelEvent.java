@@ -6,8 +6,10 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.zb.kl.kldtmetadata.types.EventCategory;
 import com.zb.kl.kldtmetadata.types.EventType;
 import com.zb.kl.kldtmetadata.types.MemberType;
+import com.zb.kl.kldtmetadata.types.OriginType;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -76,23 +78,23 @@ public class ModelEvent implements Serializable {
     
     @ApiModelProperty("事件分类（ALERT、EVENT）")
     @TableField("category")
-    private String category;
+    private EventCategory category;
 
     /**
      * 事件定义类型（BUILTIN、USERDEF）
     */
     
     @ApiModelProperty("事件定义类型（BUILTIN、USERDEF）")
-    @TableField("event_type")
-    private EventType eventType;
+    @TableField("origin_type")
+    private OriginType originType;
 
     /**
      * 内置事件类型（PROPERTY、RELATION、SERVICE、DIGITALTWIN、ENTITY）
      */
 
     @ApiModelProperty("内置事件类型（PROPERTY、RELATION、SERVICE、DIGITALTWIN、ENTITY）")
-    @TableField("member_type")
-    private MemberType memberType;
+    @TableField("event_type")
+    private EventType eventType;
 
     /**
      * 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）

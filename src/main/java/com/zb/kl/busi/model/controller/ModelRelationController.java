@@ -31,7 +31,7 @@ import java.util.List;
  * @since 2024-08-31 10:25:53
  */
 @Slf4j
-@Api(value = "关系（孪生体）控制器",tags = "关系（孪生体）控制器")
+@Api(value = "模型关系（孪生体）",tags = "模型关系（孪生体）")
 @RestController
 @RequestMapping("/modelRelation")
 public class ModelRelationController {

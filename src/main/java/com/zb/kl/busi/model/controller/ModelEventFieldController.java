@@ -26,7 +26,7 @@ import java.util.List;
  * @since 2024-09-12 11:07:33
  */
 @Slf4j
-@Api(value = "模型（孪生体模型）事件参数控制器",tags = "模型（孪生体模型）事件参数控制器")
+@Api(value = "模型事件字段（孪生体模型）",tags = "模型事件字段（孪生体模型）")
 @RestController
 @RequestMapping("/modelEventField")
 public class ModelEventFieldController {
