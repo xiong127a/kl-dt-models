@@ -356,7 +356,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     @Transactional
     public void updateDigitalThread(Long projectCode, String belongEntityCode, Long code, String name, String taskDefinitionJson, String relationJson, String locations,
                                     ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description) {
-        log.info("enter DigitalThreadServiceImpl.updateDigitalThread() projectCode = {} entityCode = {} code = {} name = {} taskDefinitionJson = {} " +
+        log.info("enter DigitalThreadServiceImpl.updateDigitalThread() projectCode = {} belongEntityCode = {} code = {} name = {} taskDefinitionJson = {} " +
                         "relationJson = {} locations = {} executionType = {} timeout = {} globalParams = {} otherParamsJson = {} description = {}",
                 projectCode, belongEntityCode, code, name, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
 

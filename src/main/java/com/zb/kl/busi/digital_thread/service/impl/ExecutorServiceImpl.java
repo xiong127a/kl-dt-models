@@ -143,6 +143,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                     .userId(user.getUserId())
                     .username(user.getNickName())
                     .projectCode(entity.getProjectCode())
+                    .belongEntityCode(entity.getBelongEntityCode())
                     .digitalThreadCode(entity.getCode())
                     .digitalThreadVersion(entity.getVersion())
                     .timeout(entity.getTimeout())
