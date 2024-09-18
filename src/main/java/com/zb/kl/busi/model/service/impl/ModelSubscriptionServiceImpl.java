@@ -356,5 +356,12 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
         return this.update(wrapper);
     }
 
+    @Override
+    public List<ModelSubscription> listByModelId(String modelId) {
+        LambdaQueryWrapper<ModelSubscription> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelSubscription::getModelId, modelId);
+        return this.list(wrapper);
+    }
+
 
 }

@@ -77,6 +77,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private IModelEventService eventService;
     @Resource
     private IModelEventFieldService eventParamService;
+    @Resource
+    private IModelSubscriptionService subscriptionService;
 
     @Override
     public APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation){
@@ -469,6 +471,36 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         }
         definition.setEvents(eventDefinitionList);
         // 孪生体模型订阅
+        List<SubscriptionDefinition> subscriptionDefinitionList = new ArrayList<>();
+        List<ModelSubscription> modelSubscriptionList = subscriptionService.listByModelId(modelInformation.getId());
+        for (ModelSubscription subscription : modelSubscriptionList) {
+            SubscriptionDefinition subscriptionDefinition = new SubscriptionDefinition();
+            subscriptionDefinition.setId(subscription.getId());
+            subscriptionDefinition.setCode(subscription.getCode());
+            subscriptionDefinition.setName(subscription.getName());
+            subscriptionDefinition.setEventCode(subscription.getEventCode());
+            subscriptionDefinition.setEventName(subscription.getEventName());
+            subscriptionDefinition.setEnabled(subscription.getEnable());
+            subscriptionDefinition.setAsync(subscription.getAsync());
+            SubscriptionDefinition.Trigger trigger = new SubscriptionDefinition.Trigger();
+            trigger.setTriggerCode(subscription.getTriggerCode());
+            trigger.setEntitySetType(subscription.getTriggerEntitySetType());
+            trigger.setEntitySet(JSON.parseArray(subscription.getTriggerEntitySet(), String.class));
+            trigger.setEntityRuleCode(subscription.getTriggerEntityRuleCode());
+            trigger.setMemberCode(subscription.getTriggerMemberCode());
+            subscriptionDefinition.setTrigger(trigger);
+            SubscriptionDefinition.Subscriber subscriber = new SubscriptionDefinition.Subscriber();
+            subscriber.setEntitySetType(subscription.getSubscriberEntitySetType());
+            subscriber.setEntitySet(JSON.parseArray(subscription.getSubscriberEntitySet(), String.class));
+            subscriber.setEntityRuleCode(subscription.getSubscriberEntityRuleCode());
+            subscriptionDefinition.setSubscriber(subscriber);
+            SubscriptionDefinition.Callback callback = new SubscriptionDefinition.Callback();
+            callback.setProcessType(subscription.getCallbackProcessType());
+            callback.setProcessCode(subscription.getCallbackProcessCode());
+            subscriptionDefinition.setCallback(callback);
+            subscriptionDefinitionList.add(subscriptionDefinition);
+        }
+        definition.setSubscriptions(subscriptionDefinitionList);
         return definition;
     }
 

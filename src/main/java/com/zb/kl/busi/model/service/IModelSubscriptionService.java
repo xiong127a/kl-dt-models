@@ -90,4 +90,11 @@ public interface IModelSubscriptionService extends IService<ModelSubscription> {
      * @return 是否启用成功
      */
     boolean enable(String id, boolean isEnable);
+
+    /**
+     * 根据模型id查询该模型下的所有订阅
+     * @param modelId 模型id
+     * @return 订阅列表
+     */
+    List<ModelSubscription> listByModelId(String modelId);
 }
