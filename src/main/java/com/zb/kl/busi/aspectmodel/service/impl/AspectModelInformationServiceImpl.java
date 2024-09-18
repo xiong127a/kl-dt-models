@@ -26,6 +26,7 @@ import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
 import com.zb.kl.busi.digitaltwin.vo.ServerLinkInfoVo;
+import com.zb.kl.busi.schema.entity.SchemaModelProperty;
 import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constants;
@@ -613,12 +614,16 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     if (CharSequenceUtil.isNotBlank(modelId)) {
                         String code = modelInformation.getCode();
                         LambdaQueryWrapper<AspectModelInformation> qw = new LambdaQueryWrapper<>();
-                        qw.eq(AspectModelInformation::getCode, code);
+                        //不加数字模型分类判断
+                        qw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName());
+                        //加数字模型分类判断
+//                        qw.eq(AspectModelInformation::getAspectModelType, modelInformation.getAspectModelType());
+//                        qw.and(lqw -> lqw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName()));
                         //判断编码是否重复
                         List<AspectModelInformation> list = this.list(qw);
                         List<AspectModelInformation> result = list.stream().filter(v -> !v.getId().equals(modelInformation.getId())).collect(Collectors.toList());
                         if (result.size() > 0) {
-                            response = APIResponse.failure(1, "模型编码已经存在,请重新输入!");
+                            response = APIResponse.failure(1, "模型名称或编码已经存在,请重新输入!");
                         } else {
                             if (Objects.equals(Constent.PUBLISH_FINISH_STATE, modelInformation.getModelState())) {
                                 modelInformation.setModelState(Constent.UPDATE_STATE); //待更新(更新)
@@ -642,11 +647,15 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     } else {
                         String code = modelInformation.getCode();
                         LambdaQueryWrapper<AspectModelInformation> qw = new LambdaQueryWrapper<>();
-                        qw.eq(AspectModelInformation::getCode, code);
+                        //不加数字模型分类判断
+                        qw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName());
+                        //加数字模型分类判断
+//                        qw.eq(AspectModelInformation::getAspectModelType, modelInformation.getAspectModelType());
+//                        qw.and(lqw -> lqw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName()));
                         List<AspectModelInformation> list = this.list(qw);
 
                         if (!CollectionUtils.isEmpty(list)) {
-                            response = APIResponse.failure(1, "模型名称已经存在,请重新输入!");
+                            response = APIResponse.failure(1, "模型名称或编码已经存在,请重新输入!");
                         } else {
                             modelId = IdUtil.simpleUUID();
                             //此处后期需要调用刘成的接口获取版本号
@@ -698,6 +707,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     @Override
     public APIResponse aspectModelProperty(List<AspectModelProperty> propertyList, String modelId) {
         APIResponse response = new APIResponse();
+
         //保存或者更新属性的信息
         if (!CollectionUtils.isEmpty(propertyList)) {
             List<AspectModelProperty> list = propertyList.stream().map(aspectModelProperty -> {
@@ -723,16 +733,18 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 BeanUtils.copyProperties(aspectModelProperty, amp);
                 return amp;
             }).collect(Collectors.toList());
-//            LambdaQueryWrapper<AspectModelProperty> propertyWrapper = new LambdaQueryWrapper<>();
-//            propertyWrapper.eq(AspectModelProperty::getAmiId, modelId);
-//            List<AspectModelProperty> oldPropertyList = propertyService.list(propertyWrapper);
+
             if (!CollectionUtils.isEmpty(list)) {
-//                List<String> oldPropIdList = oldPropertyList.stream().map(AspectModelProperty::getId).toList();
-//                if (!oldPropIdList.isEmpty()) {
-//                    List<String> idList = list.stream().map(AspectModelProperty::getId).toList();
-//                    List<String> collectIdList = oldPropIdList.stream().filter(e -> !idList.contains(e)).toList();
-//                    propertyService.removeBatchByIds(collectIdList);
-//                }
+                for (AspectModelProperty property : list) {
+                    LambdaQueryWrapper<AspectModelProperty> lambdaQueryWrapper = new LambdaQueryWrapper<>();
+                    lambdaQueryWrapper.eq(AspectModelProperty::getAmiId, modelId);
+                    lambdaQueryWrapper.and(lqw -> lqw.eq(AspectModelProperty::getName, property.getName()).or().eq(AspectModelProperty::getCode, property.getCode()));
+                    List<AspectModelProperty> oldPropertyList = propertyService.list(lambdaQueryWrapper);
+                    if (!CollectionUtils.isEmpty(oldPropertyList)) {
+                        return APIResponse.failure(1, "属性名称或编码已经存在,请重新输入!");
+                    }
+                }
+
                 boolean b = propertyService.saveOrUpdateBatch(list);
                 if (b) {
                     response = APIResponse.success(0, "保存成功!", modelId);
@@ -1014,7 +1026,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 pro.setName(v.getName());
                 pro.setDescription(v.getDescription());
                 pro.setDataType(v.getDataType());
-                pro.setOrder(v.getOrdinal());
+//                pro.setOrder(v.getOrdinal());
                 pro.setIsLocalOnly(true);
                 pro.setIsLogged(true);
                 pro.setIsPersistent(true);

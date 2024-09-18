@@ -359,9 +359,9 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
     public DataSchemaDefinition modelCombination(String id) {
         DataSchemaDefinition dataSchemaDefinition = new DataSchemaDefinition();
         if (CharSequenceUtil.isNotBlank(id)) {
-            /*数字模型基本信息*/
+            /*自定义模型基本信息*/
             getModelInformation(id, dataSchemaDefinition);
-            /*数字模型属性信息*/
+            /*自定义模型属性信息*/
             getModelProperty(id, dataSchemaDefinition);
         }
 
@@ -369,7 +369,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
     }
 
     /**
-     * 数字模型基本信息
+     * 自定义模型基本信息
      */
     private void getModelInformation(String id, DataSchemaDefinition dataSchemaDefinition) {
         SchemaModelInformation information = this.getById(id);  //获取模型定义的基本信息
@@ -388,7 +388,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
     }
 
     /**
-     * 数字模型属性
+     * 自定义模型属性
      */
     private void getModelProperty(String id, DataSchemaDefinition dataSchemaDefinition) {
         LambdaQueryWrapper<SchemaModelProperty> qw = new LambdaQueryWrapper<>();

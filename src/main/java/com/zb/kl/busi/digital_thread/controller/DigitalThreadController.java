@@ -180,8 +180,8 @@ public class DigitalThreadController {
     })
     @PostMapping("/updateDigitalThread")
     public APIResponse<Object> updateDigitalThread(@RequestParam("projectCode") Long projectCode,
-                                                   @RequestParam("belongEntityCode") String belongEntityCode,
-                                                   @RequestParam("code") Long code,
+                                                @RequestParam(value = "belongEntityCode", required = false) String belongEntityCode,
+                                                @RequestParam("code") Long code,
                                                 @RequestParam("name") String name,
                                                 @RequestParam("taskDefinitionJson") String taskDefinitionJson,
                                                 @RequestParam("taskRelationJson") String taskRelationJson,
