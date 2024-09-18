@@ -911,7 +911,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 sub.setCode(v.getCode());
                 sub.setDescription(v.getDescription());
 
-                sub.setSourceType(Enum.valueOf(ModelType.class, CharSequenceUtil.isNotBlank(v.getSourceType()) ? v.getSourceType() : ModelType.DigitalSystem.name()));
+                sub.setSourceModelType(Enum.valueOf(ModelType.class, CharSequenceUtil.isNotBlank(v.getSourceType()) ? v.getSourceType() : ModelType.DigitalSystem.name()));
                 sub.setSourceEntity(v.getSourceName());
                 sub.setProcessType(ProcessType.valueOf(v.getProcessType().toUpperCase(Locale.ROOT)));
                 sub.setEventName(v.getEventName());
