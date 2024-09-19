@@ -10,7 +10,9 @@
         FROM digital_thread_definition dtd
         LEFT JOIN digital_twin_entity dte ON dte.entity_code = dtd.belong_entity_code
         <where>
-            project_code = #{queryParam.projectCode}
+            <if test="queryParam.projectCode!=null">
+                project_code = #{queryParam.projectCode}
+            </if>
             <if test="queryParam.belongEntityCode!=null and queryParam.belongEntityCode!=''">
                 and dtd.belong_entity_code = #{queryParam.belongEntityCode}
             </if>

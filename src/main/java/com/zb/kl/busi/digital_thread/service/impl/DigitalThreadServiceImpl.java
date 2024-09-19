@@ -95,7 +95,9 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         IPage<DigitalThreadEntity> result = this.digitalThreadMapper.selectPage(page, wrapper);*/
 
         DigitalThreadEntity queryParam = new DigitalThreadEntity();
-        queryParam.setProjectCode(projectCode);
+        if (projectCode != null) {
+            queryParam.setProjectCode(projectCode);
+        }
         if (StringUtils.hasText(digitalThreadName)) {
             queryParam.setName(digitalThreadName);
         }
