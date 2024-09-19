@@ -49,7 +49,7 @@ public class DigitalThreadController {
             @ApiImplicitParam(name = "belongEntityCode", value = "所属实体code", paramType = "query", dataType = "String")
     })
     @PostMapping("/listDigitalThreadPage")
-    public APIResponse<PageInfo<DigitalThreadEntity>> listDigitalThreadPage(@RequestParam("projectCode") Long projectCode,
+    public APIResponse<PageInfo<DigitalThreadEntity>> listDigitalThreadPage(@RequestParam(value = "projectCode", required = false) Long projectCode,
                                                                             @RequestParam("pageNo") Long currentPage,
                                                                             @RequestParam("pageSize") Long pageSize,
                                                                             @RequestParam(value = "searchVal", required = false) String digitalThreadName,
