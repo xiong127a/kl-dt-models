@@ -15,23 +15,22 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
-import com.zb.kl.busi.model.entity.ModelInformation;
-import com.zb.kl.busi.model.entity.ModelRelation;
-import com.zb.kl.busi.model.entity.ModelRelationProperty;
+import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.mapper.ModelRelationMapper;
 import com.zb.kl.busi.model.mapper.ModelRelationPropertyMapper;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.busi.model.service.IModelRelationPropertyService;
 import com.zb.kl.busi.model.service.IModelRelationService;
-import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
-import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
-import com.zb.kl.busi.model.vo.ModelRelationInsertVo;
-import com.zb.kl.busi.model.vo.ModelRelationVo;
+import com.zb.kl.busi.model.vo.*;
+import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
-import com.zb.kl.kldtcommons.entity.DigitalTwinRelation;
+import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
+import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -40,10 +39,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -71,6 +72,8 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
     private CommonInterface commonInterface;
     @Resource
     private IModelInformationService informationService;
+    @Resource
+    private BuilderTwinningClient twinningClient;
 
     @Override
     public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
@@ -91,6 +94,94 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             log.error("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表异常:",e);
         }
         return response;
+    }
+
+    @Override
+    public APIResponse<List<ModelRelation>> getModelRelationFullList(String modelId, String search, String sourceType) {
+        log.info("ModelRelationServiceImpl.getModelRelationFullList, 关系（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{}", modelId, search, sourceType);
+        // 获取当前孪生体模型自定义事件
+        LambdaQueryWrapper<ModelRelation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelRelation::getModelId, modelId);
+        if (StrUtil.isNotEmpty(search)) {
+            wrapper.like(ModelRelation::getCode, search).or();
+            wrapper.like(ModelRelation::getName, search).or();
+            wrapper.like(ModelRelation::getDescription, search);
+        }
+        if (StrUtil.isNotEmpty(sourceType)) {
+            wrapper.eq(ModelRelation::getSourceType, sourceType);
+        }
+        List<ModelRelation> modelRelationList = this.list(wrapper);
+        List<ModelRelation> retList = new ArrayList<>(modelRelationList);
+        TwinningDefinition definition = twinningClient.detail(modelId);
+        if (definition != null) {
+            List<RelationshipDefinition> relationships = definition.getEntityReferences().getReferences();
+            // 去掉当前孪生体模型自定义关系
+            Map<String, RelationshipDefinition> relationshipMap = relationships.stream().collect(Collectors.toMap(RelationshipDefinition::getCode, Function.identity(), (value1, value2) -> value1));
+            modelRelationList.forEach(e -> relationshipMap.remove(e.getCode()));
+            // 组装新的VO
+            List<RelationshipDefinition> tempList = new ArrayList<>(relationshipMap.values());
+            for (RelationshipDefinition relationshipDefinition : tempList) {
+                // 排除掉隐式关系，只保留目标是孪生体的关系（排除属性数字模型）
+                if (!ModelType.DigitalTwin.name().equals(relationshipDefinition.getModelType().name())) {
+                    continue;
+                }
+                // 基础信息
+                ModelRelation modelRelation = new ModelRelation();
+                modelRelation.setId(relationshipDefinition.getId());
+                modelRelation.setName(relationshipDefinition.getName());
+                modelRelation.setCode(relationshipDefinition.getCode());
+                modelRelation.setDescription(relationshipDefinition.getDescription());
+                modelRelation.setModelId(definition.getId());
+                modelRelation.setLinkType(relationshipDefinition.getLinkType());
+                modelRelation.setVisible(relationshipDefinition.getVisible());
+                modelRelation.setRelationType(relationshipDefinition.getRelationshipType().name());
+                // 源
+                modelRelation.setModelId(modelId);
+                modelRelation.setModelCode(definition.getCode());
+                modelRelation.setModelName(definition.getName());
+                // 目标
+                modelRelation.setRelationId(relationshipDefinition.getModelId());
+                modelRelation.setRelationCode(relationshipDefinition.getModelCode());
+                modelRelation.setRelationName(relationshipDefinition.getModelName());
+                // 来源
+                modelRelation.setSourceType(relationshipDefinition.getSourceType());
+                modelRelation.setSourceCode(relationshipDefinition.getSourceCode());
+                // 时间
+                Date date = new Date(definition.getLastModifiedTimestamp());
+                ZoneId zoneId = ZoneId.systemDefault();
+                LocalDateTime localDateTime = date.toInstant().atZone(zoneId).toLocalDateTime();
+                modelRelation.setCreateTime(localDateTime);
+                modelRelation.setUpdateTime(localDateTime);
+                retList.add(modelRelation);
+            }
+        }
+        // 搜索筛选
+        retList = filtration(retList, search, sourceType);
+        return APIResponse.success(retList);
+    }
+
+    /**
+     * 搜索过滤
+     * @param list 需要过滤的集合
+     * @param search 名称、编码、描述
+     * @param sourceType 来源
+     * @return 过滤后的集合
+     */
+    private List<ModelRelation> filtration(List<ModelRelation> list, String search, String sourceType) {
+        if (StrUtil.isNotEmpty(search)) {
+            list = list.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
+        }
+        if (StrUtil.isNotEmpty(sourceType)) {
+            list = list.stream().filter(e -> e.getSourceType().equalsIgnoreCase(sourceType)).toList();
+        }
+        return list;
+    }
+
+    @Override
+    public APIResponse<IPage<ModelRelation>> getModelRelationFullPageList(String modelId, String search, String sourceType, long current, long size) {
+        log.info("ModelRelationServiceImpl.getModelRelationFullPageList, 关系（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{}", modelId, search, sourceType, current, size);
+        APIResponse<List<ModelRelation>> modelRelationFullList = getModelRelationFullList(modelId, search, sourceType);
+        return APIResponse.success(PageUtils.pageList(modelRelationFullList.getData(), current, size));
     }
 
     @Override

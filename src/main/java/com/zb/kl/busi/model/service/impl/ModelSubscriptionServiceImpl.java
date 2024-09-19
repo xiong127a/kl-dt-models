@@ -100,7 +100,7 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
 
     @Override
     public APIResponse<List<ModelSubscription>> getModelSubscriptionFullList(String modelId, String eventName, String search, Boolean isEnable) {
-        log.info("ModelServiceServiceImpl.getModelSubscriptionFullList, 订阅（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{},{}", modelId, eventName, search, isEnable);
+        log.info("ModelSubscriptionServiceImpl.getModelSubscriptionFullList, 订阅（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{},{}", modelId, eventName, search, isEnable);
         // 获取当前孪生体模型自定义服务（及服务实现）
         LambdaQueryWrapper<ModelSubscription> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelSubscription::getModelId, modelId);
@@ -194,7 +194,7 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
 
     @Override
     public APIResponse<IPage<ModelSubscription>> getModelSubscriptionFullPageList(String modelId, String eventName, String search, Boolean isEnable, long current, long size) {
-        log.info("ModelServiceServiceImpl.getModelSubscriptionFullPageList, 订阅（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{},{}", modelId, eventName, search, isEnable, current, size);
+        log.info("ModelSubscriptionServiceImpl.getModelSubscriptionFullPageList, 订阅（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{},{}", modelId, eventName, search, isEnable, current, size);
         APIResponse<List<ModelSubscription>> modelSubscriptionFullList = getModelSubscriptionFullList(modelId, eventName, search, isEnable);
         return APIResponse.success(PageUtils.pageList(modelSubscriptionFullList.getData(), current, size));
     }

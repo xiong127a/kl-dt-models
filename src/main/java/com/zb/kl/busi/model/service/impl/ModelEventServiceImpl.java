@@ -95,7 +95,7 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
     public APIResponse<List<ModelEventVo>> getModelEventFullList(String modelId,
                                                                  String search,
                                                                  String sourceType) {
-        log.info("ModelServiceServiceImpl.getModelEventFullList, 事件（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{}", modelId, search, sourceType);
+        log.info("ModelEventServiceImpl.getModelEventFullList, 事件（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{}", modelId, search, sourceType);
         List<ModelEventVo> retList = new ArrayList<>();
         // 获取当前孪生体模型自定义事件
         LambdaQueryWrapper<ModelEvent> wrapper = new LambdaQueryWrapper<>();
@@ -179,7 +179,7 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
     public APIResponse<IPage<ModelEventVo>> getModelEventFullPageList(String modelId,
                                                                  String search,
                                                                  String sourceType, long current, long size) {
-        log.info("ModelServiceServiceImpl.getModelEventFullPageList, 事件（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{}", modelId, search, sourceType, current, size);
+        log.info("ModelEventServiceImpl.getModelEventFullPageList, 事件（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{}", modelId, search, sourceType, current, size);
         APIResponse<List<ModelEventVo>> modelEventFullList = getModelEventFullList(modelId, search, sourceType);
         return APIResponse.success(PageUtils.pageList(modelEventFullList.getData(), current, size));
     }

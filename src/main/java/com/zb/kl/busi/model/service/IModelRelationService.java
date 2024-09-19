@@ -1,5 +1,6 @@
 package com.zb.kl.busi.model.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
 import com.zb.kl.busi.model.entity.ModelRelation;
@@ -38,9 +39,29 @@ public interface IModelRelationService extends IService<ModelRelation> {
     APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation);
 
     /**
+     * 获取构建后的完整关系列表
+     * @param modelId 模型id
+     * @param search 名称、编码、描述
+     * @param sourceType 来源
+     * @return 构建后的完整关系列表
+     */
+    APIResponse<List<ModelRelation>> getModelRelationFullList(String modelId, String search, String sourceType);
+
+    /**
+     * 获取构建后的完整关系列表（分页）
+     * @param modelId 模型id
+     * @param search 名称、编码、描述
+     * @param sourceType 来源
+     * @param current 当前页
+     * @param size 页大小
+     * @return 构建后的完整关系列表（分页）
+     */
+    APIResponse<IPage<ModelRelation>> getModelRelationFullPageList(String modelId, String search, String sourceType, long current, long size);
+
+    /**
      * 根据id查询详情
      * @param id 主键id
-     * @return
+     * @return 详情信息
      */
     APIResponse<ModelRelationInsertVo> getModelRelationDetailById(String id);
 

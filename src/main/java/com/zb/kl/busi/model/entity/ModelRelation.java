@@ -130,7 +130,7 @@ public class ModelRelation implements Serializable {
     
     @ApiModelProperty("可见性")
     @TableField("visible")
-    private String visible;
+    private Boolean visible;
 
     /**
      * 可见性
