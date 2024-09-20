@@ -401,6 +401,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             serviceDefinition.setCode(modelService.getCode());
             serviceDefinition.setDescription(modelService.getDescription());
             serviceDefinition.setExtraInfos(JSON.parseObject(modelService.getExtraInfo(), Map.class));
+            serviceDefinition.setSourceType(modelService.getSourceType());
+            serviceDefinition.setSourceCode(modelService.getSourceCode());
             // parameter
             List<ModelServiceInfo> modelServiceInfoList = serviceInfoService.listByServiceId(modelService.getId());
             List<FieldDefinition> fieldDefinitionList = modelServiceInfoList.stream().map(e -> {
