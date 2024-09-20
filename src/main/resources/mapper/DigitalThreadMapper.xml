@@ -17,7 +17,7 @@
                 and dtd.belong_entity_code = #{queryParam.belongEntityCode}
             </if>
             <if test="queryParam.name!=null and queryParam.name!=''">
-                and dtd.name = #{queryParam.name}
+                and dtd.name = LIKE CONCAT('%',#{queryParam.name},'%')
             </if>
         </where>
     </select>

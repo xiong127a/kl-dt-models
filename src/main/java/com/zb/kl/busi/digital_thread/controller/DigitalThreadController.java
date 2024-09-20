@@ -50,13 +50,13 @@ public class DigitalThreadController {
     })
     @PostMapping("/listDigitalThreadPage")
     public APIResponse<PageInfo<DigitalThreadEntity>> listDigitalThreadPage(@RequestParam(value = "projectCode", required = false) Long projectCode,
-                                                                            @RequestParam("pageNo") Long currentPage,
+                                                                            @RequestParam("pageNo") Long pageNo,
                                                                             @RequestParam("pageSize") Long pageSize,
                                                                             @RequestParam(value = "searchVal", required = false) String digitalThreadName,
                                                                             @RequestParam(value = "belongEntityCode", required = false) String belongEntityCode) {
         log.info("enter DigitalThreadController.listDigitalThreadPage()");
 
-        return APIResponse.success(this.digitalThreadService.listDigitalThreadPage(projectCode, currentPage, pageSize, digitalThreadName, belongEntityCode));
+        return APIResponse.success(this.digitalThreadService.listDigitalThreadPage(projectCode, pageNo, pageSize, digitalThreadName, belongEntityCode));
     }
 
     @ApiOperation(value = "数字线程列表,不分页")
