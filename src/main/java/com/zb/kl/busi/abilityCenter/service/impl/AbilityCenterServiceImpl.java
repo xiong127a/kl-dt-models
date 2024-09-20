@@ -269,7 +269,9 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
         String response = HttpUtil.get(url);
         System.out.println("deleteProject = "+response);
         if(StrUtil.isNotEmpty(response)){
-            if(Long.parseLong(response) > 0){
+            JSONObject jsonObject = JSON.parseObject(response);
+            int data = jsonObject.getIntValue("data");
+            if(data > 0){
                 throw new GlobalException("本能力中心下存在实体,不能删除");
             }
         }
