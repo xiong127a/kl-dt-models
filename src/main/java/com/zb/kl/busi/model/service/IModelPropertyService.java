@@ -57,6 +57,18 @@ public interface IModelPropertyService extends IService<ModelProperty> {
     APIResponse<List<ModelProperty>> getModelPropertyList(String modelId, String search, String sourceType, String aspectId);
 
     /**
+     * 按条件查询构建后的完整属性列表（分页）
+     * @param modelId 模型id
+     * @param search 搜索关键字（名称、编码、描述）
+     * @param sourceType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
+     * @param aspectId 数字模型id
+     * @param current 当前页
+     * @param size 页大小
+     * @return 属性列表（分页）
+     */
+    APIResponse<IPage<ModelProperty>> getModelPropertyFullPageList(String modelId, String search, String sourceType, String aspectId, long current, long size);
+
+    /**
      * 按条件查询构建后的完整属性列表
      * @param modelId 模型id
      * @param search 搜索关键字（名称、编码、描述）

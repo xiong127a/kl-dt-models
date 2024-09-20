@@ -49,10 +49,14 @@ public class ModelEventController {
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String", required = true, example = "44d41970353849fd816352badbfc1017"),
             @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
-            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）",dataType = "String",required = false,example = "UserDef")
+            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：继承）",dataType = "String",required = false,example = "UserDef"),
+            @ApiImplicitParam(paramType = "query",name = "current",value = "当前页",dataType = "Long",required = true,example = "1"),
+            @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")
     })
     @GetMapping(value = "/getModelEventFullPageList")
-    public APIResponse<IPage<ModelEventVo>> getModelEventFullPageList(String modelId, String search, String sourceType, long current, long size){
+    public APIResponse<IPage<ModelEventVo>> getModelEventFullPageList(String modelId, String search, String sourceType,
+                                                                      @RequestParam(value = "current", defaultValue = "0") long current,
+                                                                      @RequestParam(value = "size", defaultValue = "20") long size){
         log.info("ModelEventController.getModelEventFullPageList:模型（孪生体）事件的查询分页完整列表请求参数为:{}, {}, {}, {}, {}", modelId, search, sourceType, current, size);
         APIResponse<IPage<ModelEventVo>> response = new APIResponse<>();
         response = modelEventService.getModelEventFullPageList(modelId, search, sourceType, current, size);
@@ -74,7 +78,7 @@ public class ModelEventController {
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String", required = true, example = "44d41970353849fd816352badbfc1017"),
             @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
-            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）",dataType = "String",required = false,example = "UserDef")
+            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：继承）",dataType = "String",required = false,example = "UserDef")
     })
     @GetMapping(value = "/getModelEventFullList")
     public APIResponse<List<ModelEventVo>> getModelEventFullList(String modelId, String search, String sourceType){

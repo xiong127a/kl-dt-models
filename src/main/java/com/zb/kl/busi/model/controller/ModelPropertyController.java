@@ -44,7 +44,7 @@ public class ModelPropertyController {
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "a1950f4d9ab042eca9daa405661f8eb4"),
             @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
-            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）",dataType = "String",required = false,example = "UserDef"),
+            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：继承）",dataType = "String",required = false,example = "UserDef"),
             @ApiImplicitParam(paramType = "query",name = "aspectId",value = "数字模型id",dataType = "String",required = false,example = "5deffbc687c84f6985a4d0bb7bc7a615"),
             @ApiImplicitParam(paramType = "query",name = "current",value = "当前页",dataType = "Long",required = true,example = "1"),
             @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")
@@ -67,7 +67,7 @@ public class ModelPropertyController {
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "a1950f4d9ab042eca9daa405661f8eb4"),
             @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
-            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）",dataType = "String",required = false,example = "UserDef"),
+            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：继承）",dataType = "String",required = false,example = "UserDef"),
             @ApiImplicitParam(paramType = "query",name = "aspectId",value = "数字模型id",dataType = "String",required = false,example = "5deffbc687c84f6985a4d0bb7bc7a615")
     })
     @GetMapping(value = "/getModelPropertyList")
@@ -84,9 +84,9 @@ public class ModelPropertyController {
 
     @ApiOperation(value = "完整列表（搜索）",notes = "模型属性（孪生体、数字模型等）的查询构建后的完整列表")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "a1950f4d9ab042eca9daa405661f8eb4"),
+            @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "44d41970353849fd816352badbfc1017"),
             @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
-            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）",dataType = "String",required = false,example = "UserDef"),
+            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：继承）",dataType = "String",required = false,example = "UserDef"),
             @ApiImplicitParam(paramType = "query",name = "aspectId",value = "数字模型id",dataType = "String",required = false,example = "5deffbc687c84f6985a4d0bb7bc7a615")
     })
     @GetMapping(value = "/getModelPropertyFullList")
@@ -98,6 +98,29 @@ public class ModelPropertyController {
         APIResponse<List<ModelProperty>> response = new APIResponse<>();
         response = modelPropertyService.getModelPropertyFullList(modelId, search, sourceType, aspectId);
         log.info("ModelPropertyController.getModelPropertyFullList:模型属性（孪生体、数字模型等）的查询构建后的完整列表响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "完整列表（分页、搜索）",notes = "模型属性（孪生体、数字模型等）的查询构建后的完整分页列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "44d41970353849fd816352badbfc1017"),
+            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
+            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：继承）",dataType = "String",required = false,example = "UserDef"),
+            @ApiImplicitParam(paramType = "query",name = "aspectId",value = "数字模型id",dataType = "String",required = false,example = "5deffbc687c84f6985a4d0bb7bc7a615"),
+            @ApiImplicitParam(paramType = "query",name = "current",value = "当前页",dataType = "Long",required = true,example = "1"),
+            @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")
+    })
+    @GetMapping(value = "/getModelPropertyFullPageList")
+    public APIResponse<IPage<ModelProperty>> getModelPropertyFullPageList(String modelId,
+                                                                     String search,
+                                                                     String sourceType,
+                                                                     String aspectId,
+                                                                     @RequestParam(value = "current", defaultValue = "1") long current,
+                                                                     @RequestParam(value = "size", defaultValue = "20") long size){
+        log.info("ModelPropertyController.getModelPropertyFullPageList:模型属性（孪生体、数字模型等）的查询构建后的完整列表（分页）请求参数为: modelId:{}，search:{}，sourceType:{}，aspectId:{}", modelId, search, sourceType, aspectId);
+        APIResponse<IPage<ModelProperty>> response = new APIResponse<>();
+        response = modelPropertyService.getModelPropertyFullPageList(modelId, search, sourceType, aspectId, current, size);
+        log.info("ModelPropertyController.getModelPropertyFullPageList:模型属性（孪生体、数字模型等）的查询构建后的完整列表（分页）响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

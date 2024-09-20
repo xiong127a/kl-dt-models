@@ -12,10 +12,12 @@ import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.busi.model.mapper.ModelPropertyMapper;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.busi.model.service.IModelPropertyService;
+import com.zb.kl.busi.model.vo.ModelEventVo;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.OriginType;
+import com.zb.kl.util.PageUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,10 +53,18 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
     @Resource
     private BuilderTwinningClient twinningClient;
 
+    @Override
     public List<ModelProperty> listByModelId(String modelId) {
         LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelProperty::getModelId, modelId);
         return this.list(wrapper);
+    }
+
+    @Override
+    public APIResponse<IPage<ModelProperty>> getModelPropertyFullPageList(String modelId, String search, String sourceType, String aspectId, long current, long size) {
+        log.info("ModelPropertyServiceImpl.getModelPropertyFullPageList, 属性（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{},{}", modelId, search, sourceType, aspectId, current, size);
+        APIResponse<List<ModelProperty>> modelEventFullList = getModelPropertyFullList(modelId, search, sourceType, aspectId);
+        return APIResponse.success(PageUtils.pageList(modelEventFullList.getData(), current, size));
     }
 
     public APIResponse<List<ModelProperty>> getModelPropertyFullList(String modelId, String search, String sourceType, String aspectId) {
