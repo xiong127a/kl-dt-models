@@ -3,6 +3,7 @@ package com.zb.kl.busi.abilityCenter.service.impl;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -90,6 +91,8 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
 
     @Value("${out.url.online-statistics-url}")
     private String onlineStatisticsUrl;
+    @Value("${app.http.count-entity-by-ability-code}")
+    private String countEntityByAbilityCode;
 
     /**
      * 调用外部接口
@@ -102,12 +105,7 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
 
     @Override
     public PageInfo<AbilityCenterVo> findAbilityCenterPageCount(QueryAbilityCenterVo queryAbilityCenterVo) {
-        PageInfo<AbilityCenterVo> abilityCenterPage = findAbilityCenterPage(queryAbilityCenterVo);
-        List<AbilityCenterVo> totalList = abilityCenterPage.getTotalList();
-        if (CollectionUtils.isEmpty(totalList)) {
-            return abilityCenterPage;
-        }
-        return abilityCenterPage;
+        return findAbilityCenterPage(queryAbilityCenterVo);
     }
 
     /**
@@ -267,6 +265,17 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
         if(StringUtils.isEmpty(id)){
             throw new GlobalException("删除参数不能为空");
         }
+        String url = countEntityByAbilityCode+"?abilityCode="+id;
+        String response = HttpUtil.get(url);
+        System.out.println("deleteProject = "+response);
+        if(StrUtil.isNotEmpty(response)){
+            JSONObject jsonObject = JSON.parseObject(response);
+            int data = jsonObject.getIntValue("data");
+            if(data > 0){
+                throw new GlobalException("本能力中心下存在实体,不能删除");
+            }
+        }
+
         //存在孪生体不能删除
         LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> twinWrapper = new LambdaQueryWrapper<>();
         twinWrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, id);

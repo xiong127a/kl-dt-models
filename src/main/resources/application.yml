@@ -135,6 +135,7 @@ app:
     dolphin-start-process-url: ${twin.dolphin-server-prefix}/digitalThread/startProcessInstance
     #gateway
     gateway-count-entity-url: ${app.http.gatewayURL}/instanceTwin/countTwinEntity
+    count-entity-by-ability-code: ${app.http.gatewayURL}/instanceTwin/countEntityByAbilityCode
     # 网关调用engine普通方法,与孪生体无关
     engine-method-invoke-url: ${app.http.gatewayURL}/gateway/engineMethodInvoke
 
