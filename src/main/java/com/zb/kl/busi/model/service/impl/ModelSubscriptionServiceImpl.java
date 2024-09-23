@@ -323,7 +323,10 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
             wrapper.eq(ModelSubscription::getId, subscriptionVo.getId());
             wrapper.eq(ModelSubscription::getModelId, subscriptionVo.getModelId());
             List<ModelSubscription> list = this.list(wrapper);
-            if (!list.isEmpty()) {
+            if (list.isEmpty()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该订阅id下无数据！");
+            }
+            if (list.size() > 1) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
             }
         }

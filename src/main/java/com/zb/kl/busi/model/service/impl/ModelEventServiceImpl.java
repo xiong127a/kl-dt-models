@@ -338,7 +338,10 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
             wrapper.eq(ModelEvent::getId, modelEventVo.getId());
             wrapper.eq(ModelEvent::getModelId, modelEventVo.getModelId());
             List<ModelEvent> list = this.list(wrapper);
-            if (!list.isEmpty()) {
+            if (list.isEmpty()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该事件id下无数据！");
+            }
+            if (list.size() > 1) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
             }
         }
