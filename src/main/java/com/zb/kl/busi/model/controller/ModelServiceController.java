@@ -131,7 +131,7 @@ public class ModelServiceController {
         return response;
     }
 
-    @ApiOperation(value = "新增或保存",notes = "服务（孪生体、数字模型等）的新增或者保存接口")
+    @ApiOperation(value = "保存或更新",notes = "服务（孪生体、数字模型等）的保存或更新接口")
     @PostMapping(value = "/saveOrUpdate")
     public APIResponse<Object> saveOrUpdate(@RequestBody ModelServiceVo modelServiceVo){
         log.info("ModelServiceController.saveOrUpdate:服务（孪生体、数字模型等）的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(modelServiceVo));

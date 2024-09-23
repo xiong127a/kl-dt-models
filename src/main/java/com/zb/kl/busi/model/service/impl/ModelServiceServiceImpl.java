@@ -14,16 +14,12 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
-import com.zb.kl.busi.model.entity.ModelInformation;
-import com.zb.kl.busi.model.entity.ModelService;
-import com.zb.kl.busi.model.entity.ModelServiceInfo;
-import com.zb.kl.busi.model.service.IModelInformationService;
-import com.zb.kl.busi.model.service.IModelServiceInfoService;
+import com.zb.kl.busi.model.entity.*;
+import com.zb.kl.busi.model.service.*;
 import com.zb.kl.busi.model.vo.ModelServiceExternalVo;
 import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.busi.model.mapper.ModelServiceMapper;
-import com.zb.kl.busi.model.service.IModelServiceService;
 import com.zb.kl.busi.twinArrange.enums.ProcessTypeEnum;
 import com.zb.kl.busi.twinArrange.service.RuleService;
 import com.zb.kl.client.BuilderTwinningClient;
@@ -78,6 +74,8 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
     private IModelInformationService informationService;
     @Resource
     private BuilderTwinningClient twinningClient;
+    @Resource
+    private IModelServiceSupportService serviceSupportService;
 
     public APIResponse<List<ModelServiceVo>> getModelServiceFullList(String modelId,
                                                                         String search,
@@ -102,9 +100,9 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
         if (definition != null) {
             List<ServiceDefinition> services = definition.getServices();
             List<ServiceImplementationDefinition> serviceImplementations = definition.getServiceImplementations();
-            if (services.size() != serviceImplementations.size()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "孪生体定义异常！服务和服务实现大小不一致！code = " + definition.getCode());
-            }
+//            if (services.size() != serviceImplementations.size()) {
+//                return APIResponse.failure(ResponseCode.FAILED.getCode(), "孪生体定义异常！服务和服务实现大小不一致！code = " + definition.getCode());
+//            }
 
             // 去掉当前孪生体模型自定义服务及服务实现
             Map<String, ServiceDefinition> serviceMap = services.stream().collect(Collectors.toMap(ServiceDefinition::getCode, Function.identity(), (value1, value2) -> value1));
@@ -152,20 +150,30 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 serviceVo.setResponseName(result.getName());
                 serviceVo.setResponseType(result.getDataType());
                 serviceVo.setResponseDescription(result.getDescription());
-                // 服务类型
-                serviceVo.setProcessType(serviceImplementationDefinition.getProcessType());
-                // 代码
-                Map<String, Object> extraInfo = serviceImplementationDefinition.getExtraInfos();
-                if (extraInfo != null && null != extraInfo.get("source")) {
-                    serviceVo.setSource((String) extraInfo.get("source"));
+                if (serviceImplementationDefinition != null) {
+                    // 服务类型
+                    serviceVo.setProcessType(serviceImplementationDefinition.getProcessType());
+                    // 代码
+                    Map<String, Object> extraInfo = serviceImplementationDefinition.getExtraInfos();
+                    if (extraInfo != null && null != extraInfo.get("source")) {
+                        serviceVo.setSource((String) extraInfo.get("source"));
+                    }
                 }
-
 
                 retList.add(serviceVo);
             }
         }
         // 搜索筛选
         retList = serviceFiltration(retList, search, sourceType, processType);
+        // 填充所属能力中心
+        retList.forEach(e -> {
+            List<ModelServiceSupport> modelServiceSupportList = serviceSupportService.listByCondition(e.getId(), null);
+            if (!modelServiceSupportList.isEmpty()) {
+                ModelServiceSupport serviceSupport = modelServiceSupportList.get(0);
+                e.setAbilityName(serviceSupport.getAbilityName());
+                e.setAbilityCode(serviceSupport.getAbilityCode());
+            }
+        });
         return APIResponse.success(retList);
     }
 
@@ -234,8 +242,8 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
 
     @Override
     public APIResponse<IPage<ModelServiceVo>> getModelServiceFullPageList(String modelId, String search, String sourceType, String processType, long current, long size) {
-        APIResponse<List<ModelServiceVo>> modelServiceFullList = getModelServiceFullList(modelId, search, sourceType, processType);
-        return APIResponse.success(PageUtils.pageList(modelServiceFullList.getData(), current, size));
+        APIResponse<List<ModelServiceVo>> response = getModelServiceFullList(modelId, search, sourceType, processType);
+        return APIResponse.success(PageUtils.pageList(response.getData(), current, size));
     }
 
     @Override
@@ -337,7 +345,28 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 }
                 serviceInfoService.saveBatch(infoList);
             }
-
+            // 记录跟领域相关的服务
+            if (StrUtil.isNotEmpty(modelServiceVo.getAbilityCode())) {
+                List<ModelServiceSupport> modelServiceSupportList = serviceSupportService.listByCondition(modelService.getId(), modelServiceVo.getAbilityCode());
+                ModelServiceSupport serviceSupport;
+                if (modelServiceSupportList.isEmpty()) {
+                    serviceSupport = new ModelServiceSupport();
+                    serviceSupport.setId(IdUtil.simpleUUID());
+                    serviceSupport.setTwinningId(modelService.getModelId());
+                    serviceSupport.setServiceId(modelService.getId());
+                    serviceSupport.setAbilityCode(modelServiceVo.getAbilityCode());
+                    serviceSupport.setAbilityName(modelServiceVo.getAbilityName());
+                    serviceSupport.setDeleted(false);
+                    serviceSupport.setCreatorId(commonInterface.getUserId());
+                    serviceSupport.setUpdaterId(commonInterface.getUserId());
+                    serviceSupport.setCreateTime(LocalDateTime.now());
+                } else {
+                    serviceSupport = modelServiceSupportList.get(0);
+                    serviceSupport.setUpdaterId(commonInterface.getUserId());
+                }
+                serviceSupport.setUpdateTime(LocalDateTime.now());
+                serviceSupportService.saveOrUpdate(serviceSupport);
+            }
             log.info("ModelServiceServiceImpl.saveOrUpdateModelService,服务（孪生体、数字模型等）新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             log.error("ModelServiceServiceImpl.saveOrUpdateModelService,服务（孪生体、数字模型等）新增或者修改的异常:",e);
@@ -346,13 +375,17 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
     }
 
     private APIResponse<Object> checkService(ModelServiceVo modelServiceVo) {
-        // 检查parentId是否填写
+        // 检查name是否填写
         if (StrUtil.isEmpty(modelServiceVo.getName())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name]缺失！");
         }
         // 检查code是否填写
         if (StrUtil.isEmpty(modelServiceVo.getCode())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]缺失！");
+        }
+        // 检查modelId是否填写
+        if (StrUtil.isEmpty(modelServiceVo.getModelId())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
         }
         // 检查code是否重复
         // 新增code不能重复
@@ -372,7 +405,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
             wrapper.eq(ModelService::getCode, modelServiceVo.getCode());
             List<ModelService> list = this.list(wrapper);
             if (list.isEmpty()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该Id下无数据！");
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该服务id下无数据！");
             }
             if (list.size() > 1) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");

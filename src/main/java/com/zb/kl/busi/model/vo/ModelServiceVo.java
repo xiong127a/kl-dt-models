@@ -28,4 +28,11 @@ public class ModelServiceVo extends ModelService implements Serializable {
     @ApiModelProperty("服务信息（参数）")
     private List<ModelServiceInfoVo> serviceInfos ;
 
+    @TableField(exist = false)
+    @ApiModelProperty("领域编码")
+    private String abilityCode;
+
+    @TableField(exist = false)
+    @ApiModelProperty("领域名称")
+    private String abilityName;
 }
