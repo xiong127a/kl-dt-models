@@ -2,6 +2,7 @@ package com.zb.kl.busi.model.controller;
 
 
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
 import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
 import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
@@ -39,7 +40,7 @@ public class ModelRelationController {
     @Resource
     private IModelRelationService modelRelationService;
 
-    @ApiOperation(value = "关系（孪生体）的分页查询列表",notes = "关系（孪生体）的分页查询列表")
+    @ApiOperation(value = "列表（分页）",notes = "关系（孪生体）的分页查询列表")
     @GetMapping(value = "/getModelRelationPageList")
     public APIResponse<PageInfo<ModelRelation>> getModelRelationPageList(ModelRelationVo modelRelation){
         log.info("ModelRelationController.getModelRelationPageList:关系（孪生体）的分页查询列表请求参数为:{}", JSONObject.toJSONString(modelRelation));
@@ -48,7 +49,39 @@ public class ModelRelationController {
         return response;
     }
 
-    @ApiOperation(value = "关系（孪生体）的查询列表",notes = "关系（孪生体）的查询列表")
+    @ApiOperation(value = "完整列表（分页、搜索）",notes = "关系（孪生体）的构建后的完整分页查询列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String", required = true, example = "44d41970353849fd816352badbfc1017"),
+            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
+            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：继承）",dataType = "String",required = false,example = "UserDef"),
+            @ApiImplicitParam(paramType = "query",name = "current",value = "当前页",dataType = "Long",required = true,example = "1"),
+            @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")
+    })
+    @GetMapping(value = "/getModelRelationFullPageList")
+    public APIResponse<IPage<ModelRelation>> getModelRelationFullPageList(String modelId, String search, String sourceType,
+                                                                          @RequestParam(value = "current", defaultValue = "0") long current,
+                                                                          @RequestParam(value = "size", defaultValue = "20") long size){
+        log.info("ModelRelationController.getModelRelationFullPageList:关系（孪生体）的构建后的完整分页查询列表请求参数为:{}, {}, {}, {}, {}", modelId, search, sourceType, current, size);
+        APIResponse<IPage<ModelRelation>> response = modelRelationService.getModelRelationFullPageList(modelId, search, sourceType, current, size);
+        log.info("ModelRelationController.getModelRelationFullPageList:关系（孪生体）的构建后的完整分页查询列表响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "完整列表（搜索）",notes = "关系（孪生体）的构建后的完整查询列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String", required = true, example = "44d41970353849fd816352badbfc1017"),
+            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
+            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：继承）",dataType = "String",required = false,example = "UserDef")
+    })
+    @GetMapping(value = "/getModelRelationFullList")
+    public APIResponse<List<ModelRelation>> getModelRelationFullList(String modelId, String search, String sourceType){
+        log.info("ModelRelationController.getModelRelationFullList:关系（孪生体）的构建后的完整查询列表请求参数为:{}, {}, {}", modelId, search, sourceType);
+        APIResponse<List<ModelRelation>> response = modelRelationService.getModelRelationFullList(modelId, search, sourceType);
+        log.info("ModelRelationController.getModelRelationFullList:关系（孪生体）的查询列表响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "列表",notes = "关系（孪生体）的查询列表")
     @GetMapping(value = "/getModelRelationList")
     public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
         log.info("ModelRelationController.getModelRelationList:关系（孪生体）的查询列表请求参数为:{}", JSONObject.toJSONString(modelRelation));
@@ -57,7 +90,7 @@ public class ModelRelationController {
         return response;
     }
 
-    @ApiOperation(value = "根据id查询关系（孪生体）的详情",notes = "根据id查询关系（孪生体）的详情")
+    @ApiOperation(value = "详情（id）",notes = "根据id查询关系（孪生体）的详情")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
     })
@@ -70,7 +103,7 @@ public class ModelRelationController {
         return response;
     }
 
-    @ApiOperation(value = "关系（孪生体）的新增或者保存接口",notes = "关系（孪生体）的新增或者保存接口")
+    @ApiOperation(value = "保存或更新",notes = "关系（孪生体）的保存或更新接口")
     @PostMapping(value = "/saveOrUpdateModelRelation")
     public APIResponse saveOrUpdateModelRelation(@RequestBody ModelRelationInsertVo modelRelationInsertVo){
         log.info("ModelRelationController.saveOrUpdateModelRelation:关系（孪生体）的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(modelRelationInsertVo));
@@ -80,7 +113,7 @@ public class ModelRelationController {
         return response;
     }
 
-    @ApiOperation(value = "关系（孪生体）的删除接口",notes = "关系（孪生体）的删除接口")
+    @ApiOperation(value = "删除（ids）",notes = "关系（孪生体）的删除接口")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
     })
@@ -93,7 +126,7 @@ public class ModelRelationController {
         return response;
     }
 
-    @ApiOperation(value = "查询孪生体关系图",notes = "查询孪生体关系图")
+    @ApiOperation(value = "孪生体关系图",notes = "查询孪生体关系图")
     @PostMapping(value = "/getTwinRelationGraph")
     public APIResponse getTwinRelationGraph(@RequestBody ModelRelationGraphRequestVo request){
         log.info("ModelRelationController.getTwinRelationGraph:查询孪生体关系图请求参数为:{}", JSONObject.toJSONString(request));
