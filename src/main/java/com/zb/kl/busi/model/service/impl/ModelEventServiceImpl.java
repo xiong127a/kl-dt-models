@@ -310,7 +310,7 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
     }
 
     private APIResponse<Object> checkEvent(ModelEventVo modelEventVo) {
-        // 检查parentId是否填写
+        // 检查name是否填写
         if (StrUtil.isEmpty(modelEventVo.getName())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name]缺失！");
         }
@@ -318,7 +318,10 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
         if (StrUtil.isEmpty(modelEventVo.getCode())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]缺失！");
         }
-        // 检查code是否重复
+        // 检查modelId是否填写
+        if (StrUtil.isEmpty(modelEventVo.getModelId())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
+        }
         // 新增code不能重复
         if (StrUtil.isEmpty(modelEventVo.getId())) {
             LambdaQueryWrapper<ModelEvent> wrapper = new LambdaQueryWrapper<>();

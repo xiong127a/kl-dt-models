@@ -294,13 +294,17 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
     }
 
     private APIResponse<Object> checkSubscription(ModelSubscriptionVo subscriptionVo) {
-        // 检查parentId是否填写
+        // 检查name是否填写
         if (StrUtil.isEmpty(subscriptionVo.getName())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name]缺失！");
         }
         // 检查code是否填写
         if (StrUtil.isEmpty(subscriptionVo.getCode())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]缺失！");
+        }
+        // 检查modelId是否填写
+        if (StrUtil.isEmpty(subscriptionVo.getModelId())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
         }
         // 检查code是否重复
         // 新增code不能重复

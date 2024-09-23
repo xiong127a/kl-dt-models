@@ -12,7 +12,6 @@ import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.busi.model.mapper.ModelPropertyMapper;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.busi.model.service.IModelPropertyService;
-import com.zb.kl.busi.model.vo.ModelEventVo;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.*;
@@ -23,10 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -63,23 +59,23 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
     @Override
     public APIResponse<IPage<ModelProperty>> getModelPropertyFullPageList(String modelId, String search, String sourceType, String aspectId, long current, long size) {
         log.info("ModelPropertyServiceImpl.getModelPropertyFullPageList, 属性（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{},{}", modelId, search, sourceType, aspectId, current, size);
-        APIResponse<List<ModelProperty>> modelEventFullList = getModelPropertyFullList(modelId, search, sourceType, aspectId);
-        return APIResponse.success(PageUtils.pageList(modelEventFullList.getData(), current, size));
+        APIResponse<List<ModelProperty>> response = getModelPropertyFullList(modelId, search, sourceType, aspectId);
+        return APIResponse.success(PageUtils.pageList(response.getData(), current, size));
     }
 
     public APIResponse<List<ModelProperty>> getModelPropertyFullList(String modelId, String search, String sourceType, String aspectId) {
-        List<ModelProperty> retList = new ArrayList<>();
         // 获取当前孪生体模型自定义服务（及服务实现）
         LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelProperty::getModelId, modelId);
         List<ModelProperty> modelPropertyList = this.list(wrapper);
+        List<ModelProperty> retList = new ArrayList<>(modelPropertyList);
         TwinningDefinition definition = twinningClient.detail(modelId);
         if (definition != null) {
             List<PropertyDefinition> properties = definition.getProperties();
             List<PropertyBindingDefinition> propertyBindings = definition.getPropertyBindings();
-            if (properties.size() != propertyBindings.size()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "孪生体定义异常！属性和属性绑定大小不一致！code = " + definition.getCode());
-            }
+//            if (properties.size() != propertyBindings.size()) {
+//                return APIResponse.failure(ResponseCode.FAILED.getCode(), "孪生体定义异常！属性和属性绑定大小不一致！code = " + definition.getCode());
+//            }
             // 去掉当前孪生体模型自定义服务及服务实现
             Map<String, PropertyDefinition> propertyMap = properties.stream().collect(Collectors.toMap(PropertyDefinition::getCode, Function.identity(), (value1, value2) -> value1));
             Map<String, PropertyBindingDefinition> PropertyBindingMap = propertyBindings.stream().collect(Collectors.toMap(PropertyBindingDefinition::getCode, Function.identity(), (value1, value2) -> value1));
@@ -96,7 +92,9 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
                 modelProperty.setCode(propertyDefinition.getCode());
                 modelProperty.setDescription(propertyDefinition.getDescription());
                 // 数字模型
-                modelProperty.setAspectId(propertyBindingDefinition.getAspectId());
+                if (propertyBindingDefinition != null) {
+                    modelProperty.setAspectId(propertyBindingDefinition.getAspectId());
+                }
                 // 来源
                 modelProperty.setSourceType(propertyDefinition.getSourceType());
                 modelProperty.setSourceCode(propertyDefinition.getSourceCode());
@@ -208,7 +206,11 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
     public APIResponse<Object> saveOrUpdateModelProperty(ModelProperty modelProperty){
         APIResponse<Object> response=new APIResponse<>();
         try{
-            log.info("ModelPropertyServiceImpl.saveOrUpdateModelProperty,模型属性（孪生体、数字模型等）新增或者修改的请求参数为:{}",JSONObject.toJSONString(modelProperty));
+            log.info("ModelPropertyServiceImpl.saveOrUpdateModelProperty,模型属性（孪生体、数字模型等）新增或者修改的请求参数为:{}", JSONObject.toJSONString(modelProperty));
+            APIResponse<Object> checkResponse = checkProperty(modelProperty);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
+                return checkResponse;
+            }
             if(StrUtil.isNotBlank(modelProperty.getId())){
                 modelProperty.setUpdaterId("");
                 modelProperty.setUpdateTime(LocalDateTime.now());
@@ -244,6 +246,45 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
         return response;
     }
 
+    private APIResponse<Object> checkProperty(ModelProperty modelProperty) {
+        // 检查name是否填写
+        if (StrUtil.isEmpty(modelProperty.getName())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name]缺失！");
+        }
+        // 检查code是否填写
+        if (StrUtil.isEmpty(modelProperty.getCode())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]缺失！");
+        }
+        // 检查modelId是否填写
+        if (StrUtil.isEmpty(modelProperty.getCode())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
+        }
+        // 新增code不能重复
+        if (StrUtil.isEmpty(modelProperty.getId())) {
+            LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelProperty::getCode, modelProperty.getCode());
+            wrapper.eq(ModelProperty::getModelId, modelProperty.getModelId());
+            List<ModelProperty> list = this.list(wrapper);
+            if (!list.isEmpty()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
+            }
+        // 编辑code不能重复
+        } else {
+            LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelProperty::getCode, modelProperty.getCode());
+            wrapper.eq(ModelProperty::getId, modelProperty.getId());
+            wrapper.eq(ModelProperty::getModelId, modelProperty.getModelId());
+            List<ModelProperty> list = this.list(wrapper);
+            if (list.isEmpty()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该属性id下无数据！");
+            }
+            if (list.size() > 1) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
+            }
+        }
+        return APIResponse.success();
+    }
+
     @Override
     public APIResponse<Object> deleteModelProperty(String ids) {
         APIResponse<Object> response=new APIResponse<>();
@@ -254,7 +295,7 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
                 boolean flag = this.removeByIds(idList);
                 if(flag){
                     response=APIResponse.success(0,"删除成功!");
-                }else {
+                } else {
                     response=APIResponse.failure(1,"删除失败!");
 
                 }
