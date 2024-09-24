@@ -555,12 +555,16 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         if (CollectionUtils.isNotEmpty(relationList)) {
             list.addAll(relationList.stream().map(relation -> {
                 RelationshipDefinition definition = new RelationshipDefinition();
+                definition.setId(relation.getId());
+                definition.setName(relation.getName());
+                definition.setCode(relation.getCode());
+                definition.setDescription(relation.getDescription());
                 definition.setModelId(relation.getRelationId());
                 definition.setModelCode(relation.getRelationCode());
                 definition.setMemberName(relation.getName());
                 definition.setModelType(ModelType.DigitalTwin);
                 definition.setRelationshipType(RelationshipType.DEPENDENCY);
-                definition.setMemberType(MemberType.Service);
+                definition.setMemberType(MemberType.Relation);
                 return definition;
             }).toList());
 
