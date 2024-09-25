@@ -78,7 +78,7 @@ public class ModelEvent implements Serializable {
     
     @ApiModelProperty("事件分类（ALERT、EVENT）")
     @TableField("category")
-    private EventCategory category;
+    private EventCategory category = EventCategory.EVENT;
 
     /**
      * 事件定义类型（BUILTIN、USERDEF）
@@ -86,7 +86,7 @@ public class ModelEvent implements Serializable {
     
     @ApiModelProperty("事件定义类型（BUILTIN、USERDEF）")
     @TableField("origin_type")
-    private OriginType originType;
+    private OriginType originType = OriginType.Unknown;
 
     /**
      * 内置事件类型（PROPERTY、RELATION、SERVICE、DIGITALTWIN、ENTITY）
@@ -94,7 +94,7 @@ public class ModelEvent implements Serializable {
 
     @ApiModelProperty("内置事件类型（PROPERTY、RELATION、SERVICE、DIGITALTWIN、ENTITY）")
     @TableField("event_type")
-    private EventType eventType;
+    private EventType eventType = EventType.UNKNOWN;
 
     /**
      * 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
