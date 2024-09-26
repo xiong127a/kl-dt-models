@@ -49,8 +49,8 @@ public class ModelServiceSupport implements Serializable {
     */
     
     @ApiModelProperty("模型（孪生体模型、数字模型等）定义id（关联model_information表id）")
-    @TableField("twinning_id")
-    private String twinningId;
+    @TableField("model_id")
+    private String modelId;
 
     /**
      * 服务id（关联model_service表id）
