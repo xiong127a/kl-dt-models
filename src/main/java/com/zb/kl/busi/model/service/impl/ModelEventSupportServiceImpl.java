@@ -193,6 +193,7 @@ public class ModelEventSupportServiceImpl extends ServiceImpl<ModelEventSupportM
         return this.list(wrapper);
     }
 
+    @Override
     public boolean deleteByEventId(String eventId) {
         LambdaUpdateWrapper<ModelEventSupport> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(ModelEventSupport::getEventId, eventId);

@@ -22,5 +22,11 @@ import java.io.Serializable;
 @Data
 public class ModelSubscriptionVo extends ModelSubscription implements Serializable {
 
+    @TableField(exist = false)
+    @ApiModelProperty("领域编码")
+    private String abilityCode;
 
+    @TableField(exist = false)
+    @ApiModelProperty("领域名称")
+    private String abilityName;
 }

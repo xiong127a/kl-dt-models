@@ -15,11 +15,9 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
-import com.zb.kl.busi.model.entity.ModelEvent;
-import com.zb.kl.busi.model.entity.ModelEventField;
-import com.zb.kl.busi.model.entity.ModelInformation;
-import com.zb.kl.busi.model.entity.ModelSubscription;
+import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.service.IModelInformationService;
+import com.zb.kl.busi.model.service.IModelSubscriptionSupportService;
 import com.zb.kl.busi.model.vo.ModelEventFieldVo;
 import com.zb.kl.busi.model.vo.ModelEventVo;
 import com.zb.kl.busi.model.vo.ModelSubscriptionVo;
@@ -76,6 +74,8 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
     private IModelInformationService informationService;
     @Resource
     private BuilderTwinningClient twinningClient;
+    @Resource
+    private IModelSubscriptionSupportService subscriptionSupportService;
 
     @Override
     public APIResponse<List<ModelSubscription>> getModelSubscriptionList(ModelSubscription modelSubscription){
@@ -99,8 +99,9 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
     }
 
     @Override
-    public APIResponse<List<ModelSubscription>> getModelSubscriptionFullList(String modelId, String eventName, String search, Boolean isEnable) {
+    public APIResponse<List<ModelSubscriptionVo>> getModelSubscriptionFullList(String modelId, String eventName, String search, Boolean isEnable) {
         log.info("ModelSubscriptionServiceImpl.getModelSubscriptionFullList, 订阅（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{},{}", modelId, eventName, search, isEnable);
+        List<ModelSubscriptionVo> retList = new ArrayList<>();
         // 获取当前孪生体模型自定义服务（及服务实现）
         LambdaQueryWrapper<ModelSubscription> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelSubscription::getModelId, modelId);
@@ -116,7 +117,9 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
             wrapper.like(ModelSubscription::getDescription, search);
         }
         List<ModelSubscription> modelSubscriptionList = this.list(wrapper);
-        List<ModelSubscription> retList = new ArrayList<>(modelSubscriptionList);
+        for (ModelSubscription modelSubscription : modelSubscriptionList) {
+            retList.add(JSONObject.parseObject(JSONObject.toJSONString(modelSubscription), ModelSubscriptionVo.class));
+        }
         TwinningDefinition definition = twinningClient.detail(modelId);
         if (definition != null) {
             List<SubscriptionDefinition> subscriptions = definition.getSubscriptions();
@@ -126,7 +129,7 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
             // 组装新的VO
             List<SubscriptionDefinition> tempList = new ArrayList<>(subscriptionMap.values());
             for (SubscriptionDefinition subscriptionDefinition : tempList) {
-                ModelSubscription subscription = new ModelSubscription();
+                ModelSubscriptionVo subscription = new ModelSubscriptionVo();
                 subscription.setId(subscriptionDefinition.getId());
                 subscription.setName(subscriptionDefinition.getName());
                 subscription.setCode(subscriptionDefinition.getCode());
@@ -168,6 +171,15 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
         }
         // 搜索筛选
         retList = filtration(retList, search, eventName, isEnable);
+        // 填充所属能力中心
+        retList.forEach(e -> {
+            List<ModelSubscriptionSupport> supportList = subscriptionSupportService.listByCondition(e.getId(), null);
+            if (!supportList.isEmpty()) {
+                ModelSubscriptionSupport support = supportList.get(0);
+                e.setAbilityName(support.getAbilityName());
+                e.setAbilityCode(support.getAbilityCode());
+            }
+        });
         return APIResponse.success(retList);
     }
 
@@ -179,7 +191,7 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
      * @param isAsync 是否异步标识
      * @return 过滤后的集合
      */
-    private List<ModelSubscription> filtration(List<ModelSubscription> list, String search, String eventName, Boolean isAsync) {
+    private List<ModelSubscriptionVo> filtration(List<ModelSubscriptionVo> list, String search, String eventName, Boolean isAsync) {
         if (StrUtil.isNotEmpty(search)) {
             list = list.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
         }
@@ -193,9 +205,9 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
     }
 
     @Override
-    public APIResponse<IPage<ModelSubscription>> getModelSubscriptionFullPageList(String modelId, String eventName, String search, Boolean isEnable, long current, long size) {
+    public APIResponse<IPage<ModelSubscriptionVo>> getModelSubscriptionFullPageList(String modelId, String eventName, String search, Boolean isEnable, long current, long size) {
         log.info("ModelSubscriptionServiceImpl.getModelSubscriptionFullPageList, 订阅（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{},{}", modelId, eventName, search, isEnable, current, size);
-        APIResponse<List<ModelSubscription>> modelSubscriptionFullList = getModelSubscriptionFullList(modelId, eventName, search, isEnable);
+        APIResponse<List<ModelSubscriptionVo>> modelSubscriptionFullList = getModelSubscriptionFullList(modelId, eventName, search, isEnable);
         return APIResponse.success(PageUtils.pageList(modelSubscriptionFullList.getData(), current, size));
     }
 
@@ -237,15 +249,24 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
     }
 
     @Override
-    public APIResponse<ModelSubscription> getModelSubscriptionDetailById(String id) {
-        APIResponse<ModelSubscription> response = new APIResponse<>();
+    public APIResponse<ModelSubscriptionVo> getModelSubscriptionDetailById(String id) {
+        APIResponse<ModelSubscriptionVo> response = new APIResponse<>();
         try {
             log.info("ModelSubscriptionServiceImpl.getModelSubscriptionDetailById,模型（孪生体模型）订阅的详情的请求参数id为:{}", id);
-            ModelSubscription modelSubscription = new ModelSubscription();
+            ModelSubscriptionVo subscriptionVo = new ModelSubscriptionVo();
             if (StrUtil.isNotBlank(id)) {
-                modelSubscription=this.getById(id);
+                ModelSubscription modelSubscription = this.getById(id);
+                if (modelSubscription != null) {
+                    subscriptionVo = JSONObject.parseObject(JSONObject.toJSONString(modelSubscription), ModelSubscriptionVo.class);
+                    List<ModelSubscriptionSupport> supportList = subscriptionSupportService.listByCondition(id, null);
+                    if (!supportList.isEmpty()) {
+                        ModelSubscriptionSupport support = supportList.get(0);
+                        subscriptionVo.setAbilityName(support.getAbilityName());
+                        subscriptionVo.setAbilityCode(support.getAbilityCode());
+                    }
+                }
             }
-            response = APIResponse.success(modelSubscription);
+            response = APIResponse.success(subscriptionVo);
             log.info("ModelSubscriptionServiceImpl.getModelSubscriptionDetailById,模型（孪生体模型）订阅的详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
             log.error("ModelSubscriptionServiceImpl.getModelSubscriptionDetailById,模型（孪生体模型）订阅的详情的请求异常,异常信息为:{}", e.getMessage());
@@ -285,6 +306,28 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
                 response=APIResponse.success(0,"成功!", subscriptionVo.getModelId());
             }else {
                 response=APIResponse.failure(1,"失败!");
+            }
+            // 记录跟领域相关的服务
+            if (StrUtil.isNotEmpty(subscriptionVo.getAbilityCode())) {
+                List<ModelSubscriptionSupport> supportList = subscriptionSupportService.listByCondition(subscriptionVo.getId(), subscriptionVo.getAbilityCode());
+                ModelSubscriptionSupport support;
+                if (supportList.isEmpty()) {
+                    support = new ModelSubscriptionSupport();
+                    support.setId(IdUtil.simpleUUID());
+                    support.setModelId(subscriptionVo.getModelId());
+                    support.setSubscriptionId(subscriptionVo.getId());
+                    support.setAbilityCode(subscriptionVo.getAbilityCode());
+                    support.setAbilityName(subscriptionVo.getAbilityName());
+                    support.setDeleted(false);
+                    support.setCreatorId(commonInterface.getUserId());
+                    support.setCreateTime(LocalDateTime.now());
+                } else {
+                    support = supportList.get(0);
+                    support.setUpdaterId(commonInterface.getUserId());
+                }
+                support.setUpdaterId(commonInterface.getUserId());
+                support.setUpdateTime(LocalDateTime.now());
+                subscriptionSupportService.saveOrUpdate(support);
             }
             log.info("ModelSubscriptionServiceImpl.saveOrUpdateModelSubscription,模型（孪生体模型）订阅新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
@@ -340,6 +383,10 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
             log.info("ModelSubscriptionServiceImpl.deleteModelSubscription,模型（孪生体模型）订阅删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
+                for (String eventId : idList) {
+                    // 删除事件支撑数据（能力相关）
+                    subscriptionSupportService.deleteByEventId(eventId);
+                }
                 boolean flag = this.removeByIds(idList);
                 if(flag){
                     response=APIResponse.success(0,"删除成功!");
