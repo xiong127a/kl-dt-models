@@ -4,12 +4,9 @@ package com.zb.kl.busi.model.controller;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
-import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
-import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
-import com.zb.kl.busi.model.vo.ModelRelationInsertVo;
+import com.zb.kl.busi.model.vo.*;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.model.entity.ModelRelation;
-import com.zb.kl.busi.model.vo.ModelRelationVo;
 import com.zb.kl.busi.model.service.IModelRelationService;
 import com.zb.kl.common.APIResponse;
 import io.swagger.annotations.Api;
@@ -147,6 +144,19 @@ public class ModelRelationController {
             return APIResponse.failure(7,"孪生体code和孪生体关系code不能为空");
         }
         return APIResponse.success(modelRelationService.getOrganizationRelation(twinCode, twinRelationCode));
+    }
+
+    @ApiOperation(value = "获取当前实体所属孪生体所关联孪生体的所有实体", notes = "获取当前实体所属孪生体所关联孪生体的所有实体")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinCode", value = "孪生体code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "entityId", value = "当前实体id", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/getTwinRelationEntity")
+    public APIResponse<List<DigitalTwinEntityVo>> getTwinRelationEntity(String twinCode, String entityId){
+        if(StringUtils.isEmpty(twinCode) || StringUtils.isEmpty(entityId)){
+            return APIResponse.failure(7,"孪生体code和entityId不能为空");
+        }
+        return APIResponse.success(modelRelationService.getTwinRelationEntity(twinCode, entityId));
     }
 
 }
