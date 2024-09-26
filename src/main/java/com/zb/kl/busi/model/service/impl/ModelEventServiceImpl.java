@@ -16,6 +16,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.service.IModelEventFieldService;
+import com.zb.kl.busi.model.service.IModelEventSupportService;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.busi.model.vo.ModelEventFieldVo;
 import com.zb.kl.busi.model.vo.ModelEventVo;
@@ -69,6 +70,8 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
     private IModelEventFieldService eventParamService;
     @Resource
     private BuilderTwinningClient twinningClient;
+    @Resource
+    private IModelEventSupportService eventSupportService;
 
     @Override
     public APIResponse<List<ModelEvent>> getModelEventList(ModelEvent modelEvent){
@@ -155,6 +158,15 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
         }
         // 搜索筛选
         retList = filtration(retList, search, sourceType);
+        // 填充所属能力中心
+        retList.forEach(e -> {
+            List<ModelEventSupport> supportList = eventSupportService.listByCondition(e.getId(), null);
+            if (!supportList.isEmpty()) {
+                ModelEventSupport support = supportList.get(0);
+                e.setAbilityName(support.getAbilityName());
+                e.setAbilityCode(support.getAbilityCode());
+            }
+        });
         return APIResponse.success(retList);
     }
 
@@ -236,6 +248,12 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                     List<ModelEventField> list = eventParamService.list(wrapper);
                     List<ModelEventFieldVo> listVo = JSONObject.parseArray(JSONArray.toJSONString(list), ModelEventFieldVo.class);
                     eventVo.setFields(listVo);
+                    List<ModelEventSupport> supportList = eventSupportService.listByCondition(id, null);
+                    if (!supportList.isEmpty()) {
+                        ModelEventSupport support = supportList.get(0);
+                        eventVo.setAbilityName(support.getAbilityName());
+                        eventVo.setAbilityCode(support.getAbilityCode());
+                    }
                 }
             }
             response = APIResponse.success(eventVo);
@@ -301,6 +319,28 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                     infoList.add(info);
                 }
                 eventParamService.saveBatch(infoList);
+            }
+            // 记录跟领域相关的服务
+            if (StrUtil.isNotEmpty(modelEventVo.getAbilityCode())) {
+                List<ModelEventSupport> modelServiceSupportList = eventSupportService.listByCondition(modelEventVo.getId(), modelEventVo.getAbilityCode());
+                ModelEventSupport support;
+                if (modelServiceSupportList.isEmpty()) {
+                    support = new ModelEventSupport();
+                    support.setId(IdUtil.simpleUUID());
+                    support.setModelId(modelEventVo.getModelId());
+                    support.setEventId(modelEventVo.getId());
+                    support.setAbilityCode(modelEventVo.getAbilityCode());
+                    support.setAbilityName(modelEventVo.getAbilityName());
+                    support.setDeleted(false);
+                    support.setCreatorId(commonInterface.getUserId());
+                    support.setCreateTime(LocalDateTime.now());
+                } else {
+                    support = modelServiceSupportList.get(0);
+                    support.setUpdaterId(commonInterface.getUserId());
+                }
+                support.setUpdaterId(commonInterface.getUserId());
+                support.setUpdateTime(LocalDateTime.now());
+                eventSupportService.saveOrUpdate(support);
             }
             log.info("ModelEventServiceImpl.saveOrUpdateModelEvent,模型（孪生体）事件新增或者修改的响应结果为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
@@ -371,6 +411,8 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                     LambdaQueryWrapper<ModelEventField> wrapper = new LambdaQueryWrapper<>();
                     wrapper.eq(ModelEventField::getEventId, eventId);
                     eventParamService.remove(wrapper);
+                    // 删除事件支撑数据（能力相关）
+                    eventSupportService.deleteByEventId(eventId);
                 }
                 boolean flag = this.removeByIds(idList);
                 if(flag){

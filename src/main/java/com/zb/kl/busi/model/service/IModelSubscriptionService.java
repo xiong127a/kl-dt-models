@@ -43,7 +43,7 @@ public interface IModelSubscriptionService extends IService<ModelSubscription> {
      * @param size 页大小
      * @return 完整订阅列表（分页）
      */
-    APIResponse<IPage<ModelSubscription>> getModelSubscriptionFullPageList(String modelId, String eventName, String search, Boolean isAsync, long current, long size);
+    APIResponse<IPage<ModelSubscriptionVo>> getModelSubscriptionFullPageList(String modelId, String eventName, String search, Boolean isAsync, long current, long size);
 
     /**
      * 按条件查询列表
@@ -60,14 +60,14 @@ public interface IModelSubscriptionService extends IService<ModelSubscription> {
      * @param isEnable 是否启用 true:启用，false:停用
      * @return 完整订阅列表
      */
-    APIResponse<List<ModelSubscription>> getModelSubscriptionFullList(String modelId, String eventName, String search, Boolean isEnable);
+    APIResponse<List<ModelSubscriptionVo>> getModelSubscriptionFullList(String modelId, String eventName, String search, Boolean isEnable);
 
     /**
      * 根据id查询详情
      * @param id 主键id
      * @return
      */
-    APIResponse<ModelSubscription> getModelSubscriptionDetailById(String id);
+    APIResponse<ModelSubscriptionVo> getModelSubscriptionDetailById(String id);
 
     /**
      * 新增或者更新

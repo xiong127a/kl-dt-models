@@ -262,7 +262,13 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                     List<ModelServiceInfo> list = serviceInfoService.list(wrapper);
 //                    List<ModelServiceInfoVo> listVo = list.stream().map(e -> (ModelServiceInfoVo) e).toList(); // cast error.
                     List<ModelServiceInfoVo> listVo = JSONObject.parseArray(JSONArray.toJSONString(list), ModelServiceInfoVo.class);
-                            modelServiceVo.setServiceInfos(listVo);
+                    modelServiceVo.setServiceInfos(listVo);
+                    List<ModelServiceSupport> supportList = serviceSupportService.listByCondition(id, null);
+                    if (!supportList.isEmpty()) {
+                        ModelServiceSupport support = supportList.get(0);
+                        modelServiceVo.setAbilityName(support.getAbilityName());
+                        modelServiceVo.setAbilityCode(support.getAbilityCode());
+                    }
                 }
             }
             response = APIResponse.success(modelServiceVo);
@@ -352,7 +358,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 if (modelServiceSupportList.isEmpty()) {
                     serviceSupport = new ModelServiceSupport();
                     serviceSupport.setId(IdUtil.simpleUUID());
-                    serviceSupport.setTwinningId(modelService.getModelId());
+                    serviceSupport.setModelId(modelService.getModelId());
                     serviceSupport.setServiceId(modelService.getId());
                     serviceSupport.setAbilityCode(modelServiceVo.getAbilityCode());
                     serviceSupport.setAbilityName(modelServiceVo.getAbilityName());
