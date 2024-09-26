@@ -72,7 +72,7 @@ public class SchemaModelProperty implements Serializable {
      * 扩展信息，其中包括数据长度:存取一个json
     */
     
-    @ApiModelProperty("扩展信息，其中包括数据长度:存取一个json")
+    @ApiModelProperty("扩展信息（JSON）")
     @TableField("extra_info")
     private String extraInfo;
 

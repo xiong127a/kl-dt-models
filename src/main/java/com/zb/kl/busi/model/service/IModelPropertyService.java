@@ -84,7 +84,7 @@ public interface IModelPropertyService extends IService<ModelProperty> {
      * @param id 主键id
      * @return 属性详情
      */
-    APIResponse<ModelProperty> getModelPropertyDetailById(String id);
+    APIResponse<ModelPropertyVo> getModelPropertyDetailById(String id);
 
     /**
      * 新增或者更新（含自定义模型）

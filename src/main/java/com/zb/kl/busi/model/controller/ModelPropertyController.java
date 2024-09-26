@@ -130,9 +130,9 @@ public class ModelPropertyController {
             @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
     })
     @GetMapping(value = "/detailById")
-    public APIResponse<ModelProperty> detailById(String id){
+    public APIResponse<ModelPropertyVo> detailById(String id){
         log.info("ModelPropertyController.detailById:根据id查询模型属性（孪生体、数字模型等）的详情的请求参数id为:{}", id);
-        APIResponse<ModelProperty> response = new APIResponse<>();
+        APIResponse<ModelPropertyVo> response = new APIResponse<>();
         response = modelPropertyService.getModelPropertyDetailById(id);
         log.info("ModelPropertyController.detailById:根据id查询模型属性（孪生体、数字模型等）的详情的响应参数为:{}", JSONObject.toJSONString(response));
         return response;

@@ -142,19 +142,23 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
     }
 
     @Override
-    public APIResponse<SchemaModelInformation> getSchemaModelInformationDetailById(String id) {
-        APIResponse<SchemaModelInformation> response = new APIResponse<>();
+    public APIResponse<SchemaModelCmd> getSchemaModelInformationDetailById(String id) {
+        APIResponse<SchemaModelCmd> response = new APIResponse<>();
         try {
             log.info("SchemaModelInformationServiceImpl.getSchemaModelInformationDetailById,自定义模型列表的详情的请求参数id为:{}", id);
-            SchemaModelInformation schemaModelInformation = new SchemaModelInformation();
+            SchemaModelCmd schemaModelInformationVo = new SchemaModelCmd();
             if (StrUtil.isNotBlank(id)) {
-                schemaModelInformation = this.getById(id);
+                SchemaModelInformation schemaModelInformation = this.getById(id);
+                schemaModelInformationVo = (SchemaModelCmd) schemaModelInformation;
+                LambdaQueryWrapper<SchemaModelProperty> propWrapper = new LambdaQueryWrapper<>();
+                propWrapper.eq(SchemaModelProperty::getSchemaId, schemaModelInformationVo.getId());
+                List<SchemaModelProperty> list = propertyService.list(propWrapper);
+                schemaModelInformationVo.setPropertyList(list);
             }
-            response = APIResponse.success(schemaModelInformation);
+            response = APIResponse.success(schemaModelInformationVo);
             log.info("SchemaModelInformationServiceImpl.getSchemaModelInformationDetailById,自定义模型列表的详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
-            e.printStackTrace();
-            log.error("SchemaModelInformationServiceImpl.getSchemaModelInformationDetailById,自定义模型列表的详情的请求异常,异常信息为:{}", e);
+            log.error("SchemaModelInformationServiceImpl.getSchemaModelInformationDetailById,自定义模型列表的详情的请求异常,异常信息为:{}", e.getMessage());
             response = APIResponse.failure(1, e.getMessage());
         }
         return response;

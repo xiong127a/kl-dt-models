@@ -40,7 +40,7 @@ public interface ISchemaModelInformationService extends IService<SchemaModelInfo
      * @param id 主键id
      * @return
      */
-    APIResponse<SchemaModelInformation> getSchemaModelInformationDetailById(String id);
+    APIResponse<SchemaModelCmd> getSchemaModelInformationDetailById(String id);
 
     /**
      * 新增或者更新

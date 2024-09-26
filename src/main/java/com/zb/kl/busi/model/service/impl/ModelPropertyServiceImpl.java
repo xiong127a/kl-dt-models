@@ -15,6 +15,7 @@ import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.busi.model.service.IModelPropertyService;
 import com.zb.kl.busi.model.vo.ModelPropertyVo;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
+import com.zb.kl.busi.schema.entity.SchemaModelInformation;
 import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
@@ -193,15 +194,25 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
     }
 
     @Override
-    public APIResponse<ModelProperty> getModelPropertyDetailById(String id) {
-        APIResponse<ModelProperty> response = new APIResponse<>();
+    public APIResponse<ModelPropertyVo> getModelPropertyDetailById(String id) {
+        APIResponse<ModelPropertyVo> response = new APIResponse<>();
         try {
             log.info("ModelPropertyServiceImpl.getModelPropertyDetailById,模型属性（孪生体、数字模型等）的详情的请求参数id为:{}", id);
-            ModelProperty modelProperty = new ModelProperty();
-            if (StrUtil.isNotBlank(id)) {
-                modelProperty=this.getById(id);
-            }
-            response = APIResponse.success(modelProperty);
+            ModelPropertyVo modelPropertyVo = new ModelPropertyVo();
+//            if (StrUtil.isNotBlank(id)) {
+//                ModelProperty modelProperty = this.getById(id);
+//                if (modelProperty != null) {
+//                    modelPropertyVo = (ModelPropertyVo) modelProperty;
+//                    if (ModelType.DataSchema.equals(modelPropertyVo.getModelType())) {
+//                        SchemaModelCmd dataSchemaVo = new SchemaModelCmd();
+//                        if (StrUtil.isNotEmpty(modelPropertyVo.getDataSchemaId())) {
+//                            APIResponse<SchemaModelInformation> schemaModelInformationAPIResponse = schemaModelInformationService.getSchemaModelInformationDetailById(modelPropertyVo.getDataSchemaId());
+//
+//                        }
+//                    }
+//                }
+//            }
+            response = APIResponse.success(modelPropertyVo);
             log.info("ModelPropertyServiceImpl.getModelPropertyDetailById,模型属性（孪生体、数字模型等）的详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
             log.error("ModelPropertyServiceImpl.getModelPropertyDetailById,模型属性（孪生体、数字模型等）的详情的请求异常,异常信息为:{}", e);
