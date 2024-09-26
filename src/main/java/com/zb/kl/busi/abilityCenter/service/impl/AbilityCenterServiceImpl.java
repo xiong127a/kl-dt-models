@@ -267,7 +267,6 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
         }
         String url = countEntityByAbilityCode+"?abilityCode="+id;
         String response = HttpUtil.get(url);
-        System.out.println("deleteProject = "+response);
         if(StrUtil.isNotEmpty(response)){
             JSONObject jsonObject = JSON.parseObject(response);
             int data = jsonObject.getIntValue("data");

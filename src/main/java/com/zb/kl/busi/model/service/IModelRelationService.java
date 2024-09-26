@@ -4,10 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
 import com.zb.kl.busi.model.entity.ModelRelation;
-import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
-import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
-import com.zb.kl.busi.model.vo.ModelRelationInsertVo;
-import com.zb.kl.busi.model.vo.ModelRelationVo;
+import com.zb.kl.busi.model.vo.*;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 
@@ -102,4 +99,5 @@ public interface IModelRelationService extends IService<ModelRelation> {
 
     List<TwinRelation> getOrganizationRelation(String twinCode, String twinRelationCode);
 
+    List<DigitalTwinEntityVo> getTwinRelationEntity(String twinCode, String entityId);
 }

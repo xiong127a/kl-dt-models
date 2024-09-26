@@ -4,6 +4,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -26,6 +28,8 @@ import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.utils.HttpClient;
 import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
@@ -34,16 +38,14 @@ import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -74,6 +76,9 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
     private IModelInformationService informationService;
     @Resource
     private BuilderTwinningClient twinningClient;
+
+    @Value("${app.http.getEntityByTwinCodes}")
+    private String getEntityByTwinCodes;
 
     @Override
     public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
@@ -399,6 +404,48 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             result.add(tr);
         }
         return result;
+    }
+
+    @Override
+    public List<DigitalTwinEntityVo> getTwinRelationEntity(String twinCode, String entityId) {
+        // 根据当前孪生体code查询孪生体关系
+        LambdaQueryWrapper<ModelRelation> qw = new LambdaQueryWrapper<>();
+        qw.eq(ModelRelation::getModelCode, twinCode);
+        List<ModelRelation> list = this.list(qw);
+        if(list.isEmpty()){
+            return null;
+        }
+        try {
+            List<DigitalTwinEntityVo> voList = null;
+            List<String> relationCodeList = list.stream().map(ModelRelation::getRelationCode).toList();
+            Map<String, Object> params = Map.of("twinCodeList", relationCodeList, "entityType", 3);
+            HttpClient httpClient = new HttpClient();
+            String response =  httpClient.postForm(getEntityByTwinCodes, params);
+            System.out.println(response);
+            if(StrUtil.isNotEmpty(response)){
+                JSONObject jsonObject = JSON.parseObject(response);
+                if(jsonObject.getIntValue("code") != 100000){
+                    return null;
+                }
+                String data = jsonObject.getString("data");
+                System.out.println(data);
+                voList = objectMapper.readValue(data, new TypeReference<>() {});
+            }
+            if(voList != null && !voList.isEmpty()){
+                Iterator<DigitalTwinEntityVo> iterator = voList.iterator();
+                while (iterator.hasNext()){
+                    DigitalTwinEntityVo vo = iterator.next();
+                    if(!entityId.equals(vo.getId())){
+                        iterator.remove();
+                        break;
+                    }
+                }
+            }
+            return voList;
+        }catch (Exception e){
+            log.error("ModelRelationServiceImpl.getTwinRelationEntity,查询孪生体关系异常:",e);
+        }
+        return null;
     }
 
 }
