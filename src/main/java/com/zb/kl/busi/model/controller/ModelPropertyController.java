@@ -3,6 +3,7 @@ package com.zb.kl.busi.model.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.busi.model.vo.ModelPropertyVo;
@@ -137,12 +138,12 @@ public class ModelPropertyController {
         return response;
     }
 
-    @ApiOperation(value = "新增或保存",notes = "模型属性（孪生体、数字模型等）的新增或者保存接口")
+    @ApiOperation(value = "保存或更新（自定义模型）",notes = "模型属性（孪生体、数字模型等）的保存或更新（自定义模型）接口")
     @PostMapping(value = "/saveOrUpdate")
-    public APIResponse<Object> saveOrUpdate(@RequestBody ModelProperty modelProperty){
-        log.info("ModelPropertyController.saveOrUpdate:模型属性（孪生体、数字模型等）的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(modelProperty));
+    public APIResponse<Object> saveOrUpdate(@RequestBody ModelPropertyVo modelPropertyVo){
+        log.info("ModelPropertyController.saveOrUpdate:模型属性（孪生体、数字模型等）的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(modelPropertyVo));
         APIResponse<Object> response = new APIResponse<>();
-        response = modelPropertyService.saveOrUpdateModelProperty(modelProperty);
+        response = modelPropertyService.saveOrUpdateModelProperty(modelPropertyVo);
         log.info("ModelPropertyController.saveOrUpdate:模型属性（孪生体、数字模型等）的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }

@@ -17,9 +17,10 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
+import com.norinrd.interfaces.api.CommonInterface;
 import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
+import com.zb.kl.busi.model.entity.ModelServiceInfo;
+import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.busi.schema.entity.SchemaModelInformation;
 import com.zb.kl.busi.schema.entity.SchemaModelProperty;
@@ -27,30 +28,30 @@ import com.zb.kl.busi.schema.mapper.SchemaModelInformationMapper;
 import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
 import com.zb.kl.busi.schema.service.ISchemaModelPropertyService;
 import com.zb.kl.busi.schema.vo.SchemaModelInformationVo;
+import com.zb.kl.client.BuilderDataSchemaClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constants;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
-import com.zb.kl.kldtmetadata.metadata.FieldDefinition;
 import com.zb.kl.kldtmetadata.metadata.PropertyDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtmetadata.types.collections.ExtraInfoCollection;
-import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.HttpUtil;
+import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -65,6 +66,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@Transactional
 public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelInformationMapper, SchemaModelInformation> implements ISchemaModelInformationService {
 
     @Autowired
@@ -76,6 +78,10 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
 
     @Resource
     private Constants constants;
+    @Resource
+    private BuilderDataSchemaClient dataSchemaClient;
+    @Resource
+    private CommonInterface commonInterface;
 
     @Override
     public APIResponse<List<SchemaModelInformation>> getSchemaModelInformationList(SchemaModelInformation schemaModelInformation) {
@@ -156,11 +162,12 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
 
 
     @Override
-    public APIResponse saveOrUpdateSchemaModelInformation(SchemaModelCmd cmd) {
-        APIResponse response = new APIResponse();
+    public APIResponse<Object> saveOrUpdateSchemaModelInformation(SchemaModelCmd cmd) {
+        APIResponse<Object> response = new APIResponse<>();
         try {
             log.info("SchemaModelInformationServiceImpl.saveOrUpdateSchemaModelInformation,自定义模型列表新增或者修改的请求参数为:{}", JSONObject.toJSONString(cmd));
-            SchemaModelInformation schemaModelInformation = cmd.getModelInformation();
+            SchemaModelInformation schemaModelInformation = null;
+            schemaModelInformation = (SchemaModelInformation) cmd;
             if (ObjectUtil.isNotEmpty(schemaModelInformation)) {
                 String modelId = schemaModelInformation.getId();
                 if (StrUtil.isNotBlank(modelId)) {
@@ -169,22 +176,22 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                     qw.eq(SchemaModelInformation::getCode, code);
                     //判断编码是否重复
                     List<SchemaModelInformation> list = this.list(qw);
-                    if (!CollectionUtils.isEmpty(list)) {
-                        response = APIResponse.failure(1, "模型编码已经存在,请重新输入!");
+                    if (CollectionUtils.isEmpty(list)) {
+                        response = APIResponse.failure(1, "数据模型唯一id[" + modelId + "]数据不存在!");
+                    } else if (list.size() > 1) {
+                        response = APIResponse.failure(1, "数据模型编码code[" + code + "]已经存在,请重新输入!!");
                     } else {
-                        schemaModelInformation.setId(IdUtil.simpleUUID());
+//                        schemaModelInformation.setId(IdUtil.simpleUUID());
                         schemaModelInformation.setUpdateTime(LocalDateTime.now());
-                        schemaModelInformation.setLastModifiedTimestamp(DateUtil.dateToTimestamp(new Date()));
                         if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
-                            schemaModelInformation.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                            schemaModelInformation.setUpdaterId(commonInterface.getUserId());
                         }
-                        schemaModelInformation.setLastModifiedTimestamp(System.currentTimeMillis());
 
                         boolean flag = this.saveOrUpdate(schemaModelInformation);
                         if (flag) {
                             //操作属性的新增和修改
-                            operateProperty(cmd.getPropertyList(), modelId);
-                            response = APIResponse.success(0, "更新成功!");
+                            operateProperty2(cmd.getPropertyList(), modelId);
+                            response = APIResponse.success(0, "更新成功!", schemaModelInformation.getId());
                             //保存时同步更新模型状态
                             modelPublishOperate(modelId);
                         } else {
@@ -198,22 +205,21 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                     //判断编码是否重复
                     List<SchemaModelInformation> list = this.list(qw);
                     if (!CollectionUtils.isEmpty(list)) {
-                        response = APIResponse.failure(1, "模型编码已经存在,请重新输入!");
+                        response = APIResponse.failure(1, "数据模型编码[" + code + "]已经存在,请重新输入!");
                     } else {
                         modelId = IdUtil.simpleUUID();
                         schemaModelInformation.setId(modelId);
                         schemaModelInformation.setCreateTime(LocalDateTime.now());
                         schemaModelInformation.setUpdateTime(LocalDateTime.now());
-                        schemaModelInformation.setLastModifiedTimestamp(DateUtil.dateToTimestamp(new Date()));
                         if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
-                            schemaModelInformation.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
-                            schemaModelInformation.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                            schemaModelInformation.setCreatorId(commonInterface.getUserId());
+                            schemaModelInformation.setUpdaterId(commonInterface.getUserId());
                         }
                         boolean flag = this.saveOrUpdate(schemaModelInformation);
                         if (flag) {
                             //操作属性的新增和修改
-                            operateProperty(cmd.getPropertyList(), modelId);
-                            response = APIResponse.success(0, "新增成功!");
+                            operateProperty2(cmd.getPropertyList(), modelId);
+                            response = APIResponse.success(0, "新增成功!", schemaModelInformation.getId());
                             //保存时同步更新模型状态
                             modelPublishOperate(modelId);
                         } else {
@@ -224,8 +230,37 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                 log.info("SchemaModelInformationServiceImpl.saveOrUpdateSchemaModelInformation,自定义模型列表新增或者修改的响应参数为:{}", JSONObject.toJSONString(response));
             }
         } catch (Exception e) {
-            e.printStackTrace();
-            log.error("SchemaModelInformationServiceImpl.saveOrUpdateSchemaModelInformation,自定义模型列表新增或者修改的异常:", e);
+            log.error("SchemaModelInformationServiceImpl.saveOrUpdateSchemaModelInformation,自定义模型列表新增或者修改的异常:{}", e.getMessage());
+        }
+        return response;
+    }
+
+    public APIResponse<Object> operateProperty2(List<SchemaModelProperty> propertyList, String schemaId) {
+        APIResponse<Object> response = new APIResponse<>();
+        // 删除旧的数据模型属性项
+        LambdaQueryWrapper<SchemaModelProperty> propWrapper = new LambdaQueryWrapper<>();
+        propWrapper.eq(SchemaModelProperty::getSchemaId, schemaId);
+        propertyService.remove(propWrapper);
+        if(CollectionUtils.isNotEmpty(propertyList)){
+            propertyList.forEach(prop ->{
+                if(StringUtils.isEmpty(prop.getId())){
+                    prop.setId(UuidUtil.getUuid());
+                    prop.setCreateTime(LocalDateTime.now());
+                    prop.setUpdateTime(LocalDateTime.now());
+                    prop.setCreatorId(commonInterface.getUserId());
+                    prop.setUpdaterId(commonInterface.getUserId());
+                } else {
+                    prop.setUpdateTime(LocalDateTime.now());
+                    prop.setUpdaterId(commonInterface.getUserId());
+                }
+                prop.setSchemaId(schemaId);
+            });
+            boolean flag = propertyService.saveBatch(propertyList);
+            if (flag) {
+                response = APIResponse.success(0, "保存成功!", schemaId);
+            } else {
+                response = APIResponse.failure(1, "保存失败!");
+            }
         }
         return response;
     }
@@ -246,25 +281,25 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                 if (CharSequenceUtil.isNotBlank(id)) {
                     schemaModelProperty.setUpdateTime(LocalDateTime.now());
                     if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
-                        schemaModelProperty.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                        schemaModelProperty.setUpdaterId(String.valueOf(UserInfoUtil.getUser().getUserId()));
                     }
                 } else {
                     id = IdUtil.simpleUUID();
                     schemaModelProperty.setId(id);
-                    schemaModelProperty.setAmiId(modelId);
+                    schemaModelProperty.setSchemaId(modelId);
                     LocalDateTime localDateTime = LocalDateTime.now();
                     schemaModelProperty.setCreateTime(localDateTime);
                     schemaModelProperty.setUpdateTime(localDateTime);
                     if (ObjectUtil.isNotEmpty(UserInfoUtil.getUser())) {
-                        schemaModelProperty.setCreateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
-                        schemaModelProperty.setUpdateUserId(String.valueOf(UserInfoUtil.getUser().getUserId()));
+                        schemaModelProperty.setCreatorId(commonInterface.getUserId());
+                        schemaModelProperty.setUpdaterId(commonInterface.getUserId());
                     }
                 }
                 BeanUtils.copyProperties(schemaModelProperty, amp);
                 return amp;
             }).collect(Collectors.toList());
             LambdaQueryWrapper<SchemaModelProperty> propertyWrapper = new LambdaQueryWrapper<>();
-            propertyWrapper.eq(SchemaModelProperty::getAmiId, modelId);
+            propertyWrapper.eq(SchemaModelProperty::getSchemaId, modelId);
             List<SchemaModelProperty> oldPropertyList = propertyService.list(propertyWrapper);
             if (!org.springframework.util.CollectionUtils.isEmpty(list)) {
                 List<String> oldPropIdList = oldPropertyList.stream().map(SchemaModelProperty::getId).toList();
@@ -286,8 +321,8 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
     }
 
     @Override
-    public APIResponse deleteSchemaModelInformation(String ids) {
-        APIResponse response = new APIResponse();
+    public APIResponse<Object> deleteSchemaModelInformation(String ids) {
+        APIResponse<Object> response = new APIResponse<>();
         try {
             log.info("SchemaModelInformationServiceImpl.deleteSchemaModelInformation,自定义模型列表删除的请求参数为:{}", ids);
             if (StrUtil.isNotBlank(ids)) {
@@ -296,7 +331,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                 if (flag) {
                     List<String> pIds = CharSequenceUtil.split(ids, ",");
                     LambdaUpdateWrapper<SchemaModelProperty> qw = new LambdaUpdateWrapper<>();
-                    qw.in(SchemaModelProperty::getAmiId, pIds);
+                    qw.in(SchemaModelProperty::getSchemaId, pIds);
                     propertyService.remove(qw); //批量删除属性信息
                     response = APIResponse.success(0, "删除成功!");
                 } else {
@@ -306,8 +341,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
             }
             log.info("SchemaModelInformationServiceImpl.deleteSchemaModelInformation,自定义模型列表删除的响应参数为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
-            e.printStackTrace();
-            log.error("SchemaModelInformationServiceImpl.deleteSchemaModelInformation,自定义模型列表删除异常:", e);
+            log.error("SchemaModelInformationServiceImpl.deleteSchemaModelInformation,自定义模型列表删除异常:{}", e.getMessage());
         }
         return response;
     }
@@ -333,7 +367,10 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                 if (!CollectionUtils.isEmpty(definitionList)) {
                     DataSchemaDefinition v = definitionList.get(0);
                     //TODO 调用模型定义的接口 新接口开发中。。。
-                    modelFlag = invokeModelInterface(v);
+                    modelFlag = dataSchemaClient.release(JSON.toJSONString(v));
+                    if (modelFlag == null) {
+                        throw new GlobalException("调用构建服务异常！");
+                    }
                     if (modelFlag) {
                         log.info("AspectModelInformationServiceImpl.modelPublishOperate,调用模型定义接口成功!!");
                     } else {
@@ -379,10 +416,8 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
             dataSchemaDefinition.setCode(information.getCode()); // 编码
             dataSchemaDefinition.setName(information.getName());
             dataSchemaDefinition.setDescription(information.getDescription());
-            dataSchemaDefinition.setModelType(ModelType.AspectModel);
+            dataSchemaDefinition.setModelType(ModelType.DataSchema);
             dataSchemaDefinition.setOriginType(OriginType.UserDef);
-            dataSchemaDefinition.setLastModifiedTimestamp(information.getLastModifiedTimestamp());
-            dataSchemaDefinition.setVersion(information.getVersion());
 
         }
     }
@@ -392,13 +427,13 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
      */
     private void getModelProperty(String id, DataSchemaDefinition dataSchemaDefinition) {
         LambdaQueryWrapper<SchemaModelProperty> qw = new LambdaQueryWrapper<>();
-        qw.eq(SchemaModelProperty::getAmiId, id);
+        qw.eq(SchemaModelProperty::getSchemaId, id);
         qw.orderByAsc(SchemaModelProperty::getOrdinal);
         List<SchemaModelProperty> list = propertyService.list(qw);   //获取属性定义的列表
         //属性定义列表
         if (!CollectionUtils.isEmpty(list)) {
-            List<FieldDefinition> fieldDefinitions = list.stream().filter(ObjectUtil::isNotEmpty).map(v -> {
-                FieldDefinition pro = new FieldDefinition();
+            List<PropertyDefinition> fieldDefinitions = list.stream().filter(ObjectUtil::isNotEmpty).map(v -> {
+                PropertyDefinition pro = new PropertyDefinition();
                 pro.setCode(v.getCode());
                 pro.setName(v.getName());
                 pro.setDescription(v.getDescription());
@@ -417,7 +452,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                 return pro;
             }).collect(Collectors.toList());
 
-            dataSchemaDefinition.setFields(fieldDefinitions); //设置属性定义列表
+            dataSchemaDefinition.setProperties(fieldDefinitions); //设置属性定义列表
         }
     }
 

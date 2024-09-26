@@ -1,19 +1,14 @@
 package com.zb.kl.busi.model.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.zb.kl.kldtmetadata.types.EventCategory;
 import com.zb.kl.kldtmetadata.types.EventType;
-import com.zb.kl.kldtmetadata.types.MemberType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import java.util.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 

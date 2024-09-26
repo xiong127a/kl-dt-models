@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.busi.model.vo.ModelPropertyVo;
+import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -86,11 +87,11 @@ public interface IModelPropertyService extends IService<ModelProperty> {
     APIResponse<ModelProperty> getModelPropertyDetailById(String id);
 
     /**
-     * 新增或者更新
-     * @param modelProperty 需要处理的对象
+     * 新增或者更新（含自定义模型）
+     * @param modelPropertyVo 需要处理的对象
      * @return 是否成功
      */
-    APIResponse<Object> saveOrUpdateModelProperty(ModelProperty modelProperty);
+    APIResponse<Object> saveOrUpdateModelProperty(ModelPropertyVo modelPropertyVo);
 
     /**
      * 按条件进行删除

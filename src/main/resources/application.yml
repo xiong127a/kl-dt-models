@@ -128,6 +128,9 @@ app:
     builder-aspect-ids-url: ${twin.builder-server-prefix}/aspect/listModelsByIds                          #数字模型通过ids查询
     builder-aspect-list-all-url: ${twin.builder-server-prefix}/aspect/listModelsAll                       #数字模型查询全部-包含内置孪生体
     builder-aspect-unrelease-url: ${twin.builder-server-prefix}/aspect/delete                             #数字模型撤销发布
+    builder-data-schema-release-url: ${twin.builder-server-prefix}/dataSchema/release                     #发布数据模型
+    builder-data-schema-delete-url: ${twin.builder-server-prefix}/dataSchema/delete                       #删除数据模型
+    builder-data-schema-detail-url: ${twin.builder-server-prefix}/dataSchema/detail                       #数据模型详情
     # dolphin
     list-digital-thread-instance-page: ${twin.dolphin-server-prefix}/digitalThreadInstance/listDigitalThreadInstancePage
     list-task-instance-page: ${twin.dolphin-server-prefix}/taskInstance/listTaskInstancePage

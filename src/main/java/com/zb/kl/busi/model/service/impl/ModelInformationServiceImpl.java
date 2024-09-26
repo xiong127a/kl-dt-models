@@ -32,6 +32,7 @@ import com.zb.kl.util.ImageUtil;
 import com.zb.kl.util.tree.Node;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -379,12 +380,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             }
 //            propertyDefinition.setOrder(modelProperty.getO);
             propertyDefinitionList.add(propertyDefinition);
-            PropertyBindingDefinition propertyBindingDefinition = new PropertyBindingDefinition();
-            propertyBindingDefinition.setAspectId(modelProperty.getAspectId());
-            propertyBindingDefinition.setId(modelProperty.getId());
-            propertyBindingDefinition.setName(modelProperty.getName());
-            propertyBindingDefinition.setCode(modelProperty.getCode());
-            propertyBindingDefinition.setDescription(modelProperty.getDescription());
+            PropertyBindingDefinition propertyBindingDefinition = getPropertyBindingDefinition(modelProperty);
             propertyBindingDefinitionList.add(propertyBindingDefinition);
         }
         definition.setProperties(propertyDefinitionList);
@@ -504,6 +500,20 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         }
         definition.setSubscriptions(subscriptionDefinitionList);
         return definition;
+    }
+
+    private PropertyBindingDefinition getPropertyBindingDefinition(ModelProperty modelProperty) {
+        PropertyBindingDefinition propertyBindingDefinition = new PropertyBindingDefinition();
+        if (ModelType.DataSchema.name().equals(modelProperty.getModelType().name())) {
+            propertyBindingDefinition.setDataSchemaId(modelProperty.getDataSchemaId());
+        } else {
+            propertyBindingDefinition.setAspectId(modelProperty.getAspectId());
+        }
+        propertyBindingDefinition.setId(modelProperty.getId());
+        propertyBindingDefinition.setName(modelProperty.getName());
+        propertyBindingDefinition.setCode(modelProperty.getCode());
+        propertyBindingDefinition.setDescription(modelProperty.getDescription());
+        return propertyBindingDefinition;
     }
 
     @Override

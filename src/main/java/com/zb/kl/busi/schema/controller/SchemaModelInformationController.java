@@ -71,10 +71,10 @@ public class SchemaModelInformationController {
 
     @ApiOperation(value = "自定义模型列表的新增或者保存接口",notes = "自定义模型列表的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateSchemaModelInformation")
-    public APIResponse saveOrUpdateSchemaModelInformation(@RequestBody SchemaModelCmd cmd){
+    public APIResponse<Object> saveOrUpdateSchemaModelInformation(@RequestBody SchemaModelCmd cmd){
         log.info("SchemaModelInformationController.saveOrUpdateSchemaModelInformation:自定义模型列表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(cmd));
-        APIResponse response=new APIResponse<>();
-        response=schemaModelInformationService.saveOrUpdateSchemaModelInformation(cmd);
+        APIResponse<Object> response = new APIResponse<>();
+        response = schemaModelInformationService.saveOrUpdateSchemaModelInformation(cmd);
         log.info("SchemaModelInformationController.saveOrUpdateSchemaModelInformation:自定义模型列表的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -84,10 +84,10 @@ public class SchemaModelInformationController {
             @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
     })
     @GetMapping(value = "/deleteSchemaModelInformation")
-    public APIResponse deleteSchemaModelInformation(String ids){
+    public APIResponse<Object> deleteSchemaModelInformation(String ids){
         log.info("SchemaModelInformationController.deleteSchemaModelInformation:自定义模型列表的删除接口请求参数为:{}", ids);
-        APIResponse<List<SchemaModelInformation>> response=new APIResponse<>();
-        response=schemaModelInformationService.deleteSchemaModelInformation(ids);
+        APIResponse<Object> response = new APIResponse<>();
+        response = schemaModelInformationService.deleteSchemaModelInformation(ids);
         log.info("SchemaModelInformationController.deleteSchemaModelInformation:自定义模型列表的删除接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }

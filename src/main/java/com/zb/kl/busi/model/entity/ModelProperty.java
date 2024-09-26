@@ -1,16 +1,12 @@
 package com.zb.kl.busi.model.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.zb.kl.kldtmetadata.types.OriginType;
+import com.zb.kl.kldtmetadata.types.ModelType;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import java.util.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -77,6 +73,13 @@ public class ModelProperty implements Serializable {
     @TableField("aspect_id")
     private String aspectId;
 
+    /**
+     * (数据模型的ID)对应数字模型的基本信息的id(schema_model_information表的主键id)
+     */
+    @ApiModelProperty("(数据模型的ID)对应数字模型的基本信息的id(schema_model_information表的主键id)")
+    @TableField("data_schema_id")
+    private String dataSchemaId;
+
     @ApiModelProperty("来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）")
     @TableField("source_type")
     private String sourceType;
@@ -89,9 +92,9 @@ public class ModelProperty implements Serializable {
      * 类型: 1:自定义 2:模型引用
     */
     
-    @ApiModelProperty("类型: 1:自定义 2:模型引用")
-    @TableField("model")
-    private String model;
+    @ApiModelProperty("对应绑定的模型类型: AspectModel:数字模型; DataSchema:自定义模型")
+    @TableField("model_type")
+    private ModelType modelType = ModelType.DataSchema;
 
     /**
      * 其它附加信息，暂时不用

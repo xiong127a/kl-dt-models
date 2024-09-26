@@ -7,14 +7,19 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.busi.model.mapper.ModelPropertyMapper;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.busi.model.service.IModelPropertyService;
+import com.zb.kl.busi.model.vo.ModelPropertyVo;
+import com.zb.kl.busi.schema.dto.SchemaModelCmd;
+import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.*;
+import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.util.PageUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -48,6 +53,10 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
     private IModelInformationService modelInformationService;
     @Resource
     private BuilderTwinningClient twinningClient;
+    @Resource
+    private CommonInterface commonInterface;
+    @Resource
+    private ISchemaModelInformationService schemaModelInformationService;
 
     @Override
     public List<ModelProperty> listByModelId(String modelId) {
@@ -203,38 +212,49 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
 
 
     @Override
-    public APIResponse<Object> saveOrUpdateModelProperty(ModelProperty modelProperty){
+    public APIResponse<Object> saveOrUpdateModelProperty(ModelPropertyVo modelPropertyVo){
         APIResponse<Object> response=new APIResponse<>();
         try{
-            log.info("ModelPropertyServiceImpl.saveOrUpdateModelProperty,模型属性（孪生体、数字模型等）新增或者修改的请求参数为:{}", JSONObject.toJSONString(modelProperty));
-            APIResponse<Object> checkResponse = checkProperty(modelProperty);
+            log.info("ModelPropertyServiceImpl.saveOrUpdateModelProperty,模型属性（孪生体、数字模型等）新增或者修改的请求参数为:{}", JSONObject.toJSONString(modelPropertyVo));
+            // 必要属性校验
+            APIResponse<Object> checkResponse = checkProperty(modelPropertyVo);
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
                 return checkResponse;
             }
-            if(StrUtil.isNotBlank(modelProperty.getId())){
-                modelProperty.setUpdaterId("");
-                modelProperty.setUpdateTime(LocalDateTime.now());
-                boolean flag = this.saveOrUpdate(modelProperty);
+            if (ModelType.DataSchema.name().equals(modelPropertyVo.getModelType().name())) {
+                // 保存并发布数据模型（DataSchema）
+                APIResponse<Object> schemaModelResponse = schemaModelInformationService.saveOrUpdateSchemaModelInformation(modelPropertyVo.getDataSchemaVo());
+                if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
+                    return schemaModelResponse;
+                }
+                String schemaId = (String) schemaModelResponse.getData();
+                modelPropertyVo.setDataSchemaId(schemaId);
+            }
+            // 孪生体模型属性保存
+            if(StrUtil.isNotBlank(modelPropertyVo.getId())){
+                modelPropertyVo.setUpdaterId(commonInterface.getUserId());
+                modelPropertyVo.setUpdateTime(LocalDateTime.now());
+                boolean flag = this.saveOrUpdate(modelPropertyVo);
                 if(flag){
-                    response= APIResponse.success(0,"更新成功!", modelProperty.getModelId());
+                    response= APIResponse.success(0,"更新成功!", modelPropertyVo.getModelId());
                 }else {
                     response=APIResponse.failure(1,"更新失败!");
                 }
             }else {
-                modelProperty.setId(IdUtil.simpleUUID());
-                ModelInformation modelInformation = modelInformationService.getById(modelProperty.getModelId());
+                modelPropertyVo.setId(IdUtil.simpleUUID());
+                ModelInformation modelInformation = modelInformationService.getById(modelPropertyVo.getModelId());
                 if (modelInformation != null) {
-                    modelProperty.setSourceCode(modelInformation.getCode());
+                    modelPropertyVo.setSourceCode(modelInformation.getCode());
                 }
-                modelProperty.setSourceType(OriginType.UserDef.name());
-                modelProperty.setDeleted(false);
-                modelProperty.setCreatorId("");
-                modelProperty.setUpdaterId("");
-                modelProperty.setCreateTime(LocalDateTime.now());
-                modelProperty.setUpdateTime(LocalDateTime.now());
-                boolean flag = this.saveOrUpdate(modelProperty);
+                modelPropertyVo.setSourceType(OriginType.UserDef.name());
+                modelPropertyVo.setDeleted(false);
+                modelPropertyVo.setCreatorId(commonInterface.getUserId());
+                modelPropertyVo.setUpdaterId(commonInterface.getUserId());
+                modelPropertyVo.setCreateTime(LocalDateTime.now());
+                modelPropertyVo.setUpdateTime(LocalDateTime.now());
+                boolean flag = this.saveOrUpdate(modelPropertyVo);
                 if(flag){
-                    response=APIResponse.success(0,"新增成功!", modelProperty.getModelId());
+                    response=APIResponse.success(0,"新增成功!", modelPropertyVo.getModelId());
                 }else {
                     response=APIResponse.failure(1,"新增失败!");
                 }
@@ -292,18 +312,38 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
             log.info("ModelPropertyServiceImpl.deleteModelProperty,模型属性（孪生体、数字模型等）删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
+                List<String> dataSchemaIdList = new ArrayList<>();
+                HashSet<String> modelIdSet = new HashSet<>();
+                for (String id : idList) {
+                    ModelProperty modelProperty = this.getById(id);
+                    modelIdSet.add(modelProperty.getModelId());
+                    if (ModelType.DataSchema.name().equals(modelProperty.getModelType().name())) {
+                        // 删除数据模型（DataSchema）
+                        if (StrUtil.isNotEmpty(modelProperty.getDataSchemaId())) {
+                            dataSchemaIdList.add(modelProperty.getDataSchemaId());
+                        }
+                    }
+                }
+                if (modelIdSet.size() != 1) {
+                    return APIResponse.failure(1,"删除失败！集合中包含不同模型的属性！");
+                }
+                if (!dataSchemaIdList.isEmpty()) {
+                    APIResponse<Object> schemaModelResponse = schemaModelInformationService.deleteSchemaModelInformation(String.join(",", dataSchemaIdList));
+                    if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
+                        return APIResponse.failure(1,"删除失败！关联的数据模型删除失败！");
+                    }
+                }
                 boolean flag = this.removeByIds(idList);
                 if(flag){
-                    response=APIResponse.success(0,"删除成功!");
+                    response=APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
                 } else {
                     response=APIResponse.failure(1,"删除失败!");
 
                 }
             }
-            log.info("ModelPropertyServiceImpl.deleteModelProperty,模型属性（孪生体、数字模型等）删除的响应参数为:{}",JSONObject.toJSONString(response));
+            log.info("ModelPropertyServiceImpl.deleteModelProperty,模型属性（孪生体、数字模型等）删除的响应结果为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
-            e.printStackTrace();
-            log.error("ModelPropertyServiceImpl.deleteModelProperty,模型属性（孪生体、数字模型等）删除异常:",e);
+            log.error("ModelPropertyServiceImpl.deleteModelProperty,模型属性（孪生体、数字模型等）删除异常:{}", e.getMessage());
         }
         return response;
     }
