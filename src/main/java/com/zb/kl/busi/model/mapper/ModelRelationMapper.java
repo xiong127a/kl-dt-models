@@ -1,7 +1,7 @@
 package com.zb.kl.busi.model.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.zb.kl.busi.model.entity.ModelRelation;
+import com.zb.kl.kldtcommons.entity.ModelRelation;
 import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
 import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
 

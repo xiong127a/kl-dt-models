@@ -28,6 +28,7 @@ import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.entity.ModelRelation;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.utils.HttpClient;
 import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
