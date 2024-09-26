@@ -437,6 +437,8 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                     LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
                     wrapper.eq(ModelServiceInfo::getServiceId, serviceId);
                     serviceInfoService.remove(wrapper);
+                    // 删除服务支撑数据（能力相关）
+                    serviceSupportService.deleteByServiceId(serviceId);
                 }
                 boolean flag = this.removeByIds(idList);
                 if(flag){

@@ -1,38 +1,29 @@
 package com.zb.kl.busi.model.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.zb.kl.busi.model.entity.ModelPropertySupport;
 import com.zb.kl.busi.model.entity.ModelServiceSupport;
 import com.zb.kl.busi.model.vo.ModelServiceSupportVo;
 import com.zb.kl.busi.model.mapper.ModelServiceSupportMapper;
 import com.zb.kl.busi.model.service.IModelServiceSupportService;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
-import com.zb.util.excelOperate.ExcelOperateUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.beans.factory.annotation.Autowired;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
@@ -171,8 +162,8 @@ public class ModelServiceSupportServiceImpl extends ServiceImpl<ModelServiceSupp
     }
 
     @Override
-    public APIResponse deleteModelServiceSupport(String ids) {
-        APIResponse response=new APIResponse();
+    public APIResponse<Object> deleteModelServiceSupport(String ids) {
+        APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
         try{
             log.info("ModelServiceSupportServiceImpl.deleteModelServiceSupport,模型（孪生体、数字模型等）服务支撑表删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
@@ -180,18 +171,18 @@ public class ModelServiceSupportServiceImpl extends ServiceImpl<ModelServiceSupp
                 boolean flag = this.removeByIds(idList);
                 if(flag){
                     response=APIResponse.success(0,"删除成功!");
-                }else {
-                    response=APIResponse.failure(1,"删除失败!");
-
                 }
             }
             log.info("ModelServiceSupportServiceImpl.deleteModelServiceSupport,模型（孪生体、数字模型等）服务支撑表删除的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
-            e.printStackTrace();
-            log.error("ModelServiceSupportServiceImpl.deleteModelServiceSupport,模型（孪生体、数字模型等）服务支撑表删除异常:",e);
+            log.error("ModelServiceSupportServiceImpl.deleteModelServiceSupport,模型（孪生体、数字模型等）服务支撑表删除异常:{}", e.getMessage());
         }
         return response;
     }
 
-  
+    public boolean deleteByServiceId(String serviceId) {
+        LambdaUpdateWrapper<ModelServiceSupport> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(ModelServiceSupport::getServiceId, serviceId);
+        return this.remove(wrapper);
+    }
 }

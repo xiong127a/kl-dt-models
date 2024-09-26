@@ -68,5 +68,10 @@ public interface IModelServiceSupportService extends IService<ModelServiceSuppor
      */
     APIResponse deleteModelServiceSupport(String ids);
 
-    
+    /**
+     * 根据服务id删除所有服务支撑数据（能力相关）
+     * @param serviceId 服务id
+     * @return 是否删除
+     */
+    boolean deleteByServiceId(String serviceId);
 }
