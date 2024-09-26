@@ -352,7 +352,13 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
     public boolean deleteByModelId(String modelId) {
         LambdaUpdateWrapper<ModelProperty> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(ModelProperty::getModelId, modelId);
-        return this.remove(wrapper);
+        List<ModelProperty> list = this.list(wrapper);
+        List<String> idList = list.stream().map(ModelProperty::getId).toList();
+        if (!idList.isEmpty()) {
+            APIResponse<Object> response = deleteModelProperty(String.join(",", idList));
+            return ResponseCode.SUCCESS.getCode().equals(response.getCode());
+        }
+        return false;
     }
 
 
