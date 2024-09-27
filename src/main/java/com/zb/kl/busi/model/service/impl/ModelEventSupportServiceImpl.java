@@ -184,9 +184,7 @@ public class ModelEventSupportServiceImpl extends ServiceImpl<ModelEventSupportM
     @Override
     public List<ModelEventSupport> listByCondition(String eventId, String abilityCode) {
         LambdaQueryWrapper<ModelEventSupport> wrapper = new LambdaQueryWrapper<>();
-        if (StrUtil.isNotEmpty(eventId)) {
-            wrapper.eq(ModelEventSupport::getEventId, eventId);
-        }
+        wrapper.eq(ModelEventSupport::getEventId, eventId);
         if (StrUtil.isNotEmpty(abilityCode)) {
             wrapper.eq(ModelEventSupport::getAbilityCode, abilityCode);
         }

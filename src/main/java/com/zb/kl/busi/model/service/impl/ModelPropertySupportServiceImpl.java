@@ -123,9 +123,7 @@ public class ModelPropertySupportServiceImpl extends ServiceImpl<ModelPropertySu
     @Override
     public List<ModelPropertySupport> listByCondition(String propertyId, String abilityCode) {
         LambdaQueryWrapper<ModelPropertySupport> wrapper = new LambdaQueryWrapper<>();
-        if (StrUtil.isNotEmpty(propertyId)) {
-            wrapper.eq(ModelPropertySupport::getPropertyId, propertyId);
-        }
+        wrapper.eq(ModelPropertySupport::getPropertyId, propertyId);
         if (StrUtil.isNotEmpty(abilityCode)) {
             wrapper.eq(ModelPropertySupport::getAbilityCode, abilityCode);
         }

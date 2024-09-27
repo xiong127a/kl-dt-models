@@ -184,9 +184,7 @@ public class ModelSubscriptionSupportServiceImpl extends ServiceImpl<ModelSubscr
     @Override
     public List<ModelSubscriptionSupport> listByCondition(String subscriptionId, String abilityCode) {
         LambdaQueryWrapper<ModelSubscriptionSupport> wrapper = new LambdaQueryWrapper<>();
-        if (StrUtil.isNotEmpty(subscriptionId)) {
-            wrapper.eq(ModelSubscriptionSupport::getSubscriptionId, subscriptionId);
-        }
+        wrapper.eq(ModelSubscriptionSupport::getSubscriptionId, subscriptionId);
         if (StrUtil.isNotEmpty(abilityCode)) {
             wrapper.eq(ModelSubscriptionSupport::getAbilityCode, abilityCode);
         }
