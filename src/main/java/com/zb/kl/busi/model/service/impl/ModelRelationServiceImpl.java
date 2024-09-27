@@ -424,9 +424,9 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
         try {
             List<DigitalTwinEntityVo> voList = null;
             List<String> relationCodeList = list.stream().map(ModelRelation::getRelationCode).toList();
-            Map<String, Object> params = Map.of("twinCodeList", relationCodeList, "entityType", 3);
-            HttpClient httpClient = new HttpClient();
-            String response =  httpClient.postForm(getEntityByTwinCodes, params);
+            String codeStr = CollUtil.join(relationCodeList, ",");
+            String url = getEntityByTwinCodes+"?twinCodes="+codeStr+"&entityType=3";
+            String response =  HttpUtil.get(url);
             System.out.println(response);
             if(StrUtil.isNotEmpty(response)){
                 JSONObject jsonObject = JSON.parseObject(response);
@@ -441,7 +441,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
                 Iterator<DigitalTwinEntityVo> iterator = voList.iterator();
                 while (iterator.hasNext()){
                     DigitalTwinEntityVo vo = iterator.next();
-                    if(!entityId.equals(vo.getId())){
+                    if(entityId.equals(vo.getId())){
                         iterator.remove();
                         break;
                     }
