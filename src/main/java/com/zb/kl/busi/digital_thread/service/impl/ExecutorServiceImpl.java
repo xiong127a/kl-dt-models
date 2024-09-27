@@ -308,6 +308,48 @@ public class ExecutorServiceImpl implements IExecutorService {
     }
 
     /**
+     * 销毁孪生体服务
+     * @param twinCode
+     * @return
+     */
+    public Response<Object> destroyTwinServiceByTwinCode(String twinCode) {
+        try {
+            /**
+             * 网关调用
+             * 入参={"method":"kunlun/digitalTwin/create","requestType":"POST","port":"7667","twinCode":"1174294953024","params":"{\"twinCode\":1174294953024}"}
+             * 结果={"msg":"请求成功！","code":0,"data":"{\"code\":100000,\"message\":\"Digital twin enabled completed !\"}","success":true,"failed":false}
+             */
+            String url = gatewayURL + INIT_TWIN_SERVICE_BY_TWIN_CODE_URL;
+            RequestParamDto requestParamDto = RequestParamDto.builder()
+                    .twinCode(twinCode)
+                    .port("7667")
+                    .method("kunlun/digitalTwin/destroy")
+                    .requestType("POST")
+                    .build();
+            Map methodParam = new HashMap();
+            methodParam.put("twinCode", twinCode);
+            requestParamDto.setParams(JSON.toJSONString(methodParam));
+            log.info("销毁孪生体服务开始,url={},入参={}", url, JSON.toJSON(requestParamDto));
+            String resultStr = HttpUtil.post(url, JSON.toJSONString(requestParamDto));
+            if (CharSequenceUtil.isNotEmpty(resultStr)) {
+                APIResponse apiResponse = JSON.parseObject(resultStr, APIResponse.class);
+                if (apiResponse.getCode() != 0) {
+                    return Response.failure("调用网关服务失败,失败原因：" + apiResponse.getMsg());
+                }else{
+                    Response engineResult = JSON.parseObject(apiResponse.getData().toString(), Response.class);
+                    if (engineResult.getCode() != Response.COMMON_SUCCESS){
+                        return Response.failure("调用执行引擎销毁孪生体失败,失败原因：" + engineResult.getMessage());
+                    }
+                }
+            }
+            log.info("销毁孪生体服务完成,出参={}", resultStr);
+        } catch (Exception e) {
+            log.error("销毁孪生体服务异常,e={}", e);
+        }
+        return Response.success("销毁孪生体服务成功！");
+    }
+
+    /**
      * 更新孪生体服务状态
      * 1-可用;2-不可用
      * @param digitalThreadEntity
