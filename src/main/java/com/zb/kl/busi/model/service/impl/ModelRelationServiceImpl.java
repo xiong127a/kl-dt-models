@@ -420,7 +420,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             List<DigitalTwinEntityVo> voList = null;
             List<String> relationCodeList = list.stream().map(ModelRelation::getRelationCode).toList();
             String codeStr = CollUtil.join(relationCodeList, ",");
-            String url = "http://" +getEntityByTwinCodes+"?twinCodes="+codeStr+"&entityType=3";
+            String url = getEntityByTwinCodes+"?twinCodes="+codeStr+"&entityType=3";
             String response =  HttpUtil.get(url);
             System.out.println(response);
             if(StrUtil.isNotEmpty(response)){
