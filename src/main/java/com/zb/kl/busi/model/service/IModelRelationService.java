@@ -74,7 +74,7 @@ public interface IModelRelationService extends IService<ModelRelation> {
      * @param ids 主键id,多个之间用逗号分隔
      * @return
      */
-    APIResponse deleteModelRelation(String ids);
+    APIResponse<Object> deleteModelRelation(String ids);
 
     /**
      * 根据模型id删除模型关系

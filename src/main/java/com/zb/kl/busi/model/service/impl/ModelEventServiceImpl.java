@@ -401,12 +401,20 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
     }
 
     @Override
-    public APIResponse deleteModelEvent(String ids) {
-        APIResponse response=new APIResponse();
+    public APIResponse<Object> deleteModelEvent(String ids) {
+        APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
         try{
             log.info("ModelEventServiceImpl.deleteModelEvent,模型（孪生体）事件删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
+                HashSet<String> modelIdSet = new HashSet<>();
+                for (String id : idList) {
+                    ModelEvent modelEvent = this.getById(id);
+                    modelIdSet.add(modelEvent.getModelId());
+                }
+                if (modelIdSet.size() != 1) {
+                    return APIResponse.failure(1,"删除失败！集合中包含不同模型事件！");
+                }
                 for (String eventId : idList) {
                     LambdaQueryWrapper<ModelEventField> wrapper = new LambdaQueryWrapper<>();
                     wrapper.eq(ModelEventField::getEventId, eventId);
@@ -416,9 +424,7 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                 }
                 boolean flag = this.removeByIds(idList);
                 if(flag){
-                    response=APIResponse.success(0,"删除成功!");
-                }else {
-                    response=APIResponse.failure(1,"删除失败!");
+                    response = APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
                 }
             }
             log.info("ModelEventServiceImpl.deleteModelEvent,模型（孪生体）事件删除的响应参数为:{}",JSONObject.toJSONString(response));

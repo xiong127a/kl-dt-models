@@ -117,9 +117,9 @@ public class ModelEventController {
             @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
     })
     @GetMapping(value = "/delete")
-    public APIResponse delete(String ids){
+    public APIResponse<Object> delete(String ids){
         log.info("ModelEventController.delete:模型（孪生体）事件的删除接口请求参数为:{}", ids);
-        APIResponse<List<ModelEvent>> response = new APIResponse<>();
+        APIResponse<Object> response = new APIResponse<>();
         response = modelEventService.deleteModelEvent(ids);
         log.info("ModelEventController.delete:模型（孪生体）事件的删除接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;

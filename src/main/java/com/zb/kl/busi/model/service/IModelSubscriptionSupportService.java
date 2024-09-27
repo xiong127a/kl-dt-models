@@ -1,14 +1,8 @@
 package com.zb.kl.busi.model.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.zb.kl.busi.model.entity.ModelEventSupport;
 import com.zb.kl.busi.model.entity.ModelSubscriptionSupport;
 import com.zb.kl.busi.model.vo.ModelSubscriptionSupportVo;
-import org.springframework.web.multipart.MultipartFile;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
@@ -74,5 +68,5 @@ public interface IModelSubscriptionSupportService extends IService<ModelSubscrip
      * @param subscriptionId 订阅id
      * @return 是否成功
      */
-    boolean deleteByEventId(String subscriptionId);
+    boolean deleteBySubscriptionId(String subscriptionId);
 }

@@ -90,7 +90,7 @@ public interface IModelEventService extends IService<ModelEvent> {
      * @param ids 主键id,多个之间用逗号分隔
      * @return 响应
      */
-    APIResponse deleteModelEvent(String ids);
+    APIResponse<Object> deleteModelEvent(String ids);
 
     /**
      * 根据模型id查询该模型下的事件列表

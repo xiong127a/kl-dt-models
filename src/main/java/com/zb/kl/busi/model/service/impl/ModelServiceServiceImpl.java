@@ -434,11 +434,19 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
 
     @Override
     public APIResponse<Object> deleteModelService(String ids) {
-        APIResponse<Object> response=new APIResponse<>();
+        APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
         try{
             log.info("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
+                HashSet<String> modelIdSet = new HashSet<>();
+                for (String id : idList) {
+                    ModelService modelService = this.getById(id);
+                    modelIdSet.add(modelService.getModelId());
+                }
+                if (modelIdSet.size() != 1) {
+                    return APIResponse.failure(1,"删除失败！集合中包含不同模型服务！");
+                }
                 for (String serviceId : idList) {
                     LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
                     wrapper.eq(ModelServiceInfo::getServiceId, serviceId);
@@ -448,9 +456,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 }
                 boolean flag = this.removeByIds(idList);
                 if(flag){
-                    response=APIResponse.success(0,"删除成功!");
-                }else {
-                    response=APIResponse.failure(1,"删除失败!");
+                    response = APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
                 }
             }
             log.info("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除的响应参数为:{}",JSONObject.toJSONString(response));

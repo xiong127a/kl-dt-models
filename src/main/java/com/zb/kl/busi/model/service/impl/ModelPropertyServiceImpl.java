@@ -318,7 +318,7 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
 
     @Override
     public APIResponse<Object> deleteModelProperty(String ids) {
-        APIResponse<Object> response=new APIResponse<>();
+        APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
         try{
             log.info("ModelPropertyServiceImpl.deleteModelProperty,模型属性（孪生体、数字模型等）删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
@@ -347,9 +347,6 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
                 boolean flag = this.removeByIds(idList);
                 if(flag){
                     response=APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
-                } else {
-                    response=APIResponse.failure(1,"删除失败!");
-
                 }
             }
             log.info("ModelPropertyServiceImpl.deleteModelProperty,模型属性（孪生体、数字模型等）删除的响应结果为:{}",JSONObject.toJSONString(response));

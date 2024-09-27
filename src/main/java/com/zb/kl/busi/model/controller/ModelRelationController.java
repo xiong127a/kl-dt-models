@@ -116,10 +116,10 @@ public class ModelRelationController {
             @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
     })
     @GetMapping(value = "/deleteModelRelation")
-    public APIResponse deleteModelRelation(String ids){
+    public APIResponse<Object> deleteModelRelation(String ids){
         log.info("ModelRelationController.deleteModelRelation:关系（孪生体）的删除接口请求参数为:{}", ids);
-        APIResponse<List<ModelRelation>> response=new APIResponse<>();
-        response=modelRelationService.deleteModelRelation(ids);
+        APIResponse<Object> response = new APIResponse<>();
+        response = modelRelationService.deleteModelRelation(ids);
         log.info("ModelRelationController.deleteModelRelation:关系（孪生体）的删除接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }

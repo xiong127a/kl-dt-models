@@ -1,7 +1,5 @@
 package com.zb.kl.busi.model.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -18,37 +16,28 @@ import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.busi.model.service.IModelSubscriptionSupportService;
-import com.zb.kl.busi.model.vo.ModelEventFieldVo;
-import com.zb.kl.busi.model.vo.ModelEventVo;
 import com.zb.kl.busi.model.vo.ModelSubscriptionVo;
 import com.zb.kl.busi.model.mapper.ModelSubscriptionMapper;
 import com.zb.kl.busi.model.service.IModelSubscriptionService;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
-import com.zb.kl.kldtmetadata.metadata.EventDefinition;
-import com.zb.kl.kldtmetadata.metadata.FieldDefinition;
 import com.zb.kl.kldtmetadata.metadata.SubscriptionDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
-import com.zb.util.excelOperate.ExcelOperateUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
@@ -378,21 +367,26 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
 
     @Override
     public APIResponse<Object> deleteModelSubscription(String ids) {
-        APIResponse<Object> response=new APIResponse<>();
+        APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
         try{
             log.info("ModelSubscriptionServiceImpl.deleteModelSubscription,模型（孪生体模型）订阅删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
+                HashSet<String> modelIdSet = new HashSet<>();
+                for (String id : idList) {
+                    ModelSubscription modelSubscription = this.getById(id);
+                    modelIdSet.add(modelSubscription.getModelId());
+                }
+                if (modelIdSet.size() != 1) {
+                    return APIResponse.failure(1,"删除失败！集合中包含不同模型订阅！");
+                }
                 for (String eventId : idList) {
                     // 删除事件支撑数据（能力相关）
-                    subscriptionSupportService.deleteByEventId(eventId);
+                    subscriptionSupportService.deleteBySubscriptionId(eventId);
                 }
                 boolean flag = this.removeByIds(idList);
                 if(flag){
-                    response=APIResponse.success(0,"删除成功!");
-                }else {
-                    response=APIResponse.failure(1,"删除失败!");
-
+                    response = APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
                 }
             }
             log.info("ModelSubscriptionServiceImpl.deleteModelSubscription,模型（孪生体模型）订阅删除的响应参数为:{}",JSONObject.toJSONString(response));

@@ -194,7 +194,7 @@ public class ModelSubscriptionSupportServiceImpl extends ServiceImpl<ModelSubscr
     }
 
     @Override
-    public boolean deleteByEventId(String eventId) {
+    public boolean deleteBySubscriptionId(String eventId) {
         LambdaUpdateWrapper<ModelSubscriptionSupport> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(ModelSubscriptionSupport::getSubscriptionId, eventId);
         return this.remove(wrapper);

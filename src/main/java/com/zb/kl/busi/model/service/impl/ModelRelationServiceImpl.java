@@ -325,27 +325,32 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
     }
 
     @Override
-    public APIResponse deleteModelRelation(String ids) {
-        APIResponse response=new APIResponse();
+    public APIResponse<Object> deleteModelRelation(String ids) {
+        APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
         try{
             log.info("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
+                HashSet<String> modelIdSet = new HashSet<>();
+                for (String id : idList) {
+                    ModelRelation modelRelation = this.getById(id);
+                    modelIdSet.add(modelRelation.getModelId());
+                }
+                if (modelIdSet.size() != 1) {
+                    return APIResponse.failure(1,"删除失败！集合中包含不同模型关系！");
+                }
                 boolean flag = this.removeByIds(idList);
                 if(flag){
                     //根据relationId删除modelRelationPropertyService表中数据
                     LambdaQueryWrapper<ModelRelationProperty> deleteWrapper = new LambdaQueryWrapper<ModelRelationProperty>();
                     deleteWrapper.in(ModelRelationProperty::getRelationId, idList);
                     modelRelationPropertyMapper.delete(deleteWrapper);
-                    response=APIResponse.success(0,"删除成功!");
-                }else {
-                    response=APIResponse.failure(1,"删除失败!");
+                    response = APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
                 }
             }
             log.info("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
-            e.printStackTrace();
-            log.error("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除异常:",e);
+            log.error("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除异常:{}", e.getMessage());
         }
         return response;
     }
