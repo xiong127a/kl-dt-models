@@ -14,6 +14,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.digital_thread.service.IExecutorService;
 import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.mapper.ModelInformationMapper;
 import com.zb.kl.busi.model.service.*;
@@ -80,6 +81,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private IModelEventFieldService eventParamService;
     @Resource
     private IModelSubscriptionService subscriptionService;
+    @Resource
+    private IExecutorService executorService;
 
     @Override
     public APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation){
@@ -250,14 +253,17 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
 
     @Override
     public APIResponse<List<String>> deleteModelInformation(String ids) {
-        APIResponse<List<String>> response=new APIResponse<>();
+        APIResponse<List<String>> response = APIResponse.failure(1,"删除失败!");
         try{
             log.info("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
-
+                // 需要删除属性、服务、订阅、事件、关系等，且需调用构建服务删除孪生体
+                List<String> codeList = new ArrayList<>();
                 for (String modelId : idList) {
                     if (StrUtil.isNotEmpty(modelId)) {
+                        ModelInformation modelInformation = this.getById(modelId);
+                        codeList.add(modelInformation.getCode());
                         // 删除模型属性
                         propertyService.deleteByModelId(modelId);
                         // 删除模型服务
@@ -265,16 +271,19 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                         // 删除模型关系
                         relationService.deleteByModelId(modelId);
                         // 删除模型事件
+                        eventService.deleteByModelId(modelId);
                         // 删除模型订阅
+                        subscriptionService.deleteByModelId(modelId);
                     }
+                }
+                // 调用引擎接口删除可执行孪生体
+                for (String code : codeList) {
+                    executorService.destroyTwinServiceByTwinCode(code);
                 }
                 // 删除模型基本信息
                 boolean flag = this.removeByIds(idList);
-                // TODO 需要删除属性、服务、订阅、事件、关系等，且需发布更新
                 if(flag){
                     response = APIResponse.success(0,"删除成功!", idList);
-                }else {
-                    response = APIResponse.failure(1,"删除失败!");
                 }
             }
             log.info("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除的响应参数为:{}",JSONObject.toJSONString(response));

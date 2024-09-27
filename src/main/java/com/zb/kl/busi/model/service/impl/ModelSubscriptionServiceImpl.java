@@ -411,5 +411,18 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
         return this.list(wrapper);
     }
 
+    @Override
+    public boolean deleteByModelId(String modelId) {
+        LambdaUpdateWrapper<ModelSubscription> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(ModelSubscription::getModelId, modelId);
+        List<ModelSubscription> list = this.list(wrapper);
+        List<String> idList = list.stream().map(ModelSubscription::getId).toList();
+        if (!idList.isEmpty()) {
+            APIResponse<Object> response = deleteModelSubscription(String.join(",", idList));
+            return ResponseCode.SUCCESS.getCode().equals(response.getCode());
+        }
+        return false;
+    }
+
 
 }

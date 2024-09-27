@@ -2,6 +2,7 @@ package com.zb.kl.busi.model.aspect;
 
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.digital_thread.service.IExecutorService;
+import com.zb.kl.busi.model.controller.ModelInformationController;
 import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.common.APIResponse;
@@ -71,6 +72,10 @@ public class TwinningReleaseAspect {
         String respString = JSONObject.toJSONString(response);
         String method = joinPoint.getTarget() + joinPoint.getSignature().getName();
         log.info("[Method execution] {}:{}", method, respString);
+        if (method.contains(ModelInformationController.class.getSimpleName())) {
+            // 排除掉孪生体模型删除
+            return;
+        }
         APIResponse<Object> respParam = JSONObject.parseObject(respString, APIResponse.class);
         if (ResponseCode.SUCCESS.getCode().equals(respParam.getCode())) {
             Object data = respParam.getData();

@@ -97,4 +97,6 @@ public interface IModelSubscriptionService extends IService<ModelSubscription> {
      * @return 订阅列表
      */
     List<ModelSubscription> listByModelId(String modelId);
+
+    boolean deleteByModelId(String modelId);
 }

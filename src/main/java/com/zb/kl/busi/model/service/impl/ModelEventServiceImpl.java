@@ -392,12 +392,13 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
     public boolean deleteByModelId(String modelId) {
         LambdaUpdateWrapper<ModelEvent> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(ModelEvent::getModelId, modelId);
-        List<ModelEvent> modelEventList = this.list(wrapper);
-        for (ModelEvent modelEvent : modelEventList) {
-            eventParamService.deleteByEventId(modelEvent.getId());
-            this.removeById(modelEvent.getId());
+        List<ModelEvent> list = this.list(wrapper);
+        List<String> idList = list.stream().map(ModelEvent::getId).toList();
+        if (!idList.isEmpty()) {
+            APIResponse<Object> response = deleteModelEvent(String.join(",", idList));
+            return ResponseCode.SUCCESS.getCode().equals(response.getCode());
         }
-        return true;
+        return false;
     }
 
     @Override

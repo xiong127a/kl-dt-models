@@ -28,6 +28,7 @@ import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.entity.ModelRelation;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.utils.HttpClient;
@@ -360,11 +361,12 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
         LambdaUpdateWrapper<ModelRelation> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(ModelRelation::getModelId, modelId);
         List<ModelRelation> list = this.list(wrapper);
-        for (ModelRelation modelRelation : list) {
-            relationPropertyService.deleteByRelationId(modelRelation.getId());
-            this.removeById(modelRelation.getId());
+        List<String> idList = list.stream().map(ModelRelation::getId).toList();
+        if (!idList.isEmpty()) {
+            APIResponse<Object> response = deleteModelRelation(String.join(",", idList));
+            return ResponseCode.SUCCESS.getCode().equals(response.getCode());
         }
-        return true;
+        return false;
     }
 
     /**

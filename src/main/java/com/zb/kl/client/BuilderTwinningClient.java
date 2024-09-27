@@ -3,6 +3,7 @@ package com.zb.kl.client;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
@@ -31,6 +32,8 @@ public class BuilderTwinningClient {
     @Value("${app.http.builder-twinning-release-url}")
     private String releaseUrl;
 
+    @Value("${app.http.builder-twinning-delete-url}")
+    private String deleteUrl;
 
     /**
      * 查询构建后的孪生体模型详情
@@ -64,6 +67,15 @@ public class BuilderTwinningClient {
             }
         }
         return null;
+    }
+
+    public APIResponse<Object> delete(String twinId) {
+        String result = httpclient().get(deleteUrl + "?id=" + twinId);
+        log.info("BuilderTwinClient.twinningUnrelease.result:{}", result);
+        if (StringUtils.isEmpty(result)) {
+            throw new GlobalException("孪生体撤销发布失败");
+        }
+        return JSON.parseObject(result, APIResponse.class);
     }
 
     private Httpclient httpclient() {
