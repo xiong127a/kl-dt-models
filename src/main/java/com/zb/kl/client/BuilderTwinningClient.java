@@ -73,7 +73,7 @@ public class BuilderTwinningClient {
         String result = httpclient().get(deleteUrl + "?id=" + twinId);
         log.info("BuilderTwinClient.twinningUnrelease.result:{}", result);
         if (StringUtils.isEmpty(result)) {
-            throw new GlobalException("孪生体撤销发布失败");
+            throw new GlobalException("孪生体删除失败");
         }
         return JSON.parseObject(result, APIResponse.class);
     }

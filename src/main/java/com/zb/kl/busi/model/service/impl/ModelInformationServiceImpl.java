@@ -280,6 +280,10 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 for (String code : codeList) {
                     executorService.destroyTwinServiceByTwinCode(code);
                 }
+                // 调用构建服务删除
+                for (String id : idList) {
+                    twinningClient.delete(id);
+                }
                 // 删除模型基本信息
                 boolean flag = this.removeByIds(idList);
                 if(flag){
