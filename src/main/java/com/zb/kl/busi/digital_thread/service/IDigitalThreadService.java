@@ -1,6 +1,7 @@
 package com.zb.kl.busi.digital_thread.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.busi.digital_thread.dto.DigitalThreadEntityDTO;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
 import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
@@ -130,5 +131,14 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * @return
      */
     Object twinBodyTree(Long projectCode);
+
+    /**
+     * 数字线程列表,不分页,按前端要求格式化后的
+     * @param projectCode
+     * @param digitalThreadName
+     * @param belongEntityCode
+     * @return
+     */
+    List<DigitalThreadEntityDTO> getDigitalThreadListV2(Long projectCode, String digitalThreadName, String belongEntityCode);
 
 }

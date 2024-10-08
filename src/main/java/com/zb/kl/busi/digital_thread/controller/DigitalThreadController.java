@@ -2,6 +2,7 @@ package com.zb.kl.busi.digital_thread.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.zb.kl.busi.digital_thread.dto.DigitalThreadEntityDTO;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
@@ -59,6 +60,25 @@ public class DigitalThreadController {
         return APIResponse.success(this.digitalThreadService.listDigitalThreadPage(projectCode, pageNo, pageSize, digitalThreadName, belongEntityCode));
     }
 
+    @ApiOperation(value = "数字线程分页列表V2")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "pageNo", value = "当前页", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "pageSize", value = "页面大小", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "searchVal", value = "查询条件,", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "belongEntityCode", value = "所属实体code", paramType = "query", dataType = "String")
+    })
+    @PostMapping("/listDigitalThreadPageV2")
+    public APIResponse<PageInfo<DigitalThreadEntity>> listDigitalThreadPageV2(@RequestParam(value = "projectCode", required = false) Long projectCode,
+                                                                            @RequestParam("pageNo") Long pageNo,
+                                                                            @RequestParam("pageSize") Long pageSize,
+                                                                            @RequestParam(value = "searchVal", required = false) String digitalThreadName,
+                                                                            @RequestParam(value = "belongEntityCode", required = false) String belongEntityCode) {
+        log.info("enter DigitalThreadController.listDigitalThreadPage()");
+
+        return APIResponse.success(this.digitalThreadService.listDigitalThreadPage(projectCode, pageNo, pageSize, digitalThreadName, belongEntityCode));
+    }
+
     @ApiOperation(value = "数字线程列表,不分页")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
@@ -71,6 +91,20 @@ public class DigitalThreadController {
                                                                             @RequestParam(value = "belongEntityCode", required = false) String belongEntityCode) {
         log.info("enter DigitalThreadController.getDigitalThreadList()");
         return APIResponse.success(this.digitalThreadService.getDigitalThreadList(projectCode, digitalThreadName, belongEntityCode));
+    }
+
+    @ApiOperation(value = "数字线程列表,不分页,按前端要求格式化后的")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
+            @ApiImplicitParam(name = "digitalThreadName", value = "数字线程名称", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "belongEntityCode", value = "所属实体code", paramType = "query", dataType = "String")
+    })
+    @PostMapping("/getDigitalThreadListV2")
+    public APIResponse<List<DigitalThreadEntityDTO>> getDigitalThreadListV2(@RequestParam(value = "projectCode", required = false) Long projectCode,
+                                                                            @RequestParam(value = "digitalThreadName", required = false) String digitalThreadName,
+                                                                            @RequestParam(value = "belongEntityCode", required = false) String belongEntityCode) {
+        log.info("enter DigitalThreadController.getDigitalThreadListV2()");
+        return APIResponse.success(this.digitalThreadService.getDigitalThreadListV2(projectCode, digitalThreadName, belongEntityCode));
     }
 
     @ApiOperation(value = "数字线程详情")
