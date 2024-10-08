@@ -653,7 +653,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 digitalThreadGlobalParamDTO.setDataType(propertyVo.getType());
                 Map<String, Object> extraInfosMap = new HashMap<>();
                 extraInfosMap.put("defaultValue", propertyVo.getValue());
-                digitalThreadGlobalParamDTO.setExtraInfos(new SingletonList(extraInfosMap));
+                digitalThreadGlobalParamDTO.setExtraInfos(extraInfosMap);
                 globalParamDTOList.add(digitalThreadGlobalParamDTO);
                 digitalThreadEntityDTO.setGlobalParams(globalParamDTOList);
             }

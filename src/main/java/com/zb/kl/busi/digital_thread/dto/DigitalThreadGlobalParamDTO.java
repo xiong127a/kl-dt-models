@@ -22,7 +22,7 @@ public class DigitalThreadGlobalParamDTO implements Serializable {
     private String name;
     //参数value
     private DataTypeEnum dataType;
-    //参数默认值,结构 extraInfos: { "defaultValue": "11111" }
-    private List<Map<String, Object>> extraInfos;
+    //参数默认值,结构 { "defaultValue": "11111" }
+    private Map<String, Object> extraInfos;
 
 }
