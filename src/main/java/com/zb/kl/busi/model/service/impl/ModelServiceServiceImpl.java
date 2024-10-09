@@ -124,11 +124,8 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 serviceVo.setSourceType(serviceDefinition.getSourceType());
                 serviceVo.setSourceCode(serviceDefinition.getSourceCode());
                 // 时间
-                Date date = new Date(serviceDefinition.getTimestamp());
-                ZoneId zoneId = ZoneId.systemDefault();
-                LocalDateTime localDateTime = date.toInstant().atZone(zoneId).toLocalDateTime();
-                serviceVo.setCreateTime(localDateTime);
-                serviceVo.setUpdateTime(localDateTime);
+                serviceVo.setCreateTime(serviceDefinition.getCreateTime());
+                serviceVo.setUpdateTime(serviceDefinition.getUpdateTime());
                 // 参数
                 List<ModelServiceInfoVo> paramList = new ArrayList<>();
                 for (FieldDefinition parameter : serviceDefinition.getParameters()) {
@@ -140,8 +137,8 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                     serviceInfoVo.setDataType(parameter.getDataType());
                     serviceInfoVo.setOrdinal(parameter.getOrder());
                     serviceInfoVo.setExtraInfo(JSON.toJSONString(parameter.getExtraInfos()));
-                    serviceInfoVo.setCreateTime(localDateTime);
-                    serviceInfoVo.setUpdateTime(localDateTime);
+                    serviceInfoVo.setCreateTime(parameter.getCreateTime());
+                    serviceInfoVo.setUpdateTime(parameter.getUpdateTime());
                     paramList.add(serviceInfoVo);
                 }
                 serviceVo.setServiceInfos(paramList);

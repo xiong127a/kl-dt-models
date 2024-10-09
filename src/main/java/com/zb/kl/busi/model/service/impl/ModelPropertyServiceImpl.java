@@ -109,11 +109,8 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
                 modelProperty.setSourceType(propertyDefinition.getSourceType());
                 modelProperty.setSourceCode(propertyDefinition.getSourceCode());
                 // 时间
-                Date date = new Date(definition.getLastModifiedTimestamp());
-                ZoneId zoneId = ZoneId.systemDefault();
-                LocalDateTime localDateTime = date.toInstant().atZone(zoneId).toLocalDateTime();
-                modelProperty.setCreateTime(localDateTime);
-                modelProperty.setUpdateTime(localDateTime);
+                modelProperty.setCreateTime(propertyDefinition.getCreateTime());
+                modelProperty.setUpdateTime(propertyDefinition.getUpdateTime());
                 retList.add(modelProperty);
             }
         }

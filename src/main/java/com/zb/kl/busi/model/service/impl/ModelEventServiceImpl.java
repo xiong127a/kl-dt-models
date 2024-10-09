@@ -132,11 +132,8 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                 eventVo.setSourceType(eventDefinition.getSourceType());
                 eventVo.setSourceCode(eventDefinition.getSourceCode());
                 // 时间
-                Date date = new Date(definition.getLastModifiedTimestamp());
-                ZoneId zoneId = ZoneId.systemDefault();
-                LocalDateTime localDateTime = date.toInstant().atZone(zoneId).toLocalDateTime();
-                eventVo.setCreateTime(localDateTime);
-                eventVo.setUpdateTime(localDateTime);
+                eventVo.setCreateTime(eventDefinition.getCreateTime());
+                eventVo.setUpdateTime(eventDefinition.getUpdateTime());
                 // 参数
                 List<ModelEventFieldVo> fieldList = new ArrayList<>();
                 for (FieldDefinition parameter : eventDefinition.getFields()) {
@@ -148,8 +145,8 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                     eventParamVo.setDataType(parameter.getDataType());
                     eventParamVo.setOrdinal(parameter.getOrder());
                     eventParamVo.setExtraInfo(JSON.toJSONString(parameter.getExtraInfos()));
-                    eventParamVo.setCreateTime(localDateTime);
-                    eventParamVo.setUpdateTime(localDateTime);
+                    eventParamVo.setCreateTime(parameter.getCreateTime());
+                    eventParamVo.setUpdateTime(parameter.getUpdateTime());
                     fieldList.add(eventParamVo);
                 }
                 eventVo.setFields(fieldList);

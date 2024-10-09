@@ -361,12 +361,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                         .responseDescribe(v.getResult().getDescription())
                         .serviceType(Constent.DIGITAL_TWIN_TYPE_BUILD_IN)
                         .build();
-                Date date = new Date(v.getTimestamp());
-                Instant instant = date.toInstant();
-                ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
-                LocalDateTime localDateTime = zonedDateTime.toLocalDateTime();
-                serviceInfo.setCreateTime(localDateTime);
-                serviceInfo.setUpdateTime(localDateTime);
+                serviceInfo.setCreateTime(v.getCreateTime());
+                serviceInfo.setUpdateTime(v.getUpdateTime());
                 //封装参数列表
                 return getServerInfoVo(id, originType, v, serviceInfo);
             }).collect(Collectors.toList());
@@ -491,12 +487,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                             .responseType(v.getResult().getDataType())
                             .responseDescribe(v.getResult().getDescription())
                             .build();
-                    Date date = new Date(v.getTimestamp());
-                    Instant instant = date.toInstant();
-                    ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
-                    LocalDateTime localDateTime = zonedDateTime.toLocalDateTime();
-                    serviceInfo.setCreateTime(localDateTime);
-                    serviceInfo.setUpdateTime(localDateTime);
+                    serviceInfo.setCreateTime(v.getCreateTime());
+                    serviceInfo.setUpdateTime(v.getUpdateTime());
                     //获取参数列表
                     List<FieldDefinition> parameters = v.getParameters();
                     List<DigitalTwinAspectModelServiceInfoVo> serviceInfoList = new ArrayList<>();
@@ -1004,7 +996,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             aspectDefinition.setCategory(information.getCategory());
             aspectDefinition.setModelType(ModelType.AspectModel);
             aspectDefinition.setOriginType(OriginType.UserDef);
-            aspectDefinition.setLastModifiedTimestamp(information.getLastModifiedTimestamp());
+            aspectDefinition.setCreateTime(information.getCreateTime());
+            aspectDefinition.setUpdateTime(information.getUpdateTime());
             aspectDefinition.setVersion(information.getVersion());
 
         }
@@ -1200,7 +1193,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 if (Objects.nonNull(aspect.getOriginType())) {
                     information.setOriginType(aspect.getOriginType().name());
                 }
-                information.setLastModifiedTimestamp(aspect.getLastModifiedTimestamp());
+                information.setCreateTime(aspect.getCreateTime());
+                information.setUpdateTime(aspect.getUpdateTime());
                 information.setVersion(aspect.getVersion());
                 list.add(information);
             }

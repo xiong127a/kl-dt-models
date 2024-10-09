@@ -128,11 +128,8 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
                 subscription.setSourceType(subscriptionDefinition.getSourceType());
                 subscription.setSourceCode(subscriptionDefinition.getSourceCode());
                 // 时间
-                Date date = new Date(definition.getLastModifiedTimestamp());
-                ZoneId zoneId = ZoneId.systemDefault();
-                LocalDateTime localDateTime = date.toInstant().atZone(zoneId).toLocalDateTime();
-                subscription.setCreateTime(localDateTime);
-                subscription.setUpdateTime(localDateTime);
+                subscription.setCreateTime(subscriptionDefinition.getCreateTime());
+                subscription.setUpdateTime(subscriptionDefinition.getUpdateTime());
                 // 触发信息
                 SubscriptionDefinition.Trigger trigger = subscriptionDefinition.getTrigger();
                 if (trigger != null) {

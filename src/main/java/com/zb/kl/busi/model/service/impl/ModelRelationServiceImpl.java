@@ -154,11 +154,8 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
                 modelRelation.setSourceType(relationshipDefinition.getSourceType());
                 modelRelation.setSourceCode(relationshipDefinition.getSourceCode());
                 // 时间
-                Date date = new Date(definition.getLastModifiedTimestamp());
-                ZoneId zoneId = ZoneId.systemDefault();
-                LocalDateTime localDateTime = date.toInstant().atZone(zoneId).toLocalDateTime();
-                modelRelation.setCreateTime(localDateTime);
-                modelRelation.setUpdateTime(localDateTime);
+                modelRelation.setCreateTime(relationshipDefinition.getCreateTime());
+                modelRelation.setUpdateTime(relationshipDefinition.getUpdateTime());
                 retList.add(modelRelation);
             }
         }
