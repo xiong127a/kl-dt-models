@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.controller;
 
+import com.zb.kl.busi.digital_thread.dto.DigitalThreadStartDTO;
 import com.zb.kl.busi.digital_thread.service.IExecutorService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseEnum;
@@ -210,6 +211,12 @@ public class ExecutorController {
                 workerGroup, tenantCode, environmentCode, timeout, startParams, expectedParallelismNumber, dryRun,
                 testFlag, complementDependentMode, version, allLevelDependent, executionOrder);
 
+    }
+
+    @Operation(summary = "通过数字线程code执行数字线程", description = "通过数字线程code执行数字线程")
+    @PostMapping(value = "startDigitalThreadByCode")
+    public APIResponse<Object> startDigitalThreadByCode(@RequestBody DigitalThreadStartDTO request){
+        return this.executorService.startDigitalThreadByCode(request);
     }
 
     @ApiOperation(value = "下线数字线程")

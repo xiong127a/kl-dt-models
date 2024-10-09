@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.norinrd.interfaces.dto.UserDto;
+import com.zb.kl.busi.digital_thread.dto.DigitalThreadStartDTO;
 import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.*;
@@ -347,6 +348,20 @@ public class ExecutorServiceImpl implements IExecutorService {
             log.error("销毁孪生体服务异常,e={}", e);
         }
         return Response.success("销毁孪生体服务成功！");
+    }
+
+    /**
+     * 通过数字线程code执行数字线程
+     *
+     * @param request
+     * @return
+     */
+    @Override
+    public APIResponse<Object> startDigitalThreadByCode(DigitalThreadStartDTO request) {
+        return this.startProcessInstance(request.getAbilityCode(), request.getDigitalThreadCode(), null, CommandType.START_PROCESS, FailureStrategy.CONTINUE,
+                "", TaskDependType.TASK_POST, WarningType.NONE, null, RunMode.RUN_MODE_SERIAL, Priority.MEDIUM, "default", "default", null, null, JSON.toJSONString(request.getStartParams()),
+                null, 0, 0, ComplementDependentMode.OFF_MODE, 1, false, ExecutionOrder.DESC_ORDER
+                );
     }
 
     /**
