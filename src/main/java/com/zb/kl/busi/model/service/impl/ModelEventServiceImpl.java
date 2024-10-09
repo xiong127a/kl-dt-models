@@ -128,6 +128,9 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                 eventVo.setCode(eventDefinition.getCode());
                 eventVo.setDescription(eventDefinition.getDescription());
                 eventVo.setModelId(definition.getId());
+                eventVo.setCategory(eventDefinition.getCategory());
+                eventVo.setEventType(eventDefinition.getEventType());
+                eventVo.setOriginType(eventDefinition.getOriginType());
                 // 来源
                 eventVo.setSourceType(eventDefinition.getSourceType());
                 eventVo.setSourceCode(eventDefinition.getSourceCode());
