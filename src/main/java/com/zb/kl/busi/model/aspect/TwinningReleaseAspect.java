@@ -72,7 +72,7 @@ public class TwinningReleaseAspect {
         String respString = JSONObject.toJSONString(response);
         String method = joinPoint.getTarget() + joinPoint.getSignature().getName();
         log.info("[Method execution] {}:{}", method, respString);
-        if (method.contains(ModelInformationController.class.getSimpleName())) {
+        if (method.contains(ModelInformationController.class.getSimpleName()) && method.contains("delete")) {
             // 排除掉孪生体模型删除
             return;
         }
