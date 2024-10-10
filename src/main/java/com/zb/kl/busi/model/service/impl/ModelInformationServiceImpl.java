@@ -366,6 +366,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         definition.setDescription(modelInformation.getDescription());
         definition.setModelType(ModelType.DigitalTwin);
         definition.setOriginType(OriginType.UserDef);
+        definition.setCreateTime(modelInformation.getCreateTime());
+        definition.setUpdateTime(modelInformation.getUpdateTime());
         String parentId = modelInformation.getParentId();
         ModelInformation parentModel = this.getById(parentId);
         String parentIdTemp;
@@ -385,6 +387,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             propertyDefinition.setName(modelProperty.getName());
             propertyDefinition.setCode(modelProperty.getCode());
             propertyDefinition.setDescription(modelProperty.getDescription());
+            propertyDefinition.setCreateTime(modelProperty.getCreateTime());
+            propertyDefinition.setUpdateTime(modelProperty.getUpdateTime());
             propertyDefinition.setSourceType(modelProperty.getSourceType());
             propertyDefinition.setSourceCode(modelProperty.getSourceCode());
             propertyDefinition.setSourceName(modelInformation.getName());
@@ -409,6 +413,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             serviceDefinition.setName(modelService.getName());
             serviceDefinition.setCode(modelService.getCode());
             serviceDefinition.setDescription(modelService.getDescription());
+            serviceDefinition.setCreateTime(modelService.getCreateTime());
+            serviceDefinition.setUpdateTime(modelService.getUpdateTime());
             serviceDefinition.setExtraInfos(JSON.parseObject(modelService.getExtraInfo(), Map.class));
             serviceDefinition.setSourceType(modelService.getSourceType());
             serviceDefinition.setSourceCode(modelService.getSourceCode());
@@ -419,6 +425,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 field.setName(e.getName());
                 field.setCode(e.getName());
                 field.setDescription(e.getDescription());
+                field.setCreateTime(e.getCreateTime());
+                field.setUpdateTime(e.getUpdateTime());
                 field.setDataType(e.getDataType());
                 field.setExtraInfos(JSON.parseObject(e.getExtraInfo(), Map.class));
                 return field;
@@ -428,7 +436,9 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             FieldDefinition result = new FieldDefinition();
             result.setCode(modelService.getResponseName());
             result.setName(modelService.getResponseName());
-            result.setDescription(modelService.getDescription());
+            result.setDescription(modelService.getResponseDescription());
+            result.setCreateTime(modelService.getCreateTime());
+            result.setUpdateTime(modelService.getUpdateTime());
             result.setDataType(modelService.getResponseType());
             serviceDefinition.setResult(result);
             serviceDefinitionList.add(serviceDefinition);
@@ -436,6 +446,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             ServiceImplementationDefinition serviceImplementationDefinition = new ServiceImplementationDefinition();
             serviceImplementationDefinition.setName(modelService.getName());
             serviceImplementationDefinition.setCode(modelService.getCode());
+            serviceImplementationDefinition.setCreateTime(modelService.getCreateTime());
+            serviceImplementationDefinition.setUpdateTime(modelService.getUpdateTime());
             serviceImplementationDefinition.setProcessType(modelService.getProcessType());
             Map<String, Object> map = new HashMap<>();
             map.put("source", modelService.getSource());
@@ -459,6 +471,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             eventDefinition.setName(modelEvent.getName());
             eventDefinition.setCode(modelEvent.getCode());
             eventDefinition.setDescription(modelEvent.getDescription());
+            eventDefinition.setCreateTime(modelEvent.getCreateTime());
+            eventDefinition.setUpdateTime(modelEvent.getUpdateTime());
             eventDefinition.setCategory(modelEvent.getCategory());
             eventDefinition.setEventType(modelEvent.getEventType());
             eventDefinition.setOriginType(modelEvent.getOriginType());
@@ -473,6 +487,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 fieldDefinition.setName(eventField.getName());
                 fieldDefinition.setCode(eventField.getCode());
                 fieldDefinition.setDescription(eventField.getDescription());
+                fieldDefinition.setCreateTime(eventField.getCreateTime());
+                fieldDefinition.setUpdateTime(eventField.getUpdateTime());
                 fieldDefinition.setOrder(eventField.getOrdinal());
                 fieldDefinition.setDataType(eventField.getDataType());
                 fieldDefinition.setExtraInfos(JSON.parseObject(eventField.getExtraInfo(), Map.class));
@@ -489,6 +505,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             subscriptionDefinition.setId(subscription.getId());
             subscriptionDefinition.setCode(subscription.getCode());
             subscriptionDefinition.setName(subscription.getName());
+            subscriptionDefinition.setCreateTime(subscription.getCreateTime());
+            subscriptionDefinition.setUpdateTime(subscription.getUpdateTime());
             subscriptionDefinition.setEventCode(subscription.getEventCode());
             subscriptionDefinition.setEventName(subscription.getEventName());
             subscriptionDefinition.setEnabled(subscription.getEnable());
@@ -526,6 +544,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         propertyBindingDefinition.setName(modelProperty.getName());
         propertyBindingDefinition.setCode(modelProperty.getCode());
         propertyBindingDefinition.setDescription(modelProperty.getDescription());
+        propertyBindingDefinition.setCreateTime(modelProperty.getCreateTime());
+        propertyBindingDefinition.setUpdateTime(modelProperty.getUpdateTime());
         return propertyBindingDefinition;
     }
 
@@ -565,6 +585,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         if (CollectionUtils.isNotEmpty(propertyList)) {
             list.addAll(propertyList.stream().map(property -> {
                 RelationshipDefinition definition = new RelationshipDefinition();
+                definition.setCreateTime(property.getCreateTime());
+                definition.setUpdateTime(property.getUpdateTime());
                 definition.setModelId(property.getAspectId());
                 definition.setModelCode(aspectMap.get(property.getAspectId()));
                 definition.setModelType(ModelType.AspectModel);
@@ -582,6 +604,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 definition.setName(relation.getName());
                 definition.setCode(relation.getCode());
                 definition.setDescription(relation.getDescription());
+                definition.setCreateTime(relation.getCreateTime());
+                definition.setUpdateTime(relation.getUpdateTime());
                 definition.setModelId(relation.getRelationId());
                 definition.setModelCode(relation.getRelationCode());
                 definition.setMemberName(relation.getName());
