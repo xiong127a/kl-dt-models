@@ -334,6 +334,11 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
         // 检查modelId是否填写
         if (StrUtil.isEmpty(subscriptionVo.getModelId())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
+        } else {
+            ModelInformation modelInformation = informationService.getById(subscriptionVo.getModelId());
+            if (modelInformation == null) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]错误，对应模型不存在！");
+            }
         }
         // 检查code是否重复
         // 新增code不能重复

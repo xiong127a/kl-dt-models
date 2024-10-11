@@ -286,6 +286,11 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
         // 检查modelId是否填写
         if (StrUtil.isEmpty(modelProperty.getCode())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
+        } else {
+            ModelInformation modelInformation = modelInformationService.getById(modelProperty.getModelId());
+            if (modelInformation == null) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]错误，对应模型不存在！");
+            }
         }
         // 新增code不能重复
         if (StrUtil.isEmpty(modelProperty.getId())) {

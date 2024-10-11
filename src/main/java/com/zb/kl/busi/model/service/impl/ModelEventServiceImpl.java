@@ -361,6 +361,11 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
         // 检查modelId是否填写
         if (StrUtil.isEmpty(modelEventVo.getModelId())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
+        } else {
+            ModelInformation modelInformation = informationService.getById(modelEventVo.getModelId());
+            if (modelInformation == null) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]错误，对应模型不存在！");
+            }
         }
         // 新增code不能重复
         if (StrUtil.isEmpty(modelEventVo.getId())) {
