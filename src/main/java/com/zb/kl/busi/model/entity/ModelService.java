@@ -26,41 +26,9 @@ import java.time.LocalDateTime;
 @Data
 @TableName("model_service")
 @ApiModel(value = "服务（孪生体、数字模型等）对象", description = "服务（孪生体、数字模型等）对象")
-public class ModelService implements Serializable {
+public class ModelService extends ModelBaseEntity {
 
     private static final long serialVersionUID = 1L;
-
-    /**
-     * 模型服务主键id
-    */
-    
-    @ApiModelProperty("模型服务主键id")
-    @TableId("id")
-    private String id;
-
-    /**
-     * 名称
-    */
-    
-    @ApiModelProperty("名称")
-    @TableField("name")
-    private String name;
-
-    /**
-     * 编码
-    */
-    
-    @ApiModelProperty("编码")
-    @TableField("code")
-    private String code;
-
-    /**
-     * 服务描述
-    */
-    
-    @ApiModelProperty("服务描述")
-    @TableField("description")
-    private String description;
 
     /**
      * 基本信息的id(aspect_model_information表的主键id)
@@ -69,14 +37,6 @@ public class ModelService implements Serializable {
     @ApiModelProperty("基本信息的id(aspect_model_information表的主键id)")
     @TableField("aspect_id")
     private String aspectId;
-
-    /**
-     * 模型（孪生体、数字模型等）的id(model_information的id)
-    */
-    
-    @ApiModelProperty("模型（孪生体、数字模型等）的id(model_information的id)")
-    @TableField("model_id")
-    private String modelId;
 
     /**
      * 响应（输出）名称
@@ -143,22 +103,6 @@ public class ModelService implements Serializable {
     private String processType;
 
     /**
-     * 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
-    */
-    
-    @ApiModelProperty("来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）")
-    @TableField("source_type")
-    private String sourceType;
-
-    /**
-     * 来源模型id（关联model_information表id），可能会有内置模型id
-    */
-    
-    @ApiModelProperty("来源模型code（关联model_information表code），可能会有内置模型code")
-    @TableField("source_code")
-    private String sourceCode;
-
-    /**
      * 对外服务（是否对外开放服务，0:否  1:是）
     */
     
@@ -173,46 +117,4 @@ public class ModelService implements Serializable {
     @ApiModelProperty("扩展信息（JSON）")
     @TableField("extra_info")
     private String extraInfo;
-
-    /**
-     * 是否删除 （0:否 1:是）
-    */
-    
-    @ApiModelProperty("是否删除 （0:否 1:是）")
-    @TableField("deleted")
-    private Boolean deleted;
-
-    /**
-     * 创建者的id
-    */
-    
-    @ApiModelProperty("创建者的id")
-    @TableField("creator_id")
-    private String creatorId;
-
-    /**
-     * 更新者的id
-    */
-    
-    @ApiModelProperty("更新者的id")
-    @TableField("updater_id")
-    private String updaterId;
-
-    /**
-     * 创建时间
-    */
-    
-    @ApiModelProperty("创建时间")
-    @TableField("create_time")
-    private LocalDateTime createTime;
-
-    /**
-     * 修改时间
-    */
-    
-    @ApiModelProperty("修改时间")
-    @TableField("update_time")
-    private LocalDateTime updateTime;
-
-
 }

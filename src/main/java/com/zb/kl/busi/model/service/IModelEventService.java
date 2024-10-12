@@ -24,7 +24,7 @@ import java.util.List;
  * @author qianyue
  * @since 2024-09-12 11:05:43
  */
-public interface IModelEventService extends IService<ModelEvent> {
+public interface IModelEventService extends IModelCommonService<ModelEvent> {
 
     /**
      * 分页查询列表

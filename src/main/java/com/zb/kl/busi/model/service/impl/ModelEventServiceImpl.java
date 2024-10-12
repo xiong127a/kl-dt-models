@@ -58,7 +58,7 @@ import com.zb.kl.common.PageInfo;
 @Slf4j
 @Service
 @Transactional
-public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEvent> implements IModelEventService {
+public class ModelEventServiceImpl extends ModelCommonServiceImpl<ModelEventMapper, ModelEvent> implements IModelEventService {
 
     @Autowired
     private  ObjectMapper objectMapper;
@@ -268,10 +268,10 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
 
     @Override
     public APIResponse<Object> saveOrUpdateModelEvent(ModelEventVo modelEventVo){
-        APIResponse<Object> response=new APIResponse<>();
+        APIResponse<Object> response = APIResponse.failure(1,"保存失败!");
         try{
             log.info("ModelEventServiceImpl.saveOrUpdateModelEvent,模型（孪生体）事件新增或者修改的请求参数为:{}", JSONObject.toJSONString(modelEventVo));
-            APIResponse<Object> checkResponse = checkEvent(modelEventVo);
+            APIResponse<Object> checkResponse = check(modelEventVo);
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
                 return checkResponse;
             }
@@ -349,78 +349,70 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
         return response;
     }
 
-    private APIResponse<Object> checkEvent(ModelEventVo modelEventVo) {
-        // 检查name是否填写
-        if (StrUtil.isEmpty(modelEventVo.getName())) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name]缺失！");
-        }
-        // 检查code是否填写
-        if (StrUtil.isEmpty(modelEventVo.getCode())) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]缺失！");
-        }
-        // 检查modelId是否填写
-        if (StrUtil.isEmpty(modelEventVo.getModelId())) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
-        } else {
-            ModelInformation modelInformation = informationService.getById(modelEventVo.getModelId());
-            if (modelInformation == null) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]错误，对应模型不存在！");
-            }
-        }
-        // 新增code不能重复
-        if (StrUtil.isEmpty(modelEventVo.getId())) {
-            LambdaQueryWrapper<ModelEvent> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(ModelEvent::getCode, modelEventVo.getCode());
-            wrapper.eq(ModelEvent::getModelId, modelEventVo.getModelId());
-            List<ModelEvent> list = this.list(wrapper);
-            if (!list.isEmpty()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
-            }
-            // 编辑code不能重复
-        } else {
-            LambdaQueryWrapper<ModelEvent> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(ModelEvent::getCode, modelEventVo.getCode());
-            wrapper.eq(ModelEvent::getId, modelEventVo.getId());
-            wrapper.eq(ModelEvent::getModelId, modelEventVo.getModelId());
-            List<ModelEvent> list = this.list(wrapper);
-            if (list.isEmpty()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该事件id下无数据！");
-            }
-            if (list.size() > 1) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
-            }
-        }
-        return APIResponse.success();
-    }
+//    private APIResponse<Object> checkEvent(ModelEventVo modelEventVo) {
+//        // 检查name是否填写
+//        if (StrUtil.isEmpty(modelEventVo.getName())) {
+//            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name]缺失！");
+//        }
+//        // 检查code是否填写
+//        if (StrUtil.isEmpty(modelEventVo.getCode())) {
+//            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]缺失！");
+//        }
+//        // 检查modelId是否填写
+//        if (StrUtil.isEmpty(modelEventVo.getModelId())) {
+//            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
+//        } else {
+//            ModelInformation modelInformation = informationService.getById(modelEventVo.getModelId());
+//            if (modelInformation == null) {
+//                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]错误，对应模型不存在！");
+//            }
+//        }
+//        // 新增code不能重复
+//        if (StrUtil.isEmpty(modelEventVo.getId())) {
+//            LambdaQueryWrapper<ModelEvent> wrapper = new LambdaQueryWrapper<>();
+//            wrapper.eq(ModelEvent::getCode, modelEventVo.getCode());
+//            wrapper.eq(ModelEvent::getModelId, modelEventVo.getModelId());
+//            List<ModelEvent> list = this.list(wrapper);
+//            if (!list.isEmpty()) {
+//                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
+//            }
+//            // 编辑code不能重复
+//        } else {
+//            LambdaQueryWrapper<ModelEvent> wrapper = new LambdaQueryWrapper<>();
+//            wrapper.eq(ModelEvent::getCode, modelEventVo.getCode());
+//            wrapper.eq(ModelEvent::getId, modelEventVo.getId());
+//            wrapper.eq(ModelEvent::getModelId, modelEventVo.getModelId());
+//            List<ModelEvent> list = this.list(wrapper);
+//            if (list.isEmpty()) {
+//                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该事件id下无数据！");
+//            }
+//            if (list.size() > 1) {
+//                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
+//            }
+//        }
+//        return APIResponse.success();
+//    }
 
-    @Override
-    public boolean deleteByModelId(String modelId) {
-        LambdaUpdateWrapper<ModelEvent> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(ModelEvent::getModelId, modelId);
-        List<ModelEvent> list = this.list(wrapper);
-        List<String> idList = list.stream().map(ModelEvent::getId).toList();
-        if (!idList.isEmpty()) {
-            APIResponse<Object> response = deleteModelEvent(String.join(",", idList));
-            return ResponseCode.SUCCESS.getCode().equals(response.getCode());
-        }
-        return false;
-    }
+//    @Override
+//    public boolean deleteByModelId(String modelId) {
+//        LambdaUpdateWrapper<ModelEvent> wrapper = new LambdaUpdateWrapper<>();
+//        wrapper.eq(ModelEvent::getModelId, modelId);
+//        List<ModelEvent> list = this.list(wrapper);
+//        List<String> idList = list.stream().map(ModelEvent::getId).toList();
+//        if (!idList.isEmpty()) {
+//            APIResponse<Object> response = deleteModelEvent(String.join(",", idList));
+//            return ResponseCode.SUCCESS.getCode().equals(response.getCode());
+//        }
+//        return false;
+//    }
 
     @Override
     public APIResponse<Object> deleteModelEvent(String ids) {
-        APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
-        try{
-            log.info("ModelEventServiceImpl.deleteModelEvent,模型（孪生体）事件删除的请求参数为:{}",ids);
-            if(StrUtil.isNotBlank(ids)){
+        APIResponse<Object> response = super.deleteModelEvent(ids);
+        if (ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
+            try{
+                log.info("ModelEventServiceImpl.deleteModelEvent,模型（孪生体）事件删除的请求参数为:{}",ids);
                 List<String> idList = StrUtil.split(ids, ",");
-                HashSet<String> modelIdSet = new HashSet<>();
-                for (String id : idList) {
-                    ModelEvent modelEvent = this.getById(id);
-                    modelIdSet.add(modelEvent.getModelId());
-                }
-                if (modelIdSet.size() != 1) {
-                    return APIResponse.failure(1,"删除失败！集合中包含不同模型事件！");
-                }
                 for (String eventId : idList) {
                     LambdaQueryWrapper<ModelEventField> wrapper = new LambdaQueryWrapper<>();
                     wrapper.eq(ModelEventField::getEventId, eventId);
@@ -428,24 +420,20 @@ public class ModelEventServiceImpl extends ServiceImpl<ModelEventMapper, ModelEv
                     // 删除事件支撑数据（能力相关）
                     eventSupportService.deleteByEventId(eventId);
                 }
-                boolean flag = this.removeByIds(idList);
-                if(flag){
-                    response = APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
-                }
+                log.info("ModelEventServiceImpl.deleteModelEvent,模型（孪生体）事件删除的响应参数为:{}",JSONObject.toJSONString(response));
+            }catch (Exception e){
+                log.error("ModelEventServiceImpl.deleteModelEvent,模型（孪生体）事件删除异常:{}", e.getMessage());
             }
-            log.info("ModelEventServiceImpl.deleteModelEvent,模型（孪生体）事件删除的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
-            log.error("ModelEventServiceImpl.deleteModelEvent,模型（孪生体）事件删除异常:{}", e.getMessage());
         }
         return response;
     }
 
-    @Override
-    public List<ModelEvent> listByModelId(String modelId) {
-        LambdaQueryWrapper<ModelEvent> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ModelEvent::getModelId, modelId);
-        return this.list(wrapper);
-    }
+//    @Override
+//    public List<ModelEvent> listByModelId(String modelId) {
+//        LambdaQueryWrapper<ModelEvent> wrapper = new LambdaQueryWrapper<>();
+//        wrapper.eq(ModelEvent::getModelId, modelId);
+//        return this.list(wrapper);
+//    }
 
 
 }

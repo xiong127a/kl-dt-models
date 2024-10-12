@@ -1,7 +1,6 @@
 package com.zb.kl.busi.model.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.zb.kl.kldtmetadata.types.EventCategory;
 import com.zb.kl.kldtmetadata.types.EventType;
@@ -9,8 +8,9 @@ import com.zb.kl.kldtmetadata.types.OriginType;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+
 import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * <p>
@@ -20,52 +20,13 @@ import java.time.LocalDateTime;
  * @author qianyue
  * @since 2024-09-12 11:05:43
  */
+@EqualsAndHashCode(callSuper = true)
 @Data
 @TableName("model_event")
 @ApiModel(value = "模型（孪生体）事件对象", description = "模型（孪生体）事件对象")
-public class ModelEvent implements Serializable {
+public class ModelEvent extends ModelBaseEntity {
 
     private static final long serialVersionUID = 1L;
-
-    /**
-     * 主键唯一id
-    */
-    
-    @ApiModelProperty("主键唯一id")
-    @TableId("id")
-    private String id;
-
-    /**
-     * 事件名称
-    */
-    
-    @ApiModelProperty("事件名称")
-    @TableField("name")
-    private String name;
-
-    /**
-     * 事件唯一code
-    */
-    
-    @ApiModelProperty("事件唯一code")
-    @TableField("code")
-    private String code;
-
-    /**
-     * 描述
-    */
-    
-    @ApiModelProperty("描述")
-    @TableField("description")
-    private String description;
-
-    /**
-     * 模型id（关联model_information的id）
-    */
-    
-    @ApiModelProperty("模型id（关联model_information的id）")
-    @TableField("model_id")
-    private String modelId;
 
     /**
      * 事件分类（ALERT、EVENT）
@@ -90,62 +51,6 @@ public class ModelEvent implements Serializable {
     @ApiModelProperty("内置事件类型（PROPERTY、RELATION、SERVICE、DIGITALTWIN、ENTITY）")
     @TableField("event_type")
     private EventType eventType = EventType.UNKNOWN;
-
-    /**
-     * 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
-     */
-
-    @ApiModelProperty("来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）")
-    @TableField("source_type")
-    private String sourceType;
-
-    /**
-     * 来源模型id（关联model_information表id），可能会有内置模型id
-     */
-
-    @ApiModelProperty("来源模型code（关联model_information表code），可能会有内置模型code")
-    @TableField("source_code")
-    private String sourceCode;
-
-    /**
-     * 是否删除（0:否，1:是）
-    */
-    
-    @ApiModelProperty("是否删除（0:否，1:是）")
-    @TableField("deleted")
-    private Boolean deleted;
-
-    /**
-     * 创建者id
-    */
-    
-    @ApiModelProperty("创建者id")
-    @TableField("creator_id")
-    private String creatorId;
-
-    /**
-     * 更新者id
-    */
-    
-    @ApiModelProperty("更新者id")
-    @TableField("updater_id")
-    private String updaterId;
-
-    /**
-     * 创建时间
-    */
-    
-    @ApiModelProperty("创建时间")
-    @TableField("create_time")
-    private LocalDateTime createTime;
-
-    /**
-     * 更新时间
-    */
-    
-    @ApiModelProperty("更新时间")
-    @TableField("update_time")
-    private LocalDateTime updateTime;
 
 
 }
