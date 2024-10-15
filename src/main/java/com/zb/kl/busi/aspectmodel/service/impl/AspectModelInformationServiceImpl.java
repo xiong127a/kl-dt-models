@@ -1234,7 +1234,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
             if ("0".equals(code)) {
                 JSONObject data = ja.getJSONObject("data");
-                return APIResponse.success(objectMapper.convertValue(data, DigitalSystemDefinition.class));
+//                return APIResponse.success(objectMapper.convertValue(data, DigitalSystemDefinition.class));
+                return APIResponse.success(JSON.parseObject(ja.getString("data"), DigitalSystemDefinition.class));
             } else {
                 log.error("获取数字系统-模型详情失败:" + msg);
                 throw new GlobalException(msg);
