@@ -29,9 +29,6 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
-import com.zb.kl.kldtcommons.entity.ModelRelation;
-import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtcommons.utils.HttpClient;
 import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
@@ -46,7 +43,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;

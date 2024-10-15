@@ -3,10 +3,10 @@ package com.zb.kl.busi.model.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
+import com.zb.kl.busi.model.entity.ModelRelation;
 import com.zb.kl.busi.model.vo.*;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
-import com.zb.kl.kldtcommons.entity.ModelRelation;
 
 import java.util.List;
 

@@ -1,7 +1,7 @@
 package com.zb.kl.busi.model.vo;
 
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.zb.kl.kldtcommons.entity.ModelRelation;
+import com.zb.kl.busi.model.entity.ModelRelation;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
