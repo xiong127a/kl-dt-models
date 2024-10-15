@@ -118,7 +118,7 @@ public class ModelRelation implements Serializable {
      * 连接类型（1-1、1-M、M-1、M-M）
     */
     
-    @ApiModelProperty("连接类型（1-1、1-M、M-1、M-M）")
+    @ApiModelProperty("连接类型（O2O、O2M、M2O、M2M）")
     @TableField("link_type")
     private LinkType linkType;
 
