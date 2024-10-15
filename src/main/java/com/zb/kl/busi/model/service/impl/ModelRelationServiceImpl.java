@@ -137,7 +137,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
                 modelRelation.setModelId(definition.getId());
                 modelRelation.setLinkType(relationshipDefinition.getLinkType());
                 modelRelation.setVisible(relationshipDefinition.getVisible());
-                modelRelation.setRelationType(relationshipDefinition.getRelationshipType().name());
+                modelRelation.setRelationType(relationshipDefinition.getRelationshipType());
                 // 源
                 modelRelation.setModelId(modelId);
                 modelRelation.setModelCode(definition.getCode());

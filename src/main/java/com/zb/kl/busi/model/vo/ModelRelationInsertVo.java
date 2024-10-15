@@ -1,7 +1,10 @@
 package com.zb.kl.busi.model.vo;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.zb.kl.busi.model.entity.ModelRelationProperty;
+import com.zb.kl.kldtmetadata.types.LinkType;
+import com.zb.kl.kldtmetadata.types.RelationshipType;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -85,16 +88,18 @@ public class ModelRelationInsertVo implements Serializable {
     private String relationName;
 
     /**
-     * 关系类型（继承、关联、组合、聚合）
-    */
-    @ApiModelProperty("关系类型（继承、关联、组合、聚合）")
-    private String relationType;
+     * 关关系类型（UNKNOWN：未知，GENERALIZATION：继承，DEPENDENCY：依赖，REALIZATION：实现，ASSOCIATION：关联，AGGREGATION：聚合，COMPOSITION：组合）
+     */
+    @ApiModelProperty("关系类型（UNKNOWN：未知，GENERALIZATION：继承，DEPENDENCY：依赖，REALIZATION：实现，ASSOCIATION：关联，AGGREGATION：聚合，COMPOSITION：组合）")
+    @TableField("relation_type")
+    private RelationshipType relationType;
 
     /**
-     * 连接类型（1-1、1-M、M-1、M-M）
-    */
-    @ApiModelProperty("连接类型（1-1、1-M、M-1、M-M）")
-    private String linkType;
+     * 连接类型（O2O：一对一，O2M：一对多，M2O：多对一，M2M：多对多）
+     */
+    @ApiModelProperty("连接类型（O2O：一对一，O2M：一对多，M2O：多对一，M2M：多对多）")
+    @TableField("link_type")
+    private LinkType linkType;
 
     /**
      * 可见性
