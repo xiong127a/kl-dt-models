@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.xxl.sso.core.util.UserInfoUtil;
+import com.zb.kl.busi.aspectmodel.vo.ExtraInfo;
 import com.zb.kl.busi.model.entity.ModelServiceInfo;
 import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
@@ -36,9 +37,11 @@ import com.zb.kl.common.PageInfo;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
 import com.zb.kl.kldtmetadata.metadata.PropertyDefinition;
+import com.zb.kl.kldtmetadata.types.DataType;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtmetadata.types.collections.ExtraInfoCollection;
+import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
 import com.zb.kl.util.HttpUtil;
 import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
@@ -438,10 +441,11 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
         if (!CollectionUtils.isEmpty(list)) {
             List<PropertyDefinition> fieldDefinitions = list.stream().filter(ObjectUtil::isNotEmpty).map(v -> {
                 PropertyDefinition pro = new PropertyDefinition();
+                String dataType = v.getDataType();
                 pro.setCode(v.getCode());
                 pro.setName(v.getName());
                 pro.setDescription(v.getDescription());
-                pro.setDataType(v.getDataType());
+                pro.setDataType(dataType);
                 pro.setOrder(v.getOrdinal());
 
                 //拓展信息的对象 去掉长度解析
@@ -449,6 +453,13 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                 Object dataLength;
                 if (null != (dataLength = (v.getDataLength())) && CharSequenceUtil.isNumeric(Convert.toStr(dataLength))) {
                     extraInfoMap.put("maxLength",Integer.parseInt(Convert.toStr(dataLength)));
+                }
+                if (dataType.equals(DataType.ENUM.friendlyName())) {
+                    String extraInfo = v.getExtraInfo();
+                    extraInfoMap.put(ExtraInfos.EXTRA_TYPE_ENUM, extraInfo);
+                } else if (dataType.equals(DataType.ENUM_ARRAY.friendlyName())) {
+                    String extraInfo = v.getExtraInfo();
+                    extraInfoMap.put(ExtraInfos.EXTRA_TYPE_ENUM_ARRAY, extraInfo);
                 }
 
                 pro.setExtraInfos(extraInfoMap);
