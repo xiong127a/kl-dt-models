@@ -36,9 +36,11 @@ import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
 import com.zb.kl.kldtmetadata.metadata.FieldDefinition;
 import com.zb.kl.kldtmetadata.metadata.PropertyDefinition;
+import com.zb.kl.kldtmetadata.types.DataType;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtmetadata.types.collections.ExtraInfoCollection;
+import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
 import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.HttpUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
@@ -399,10 +401,11 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
         if (!CollectionUtils.isEmpty(list)) {
             List<FieldDefinition> fieldDefinitions = list.stream().filter(ObjectUtil::isNotEmpty).map(v -> {
                 FieldDefinition pro = new FieldDefinition();
+                String dataType = v.getDataType();
                 pro.setCode(v.getCode());
                 pro.setName(v.getName());
                 pro.setDescription(v.getDescription());
-                pro.setDataType(v.getDataType());
+                pro.setDataType(dataType);
                 pro.setOrder(v.getOrdinal());
 
                 //拓展信息的对象 去掉长度解析
@@ -410,6 +413,14 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                 Object dataLength;
                 if (null != (dataLength = (v.getDataLength())) && CharSequenceUtil.isNumeric(Convert.toStr(dataLength))) {
                     extraInfoMap.put("maxLength",Integer.parseInt(Convert.toStr(dataLength)));
+                }
+                //definition 添加拓展信息
+                if (dataType.equals(DataType.ENUM.toString())) {
+                    String extraInfo = v.getExtraInfo();
+                    extraInfoMap.put(ExtraInfos.EXTRA_TYPE_ENUM, extraInfo);
+                } else if (dataType.equals(DataType.ENUM_ARRAY.toString())) {
+                    String extraInfo = v.getExtraInfo();
+                    extraInfoMap.put(ExtraInfos.EXTRA_TYPE_ENUM_ARRAY, extraInfo);
                 }
 
                 pro.setExtraInfos(extraInfoMap);
