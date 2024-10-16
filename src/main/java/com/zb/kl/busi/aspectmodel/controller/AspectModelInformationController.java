@@ -85,10 +85,10 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "数字模型属性的新增或者保存接口", notes = "数字模型列表的新增或者保存接口")
+    @ApiOperation(value = "数字模型列表与属性的新增或者保存接口", notes = "数字模型列表与属性的新增或者保存接口")
     @PostMapping(value = "/aspectModelProperty")
     public APIResponse saveOrUpdateAspectModelProperty(@RequestBody List<AspectModelProperty> propertyList) {
-        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:数字模型属性的新增或者保存接口请求参数为:{}", JSON.toJSONString(propertyList));
+        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:数字模型列表与属性的新增或者保存接口请求参数为:{}", JSON.toJSONString(propertyList));
         APIResponse response = new APIResponse<>();
         if (propertyList.isEmpty()) {
             return APIResponse.failure(0, "属性数据不能为空");
@@ -97,7 +97,7 @@ public class AspectModelInformationController {
             return APIResponse.failure(0, "数字模型id不能为空");
         }
         response = aspectModelInformationService.aspectModelProperty(propertyList, propertyList.get(0).getAmiId());
-        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:数字模型属性的新增或者保存接口响应参数为:{}", JSON.toJSONString(response));
+        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:数字模型列表与属性的新增或者保存接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
