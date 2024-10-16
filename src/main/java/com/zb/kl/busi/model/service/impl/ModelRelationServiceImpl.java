@@ -4,6 +4,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -26,6 +28,7 @@ import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
@@ -34,16 +37,13 @@ import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -74,6 +74,9 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
     private IModelInformationService informationService;
     @Resource
     private BuilderTwinningClient twinningClient;
+
+    @Value("${app.http.getEntityByTwinCodes}")
+    private String getEntityByTwinCodes;
 
     @Override
     public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
@@ -134,7 +137,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
                 modelRelation.setModelId(definition.getId());
                 modelRelation.setLinkType(relationshipDefinition.getLinkType());
                 modelRelation.setVisible(relationshipDefinition.getVisible());
-                modelRelation.setRelationType(relationshipDefinition.getRelationshipType().name());
+                modelRelation.setRelationType(relationshipDefinition.getRelationshipType());
                 // 源
                 modelRelation.setModelId(modelId);
                 modelRelation.setModelCode(definition.getCode());
@@ -147,11 +150,8 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
                 modelRelation.setSourceType(relationshipDefinition.getSourceType());
                 modelRelation.setSourceCode(relationshipDefinition.getSourceCode());
                 // 时间
-                Date date = new Date(definition.getLastModifiedTimestamp());
-                ZoneId zoneId = ZoneId.systemDefault();
-                LocalDateTime localDateTime = date.toInstant().atZone(zoneId).toLocalDateTime();
-                modelRelation.setCreateTime(localDateTime);
-                modelRelation.setUpdateTime(localDateTime);
+                modelRelation.setCreateTime(relationshipDefinition.getCreateTime());
+                modelRelation.setUpdateTime(relationshipDefinition.getUpdateTime());
                 retList.add(modelRelation);
             }
         }
@@ -319,27 +319,32 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
     }
 
     @Override
-    public APIResponse deleteModelRelation(String ids) {
-        APIResponse response=new APIResponse();
+    public APIResponse<Object> deleteModelRelation(String ids) {
+        APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
         try{
             log.info("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
+                HashSet<String> modelIdSet = new HashSet<>();
+                for (String id : idList) {
+                    ModelRelation modelRelation = this.getById(id);
+                    modelIdSet.add(modelRelation.getModelId());
+                }
+                if (modelIdSet.size() != 1) {
+                    return APIResponse.failure(1,"删除失败！集合中包含不同模型关系！");
+                }
                 boolean flag = this.removeByIds(idList);
                 if(flag){
                     //根据relationId删除modelRelationPropertyService表中数据
                     LambdaQueryWrapper<ModelRelationProperty> deleteWrapper = new LambdaQueryWrapper<ModelRelationProperty>();
                     deleteWrapper.in(ModelRelationProperty::getRelationId, idList);
                     modelRelationPropertyMapper.delete(deleteWrapper);
-                    response=APIResponse.success(0,"删除成功!");
-                }else {
-                    response=APIResponse.failure(1,"删除失败!");
+                    response = APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
                 }
             }
             log.info("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
-            e.printStackTrace();
-            log.error("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除异常:",e);
+            log.error("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除异常:{}", e.getMessage());
         }
         return response;
     }
@@ -349,11 +354,12 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
         LambdaUpdateWrapper<ModelRelation> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(ModelRelation::getModelId, modelId);
         List<ModelRelation> list = this.list(wrapper);
-        for (ModelRelation modelRelation : list) {
-            relationPropertyService.deleteByRelationId(modelRelation.getId());
-            this.removeById(modelRelation.getId());
+        List<String> idList = list.stream().map(ModelRelation::getId).toList();
+        if (!idList.isEmpty()) {
+            APIResponse<Object> response = deleteModelRelation(String.join(",", idList));
+            return ResponseCode.SUCCESS.getCode().equals(response.getCode());
         }
-        return true;
+        return false;
     }
 
     /**
@@ -399,6 +405,48 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             result.add(tr);
         }
         return result;
+    }
+
+    @Override
+    public List<DigitalTwinEntityVo> getTwinRelationEntity(String twinCode, String entityId) {
+        // 根据当前孪生体code查询孪生体关系
+        LambdaQueryWrapper<ModelRelation> qw = new LambdaQueryWrapper<>();
+        qw.eq(ModelRelation::getModelCode, twinCode);
+        List<ModelRelation> list = this.list(qw);
+        if(list.isEmpty()){
+            return null;
+        }
+        try {
+            List<DigitalTwinEntityVo> voList = null;
+            List<String> relationCodeList = list.stream().map(ModelRelation::getRelationCode).toList();
+            String codeStr = CollUtil.join(relationCodeList, ",");
+            String url = getEntityByTwinCodes+"?twinCodes="+codeStr+"&entityType=3";
+            String response =  HttpUtil.get(url);
+            System.out.println(response);
+            if(StrUtil.isNotEmpty(response)){
+                JSONObject jsonObject = JSON.parseObject(response);
+                if(jsonObject.getIntValue("code") != 100000){
+                    return null;
+                }
+                String data = jsonObject.getString("data");
+                System.out.println(data);
+                voList = objectMapper.readValue(data, new TypeReference<>() {});
+            }
+            if(voList != null && !voList.isEmpty()){
+                Iterator<DigitalTwinEntityVo> iterator = voList.iterator();
+                while (iterator.hasNext()){
+                    DigitalTwinEntityVo vo = iterator.next();
+                    if(entityId.equals(vo.getId())){
+                        iterator.remove();
+                        break;
+                    }
+                }
+            }
+            return voList;
+        }catch (Exception e){
+            log.error("ModelRelationServiceImpl.getTwinRelationEntity,查询孪生体关系异常:",e);
+        }
+        return null;
     }
 
 }

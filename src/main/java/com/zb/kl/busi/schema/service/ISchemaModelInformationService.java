@@ -40,20 +40,20 @@ public interface ISchemaModelInformationService extends IService<SchemaModelInfo
      * @param id 主键id
      * @return
      */
-    APIResponse<SchemaModelInformation> getSchemaModelInformationDetailById(String id);
+    APIResponse<SchemaModelCmd> getSchemaModelInformationDetailById(String id);
 
     /**
      * 新增或者更新
      *
-     * @param cmd
-     * @return
+     * @param cmd 数据模型VO对象
+     * @return 响应（数据模型id）
      */
-    APIResponse saveOrUpdateSchemaModelInformation(SchemaModelCmd cmd);
+    APIResponse<Object> saveOrUpdateSchemaModelInformation(SchemaModelCmd cmd);
 
     /**
      * 按条件进行删除
      * @param ids 主键id,多个之间用逗号分隔
      * @return
      */
-    APIResponse deleteSchemaModelInformation(String ids);
+    APIResponse<Object> deleteSchemaModelInformation(String ids);
 }

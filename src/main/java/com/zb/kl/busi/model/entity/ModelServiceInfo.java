@@ -105,7 +105,7 @@ public class ModelServiceInfo implements Serializable {
      * 扩展信息
     */
     
-    @ApiModelProperty("扩展信息")
+    @ApiModelProperty("扩展信息（JSON）")
     @TableField("extra_info")
     private String extraInfo;
 

@@ -1,6 +1,5 @@
 package com.zb.kl.busi.model.vo;
 
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.zb.kl.busi.model.entity.ModelRelation;
 import io.swagger.annotations.ApiModel;

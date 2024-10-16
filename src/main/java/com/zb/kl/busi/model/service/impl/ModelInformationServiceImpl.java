@@ -14,6 +14,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.digital_thread.service.IExecutorService;
 import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.mapper.ModelInformationMapper;
 import com.zb.kl.busi.model.service.*;
@@ -24,7 +25,6 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.config.MinioComponent;
 import com.zb.kl.config.MinioConfig;
-import com.zb.kl.constant.DefaultImageConst;
 import com.zb.kl.enumerate.TwinningStatus;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.*;
@@ -79,6 +79,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private IModelEventFieldService eventParamService;
     @Resource
     private IModelSubscriptionService subscriptionService;
+    @Resource
+    private IExecutorService executorService;
 
     @Override
     public APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation){
@@ -249,14 +251,17 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
 
     @Override
     public APIResponse<List<String>> deleteModelInformation(String ids) {
-        APIResponse<List<String>> response=new APIResponse<>();
+        APIResponse<List<String>> response = APIResponse.failure(1,"删除失败!");
         try{
             log.info("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
-
+                // 需要删除属性、服务、订阅、事件、关系等，且需调用构建服务删除孪生体
+                List<String> codeList = new ArrayList<>();
                 for (String modelId : idList) {
                     if (StrUtil.isNotEmpty(modelId)) {
+                        ModelInformation modelInformation = this.getById(modelId);
+                        codeList.add(modelInformation.getCode());
                         // 删除模型属性
                         propertyService.deleteByModelId(modelId);
                         // 删除模型服务
@@ -264,16 +269,23 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                         // 删除模型关系
                         relationService.deleteByModelId(modelId);
                         // 删除模型事件
+                        eventService.deleteByModelId(modelId);
                         // 删除模型订阅
+                        subscriptionService.deleteByModelId(modelId);
                     }
+                }
+                // 调用引擎接口删除可执行孪生体
+                for (String code : codeList) {
+                    executorService.destroyTwinServiceByTwinCode(code);
+                }
+                // 调用构建服务删除
+                for (String id : idList) {
+                    twinningClient.delete(id);
                 }
                 // 删除模型基本信息
                 boolean flag = this.removeByIds(idList);
-                // TODO 需要删除属性、服务、订阅、事件、关系等，且需发布更新
                 if(flag){
                     response = APIResponse.success(0,"删除成功!", idList);
-                }else {
-                    response = APIResponse.failure(1,"删除失败!");
                 }
             }
             log.info("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除的响应参数为:{}",JSONObject.toJSONString(response));
@@ -352,6 +364,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         definition.setDescription(modelInformation.getDescription());
         definition.setModelType(ModelType.DigitalTwin);
         definition.setOriginType(OriginType.UserDef);
+        definition.setCreateTime(modelInformation.getCreateTime());
+        definition.setUpdateTime(modelInformation.getUpdateTime());
         String parentId = modelInformation.getParentId();
         ModelInformation parentModel = this.getById(parentId);
         String parentIdTemp;
@@ -371,6 +385,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             propertyDefinition.setName(modelProperty.getName());
             propertyDefinition.setCode(modelProperty.getCode());
             propertyDefinition.setDescription(modelProperty.getDescription());
+            propertyDefinition.setCreateTime(modelProperty.getCreateTime());
+            propertyDefinition.setUpdateTime(modelProperty.getUpdateTime());
             propertyDefinition.setSourceType(modelProperty.getSourceType());
             propertyDefinition.setSourceCode(modelProperty.getSourceCode());
             propertyDefinition.setSourceName(modelInformation.getName());
@@ -379,12 +395,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             }
 //            propertyDefinition.setOrder(modelProperty.getO);
             propertyDefinitionList.add(propertyDefinition);
-            PropertyBindingDefinition propertyBindingDefinition = new PropertyBindingDefinition();
-            propertyBindingDefinition.setAspectId(modelProperty.getAspectId());
-            propertyBindingDefinition.setId(modelProperty.getId());
-            propertyBindingDefinition.setName(modelProperty.getName());
-            propertyBindingDefinition.setCode(modelProperty.getCode());
-            propertyBindingDefinition.setDescription(modelProperty.getDescription());
+            PropertyBindingDefinition propertyBindingDefinition = getPropertyBindingDefinition(modelProperty);
             propertyBindingDefinitionList.add(propertyBindingDefinition);
         }
         definition.setProperties(propertyDefinitionList);
@@ -400,6 +411,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             serviceDefinition.setName(modelService.getName());
             serviceDefinition.setCode(modelService.getCode());
             serviceDefinition.setDescription(modelService.getDescription());
+            serviceDefinition.setCreateTime(modelService.getCreateTime());
+            serviceDefinition.setUpdateTime(modelService.getUpdateTime());
             serviceDefinition.setExtraInfos(JSON.parseObject(modelService.getExtraInfo(), Map.class));
             serviceDefinition.setSourceType(modelService.getSourceType());
             serviceDefinition.setSourceCode(modelService.getSourceCode());
@@ -410,6 +423,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 field.setName(e.getName());
                 field.setCode(e.getName());
                 field.setDescription(e.getDescription());
+                field.setCreateTime(e.getCreateTime());
+                field.setUpdateTime(e.getUpdateTime());
                 field.setDataType(e.getDataType());
                 field.setExtraInfos(JSON.parseObject(e.getExtraInfo(), Map.class));
                 return field;
@@ -419,7 +434,9 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             FieldDefinition result = new FieldDefinition();
             result.setCode(modelService.getResponseName());
             result.setName(modelService.getResponseName());
-            result.setDescription(modelService.getDescription());
+            result.setDescription(modelService.getResponseDescription());
+            result.setCreateTime(modelService.getCreateTime());
+            result.setUpdateTime(modelService.getUpdateTime());
             result.setDataType(modelService.getResponseType());
             serviceDefinition.setResult(result);
             serviceDefinitionList.add(serviceDefinition);
@@ -427,6 +444,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             ServiceImplementationDefinition serviceImplementationDefinition = new ServiceImplementationDefinition();
             serviceImplementationDefinition.setName(modelService.getName());
             serviceImplementationDefinition.setCode(modelService.getCode());
+            serviceImplementationDefinition.setCreateTime(modelService.getCreateTime());
+            serviceImplementationDefinition.setUpdateTime(modelService.getUpdateTime());
             serviceImplementationDefinition.setProcessType(modelService.getProcessType());
             Map<String, Object> map = new HashMap<>();
             map.put("source", modelService.getSource());
@@ -450,6 +469,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             eventDefinition.setName(modelEvent.getName());
             eventDefinition.setCode(modelEvent.getCode());
             eventDefinition.setDescription(modelEvent.getDescription());
+            eventDefinition.setCreateTime(modelEvent.getCreateTime());
+            eventDefinition.setUpdateTime(modelEvent.getUpdateTime());
             eventDefinition.setCategory(modelEvent.getCategory());
             eventDefinition.setEventType(modelEvent.getEventType());
             eventDefinition.setOriginType(modelEvent.getOriginType());
@@ -464,6 +485,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 fieldDefinition.setName(eventField.getName());
                 fieldDefinition.setCode(eventField.getCode());
                 fieldDefinition.setDescription(eventField.getDescription());
+                fieldDefinition.setCreateTime(eventField.getCreateTime());
+                fieldDefinition.setUpdateTime(eventField.getUpdateTime());
                 fieldDefinition.setOrder(eventField.getOrdinal());
                 fieldDefinition.setDataType(eventField.getDataType());
                 fieldDefinition.setExtraInfos(JSON.parseObject(eventField.getExtraInfo(), Map.class));
@@ -480,6 +503,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             subscriptionDefinition.setId(subscription.getId());
             subscriptionDefinition.setCode(subscription.getCode());
             subscriptionDefinition.setName(subscription.getName());
+            subscriptionDefinition.setCreateTime(subscription.getCreateTime());
+            subscriptionDefinition.setUpdateTime(subscription.getUpdateTime());
             subscriptionDefinition.setEventCode(subscription.getEventCode());
             subscriptionDefinition.setEventName(subscription.getEventName());
             subscriptionDefinition.setEnabled(subscription.getEnable());
@@ -504,6 +529,22 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         }
         definition.setSubscriptions(subscriptionDefinitionList);
         return definition;
+    }
+
+    private PropertyBindingDefinition getPropertyBindingDefinition(ModelProperty modelProperty) {
+        PropertyBindingDefinition propertyBindingDefinition = new PropertyBindingDefinition();
+        if (ModelType.DataSchema.name().equals(modelProperty.getModelType().name())) {
+            propertyBindingDefinition.setDataSchemaId(modelProperty.getDataSchemaId());
+        } else {
+            propertyBindingDefinition.setAspectId(modelProperty.getAspectId());
+        }
+        propertyBindingDefinition.setId(modelProperty.getId());
+        propertyBindingDefinition.setName(modelProperty.getName());
+        propertyBindingDefinition.setCode(modelProperty.getCode());
+        propertyBindingDefinition.setDescription(modelProperty.getDescription());
+        propertyBindingDefinition.setCreateTime(modelProperty.getCreateTime());
+        propertyBindingDefinition.setUpdateTime(modelProperty.getUpdateTime());
+        return propertyBindingDefinition;
     }
 
     @Override
@@ -542,6 +583,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         if (CollectionUtils.isNotEmpty(propertyList)) {
             list.addAll(propertyList.stream().map(property -> {
                 RelationshipDefinition definition = new RelationshipDefinition();
+                definition.setCreateTime(property.getCreateTime());
+                definition.setUpdateTime(property.getUpdateTime());
                 definition.setModelId(property.getAspectId());
                 definition.setModelCode(aspectMap.get(property.getAspectId()));
                 definition.setModelType(ModelType.AspectModel);
@@ -555,12 +598,20 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         if (CollectionUtils.isNotEmpty(relationList)) {
             list.addAll(relationList.stream().map(relation -> {
                 RelationshipDefinition definition = new RelationshipDefinition();
+                definition.setId(relation.getId());
+                definition.setName(relation.getName());
+                definition.setCode(relation.getCode());
+                definition.setDescription(relation.getDescription());
+                definition.setCreateTime(relation.getCreateTime());
+                definition.setUpdateTime(relation.getUpdateTime());
                 definition.setModelId(relation.getRelationId());
                 definition.setModelCode(relation.getRelationCode());
                 definition.setMemberName(relation.getName());
                 definition.setModelType(ModelType.DigitalTwin);
                 definition.setRelationshipType(RelationshipType.DEPENDENCY);
-                definition.setMemberType(MemberType.Service);
+                definition.setMemberType(MemberType.Relation);
+                definition.setLinkType(relation.getLinkType());
+                definition.setVisible(relation.getVisible());
                 return definition;
             }).toList());
 

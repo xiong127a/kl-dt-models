@@ -72,7 +72,7 @@ public class SchemaModelProperty implements Serializable {
      * 扩展信息，其中包括数据长度:存取一个json
     */
     
-    @ApiModelProperty("扩展信息，其中包括数据长度:存取一个json")
+    @ApiModelProperty("扩展信息（JSON）")
     @TableField("extra_info")
     private String extraInfo;
 
@@ -105,16 +105,16 @@ public class SchemaModelProperty implements Serializable {
     */
     
     @ApiModelProperty("创建者的id")
-    @TableField("create_user_id")
-    private String createUserId;
+    @TableField("creator_id")
+    private String creatorId;
 
     /**
      * 更新者的id
     */
     
     @ApiModelProperty("更新者的id")
-    @TableField("update_user_id")
-    private String updateUserId;
+    @TableField("updater_id")
+    private String updaterId;
 
     /**
      * 显示顺序
@@ -125,20 +125,12 @@ public class SchemaModelProperty implements Serializable {
     private Integer ordinal;
 
     /**
-     * 模型分类(来源于aspect_model_type表的id字段)
-    */
-    
-    @ApiModelProperty("模型分类(来源于aspect_model_type表的id字段)")
-    @TableField("model_type_id")
-    private String modelTypeId;
-
-    /**
      * 基本信息的id(aspect_model_information表的主键id)
     */
     
-    @ApiModelProperty("基本信息的id(aspect_model_information表的主键id)")
-    @TableField("ami_id")
-    private String amiId;
+    @ApiModelProperty("基本信息的id(schema_model_information表的主键id)")
+    @TableField("schema_id")
+    private String schemaId;
 
     /**
      * 名称

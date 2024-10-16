@@ -4,10 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
 import com.zb.kl.busi.model.entity.ModelRelation;
-import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
-import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
-import com.zb.kl.busi.model.vo.ModelRelationInsertVo;
-import com.zb.kl.busi.model.vo.ModelRelationVo;
+import com.zb.kl.busi.model.vo.*;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 
@@ -77,7 +74,7 @@ public interface IModelRelationService extends IService<ModelRelation> {
      * @param ids 主键id,多个之间用逗号分隔
      * @return
      */
-    APIResponse deleteModelRelation(String ids);
+    APIResponse<Object> deleteModelRelation(String ids);
 
     /**
      * 根据模型id删除模型关系
@@ -102,4 +99,5 @@ public interface IModelRelationService extends IService<ModelRelation> {
 
     List<TwinRelation> getOrganizationRelation(String twinCode, String twinRelationCode);
 
+    List<DigitalTwinEntityVo> getTwinRelationEntity(String twinCode, String entityId);
 }

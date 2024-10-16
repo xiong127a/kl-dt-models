@@ -24,44 +24,9 @@ import java.time.LocalDateTime;
 @Data
 @TableName("model_subscription")
 @ApiModel(value = "模型（孪生体模型）订阅对象", description = "模型（孪生体模型）订阅对象")
-public class ModelSubscription implements Serializable {
+public class ModelSubscription extends ModelBaseEntity {
 
     private static final long serialVersionUID = 1L;
-
-    /**
-     * 主键唯一id
-    */
-    
-    @ApiModelProperty("主键唯一id")
-    @TableId("id")
-    private String id;
-
-    /**
-     * 订阅名称
-    */
-    
-    @ApiModelProperty("订阅名称")
-    @TableField("name")
-    private String name;
-
-    /**
-     * 订阅编码code
-    */
-    
-    @ApiModelProperty("订阅编码code")
-    @TableField("code")
-    private String code;
-
-    /**
-     * 订阅描述
-    */
-    
-    @ApiModelProperty("订阅描述")
-    @TableField("description")
-    private String description;
-
-    @TableField("model_id")
-    private String modelId;
 
     /**
      * 事件编码code（关联twinning_event表code）
@@ -174,62 +139,5 @@ public class ModelSubscription implements Serializable {
     @ApiModelProperty("回调处理器编码，JS类型时为源码")
     @TableField("callback_process_code")
     private String callbackProcessCode;
-
-    /**
-     * 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
-     */
-
-    @ApiModelProperty("来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）")
-    @TableField("source_type")
-    private String sourceType;
-
-    /**
-     * 来源模型id（关联model_information表id），可能会有内置模型id
-     */
-
-    @ApiModelProperty("来源模型code（关联model_information表code），可能会有内置模型code")
-    @TableField("source_code")
-    private String sourceCode;
-
-    /**
-     * 是否删除（0:否，1:是）
-    */
-    
-    @ApiModelProperty("是否删除（0:否，1:是）")
-    @TableField("deleted")
-    private boolean deleted;
-
-    /**
-     * 创建者id
-    */
-    
-    @ApiModelProperty("创建者id")
-    @TableField("creator_id")
-    private String creatorId;
-
-    /**
-     * 更新者id
-    */
-    
-    @ApiModelProperty("更新者id")
-    @TableField("updater_id")
-    private String updaterId;
-
-    /**
-     * 创建时间
-    */
-    
-    @ApiModelProperty("创建时间")
-    @TableField("create_time")
-    private LocalDateTime createTime;
-
-    /**
-     * 更新时间
-    */
-    
-    @ApiModelProperty("更新时间")
-    @TableField("update_time")
-    private LocalDateTime updateTime;
-
 
 }

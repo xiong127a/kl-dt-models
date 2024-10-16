@@ -24,7 +24,7 @@ import java.util.List;
  * @author qianyue
  * @since 2024-09-12 11:05:43
  */
-public interface IModelEventService extends IService<ModelEvent> {
+public interface IModelEventService extends IModelCommonService<ModelEvent> {
 
     /**
      * 分页查询列表
@@ -90,7 +90,7 @@ public interface IModelEventService extends IService<ModelEvent> {
      * @param ids 主键id,多个之间用逗号分隔
      * @return 响应
      */
-    APIResponse deleteModelEvent(String ids);
+    APIResponse<Object> deleteModelEvent(String ids);
 
     /**
      * 根据模型id查询该模型下的事件列表

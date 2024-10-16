@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.service;
 
+import com.zb.kl.busi.digital_thread.dto.DigitalThreadStartDTO;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.enums.*;
 import com.zb.kl.kldtcommons.enums.*;
@@ -91,5 +92,19 @@ public interface IExecutorService {
      * @return
      */
     Response<Object> initTwinServiceByTwinCode(String twinCode);
+
+    /**
+     * 使用twinCode销毁孪生体服务
+     * @param twinCode
+     * @return
+     */
+    Response<Object> destroyTwinServiceByTwinCode(String twinCode);
+
+    /**
+     * 通过数字线程code执行数字线程
+     * @param request
+     * @return
+     */
+    APIResponse<Object> startDigitalThreadByCode(DigitalThreadStartDTO request);
 
 }

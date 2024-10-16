@@ -36,7 +36,7 @@ public class SchemaModelInformationController {
     @Resource
     private ISchemaModelInformationService schemaModelInformationService;
 
-    @ApiOperation(value = "自定义模型列表的分页查询列表",notes = "自定义模型列表的分页查询列表")
+    @ApiOperation(value = "列表（分页）",notes = "自定义模型列表的分页查询列表")
     @GetMapping(value = "/getSchemaModelInformationPageList")
     public APIResponse<PageInfo<SchemaModelInformation>> getSchemaModelInformationPageList(SchemaModelInformationVo schemaModelInformation){
         log.info("SchemaModelInformationController.getSchemaModelInformationPageList:自定义模型列表的分页查询列表请求参数为:{}", JSONObject.toJSONString(schemaModelInformation));
@@ -46,7 +46,7 @@ public class SchemaModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "自定义模型列表的查询列表",notes = "自定义模型列表的查询列表")
+    @ApiOperation(value = "列表",notes = "自定义模型列表的查询列表")
     @GetMapping(value = "/getSchemaModelInformationList")
     public APIResponse<List<SchemaModelInformation>> getSchemaModelInformationList(SchemaModelInformation schemaModelInformation){
         log.info("SchemaModelInformationController.getSchemaModelInformationList:自定义模型列表的查询列表请求参数为:{}", JSONObject.toJSONString(schemaModelInformation));
@@ -56,39 +56,39 @@ public class SchemaModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "根据id查询自定义模型列表的详情",notes = "根据id查询自定义模型列表的详情")
+    @ApiOperation(value = "详情（id）",notes = "根据id查询自定义模型列表的详情")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
     })
-    @GetMapping(value = "/getSchemaModelInformationDetailById")
-    public APIResponse<SchemaModelInformation> getSchemaModelInformationDetailById(String id){
-        log.info("SchemaModelInformationController.getSchemaModelInformationDetailById:根据id查询自定义模型列表的详情的请求参数id为:{}", id);
-        APIResponse<SchemaModelInformation> response=new APIResponse<>();
-        response=schemaModelInformationService.getSchemaModelInformationDetailById(id);
-        log.info("SchemaModelInformationController.getSchemaModelInformationDetailById:根据id查询自定义模型列表的详情的响应参数为:{}", JSONObject.toJSONString(response));
+    @GetMapping(value = "/detailById")
+    public APIResponse<SchemaModelCmd> detailById(String id){
+        log.info("SchemaModelInformationController.detailById:根据id查询自定义模型列表的详情的请求参数id为:{}", id);
+        APIResponse<SchemaModelCmd> response = new APIResponse<>();
+        response = schemaModelInformationService.getSchemaModelInformationDetailById(id);
+        log.info("SchemaModelInformationController.detailById:根据id查询自定义模型列表的详情的响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "自定义模型列表的新增或者保存接口",notes = "自定义模型列表的新增或者保存接口")
-    @PostMapping(value = "/saveOrUpdateSchemaModelInformation")
-    public APIResponse saveOrUpdateSchemaModelInformation(@RequestBody SchemaModelCmd cmd){
-        log.info("SchemaModelInformationController.saveOrUpdateSchemaModelInformation:自定义模型列表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(cmd));
-        APIResponse response=new APIResponse<>();
-        response=schemaModelInformationService.saveOrUpdateSchemaModelInformation(cmd);
-        log.info("SchemaModelInformationController.saveOrUpdateSchemaModelInformation:自定义模型列表的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
+    @ApiOperation(value = "保存或更新",notes = "自定义模型列表的保存或更新接口")
+    @PostMapping(value = "/saveOrUpdate")
+    public APIResponse<Object> saveOrUpdate(@RequestBody SchemaModelCmd cmd){
+        log.info("SchemaModelInformationController.saveOrUpdate:自定义模型列表的保存或更新接口请求参数为:{}", JSONObject.toJSONString(cmd));
+        APIResponse<Object> response = new APIResponse<>();
+        response = schemaModelInformationService.saveOrUpdateSchemaModelInformation(cmd);
+        log.info("SchemaModelInformationController.saveOrUpdate:自定义模型列表的保存或更新接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "自定义模型列表的删除接口",notes = "自定义模型列表的删除接口")
+    @ApiOperation(value = "删除（单个、批量）",notes = "自定义模型列表的删除接口")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
     })
-    @GetMapping(value = "/deleteSchemaModelInformation")
-    public APIResponse deleteSchemaModelInformation(String ids){
-        log.info("SchemaModelInformationController.deleteSchemaModelInformation:自定义模型列表的删除接口请求参数为:{}", ids);
-        APIResponse<List<SchemaModelInformation>> response=new APIResponse<>();
-        response=schemaModelInformationService.deleteSchemaModelInformation(ids);
-        log.info("SchemaModelInformationController.deleteSchemaModelInformation:自定义模型列表的删除接口响应参数为:{}", JSONObject.toJSONString(response));
+    @GetMapping(value = "/delete")
+    public APIResponse<Object> delete(String ids){
+        log.info("SchemaModelInformationController.delete:自定义模型列表的删除接口请求参数为:{}", ids);
+        APIResponse<Object> response = new APIResponse<>();
+        response = schemaModelInformationService.deleteSchemaModelInformation(ids);
+        log.info("SchemaModelInformationController.delete:自定义模型列表的删除接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

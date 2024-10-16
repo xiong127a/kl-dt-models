@@ -37,4 +37,12 @@ public class ModelEventVo extends ModelEvent implements Serializable {
     @TableField(exist = false)
     @ApiModelProperty("名称或编码")
     private String search;
+
+    @TableField(exist = false)
+    @ApiModelProperty("领域编码")
+    private String abilityCode;
+
+    @TableField(exist = false)
+    @ApiModelProperty("领域名称")
+    private String abilityName;
 }

@@ -3,6 +3,7 @@ package com.zb.kl.busi.model.vo;
 import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.zb.kl.busi.model.entity.ModelProperty;
+import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -25,12 +26,16 @@ import java.io.Serializable;
 @Data
 public class ModelPropertyVo extends ModelProperty implements Serializable {
 
-    @TableField(exist = false)
-    @ApiModelProperty("当前页数")
-    private Long pageNo;
+//    @TableField(exist = false)
+//    @ApiModelProperty("当前页数")
+//    private Long pageNo;
+//
+//    @TableField(exist = false)
+//    @ApiModelProperty("每页显示条数")
+//    private Long pageSize;
 
     @TableField(exist = false)
-    @ApiModelProperty("每页显示条数")
-    private Long pageSize;
+    @ApiModelProperty("数据模型")
+    private SchemaModelCmd dataSchemaVo;
 
 }

@@ -1,6 +1,7 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -9,6 +10,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.dto.UserDto;
+import com.zb.kl.busi.digital_thread.dto.DigitalThreadEntityDTO;
+import com.zb.kl.busi.digital_thread.dto.DigitalThreadGlobalParamDTO;
 import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.mapper.TwinCalculateAbilityRelationMapper;
 import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
@@ -28,6 +31,8 @@ import com.zb.kl.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
+import org.jaxen.util.SingletonList;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.MediaType;
@@ -611,6 +616,50 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             log.error("Failed to post twin-body-tree-url {}!", this.twinBodyTreeUrl);
             return null;
         }
+    }
+
+    /**
+     * 数字线程列表,不分页,按前端要求格式化后的
+     *
+     * @param projectCode
+     * @param digitalThreadName
+     * @param belongEntityCode
+     * @return
+     */
+    @Override
+    public List<DigitalThreadEntityDTO> getDigitalThreadListV2(Long projectCode, String digitalThreadName, String belongEntityCode) {
+        List<DigitalThreadEntityDTO> resultList = new ArrayList<>();
+        LambdaQueryWrapper<DigitalThreadEntity> wrapper = new LambdaQueryWrapper<>();
+        if (projectCode != null){
+            wrapper.eq(DigitalThreadEntity::getProjectCode, projectCode);
+        }
+        if (StrUtil.isNotEmpty(digitalThreadName)){
+            wrapper.eq(DigitalThreadEntity::getName, digitalThreadName);
+        }
+        if (StrUtil.isNotEmpty(belongEntityCode)){
+            wrapper.eq(DigitalThreadEntity::getBelongEntityCode, belongEntityCode);
+        }
+        List<DigitalThreadEntity> digitalThreadEntityList = this.digitalThreadMapper.selectList(wrapper);
+        for (DigitalThreadEntity digitalThreadEntity : digitalThreadEntityList) {
+            DigitalThreadEntityDTO digitalThreadEntityDTO = new DigitalThreadEntityDTO();
+            BeanUtils.copyProperties(digitalThreadEntity, digitalThreadEntityDTO);
+            String globalParams = digitalThreadEntity.getGlobalParams();
+            List<PropertyVo> globalParamList = JSON.parseArray(globalParams, PropertyVo.class);
+
+            List<DigitalThreadGlobalParamDTO> globalParamDTOList = new ArrayList<>();
+            for (PropertyVo propertyVo : globalParamList) {
+                DigitalThreadGlobalParamDTO digitalThreadGlobalParamDTO = new DigitalThreadGlobalParamDTO();
+                digitalThreadGlobalParamDTO.setName(propertyVo.getProp());
+                digitalThreadGlobalParamDTO.setDataType(propertyVo.getType());
+                Map<String, Object> extraInfosMap = new HashMap<>();
+                extraInfosMap.put("defaultValue", propertyVo.getValue());
+                digitalThreadGlobalParamDTO.setExtraInfos(extraInfosMap);
+                globalParamDTOList.add(digitalThreadGlobalParamDTO);
+                digitalThreadEntityDTO.setGlobalParams(globalParamDTOList);
+            }
+            resultList.add(digitalThreadEntityDTO);
+        }
+        return resultList;
     }
 
     /**

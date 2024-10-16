@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.norinrd.interfaces.dto.UserDto;
+import com.zb.kl.busi.digital_thread.dto.DigitalThreadStartDTO;
 import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.*;
@@ -305,6 +306,62 @@ public class ExecutorServiceImpl implements IExecutorService {
             log.error("初始化孪生体服务异常,e={}", e);
         }
         return Response.success("初始化孪生体服务成功！");
+    }
+
+    /**
+     * 销毁孪生体服务
+     * @param twinCode
+     * @return
+     */
+    public Response<Object> destroyTwinServiceByTwinCode(String twinCode) {
+        try {
+            /**
+             * 网关调用
+             * 入参={"method":"kunlun/digitalTwin/create","requestType":"POST","port":"7667","twinCode":"1174294953024","params":"{\"twinCode\":1174294953024}"}
+             * 结果={"msg":"请求成功！","code":0,"data":"{\"code\":100000,\"message\":\"Digital twin enabled completed !\"}","success":true,"failed":false}
+             */
+            String url = gatewayURL + INIT_TWIN_SERVICE_BY_TWIN_CODE_URL;
+            RequestParamDto requestParamDto = RequestParamDto.builder()
+                    .twinCode(twinCode)
+                    .port("7667")
+                    .method("kunlun/digitalTwin/destroy")
+                    .requestType("POST")
+                    .build();
+            Map methodParam = new HashMap();
+            methodParam.put("twinCode", twinCode);
+            requestParamDto.setParams(JSON.toJSONString(methodParam));
+            log.info("销毁孪生体服务开始,url={},入参={}", url, JSON.toJSON(requestParamDto));
+            String resultStr = HttpUtil.post(url, JSON.toJSONString(requestParamDto));
+            if (CharSequenceUtil.isNotEmpty(resultStr)) {
+                APIResponse apiResponse = JSON.parseObject(resultStr, APIResponse.class);
+                if (apiResponse.getCode() != 0) {
+                    return Response.failure("调用网关服务失败,失败原因：" + apiResponse.getMsg());
+                }else{
+                    Response engineResult = JSON.parseObject(apiResponse.getData().toString(), Response.class);
+                    if (engineResult.getCode() != Response.COMMON_SUCCESS){
+                        return Response.failure("调用执行引擎销毁孪生体失败,失败原因：" + engineResult.getMessage());
+                    }
+                }
+            }
+            log.info("销毁孪生体服务完成,出参={}", resultStr);
+        } catch (Exception e) {
+            log.error("销毁孪生体服务异常,e={}", e);
+        }
+        return Response.success("销毁孪生体服务成功！");
+    }
+
+    /**
+     * 通过数字线程code执行数字线程
+     *
+     * @param request
+     * @return
+     */
+    @Override
+    public APIResponse<Object> startDigitalThreadByCode(DigitalThreadStartDTO request) {
+        return this.startProcessInstance(request.getAbilityCode(), request.getDigitalThreadCode(), null, CommandType.START_PROCESS, FailureStrategy.CONTINUE,
+                "", TaskDependType.TASK_POST, WarningType.NONE, null, RunMode.RUN_MODE_SERIAL, Priority.MEDIUM, "default", "default", null, null, JSON.toJSONString(request.getStartParams()),
+                null, 0, 0, ComplementDependentMode.OFF_MODE, 1, false, ExecutionOrder.DESC_ORDER
+                );
     }
 
     /**

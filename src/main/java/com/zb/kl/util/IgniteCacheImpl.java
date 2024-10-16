@@ -71,6 +71,11 @@ public class IgniteCacheImpl implements IgniteCacheAble {
     }
 
     @Override
+    public boolean containKey(String key, String hashKey) {
+        return false;
+    }
+
+    @Override
     public <K, V> void addHashValue(String key, K hashKey, V hashValue) {
 
     }

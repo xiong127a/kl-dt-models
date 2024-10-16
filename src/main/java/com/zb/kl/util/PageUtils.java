@@ -47,17 +47,18 @@ public class PageUtils {
 
     public static <T> IPage<T> pageList(List<T> list, Long pageNo, Long pageSize) {
         IPage<T> result = new Page<>();
-        Long current = pageNo == null ? 1 : pageNo;  //当前页
-        Long size = pageSize == null ? 20 : pageSize;  //每页显示多少条
-        List<T> pageList = list.stream().skip((current - 1) * size).limit(size).collect(Collectors.toList());
-        long totalPage = getTotalPage(list, size); //总共有多少页
-        long total = list.size();  //总共多少条
-        result.setSize(size);
-        result.setCurrent(current);
-        result.setTotal(total);
-        result.setTotal(total);
-        result.setPages(totalPage);
-        result.setRecords(pageList);
+        if (list != null) {
+            Long current = pageNo == null || pageNo < 1 ? 1 : pageNo;  //当前页
+            Long size = pageSize == null ? 20 : pageSize;  //每页显示多少条
+            List<T> pageList = list.stream().skip((current - 1) * size).limit(size).collect(Collectors.toList());
+            long totalPage = getTotalPage(list, size); //总共有多少页
+            long total = list.size();  //总共多少条
+            result.setSize(size);
+            result.setCurrent(current);
+            result.setTotal(total);
+            result.setPages(totalPage);
+            result.setRecords(pageList);
+        }
         return result;
     }
 }
