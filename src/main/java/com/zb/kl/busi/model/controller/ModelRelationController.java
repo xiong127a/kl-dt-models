@@ -55,11 +55,11 @@ public class ModelRelationController {
             @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")
     })
     @GetMapping(value = "/getModelRelationFullPageList")
-    public APIResponse<IPage<ModelRelation>> getModelRelationFullPageList(String modelId, String search, String sourceType,
+    public APIResponse<IPage<ModelRelationVo>> getModelRelationFullPageList(String modelId, String search, String sourceType,
                                                                           @RequestParam(value = "current", defaultValue = "0") long current,
                                                                           @RequestParam(value = "size", defaultValue = "20") long size){
         log.info("ModelRelationController.getModelRelationFullPageList:关系（孪生体）的构建后的完整分页查询列表请求参数为:{}, {}, {}, {}, {}", modelId, search, sourceType, current, size);
-        APIResponse<IPage<ModelRelation>> response = modelRelationService.getModelRelationFullPageList(modelId, search, sourceType, current, size);
+        APIResponse<IPage<ModelRelationVo>> response = modelRelationService.getModelRelationFullPageList(modelId, search, sourceType, current, size);
         log.info("ModelRelationController.getModelRelationFullPageList:关系（孪生体）的构建后的完整分页查询列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -71,9 +71,9 @@ public class ModelRelationController {
             @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：继承）",dataType = "String",required = false,example = "UserDef")
     })
     @GetMapping(value = "/getModelRelationFullList")
-    public APIResponse<List<ModelRelation>> getModelRelationFullList(String modelId, String search, String sourceType){
+    public APIResponse<List<ModelRelationVo>> getModelRelationFullList(String modelId, String search, String sourceType){
         log.info("ModelRelationController.getModelRelationFullList:关系（孪生体）的构建后的完整查询列表请求参数为:{}, {}, {}", modelId, search, sourceType);
-        APIResponse<List<ModelRelation>> response = modelRelationService.getModelRelationFullList(modelId, search, sourceType);
+        APIResponse<List<ModelRelationVo>> response = modelRelationService.getModelRelationFullList(modelId, search, sourceType);
         log.info("ModelRelationController.getModelRelationFullList:关系（孪生体）的查询列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }

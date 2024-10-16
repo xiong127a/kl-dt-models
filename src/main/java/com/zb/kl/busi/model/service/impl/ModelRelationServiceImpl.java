@@ -100,7 +100,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
     }
 
     @Override
-    public APIResponse<List<ModelRelation>> getModelRelationFullList(String modelId, String search, String sourceType) {
+    public APIResponse<List<ModelRelationVo>> getModelRelationFullList(String modelId, String search, String sourceType) {
         log.info("ModelRelationServiceImpl.getModelRelationFullList, 关系（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{}", modelId, search, sourceType);
         // 获取当前孪生体模型自定义事件
         LambdaQueryWrapper<ModelRelation> wrapper = new LambdaQueryWrapper<>();
@@ -114,7 +114,11 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             wrapper.eq(ModelRelation::getSourceType, sourceType);
         }
         List<ModelRelation> modelRelationList = this.list(wrapper);
-        List<ModelRelation> retList = new ArrayList<>(modelRelationList);
+        List<ModelRelationVo> retList = new ArrayList<>();
+        for (ModelRelation modelRelation : modelRelationList) {
+            ModelRelationVo modelRelationVo = JSONObject.parseObject(JSONObject.toJSONString(modelRelation), ModelRelationVo.class);
+            retList.add(modelRelationVo);
+        }
         TwinningDefinition definition = twinningClient.detail(modelId);
         if (definition != null) {
             List<RelationshipDefinition> relationships = definition.getEntityReferences().getReferences();
@@ -129,30 +133,30 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
                     continue;
                 }
                 // 基础信息
-                ModelRelation modelRelation = new ModelRelation();
-                modelRelation.setId(relationshipDefinition.getId());
-                modelRelation.setName(relationshipDefinition.getName());
-                modelRelation.setCode(relationshipDefinition.getCode());
-                modelRelation.setDescription(relationshipDefinition.getDescription());
-                modelRelation.setModelId(definition.getId());
-                modelRelation.setLinkType(relationshipDefinition.getLinkType());
-                modelRelation.setVisible(relationshipDefinition.getVisible());
-                modelRelation.setRelationType(relationshipDefinition.getRelationshipType());
+                ModelRelationVo modelRelationVo = new ModelRelationVo();
+                modelRelationVo.setId(relationshipDefinition.getId());
+                modelRelationVo.setName(relationshipDefinition.getName());
+                modelRelationVo.setCode(relationshipDefinition.getCode());
+                modelRelationVo.setDescription(relationshipDefinition.getDescription());
+                modelRelationVo.setModelId(definition.getId());
+                modelRelationVo.setLinkType(relationshipDefinition.getLinkType());
+                modelRelationVo.setVisible(relationshipDefinition.getVisible());
+                modelRelationVo.setRelationType(relationshipDefinition.getRelationshipType());
                 // 源
-                modelRelation.setModelId(modelId);
-                modelRelation.setModelCode(definition.getCode());
-                modelRelation.setModelName(definition.getName());
+                modelRelationVo.setModelId(modelId);
+                modelRelationVo.setModelCode(definition.getCode());
+                modelRelationVo.setModelName(definition.getName());
                 // 目标
-                modelRelation.setRelationId(relationshipDefinition.getModelId());
-                modelRelation.setRelationCode(relationshipDefinition.getModelCode());
-                modelRelation.setRelationName(relationshipDefinition.getModelName());
+                modelRelationVo.setRelationId(relationshipDefinition.getModelId());
+                modelRelationVo.setRelationCode(relationshipDefinition.getModelCode());
+                modelRelationVo.setRelationName(relationshipDefinition.getModelName());
                 // 来源
-                modelRelation.setSourceType(relationshipDefinition.getSourceType());
-                modelRelation.setSourceCode(relationshipDefinition.getSourceCode());
+                modelRelationVo.setSourceType(relationshipDefinition.getSourceType());
+                modelRelationVo.setSourceCode(relationshipDefinition.getSourceCode());
                 // 时间
-                modelRelation.setCreateTime(relationshipDefinition.getCreateTime());
-                modelRelation.setUpdateTime(relationshipDefinition.getUpdateTime());
-                retList.add(modelRelation);
+                modelRelationVo.setCreateTime(relationshipDefinition.getCreateTime());
+                modelRelationVo.setUpdateTime(relationshipDefinition.getUpdateTime());
+                retList.add(modelRelationVo);
             }
         }
         // 搜索筛选
@@ -167,7 +171,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
      * @param sourceType 来源
      * @return 过滤后的集合
      */
-    private List<ModelRelation> filtration(List<ModelRelation> list, String search, String sourceType) {
+    private List<ModelRelationVo> filtration(List<ModelRelationVo> list, String search, String sourceType) {
         if (StrUtil.isNotEmpty(search)) {
             list = list.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
         }
@@ -178,9 +182,9 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
     }
 
     @Override
-    public APIResponse<IPage<ModelRelation>> getModelRelationFullPageList(String modelId, String search, String sourceType, long current, long size) {
+    public APIResponse<IPage<ModelRelationVo>> getModelRelationFullPageList(String modelId, String search, String sourceType, long current, long size) {
         log.info("ModelRelationServiceImpl.getModelRelationFullPageList, 关系（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{}", modelId, search, sourceType, current, size);
-        APIResponse<List<ModelRelation>> modelRelationFullList = getModelRelationFullList(modelId, search, sourceType);
+        APIResponse<List<ModelRelationVo>> modelRelationFullList = getModelRelationFullList(modelId, search, sourceType);
         return APIResponse.success(PageUtils.pageList(modelRelationFullList.getData(), current, size));
     }
 

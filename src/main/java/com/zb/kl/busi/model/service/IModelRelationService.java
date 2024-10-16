@@ -42,7 +42,7 @@ public interface IModelRelationService extends IService<ModelRelation> {
      * @param sourceType 来源
      * @return 构建后的完整关系列表
      */
-    APIResponse<List<ModelRelation>> getModelRelationFullList(String modelId, String search, String sourceType);
+    APIResponse<List<ModelRelationVo>> getModelRelationFullList(String modelId, String search, String sourceType);
 
     /**
      * 获取构建后的完整关系列表（分页）
@@ -53,7 +53,7 @@ public interface IModelRelationService extends IService<ModelRelation> {
      * @param size 页大小
      * @return 构建后的完整关系列表（分页）
      */
-    APIResponse<IPage<ModelRelation>> getModelRelationFullPageList(String modelId, String search, String sourceType, long current, long size);
+    APIResponse<IPage<ModelRelationVo>> getModelRelationFullPageList(String modelId, String search, String sourceType, long current, long size);
 
     /**
      * 根据id查询详情

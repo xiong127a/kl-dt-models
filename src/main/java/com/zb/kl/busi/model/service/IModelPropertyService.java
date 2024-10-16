@@ -67,7 +67,7 @@ public interface IModelPropertyService extends IService<ModelProperty> {
      * @param size 页大小
      * @return 属性列表（分页）
      */
-    APIResponse<IPage<ModelProperty>> getModelPropertyFullPageList(String modelId, String search, String sourceType, String aspectId, long current, long size);
+    APIResponse<IPage<ModelPropertyVo>> getModelPropertyFullPageList(String modelId, String search, String sourceType, String aspectId, long current, long size);
 
     /**
      * 按条件查询构建后的完整属性列表
@@ -77,7 +77,7 @@ public interface IModelPropertyService extends IService<ModelProperty> {
      * @param aspectId 数字模型id
      * @return 属性列表
      */
-    APIResponse<List<ModelProperty>> getModelPropertyFullList(String modelId, String search, String sourceType, String aspectId);
+    APIResponse<List<ModelPropertyVo>> getModelPropertyFullList(String modelId, String search, String sourceType, String aspectId);
 
     /**
      * 根据id查询详情

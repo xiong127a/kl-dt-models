@@ -13,6 +13,7 @@ import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.busi.model.mapper.ModelPropertyMapper;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.busi.model.service.IModelPropertyService;
+import com.zb.kl.busi.model.vo.ModelEventVo;
 import com.zb.kl.busi.model.vo.ModelPropertyVo;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.busi.schema.entity.SchemaModelInformation;
@@ -67,18 +68,22 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
     }
 
     @Override
-    public APIResponse<IPage<ModelProperty>> getModelPropertyFullPageList(String modelId, String search, String sourceType, String aspectId, long current, long size) {
+    public APIResponse<IPage<ModelPropertyVo>> getModelPropertyFullPageList(String modelId, String search, String sourceType, String aspectId, long current, long size) {
         log.info("ModelPropertyServiceImpl.getModelPropertyFullPageList, 属性（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{},{}", modelId, search, sourceType, aspectId, current, size);
-        APIResponse<List<ModelProperty>> response = getModelPropertyFullList(modelId, search, sourceType, aspectId);
+        APIResponse<List<ModelPropertyVo>> response = getModelPropertyFullList(modelId, search, sourceType, aspectId);
         return APIResponse.success(PageUtils.pageList(response.getData(), current, size));
     }
 
-    public APIResponse<List<ModelProperty>> getModelPropertyFullList(String modelId, String search, String sourceType, String aspectId) {
+    public APIResponse<List<ModelPropertyVo>> getModelPropertyFullList(String modelId, String search, String sourceType, String aspectId) {
         // 获取当前孪生体模型自定义服务（及服务实现）
         LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelProperty::getModelId, modelId);
         List<ModelProperty> modelPropertyList = this.list(wrapper);
-        List<ModelProperty> retList = new ArrayList<>(modelPropertyList);
+        List<ModelPropertyVo> retList = new ArrayList<>();
+        for (ModelProperty modelProperty : modelPropertyList) {
+            ModelPropertyVo modelPropertyVo = JSONObject.parseObject(JSONObject.toJSONString(modelProperty), ModelPropertyVo.class);
+            retList.add(modelPropertyVo);
+        }
         TwinningDefinition definition = twinningClient.detail(modelId);
         if (definition != null) {
             List<PropertyDefinition> properties = definition.getProperties();
@@ -96,22 +101,22 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
             for (PropertyDefinition propertyDefinition : tempList) {
                 PropertyBindingDefinition propertyBindingDefinition = PropertyBindingMap.get(propertyDefinition.getCode());
 
-                ModelProperty modelProperty = new ModelProperty();
-                modelProperty.setId(propertyDefinition.getId());
-                modelProperty.setName(propertyDefinition.getName());
-                modelProperty.setCode(propertyDefinition.getCode());
-                modelProperty.setDescription(propertyDefinition.getDescription());
+                ModelPropertyVo modelPropertyVo = new ModelPropertyVo();
+                modelPropertyVo.setId(propertyDefinition.getId());
+                modelPropertyVo.setName(propertyDefinition.getName());
+                modelPropertyVo.setCode(propertyDefinition.getCode());
+                modelPropertyVo.setDescription(propertyDefinition.getDescription());
                 // 数字模型
                 if (propertyBindingDefinition != null) {
-                    modelProperty.setAspectId(propertyBindingDefinition.getAspectId());
+                    modelPropertyVo.setAspectId(propertyBindingDefinition.getAspectId());
                 }
                 // 来源
-                modelProperty.setSourceType(propertyDefinition.getSourceType());
-                modelProperty.setSourceCode(propertyDefinition.getSourceCode());
+                modelPropertyVo.setSourceType(propertyDefinition.getSourceType());
+                modelPropertyVo.setSourceCode(propertyDefinition.getSourceCode());
                 // 时间
-                modelProperty.setCreateTime(propertyDefinition.getCreateTime());
-                modelProperty.setUpdateTime(propertyDefinition.getUpdateTime());
-                retList.add(modelProperty);
+                modelPropertyVo.setCreateTime(propertyDefinition.getCreateTime());
+                modelPropertyVo.setUpdateTime(propertyDefinition.getUpdateTime());
+                retList.add(modelPropertyVo);
             }
         }
         // 搜索筛选
@@ -119,7 +124,7 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
         return APIResponse.success(retList);
     }
 
-    private List<ModelProperty> serviceFiltration(List<ModelProperty> list, String search, String sourceType, String aspectId) {
+    private List<ModelPropertyVo> serviceFiltration(List<ModelPropertyVo> list, String search, String sourceType, String aspectId) {
         if (StrUtil.isNotEmpty(search)) {
             list = list.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
         }
