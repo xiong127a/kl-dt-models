@@ -355,7 +355,20 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
             //孪生体节点时解析twinId记录到任务定义表task_definition
             if ("DIGITALTWIN".equalsIgnoreCase(task.getTaskType())){
                 String taskParams = task.getTaskParams();
-                log.info("节点参数taskParams={}", JSON.toJSON(taskParams));
+                log.info("孪生体节点参数taskParams={}", JSON.toJSON(taskParams));
+                //孪生体节点参数
+                DigitalTwinParameters dtParameters = JSON.parseObject(taskParams, DigitalTwinParameters.class);
+                //孪生体节点参数
+                DigitalTwinDefine dtDefine = dtParameters.getDtDefine();
+                //孪生体信息
+                TwinningDefinition twinningDefinition = dtDefine.getTwin();
+                //孪生体id
+                String twinId = twinningDefinition.getId();
+                task.setTwinBodyId(twinId);
+            }else if ("ENTITY".equalsIgnoreCase(task.getTaskType())){
+                //实体类型
+                String taskParams = task.getTaskParams();
+                log.info("实体节点参数taskParams={}", JSON.toJSON(taskParams));
                 //孪生体节点参数
                 DigitalTwinParameters dtParameters = JSON.parseObject(taskParams, DigitalTwinParameters.class);
                 //孪生体节点参数
