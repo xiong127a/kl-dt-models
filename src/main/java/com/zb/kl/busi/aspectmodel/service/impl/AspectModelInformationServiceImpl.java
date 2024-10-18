@@ -235,7 +235,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
         if ("0".equals(code)) {
             JSONObject data = ja.getJSONObject("data");
-            DigitalSystemDefinition digitalSystemDefinition = objectMapper.convertValue(data, DigitalSystemDefinition.class);
+//            DigitalSystemDefinition digitalSystemDefinition = objectMapper.convertValue(data, DigitalSystemDefinition.class);
+            DigitalSystemDefinition digitalSystemDefinition = JSON.parseObject(ja.getString("data"), DigitalSystemDefinition.class);
             if (Objects.nonNull(digitalSystemDefinition)) {
                 information.setSourceName(digitalSystemDefinition.getName());
             }
