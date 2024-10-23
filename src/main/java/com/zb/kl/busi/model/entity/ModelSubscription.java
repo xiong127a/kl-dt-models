@@ -1,14 +1,13 @@
 package com.zb.kl.busi.model.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
+import com.zb.kl.kldtmetadata.types.ModelType;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+
 import java.util.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -69,6 +68,14 @@ public class ModelSubscription extends ModelBaseEntity {
     private String triggerCode;
 
     /**
+     * 事件源类型（DigitalTwin：孪生体，DigitalSystem：数字系统）
+     */
+
+    @ApiModelProperty("事件源类型（DigitalTwin：孪生体，DigitalSystem：数字系统）")
+    @TableField("trigger_type")
+    private ModelType triggerType;
+
+    /**
      * 事件源实体集类型（ALL、STATIC、RULE）
     */
     
@@ -81,8 +88,8 @@ public class ModelSubscription extends ModelBaseEntity {
     */
     
     @ApiModelProperty("事件源实体集（trigger_entity_set_type=STATIC时使用）")
-    @TableField("trigger_entity_set")
-    private String triggerEntitySet;
+    @TableField(value = "trigger_entity_set", typeHandler = JacksonTypeHandler.class)
+    private List<String> triggerEntitySet;
 
     /**
      * 实体集筛选规则code（trigger_entity_set_type=RULE时使用）
@@ -113,8 +120,8 @@ public class ModelSubscription extends ModelBaseEntity {
     */
     
     @ApiModelProperty("事件源实体集（subscriber_entity_set_type=STATIC时使用）")
-    @TableField("subscriber_entity_set")
-    private String subscriberEntitySet;
+    @TableField(value = "subscriber_entity_set", typeHandler = JacksonTypeHandler.class)
+    private List<String> subscriberEntitySet;
 
     /**
      * 实体集筛选规则code（subscriber_entity_set_type=RULE时使用）

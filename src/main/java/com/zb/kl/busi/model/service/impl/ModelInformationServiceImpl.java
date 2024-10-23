@@ -490,6 +490,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 fieldDefinition.setOrder(eventField.getOrdinal());
                 fieldDefinition.setDataType(eventField.getDataType());
                 fieldDefinition.setExtraInfos(JSON.parseObject(eventField.getExtraInfo(), Map.class));
+                fieldDefinitionList.add(fieldDefinition);
             }
             eventDefinition.setFields(fieldDefinitionList);
             eventDefinitionList.add(eventDefinition);
@@ -511,14 +512,17 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             subscriptionDefinition.setAsync(subscription.getAsync());
             SubscriptionDefinition.Trigger trigger = new SubscriptionDefinition.Trigger();
             trigger.setTriggerCode(subscription.getTriggerCode());
+            trigger.setTriggerType(subscription.getTriggerType());
             trigger.setEntitySetType(subscription.getTriggerEntitySetType());
-            trigger.setEntitySet(JSON.parseArray(subscription.getTriggerEntitySet(), String.class));
+//            trigger.setEntitySet(JSON.parseArray(subscription.getTriggerEntitySet(), String.class));
+            trigger.setEntitySet(subscription.getTriggerEntitySet());
             trigger.setEntityRuleCode(subscription.getTriggerEntityRuleCode());
             trigger.setMemberCode(subscription.getTriggerMemberCode());
             subscriptionDefinition.setTrigger(trigger);
             SubscriptionDefinition.Subscriber subscriber = new SubscriptionDefinition.Subscriber();
             subscriber.setEntitySetType(subscription.getSubscriberEntitySetType());
-            subscriber.setEntitySet(JSON.parseArray(subscription.getSubscriberEntitySet(), String.class));
+//            subscriber.setEntitySet(JSON.parseArray(subscription.getSubscriberEntitySet(), String.class));
+            subscriber.setEntitySet(subscription.getSubscriberEntitySet());
             subscriber.setEntityRuleCode(subscription.getSubscriberEntityRuleCode());
             subscriptionDefinition.setSubscriber(subscriber);
             SubscriptionDefinition.Callback callback = new SubscriptionDefinition.Callback();

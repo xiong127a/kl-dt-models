@@ -4,7 +4,6 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
-import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -33,7 +32,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -134,8 +132,10 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
                 SubscriptionDefinition.Trigger trigger = subscriptionDefinition.getTrigger();
                 if (trigger != null) {
                     subscription.setTriggerCode(trigger.getTriggerCode());
+                    subscription.setTriggerType(trigger.getTriggerType());
                     subscription.setTriggerEntitySetType(trigger.getEntitySetType());
-                    subscription.setTriggerEntitySet(JSON.toJSONString(trigger.getEntitySet()));
+//                    subscription.setTriggerEntitySet(JSON.toJSONString(trigger.getEntitySet()));
+                    subscription.setTriggerEntitySet(trigger.getEntitySet());
                     subscription.setTriggerEntityRuleCode(trigger.getEntityRuleCode());
                     subscription.setTriggerMemberCode(trigger.getMemberCode());
                 }
@@ -143,7 +143,8 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
                 SubscriptionDefinition.Subscriber subscriber = subscriptionDefinition.getSubscriber();
                 if (subscriber != null) {
                     subscription.setSubscriberEntitySetType(subscriber.getEntitySetType());
-                    subscription.setSubscriberEntitySet(JSON.toJSONString(subscriber.getEntitySet()));
+//                    subscription.setSubscriberEntitySet(JSON.toJSONString(subscriber.getEntitySet()));
+                    subscription.setSubscriberEntitySet(subscriber.getEntitySet());
                     subscription.setSubscriberEntityRuleCode(subscriber.getEntityRuleCode());
                 }
                 // 回调
@@ -264,7 +265,7 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
 
     @Override
     public APIResponse<Object> saveOrUpdateModelSubscription(ModelSubscriptionVo subscriptionVo){
-        APIResponse<Object> response = new APIResponse<>();
+        APIResponse<Object> response = APIResponse.failure(1,"保存失败!");
         try{
             log.info("ModelSubscriptionServiceImpl.saveOrUpdateModelSubscription,模型（孪生体模型）订阅新增或者修改的请求参数为:{}", JSONObject.toJSONString(subscriptionVo));
             APIResponse<Object> checkResponse = checkSubscription(subscriptionVo);
