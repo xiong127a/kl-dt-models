@@ -44,6 +44,22 @@ public class ModelSubscription extends ModelBaseEntity {
     private String eventName;
 
     /**
+     * 事件类型（关联model_event表event_type）
+     */
+
+    @ApiModelProperty("事件类型（关联model_event表event_type）")
+    @TableField("event_type")
+    private String eventType;
+
+    /**
+     * 事件来源（关联model_event表source_type）
+     */
+
+    @ApiModelProperty("事件来源（关联model_event表source_type）")
+    @TableField("event_source_type")
+    private String eventSourceType;
+
+    /**
      * 是否启用（0:否，1:是）
     */
     
@@ -76,6 +92,14 @@ public class ModelSubscription extends ModelBaseEntity {
     private ModelType triggerType;
 
     /**
+     * 事件源数字系统类型（KAFKA、MYSQL、NOAH等）
+     */
+
+    @ApiModelProperty("事件源数字系统类型（KAFKA、MYSQL、NOAH等）")
+    @TableField("trigger_ds_type")
+    private ModelType triggerDsType;
+
+    /**
      * 事件源实体集类型（ALL、STATIC、RULE）
     */
     
@@ -92,6 +116,14 @@ public class ModelSubscription extends ModelBaseEntity {
     private List<String> triggerEntitySet;
 
     /**
+     * 事件源实体名称集（trigger_entity_set_type=STATIC时使用）
+     */
+
+    @ApiModelProperty("事件源实体名称集（trigger_entity_set_type=STATIC时使用）")
+    @TableField(value = "trigger_entity_name_set", typeHandler = JacksonTypeHandler.class)
+    private List<String> triggerEntityNameSet;
+
+    /**
      * 实体集筛选规则code（trigger_entity_set_type=RULE时使用）
     */
     
@@ -100,12 +132,20 @@ public class ModelSubscription extends ModelBaseEntity {
     private String triggerEntityRuleCode;
 
     /**
-     * 根据事件类型定义，属性、服务、关系等的编码
+     * 根据事件类型定义，属性、服务、关系等的编码（面code：面属性code）
     */
     
-    @ApiModelProperty("根据事件类型定义，属性、服务、关系等的编码")
+    @ApiModelProperty("根据事件类型定义，属性、服务、关系等的编码（面code#面属性code）")
     @TableField("trigger_member_code")
     private String triggerMemberCode;
+
+    /**
+     * 根据事件类型定义，属性、服务、关系等的名称（面名称：面属性名称）
+     */
+
+    @ApiModelProperty("根据事件类型定义，属性、服务、关系等的名称（面名称：面属性名称）")
+    @TableField("trigger_member_name")
+    private String triggerMemberName;
 
     /**
      * 订阅者实体集类型（ALL、STATIC、RULE）
@@ -122,6 +162,14 @@ public class ModelSubscription extends ModelBaseEntity {
     @ApiModelProperty("事件源实体集（subscriber_entity_set_type=STATIC时使用）")
     @TableField(value = "subscriber_entity_set", typeHandler = JacksonTypeHandler.class)
     private List<String> subscriberEntitySet;
+
+    /**
+     * 事件源实体名称集（subscriber_entity_set_type=STATIC时使用）
+     */
+
+    @ApiModelProperty("事件源实体名称集（subscriber_entity_set_type=STATIC时使用）")
+    @TableField(value = "subscriber_entity_name_set", typeHandler = JacksonTypeHandler.class)
+    private List<String> subscriberEntityNameSet;
 
     /**
      * 实体集筛选规则code（subscriber_entity_set_type=RULE时使用）
