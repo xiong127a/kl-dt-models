@@ -97,7 +97,7 @@ public class ModelSubscription extends ModelBaseEntity {
 
     @ApiModelProperty("事件源数字系统类型（KAFKA、MYSQL、NOAH等）")
     @TableField("trigger_ds_type")
-    private ModelType triggerDsType;
+    private String triggerDsType;
 
     /**
      * 事件源实体集类型（ALL、STATIC、RULE）
