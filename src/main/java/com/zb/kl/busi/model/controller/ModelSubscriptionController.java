@@ -14,12 +14,8 @@ import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.io.File;
 import java.util.List;
 
 /**
@@ -116,6 +112,20 @@ public class ModelSubscriptionController {
         response = modelSubscriptionService.saveOrUpdateModelSubscription(subscriptionVo);
         log.info("ModelSubscriptionController.saveOrUpdate:模型（孪生体模型）订阅的新增或者保存接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
+    }
+
+    @ApiOperation(value = "启用或停用",notes = "模型（孪生体模型）订阅的启用或停用接口")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "id",value = "订阅，主键id",dataType = "String",required = true,example = "4df9f450f49c437fb18849a42c1211f7"),
+            @ApiImplicitParam(paramType = "query",name = "enable",value = "是否启用（true:启用，false:停用）",dataType = "Boolean",required = true,example = "false")
+    })
+    @PostMapping(value = "/saveEnable")
+    public APIResponse<Object> saveEnable(@RequestParam("id") String id, @RequestParam("enable") boolean enable){
+        log.info("ModelSubscriptionController.saveEnable:模型（孪生体模型）订阅的启用或停用接口请求参数为:订阅id:{} 是否启用状态:{}", id, enable);
+        APIResponse<Object> response = APIResponse.failure();
+        boolean status = modelSubscriptionService.enable(id, enable);
+        log.info("ModelSubscriptionController.saveEnable:模型（孪生体模型）订阅的启用或停用接口响应结果为:{}", JSONObject.toJSONString(response));
+        return status ? APIResponse.success() : response;
     }
 
     @ApiOperation(value = "删除（ids）",notes = "模型（孪生体模型）订阅的删除接口")
