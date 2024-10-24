@@ -103,6 +103,7 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
             wrapper.like(ModelSubscription::getName, search).or();
             wrapper.like(ModelSubscription::getDescription, search);
         }
+        wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
         List<ModelSubscription> modelSubscriptionList = this.list(wrapper);
         for (ModelSubscription modelSubscription : modelSubscriptionList) {
             retList.add(JSONObject.parseObject(JSONObject.toJSONString(modelSubscription), ModelSubscriptionVo.class));

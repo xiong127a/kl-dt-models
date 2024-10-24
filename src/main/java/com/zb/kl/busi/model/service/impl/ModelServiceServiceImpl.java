@@ -86,6 +86,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
         // 获取当前孪生体模型自定义服务（及服务实现）
         LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelService::getModelId, modelId);
+        wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
         List<ModelService> modelServiceList = this.list(wrapper);
         for (ModelService modelService : modelServiceList) {
             ModelServiceVo modelServiceVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelServiceVo.class);

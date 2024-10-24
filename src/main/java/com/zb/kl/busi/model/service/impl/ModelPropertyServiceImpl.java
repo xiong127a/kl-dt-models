@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.norinrd.interfaces.api.CommonInterface;
+import com.zb.kl.busi.model.entity.ModelBaseEntity;
 import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.busi.model.mapper.ModelPropertyMapper;
@@ -78,6 +79,7 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
         // 获取当前孪生体模型自定义服务（及服务实现）
         LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelProperty::getModelId, modelId);
+        wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
         List<ModelProperty> modelPropertyList = this.list(wrapper);
         List<ModelPropertyVo> retList = new ArrayList<>();
         for (ModelProperty modelProperty : modelPropertyList) {

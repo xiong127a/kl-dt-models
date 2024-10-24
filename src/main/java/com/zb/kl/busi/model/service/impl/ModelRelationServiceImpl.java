@@ -113,6 +113,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
         if (StrUtil.isNotEmpty(sourceType)) {
             wrapper.eq(ModelRelation::getSourceType, sourceType);
         }
+        wrapper.orderByDesc(ModelRelation::getCreateTime);
         List<ModelRelation> modelRelationList = this.list(wrapper);
         List<ModelRelationVo> retList = new ArrayList<>();
         for (ModelRelation modelRelation : modelRelationList) {

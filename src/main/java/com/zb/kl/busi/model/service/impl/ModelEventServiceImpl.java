@@ -103,6 +103,7 @@ public class ModelEventServiceImpl extends ModelCommonServiceImpl<ModelEventMapp
         // 获取当前孪生体模型自定义事件
         LambdaQueryWrapper<ModelEvent> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelEvent::getModelId, modelId);
+        wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
         List<ModelEvent> modelEventList = this.list(wrapper);
         for (ModelEvent modelService : modelEventList) {
             ModelEventVo modelEventVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelEventVo.class);
