@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
  * @since 2024-09-18 11:15:13
  */
 @Data
-@TableName("model_subscription")
+@TableName(value = "model_subscription", autoResultMap = true)
 @ApiModel(value = "模型（孪生体模型）订阅对象", description = "模型（孪生体模型）订阅对象")
 public class ModelSubscription extends ModelBaseEntity {
 
