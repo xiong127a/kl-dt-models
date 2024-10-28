@@ -275,27 +275,27 @@ public class AbilityCenterServiceImpl implements IAbilityCenterService {
             }
         }
 
-        //存在孪生体不能删除
-        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> twinWrapper = new LambdaQueryWrapper<>();
-        twinWrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, id);
-        List<ArrangeDigitalTwinManageMenu> twinList = arrangeDigitalTwinManageMenuService.list(twinWrapper);
-        if(CollectionUtils.isNotEmpty(twinList)){
-            throw new GlobalException("本能力中心下存在孪生体,不能删除");
-        }
-        //存在线程不能删除
-        LambdaQueryWrapper<DigitalThreadEntity> threadWrapper = new LambdaQueryWrapper<>();
-        threadWrapper.eq(DigitalThreadEntity::getProjectCode, id);
-        List<DigitalThreadEntity> threadList = digitalThreadService.list(threadWrapper);
-        if(CollectionUtils.isNotEmpty(threadList)){
-            throw new GlobalException("本能力中心下存在数字线程,不能删除");
-        }
-        //存在任务不能删除
-        LambdaQueryWrapper<TaskEntity> taskWrapper = new LambdaQueryWrapper<>();
-        taskWrapper.eq(TaskEntity::getProjectCode, id);
-        List<TaskEntity> taskList = taskService.list(taskWrapper);
-        if(CollectionUtils.isNotEmpty(taskList)){
-            throw new GlobalException("本能力中心下存在任务,不能删除");
-        }
+//        //存在孪生体不能删除
+//        LambdaQueryWrapper<ArrangeDigitalTwinManageMenu> twinWrapper = new LambdaQueryWrapper<>();
+//        twinWrapper.eq(ArrangeDigitalTwinManageMenu::getAbilityId, id);
+//        List<ArrangeDigitalTwinManageMenu> twinList = arrangeDigitalTwinManageMenuService.list(twinWrapper);
+//        if(CollectionUtils.isNotEmpty(twinList)){
+//            throw new GlobalException("本能力中心下存在孪生体,不能删除");
+//        }
+//        //存在线程不能删除
+//        LambdaQueryWrapper<DigitalThreadEntity> threadWrapper = new LambdaQueryWrapper<>();
+//        threadWrapper.eq(DigitalThreadEntity::getProjectCode, id);
+//        List<DigitalThreadEntity> threadList = digitalThreadService.list(threadWrapper);
+//        if(CollectionUtils.isNotEmpty(threadList)){
+//            throw new GlobalException("本能力中心下存在数字线程,不能删除");
+//        }
+//        //存在任务不能删除
+//        LambdaQueryWrapper<TaskEntity> taskWrapper = new LambdaQueryWrapper<>();
+//        taskWrapper.eq(TaskEntity::getProjectCode, id);
+//        List<TaskEntity> taskList = taskService.list(taskWrapper);
+//        if(CollectionUtils.isNotEmpty(taskList)){
+//            throw new GlobalException("本能力中心下存在任务,不能删除");
+//        }
 
         QueryAbilityCenterVo vo = new QueryAbilityCenterVo();
         vo.setProjectName(id);
