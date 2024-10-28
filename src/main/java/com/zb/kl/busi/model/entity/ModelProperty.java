@@ -46,7 +46,7 @@ public class ModelProperty extends ModelBaseEntity {
     
     @ApiModelProperty("对应绑定的模型类型: AspectModel:数字模型; DataSchema:自定义模型")
     @TableField("model_type")
-    private ModelType modelType = ModelType.DataSchema;
+    private ModelType modelType;
 
     /**
      * 其它附加信息，暂时不用

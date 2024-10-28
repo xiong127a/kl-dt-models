@@ -228,7 +228,7 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
 
     @Override
     public APIResponse<Object> saveOrUpdateModelProperty(ModelPropertyVo modelPropertyVo){
-        APIResponse<Object> response=new APIResponse<>();
+        APIResponse<Object> response = APIResponse.failure();
         try{
             log.info("ModelPropertyServiceImpl.saveOrUpdateModelProperty,模型属性（孪生体、数字模型等）新增或者修改的请求参数为:{}", JSONObject.toJSONString(modelPropertyVo));
             // 必要属性校验
@@ -289,6 +289,9 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
         // 检查code是否填写
         if (StrUtil.isEmpty(modelProperty.getCode())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]缺失！");
+        }
+        if (null == modelProperty.getModelType()) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，属性对应模型类型[modelType]缺失！");
         }
         // 检查modelId是否填写
         if (StrUtil.isEmpty(modelProperty.getCode())) {

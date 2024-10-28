@@ -144,7 +144,7 @@ public class ModelPropertyController {
         log.info("ModelPropertyController.saveOrUpdate:模型属性（孪生体、数字模型等）的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(modelPropertyVo));
         APIResponse<Object> response = new APIResponse<>();
         response = modelPropertyService.saveOrUpdateModelProperty(modelPropertyVo);
-        log.info("ModelPropertyController.saveOrUpdate:模型属性（孪生体、数字模型等）的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ModelPropertyController.saveOrUpdate:模型属性（孪生体、数字模型等）的新增或者保存接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

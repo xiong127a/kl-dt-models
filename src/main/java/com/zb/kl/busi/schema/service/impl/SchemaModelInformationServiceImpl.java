@@ -30,10 +30,7 @@ import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
 import com.zb.kl.busi.schema.service.ISchemaModelPropertyService;
 import com.zb.kl.busi.schema.vo.SchemaModelInformationVo;
 import com.zb.kl.client.BuilderDataSchemaClient;
-import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.Constants;
-import com.zb.kl.common.Constent;
-import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.*;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
 import com.zb.kl.kldtmetadata.metadata.PropertyDefinition;
@@ -170,9 +167,13 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
 
     @Override
     public APIResponse<Object> saveOrUpdateSchemaModelInformation(SchemaModelCmd cmd) {
-        APIResponse<Object> response = new APIResponse<>();
+        APIResponse<Object> response = APIResponse.failure();
         try {
             log.info("SchemaModelInformationServiceImpl.saveOrUpdateSchemaModelInformation,自定义模型列表新增或者修改的请求参数为:{}", JSONObject.toJSONString(cmd));
+            if (cmd == null) {
+                response = APIResponse.failure(ResponseCode.FAILED.getCode(), "DataSchema类型[dataSchema]不能为空！");
+                throw new NullPointerException("DataSchema is null.");
+            }
             SchemaModelInformation schemaModelInformation = null;
             schemaModelInformation = (SchemaModelInformation) cmd;
             if (ObjectUtil.isNotEmpty(schemaModelInformation)) {
