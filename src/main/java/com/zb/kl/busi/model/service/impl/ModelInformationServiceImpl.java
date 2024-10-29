@@ -27,6 +27,7 @@ import com.zb.kl.common.ResponseCode;
 import com.zb.kl.config.MinioComponent;
 import com.zb.kl.config.MinioConfig;
 import com.zb.kl.enumerate.TwinningStatus;
+import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.*;
 import com.zb.kl.util.ImageUtil;
@@ -590,19 +591,48 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 aspectMap.put(jsonObject.getString("id"), jsonObject.getString("code"));
             });
         }
-        if (CollectionUtils.isNotEmpty(propertyList)) {
-            list.addAll(propertyList.stream().map(property -> {
-                RelationshipDefinition definition = new RelationshipDefinition();
-                definition.setCreateTime(property.getCreateTime());
-                definition.setUpdateTime(property.getUpdateTime());
-                definition.setModelId(property.getAspectId());
+        Set<String> set = new HashSet<>();
+        for (ModelProperty property : propertyList) {
+            if (set.contains(property.getAspectId()) || set.contains(property.getDataSchemaId())) {
+                continue;
+            }
+            RelationshipDefinition definition = new RelationshipDefinition();
+            definition.setCreateTime(property.getCreateTime());
+            definition.setUpdateTime(property.getUpdateTime());
+            definition.setModelId(property.getAspectId());
+            definition.setRelationshipType(RelationshipType.DEPENDENCY);
+            definition.setMemberType(MemberType.Property);
+            if (ModelType.AspectModel.equals(property.getModelType())) {
+                set.add(property.getAspectId());
                 definition.setModelCode(aspectMap.get(property.getAspectId()));
                 definition.setModelType(ModelType.AspectModel);
-                definition.setRelationshipType(RelationshipType.DEPENDENCY);
-                definition.setMemberType(MemberType.Property);
-                return definition;
-            }).toList());
+            } else if (ModelType.DataSchema.equals(property.getModelType())) {
+                set.add(property.getDataSchemaId());
+                DataSchemaDefinition detail = dataSchemaClient.detail(property.getDataSchemaId());
+                if (detail == null) {
+                    throw new GlobalException("属性[" + property.getCode() + "]绑定的数据模型[DataSchema:" + property.getDataSchemaId() + "]不存在！");
+                }
+                definition.setModelCode(detail.getCode());
+                definition.setModelType(ModelType.DataSchema);
+            } else {
+                throw new GlobalException("属性[" + property.getCode() + "]未绑定模型！");
+            }
+            list.add(definition);
         }
+
+//        if (CollectionUtils.isNotEmpty(propertyList)) {
+//            list.addAll(propertyList.stream().map(property -> {
+//                RelationshipDefinition definition = new RelationshipDefinition();
+//                definition.setCreateTime(property.getCreateTime());
+//                definition.setUpdateTime(property.getUpdateTime());
+//                definition.setModelId(property.getAspectId());
+//                definition.setModelCode(aspectMap.get(property.getAspectId()));
+//                definition.setModelType(ModelType.AspectModel);
+//                definition.setRelationshipType(RelationshipType.DEPENDENCY);
+//                definition.setMemberType(MemberType.Property);
+//                return definition;
+//            }).toList());
+//        }
         // 绑定孪生体关系
         List<ModelRelation> relationList = relationService.listByModelId(modelId);
         if (CollectionUtils.isNotEmpty(relationList)) {
