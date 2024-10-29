@@ -99,9 +99,11 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
             wrapper.eq(ModelSubscription::getEnable, isEnable);
         }
         if (StrUtil.isNotEmpty(search)) {
-            wrapper.like(ModelSubscription::getCode, search).or();
-            wrapper.like(ModelSubscription::getName, search).or();
-            wrapper.like(ModelSubscription::getDescription, search);
+            wrapper.and( w -> {
+                w.like(ModelSubscription::getCode, search).or();
+                w.like(ModelSubscription::getName, search).or();
+                w.like(ModelSubscription::getDescription, search);
+            });
         }
         wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
         List<ModelSubscription> modelSubscriptionList = this.list(wrapper);

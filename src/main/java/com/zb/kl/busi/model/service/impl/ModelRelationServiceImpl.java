@@ -106,9 +106,11 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
         LambdaQueryWrapper<ModelRelation> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelRelation::getModelId, modelId);
         if (StrUtil.isNotEmpty(search)) {
-            wrapper.like(ModelRelation::getCode, search).or();
-            wrapper.like(ModelRelation::getName, search).or();
-            wrapper.like(ModelRelation::getDescription, search);
+            wrapper.and( w -> {
+                w.like(ModelRelation::getCode, search).or();
+                w.like(ModelRelation::getName, search).or();
+                w.like(ModelRelation::getDescription, search);
+            });
         }
         if (StrUtil.isNotEmpty(sourceType)) {
             wrapper.eq(ModelRelation::getSourceType, sourceType);
