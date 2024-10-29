@@ -20,6 +20,7 @@ import com.zb.kl.busi.model.mapper.ModelInformationMapper;
 import com.zb.kl.busi.model.service.*;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
 import com.zb.kl.client.BuilderAspectsClient;
+import com.zb.kl.client.BuilderDataSchemaClient;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
@@ -65,6 +66,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private BuilderTwinningClient twinningClient;
     @Resource
     private BuilderAspectsClient aspectsClient;
+    @Resource
+    private BuilderDataSchemaClient dataSchemaClient;
     @Resource
     private IModelPropertyService propertyService;
     @Resource
@@ -483,13 +486,16 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 FieldDefinition fieldDefinition = new FieldDefinition();
                 fieldDefinition.setId(eventField.getId());
                 fieldDefinition.setName(eventField.getName());
-                fieldDefinition.setCode(eventField.getCode());
+
+               fieldDefinition.setCode(eventField.getCode());
                 fieldDefinition.setDescription(eventField.getDescription());
                 fieldDefinition.setCreateTime(eventField.getCreateTime());
                 fieldDefinition.setUpdateTime(eventField.getUpdateTime());
                 fieldDefinition.setOrder(eventField.getOrdinal());
                 fieldDefinition.setDataType(eventField.getDataType());
-                fieldDefinition.setExtraInfos(JSON.parseObject(eventField.getExtraInfo(), Map.class));
+                if (StrUtil.isNotEmpty(eventField.getExtraInfo())) {
+                    fieldDefinition.setExtraInfos(JSON.parseObject(eventField.getExtraInfo(), Map.class));
+                }
                 fieldDefinitionList.add(fieldDefinition);
             }
             eventDefinition.setFields(fieldDefinitionList);
@@ -581,7 +587,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             JSONArray jsonArray = aspectsClient.queryAspectsByIds(String.join(",", aspectIdList));
             jsonArray.forEach(json ->{
                 JSONObject jsonObject = (JSONObject) json;
-                aspectMap.put(jsonObject.getString("id"), jsonObject.getString("name"));
+                aspectMap.put(jsonObject.getString("id"), jsonObject.getString("code"));
             });
         }
         if (CollectionUtils.isNotEmpty(propertyList)) {
