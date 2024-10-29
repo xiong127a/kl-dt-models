@@ -105,7 +105,7 @@ public class ModelCommonServiceImpl<M extends BaseMapper<T>, T extends ModelBase
     public APIResponse<Object> deleteModelEvent(String ids) {
         APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
         try{
-            log.info("ModelEventServiceImpl.deleteModelEvent,模型（孪生体）事件删除的请求参数为:{}",ids);
+            log.info("ModelCommonServiceImpl.deleteModelEvent,模型（孪生体）事件删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
                 HashSet<String> modelIdSet = new HashSet<>();
@@ -128,9 +128,9 @@ public class ModelCommonServiceImpl<M extends BaseMapper<T>, T extends ModelBase
                     response = APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
                 }
             }
-            log.info("ModelEventServiceImpl.deleteModelEvent,模型（孪生体）事件删除的响应参数为:{}", JSONObject.toJSONString(response));
+            log.info("ModelCommonServiceImpl.deleteModelEvent,模型（孪生体）事件删除的响应参数为:{}", JSONObject.toJSONString(response));
         }catch (Exception e){
-            log.error("ModelEventServiceImpl.deleteModelEvent,模型（孪生体）事件删除异常:{}", e.getMessage());
+            log.error("ModelCommonServiceImpl.deleteModelEvent,模型（孪生体）事件删除异常:{}", e.getMessage());
         }
         return response;
     }
