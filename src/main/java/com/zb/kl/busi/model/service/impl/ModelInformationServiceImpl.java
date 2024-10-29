@@ -582,15 +582,15 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         List<RelationshipDefinition> list = new ArrayList<>();
         //绑定属性关系
         List<ModelProperty> propertyList = propertyService.listByModelId(modelId);
-        List<String> aspectIdList = propertyList.stream().map(ModelProperty::getAspectId).distinct().collect(Collectors.toList());
-        Map<String, String> aspectMap= new HashMap<>();
-        if(CollectionUtils.isNotEmpty(aspectIdList)){
-            JSONArray jsonArray = aspectsClient.queryAspectsByIds(String.join(",", aspectIdList));
-            jsonArray.forEach(json ->{
-                JSONObject jsonObject = (JSONObject) json;
-                aspectMap.put(jsonObject.getString("id"), jsonObject.getString("code"));
-            });
-        }
+//        List<String> aspectIdList = propertyList.stream().map(ModelProperty::getAspectId).distinct().collect(Collectors.toList());
+//        Map<String, String> aspectMap= new HashMap<>();
+//        if(CollectionUtils.isNotEmpty(aspectIdList)){
+//            JSONArray jsonArray = aspectsClient.queryAspectsByIds(String.join(",", aspectIdList));
+//            jsonArray.forEach(json ->{
+//                JSONObject jsonObject = (JSONObject) json;
+//                aspectMap.put(jsonObject.getString("id"), jsonObject.getString("code"));
+//            });
+//        }
         Set<String> set = new HashSet<>();
         for (ModelProperty property : propertyList) {
             if (set.contains(property.getAspectId()) || set.contains(property.getDataSchemaId())) {
@@ -604,7 +604,11 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             definition.setMemberType(MemberType.Property);
             if (ModelType.AspectModel.equals(property.getModelType())) {
                 set.add(property.getAspectId());
-                definition.setModelCode(aspectMap.get(property.getAspectId()));
+                AspectDefinition aspect = aspectsClient.findBuilderAspect(property.getAspectId());
+                if (aspect == null) {
+                    throw new GlobalException("属性[" + property.getCode() + "]绑定的数字模型[AspectModel:" + property.getAspectId() + "]不存在！");
+                }
+                definition.setModelCode(aspect.getCode());
                 definition.setModelType(ModelType.AspectModel);
             } else if (ModelType.DataSchema.equals(property.getModelType())) {
                 set.add(property.getDataSchemaId());
