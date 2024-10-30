@@ -24,6 +24,7 @@ import com.zb.kl.busi.twinArrange.enums.ProcessTypeEnum;
 import com.zb.kl.busi.twinArrange.service.RuleService;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.FieldDefinition;
 import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
 import com.zb.kl.kldtmetadata.metadata.ServiceImplementationDefinition;
@@ -446,6 +447,9 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
                 HashSet<String> modelIdSet = new HashSet<>();
                 for (String id : idList) {
                     ModelService modelService = this.getById(id);
+                    if (modelService == null) {
+                        throw new GlobalException("删除失败！服务[id:" + id + "]不存在！");
+                    }
                     modelIdSet.add(modelService.getModelId());
                 }
                 if (modelIdSet.size() != 1) {
