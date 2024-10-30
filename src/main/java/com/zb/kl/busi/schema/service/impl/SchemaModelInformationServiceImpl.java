@@ -21,6 +21,7 @@ import com.norinrd.interfaces.api.CommonInterface;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.aspectmodel.vo.ExtraInfo;
 import com.zb.kl.busi.model.entity.ModelServiceInfo;
+import com.zb.kl.busi.model.vo.ModelPropertyVo;
 import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.busi.schema.entity.SchemaModelInformation;
@@ -149,7 +150,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
             SchemaModelCmd schemaModelInformationVo = new SchemaModelCmd();
             if (StrUtil.isNotBlank(id)) {
                 SchemaModelInformation schemaModelInformation = this.getById(id);
-                schemaModelInformationVo = (SchemaModelCmd) schemaModelInformation;
+                schemaModelInformationVo = JSONObject.parseObject(JSONObject.toJSONString(schemaModelInformation), SchemaModelCmd.class);
                 LambdaQueryWrapper<SchemaModelProperty> propWrapper = new LambdaQueryWrapper<>();
                 propWrapper.eq(SchemaModelProperty::getSchemaId, schemaModelInformationVo.getId());
                 List<SchemaModelProperty> list = propertyService.list(propWrapper);
