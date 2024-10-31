@@ -310,7 +310,8 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                     if ("0".equals(code)) {
                         JSONObject data = ja.getJSONObject("data");
                         if (ObjectUtil.isNotEmpty(data)) {
-                            AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
+//                            AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
+                            AspectDefinition definition = JSON.parseObject(ja.getString("data"), AspectDefinition.class);
                             List<ServiceDefinition> services = definition.getServices();   //获取服务列表
                             if (!CollectionUtils.isEmpty(services)) {
                                 for (ServiceDefinition serviceDefinition : services) {
