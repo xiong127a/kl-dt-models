@@ -239,12 +239,44 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         if (StrUtil.isEmpty(modelInformationVo.getCode())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，[code]缺失！");
         }
-        // 检查code是否重复
-        LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ModelInformation::getCode, modelInformationVo.getCode());
-        List<ModelInformation> list = this.list(wrapper);
-        if (StrUtil.isEmpty(modelInformationVo.getId()) && !list.isEmpty()) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
+        if (StrUtil.isEmpty(modelInformationVo.getId())) {
+            // 检查code是否重复
+            LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelInformation::getCode, modelInformationVo.getCode());
+            List<ModelInformation> list = this.list(wrapper);
+            if (!list.isEmpty()){
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code][" + modelInformationVo.getCode() + "]已存在！");
+            }
+            // 检查名称是否重复
+            LambdaQueryWrapper<ModelInformation> nameWrapper = new LambdaQueryWrapper<>();
+            nameWrapper.eq(ModelInformation::getName, modelInformationVo.getName());
+            List<ModelInformation> nameList = this.list(nameWrapper);
+            if (StrUtil.isEmpty(modelInformationVo.getId()) && !nameList.isEmpty()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name][" + modelInformationVo.getName() + "]已存在！");
+            }
+        } else {
+            // 检查code是否重复
+            LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelInformation::getId, modelInformationVo.getId());
+            wrapper.eq(ModelInformation::getCode, modelInformationVo.getCode());
+            List<ModelInformation> list = this.list(wrapper);
+            if (list.isEmpty()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该孪生体[id][" + modelInformationVo.getId() + "]下无数据！");
+            }
+            if (list.size() > 1){
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code][" + modelInformationVo.getCode() + "]已存在！");
+            }
+            // 检查名称是否重复
+            LambdaQueryWrapper<ModelInformation> nameWrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelInformation::getId, modelInformationVo.getId());
+            nameWrapper.eq(ModelInformation::getName, modelInformationVo.getName());
+            List<ModelInformation> nameList = this.list(nameWrapper);
+            if (nameList.isEmpty()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该孪生体[id][" + modelInformationVo.getId() + "]下无数据！");
+            }
+            if (nameList.size() > 1) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name][" + modelInformationVo.getName() + "]已存在！");
+            }
         }
         // 检查默认图片
 //        if (StrUtil.isEmpty(modelInformationVo.getIconStr())) {
