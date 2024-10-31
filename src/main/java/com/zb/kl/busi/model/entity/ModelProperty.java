@@ -34,6 +34,14 @@ public class ModelProperty extends ModelBaseEntity {
     private String aspectId;
 
     /**
+     * (数字模型分类的ID)对应模型类型的id(aspect_model_type表的主键id)
+     */
+
+    @ApiModelProperty("(数字模型分类的ID)对应模型类型的id(aspect_model_type表的主键id)")
+    @TableField("aspect_category_id")
+    private String aspectCategoryId;
+
+    /**
      * (数据模型的ID)对应数字模型的基本信息的id(schema_model_information表的主键id)
      */
     @ApiModelProperty("(数据模型的ID)对应数字模型的基本信息的id(schema_model_information表的主键id)")

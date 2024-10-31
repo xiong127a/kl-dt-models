@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.security.CodeSource;
 import java.util.List;
 
 /**
@@ -52,6 +53,14 @@ public class ModelInformationController {
                                                                             @RequestParam(value = "current", defaultValue = "0") long current,
                                                                             @RequestParam(value = "size", defaultValue = "20") long size){
         log.info("ModelInformationController.getModelInformationPageList:模型（孪生体、数字模型）的分页查询列表请求参数为:{}，{}，{}", search, current, size);
+        CodeSource codeSource = ModelInformationController.class.getProtectionDomain().getCodeSource();
+        if (codeSource != null) {
+            // 获取代码源的位置
+            String location = codeSource.getLocation().getPath();
+            System.out.println("程序安装位置: " + location);
+        } else {
+            System.out.println("无法确定程序安装位置");
+        }
         APIResponse<IPage<ModelInformation>> response=new APIResponse<>();
         response = modelInformationService.getModelInformationPageList(parentId, search, current, size);
         log.info("ModelInformationController.getModelInformationPageList:模型（孪生体、数字模型）的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
