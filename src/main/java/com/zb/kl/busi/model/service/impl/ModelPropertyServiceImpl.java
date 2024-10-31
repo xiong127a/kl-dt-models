@@ -8,6 +8,8 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.norinrd.interfaces.api.CommonInterface;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
 import com.zb.kl.busi.model.entity.ModelBaseEntity;
 import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.entity.ModelProperty;
@@ -58,6 +60,8 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
     private CommonInterface commonInterface;
     @Resource
     private ISchemaModelInformationService schemaModelInformationService;
+    @Resource
+    private IAspectModelTypeService aspectModelTypeService;
 
     @Override
     public List<ModelProperty> listByModelId(String modelId) {
@@ -132,7 +136,7 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
             list = list.stream().filter(e -> e.getSourceType().equalsIgnoreCase(sourceType)).toList();
         }
         if (StrUtil.isNotEmpty(aspectId)) {
-            list = list.stream().filter(e -> e.getAspectId().equalsIgnoreCase(aspectId)).toList();
+            list = list.stream().filter(e -> e.getAspectParentCategoryId().equalsIgnoreCase(aspectId)).toList();
         }
         return list;
     }
@@ -243,6 +247,12 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
                 }
                 String schemaId = (String) schemaModelResponse.getData();
                 modelPropertyVo.setDataSchemaId(schemaId);
+                modelPropertyVo.setAspectParentCategoryId("自定义模型");
+            } else {
+                if (StrUtil.isNotEmpty(modelPropertyVo.getAspectCategoryId())) {
+                    AspectModelType aspectModelType = aspectModelTypeService.getById(modelPropertyVo.getAspectCategoryId());
+                    modelPropertyVo.setAspectParentCategoryId(aspectModelType.getAspectModelType());
+                }
             }
             // 孪生体模型属性保存
             if(StrUtil.isNotBlank(modelPropertyVo.getId())){
