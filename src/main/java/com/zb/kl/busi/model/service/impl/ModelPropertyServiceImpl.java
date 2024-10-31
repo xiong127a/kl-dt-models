@@ -136,7 +136,7 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
             list = list.stream().filter(e -> e.getSourceType().equalsIgnoreCase(sourceType)).toList();
         }
         if (StrUtil.isNotEmpty(aspectId)) {
-            list = list.stream().filter(e -> e.getAspectParentCategoryId().equalsIgnoreCase(aspectId)).toList();
+            list = list.stream().filter(e -> aspectId.equalsIgnoreCase(e.getAspectParentCategoryId())).toList();
         }
         return list;
     }
