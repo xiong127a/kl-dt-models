@@ -103,7 +103,7 @@ public class ModelSubscription extends ModelBaseEntity {
      * 事件源实体集类型（ALL、STATIC、RULE）
     */
     
-    @ApiModelProperty("事件源实体集类型（ALL、STATIC、RULE）")
+    @ApiModelProperty("事件源实体集类型（ALL、STATIC、RULE、SELF、RELATION）")
     @TableField("trigger_entity_set_type")
     private String triggerEntitySetType;
 
@@ -130,6 +130,14 @@ public class ModelSubscription extends ModelBaseEntity {
     @ApiModelProperty("实体集筛选规则code（trigger_entity_set_type=RULE时使用）")
     @TableField("trigger_entity_rule_code")
     private String triggerEntityRuleCode;
+
+    /**
+     * 实体集关系code（trigger_entity_set_type=RELATION时使用）
+     */
+
+    @ApiModelProperty("实体集关系code（trigger_entity_set_type=RELATION时使用）")
+    @TableField("trigger_entity_relation_code")
+    private String triggerEntityRelationCode;
 
     /**
      * 根据事件类型定义，属性、服务、关系等的编码（面code：面属性code）

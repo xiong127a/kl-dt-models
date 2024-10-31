@@ -524,6 +524,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
 //            trigger.setEntitySet(JSON.parseArray(subscription.getTriggerEntitySet(), String.class));
             trigger.setEntitySet(subscription.getTriggerEntitySet());
             trigger.setEntityRuleCode(subscription.getTriggerEntityRuleCode());
+            trigger.setEntityRelationCode(subscription.getTriggerEntityRelationCode());
             trigger.setMemberCode(subscription.getTriggerMemberCode());
             subscriptionDefinition.setTrigger(trigger);
             SubscriptionDefinition.Subscriber subscriber = new SubscriptionDefinition.Subscriber();

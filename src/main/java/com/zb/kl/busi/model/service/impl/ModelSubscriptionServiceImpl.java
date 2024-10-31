@@ -140,6 +140,7 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
 //                    subscription.setTriggerEntitySet(JSON.toJSONString(trigger.getEntitySet()));
                     subscription.setTriggerEntitySet(trigger.getEntitySet());
                     subscription.setTriggerEntityRuleCode(trigger.getEntityRuleCode());
+                    subscription.setTriggerEntityRelationCode(trigger.getEntityRelationCode());
                     subscription.setTriggerMemberCode(trigger.getMemberCode());
                 }
                 // 订阅信息
