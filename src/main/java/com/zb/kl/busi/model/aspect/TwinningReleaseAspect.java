@@ -7,10 +7,20 @@ import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.common.exceptions.StatusCode;
+import com.zb.kl.kldtcommons.utils.response.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.*;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 import javax.annotation.Resource;
 
@@ -23,12 +33,15 @@ import javax.annotation.Resource;
 @Slf4j
 @Aspect
 @Component
+
 public class TwinningReleaseAspect {
 
     @Resource
     private IModelInformationService modelInformationService;
     @Resource
     private IExecutorService executorService;
+    @Resource
+    private PlatformTransactionManager transactionManager;
 
     //切点入口 Controller包下面所有类的所有方法
     private final String saveOrUpdate = "execution(* com.zb.kl.busi.model.controller.*Controller.save**(..))";
@@ -39,9 +52,29 @@ public class TwinningReleaseAspect {
     @Pointcut(value = saveOrUpdate)
     public void saveOrUpdate() {}
 
-    @AfterReturning(returning = "response", pointcut = "saveOrUpdate()")
-    public void afterReturningSaveOrUpdate(JoinPoint joinPoint, Object response) {
-        release2(joinPoint, response, false);
+//    @AfterReturning(returning = "response", pointcut = "saveOrUpdate()")
+//    public void afterReturningSaveOrUpdate(JoinPoint joinPoint, Object response) {
+//        release2(joinPoint, response, false);
+//    }
+
+    @Around(value = "saveOrUpdate()")
+    @Transactional(rollbackFor = Exception.class)
+    public Object aroundSaveOrUpdate(ProceedingJoinPoint joinPoint) throws Throwable {
+//        Object savePoint = TransactionAspectSupport.currentTransactionStatus().createSavepoint();
+        TransactionStatus transactionStatus = transactionManager.getTransaction(new DefaultTransactionDefinition());
+        try {
+            log.info("---环绕通知！---");
+            Object proceed = joinPoint.proceed();
+            release2(joinPoint, proceed, false);
+            transactionManager.commit(transactionStatus);
+            return proceed;
+        } catch (Throwable throwable) {
+            log.info("---环绕通知异常回滚！---");
+//            TransactionAspectSupport.currentTransactionStatus().rollbackToSavepoint(savePoint);
+//            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            transactionManager.rollback(transactionStatus);
+            throw new GlobalException(throwable.getMessage());
+        }
     }
 
     @Before("saveOrUpdate()")
@@ -49,12 +82,24 @@ public class TwinningReleaseAspect {
         log.info(" beforeSaveOrUpdate...");
     }
 
+//    @AfterThrowing(pointcut = "saveOrUpdate()", throwing = "e")
+//    public void afterThrowingSaveOrUpdate(Exception e) {
+//        this.rollback();
+//    }
+
     @Pointcut(value = delete)
     public void delete() {}
 
     @AfterReturning(returning = "response", pointcut = "delete()")
     public void afterReturningDelete(JoinPoint joinPoint, Object response) {
-        this.release2(joinPoint, response, true);
+        TransactionStatus transactionStatus = transactionManager.getTransaction(new DefaultTransactionDefinition());
+        try {
+            this.release2(joinPoint, response, true);
+        } catch (Throwable throwable) {
+            log.info("---AfterReturning通知异常回滚！---");
+            transactionManager.rollback(transactionStatus);
+            throw new GlobalException(throwable.getMessage());
+        }
     }
 
     @Before("delete()")
@@ -62,13 +107,23 @@ public class TwinningReleaseAspect {
         log.info("beforeDelete...");
     }
 
+//    @AfterThrowing(pointcut = "delete()", throwing = "e")
+//    public void afterThrowingDelete(Exception e) {
+//        this.rollback();
+//    }
+
+//    private void rollback() {
+//        System.out.println("-----------------------回滚！！！");
+//        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+//    }
+
     /**
      * 孪生体发布
      * @param joinPoint 切入点
      * @param response 方法响应（返回值）
      * @param isDel 当前操作是否是删除    true:删除、false:保存或更新
      */
-    private void release2(JoinPoint joinPoint, Object response, boolean isDel) {
+    public void release2(JoinPoint joinPoint, Object response, boolean isDel) {
         String respString = JSONObject.toJSONString(response);
         String method = joinPoint.getTarget() + joinPoint.getSignature().getName();
         log.info("[Method execution] {}:{}", method, respString);
@@ -87,7 +142,10 @@ public class TwinningReleaseAspect {
             APIResponse<Object> respRelease = modelInformationService.release(modelId);
             ModelInformation modelInformation = modelInformationService.getById(modelId);
             if (!isDel) {
-                executorService.initTwinServiceByTwinCode(modelInformation.getCode());
+                Response<Object> objectResponse = executorService.initTwinServiceByTwinCode(modelInformation.getCode());
+                if (StatusCode.SUCCESS.getCode() != objectResponse.getCode()) {
+                    throw new GlobalException(objectResponse.getMessage());
+                }
                 log.info("TwinningReleaseAspect.release2:initTwinServiceByTwinCode:{}", data);
             }
         }
