@@ -608,15 +608,16 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                         String code = modelInformation.getCode();
                         LambdaQueryWrapper<AspectModelInformation> qw = new LambdaQueryWrapper<>();
                         //不加数字模型分类判断
-                        qw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName());
+//                        qw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName());
+                        qw.eq(AspectModelInformation::getName, modelInformation.getName());
                         //加数字模型分类判断
 //                        qw.eq(AspectModelInformation::getAspectModelType, modelInformation.getAspectModelType());
 //                        qw.and(lqw -> lqw.eq(AspectModelInformation::getCode, code).or().eq(AspectModelInformation::getName, modelInformation.getName()));
                         //判断编码是否重复
                         List<AspectModelInformation> list = this.list(qw);
-                        List<AspectModelInformation> result = list.stream().filter(v -> !v.getId().equals(modelInformation.getId())).collect(Collectors.toList());
+                        List<AspectModelInformation> result = list.stream().filter(v -> !v.getId().equals(modelInformation.getId())).toList();
                         if (result.size() > 0) {
-                            response = APIResponse.failure(1, "模型名称或编码已经存在,请重新输入!");
+                            response = APIResponse.failure(1, "模型名称或编码已经存在,请重新输入！");
                         } else {
                             if (Objects.equals(Constent.PUBLISH_FINISH_STATE, modelInformation.getModelState())) {
                                 modelInformation.setModelState(Constent.UPDATE_STATE); //待更新(更新)
