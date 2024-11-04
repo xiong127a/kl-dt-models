@@ -424,9 +424,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             propertyDefinition.setSourceType(modelProperty.getSourceType());
             propertyDefinition.setSourceCode(modelProperty.getSourceCode());
             propertyDefinition.setSourceName(modelInformation.getName());
-            if (StrUtil.isNotEmpty(modelProperty.getAspectId())) {
-                propertyDefinition.setDataType("ASPECT");
-            }
+            propertyDefinition.setDataType(DataType.ASPECT.name());
 //            propertyDefinition.setOrder(modelProperty.getO);
             propertyDefinitionList.add(propertyDefinition);
             PropertyBindingDefinition propertyBindingDefinition = getPropertyBindingDefinition(modelProperty);
