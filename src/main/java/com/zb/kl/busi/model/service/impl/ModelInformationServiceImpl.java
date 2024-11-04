@@ -233,11 +233,11 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private APIResponse<Object> checkModelInformation(ModelInformationVo modelInformationVo) {
         // 检查parentId是否填写
         if (StrUtil.isEmpty(modelInformationVo.getParentId())) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，[parentId]缺失！");
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，上位孪生体[parentId]缺失！");
         }
         // 检查code是否填写
         if (StrUtil.isEmpty(modelInformationVo.getCode())) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，[code]缺失！");
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]缺失！");
         }
         if (StrUtil.isEmpty(modelInformationVo.getId())) {
             // 检查code是否重复
@@ -245,37 +245,35 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             wrapper.eq(ModelInformation::getCode, modelInformationVo.getCode());
             List<ModelInformation> list = this.list(wrapper);
             if (!list.isEmpty()){
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code][" + modelInformationVo.getCode() + "]已存在！");
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code:" + modelInformationVo.getCode() + "]已存在！");
             }
             // 检查名称是否重复
             LambdaQueryWrapper<ModelInformation> nameWrapper = new LambdaQueryWrapper<>();
             nameWrapper.eq(ModelInformation::getName, modelInformationVo.getName());
             List<ModelInformation> nameList = this.list(nameWrapper);
             if (StrUtil.isEmpty(modelInformationVo.getId()) && !nameList.isEmpty()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name][" + modelInformationVo.getName() + "]已存在！");
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name:" + modelInformationVo.getName() + "]已存在！");
             }
         } else {
-            // 检查code是否重复
             LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ModelInformation::getId, modelInformationVo.getId());
-            wrapper.eq(ModelInformation::getCode, modelInformationVo.getCode());
             List<ModelInformation> list = this.list(wrapper);
             if (list.isEmpty()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该孪生体[id][" + modelInformationVo.getId() + "]下无数据！");
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该孪生体[id:" + modelInformationVo.getId() + "]不存在！");
             }
-            if (list.size() > 1){
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code][" + modelInformationVo.getCode() + "]已存在！");
+            // 检查code是否重复
+            LambdaQueryWrapper<ModelInformation> codeWrapper = new LambdaQueryWrapper<>();
+            codeWrapper.eq(ModelInformation::getCode, modelInformationVo.getCode());
+            List<ModelInformation> codeList = this.list(codeWrapper);
+            if (codeList.size() > 1){
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code:" + modelInformationVo.getCode() + "]已存在！");
             }
             // 检查名称是否重复
             LambdaQueryWrapper<ModelInformation> nameWrapper = new LambdaQueryWrapper<>();
-            nameWrapper.eq(ModelInformation::getId, modelInformationVo.getId());
             nameWrapper.eq(ModelInformation::getName, modelInformationVo.getName());
             List<ModelInformation> nameList = this.list(nameWrapper);
-            if (nameList.isEmpty()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该孪生体[id][" + modelInformationVo.getId() + "]下无数据！");
-            }
             if (nameList.size() > 1) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name][" + modelInformationVo.getName() + "]已存在！");
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name:" + modelInformationVo.getName() + "]已存在！");
             }
         }
         // 检查默认图片
