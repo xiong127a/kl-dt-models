@@ -268,7 +268,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             }
             // 检查名称是否重复
             LambdaQueryWrapper<ModelInformation> nameWrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(ModelInformation::getId, modelInformationVo.getId());
+            nameWrapper.eq(ModelInformation::getId, modelInformationVo.getId());
             nameWrapper.eq(ModelInformation::getName, modelInformationVo.getName());
             List<ModelInformation> nameList = this.list(nameWrapper);
             if (nameList.isEmpty()) {
