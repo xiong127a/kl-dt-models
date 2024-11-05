@@ -71,7 +71,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                 qw.eq(AspectModelType::getAspectModelType,aspectModelType);
             }
             list = this.list(qw);
-            List<AspectModelType> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "orderNum");
+            List<AspectModelType> resultList = ListOperationUtil.sortedFieldOperate(list, "desc", "createTime");
             response=APIResponse.success(resultList);
             log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,数字模型的树形菜单查询列表的响应参数为:{}", JSON.toJSONString(response));
         }catch (Exception e){

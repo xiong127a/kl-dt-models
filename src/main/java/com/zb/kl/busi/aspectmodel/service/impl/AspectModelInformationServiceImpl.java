@@ -584,6 +584,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 result = result.stream().filter(v -> v.getDigitalTwinService().getResponseType().toUpperCase().contains(request.getDataType().toUpperCase())).collect(Collectors.toList());
             }
         }
+        result = serverInfoVoList.stream().sorted((v1, v2) -> v2.getDigitalTwinService().getCreateTime().compareTo(v1.getDigitalTwinService().getCreateTime())).toList();
+
         return result;
     }
 
