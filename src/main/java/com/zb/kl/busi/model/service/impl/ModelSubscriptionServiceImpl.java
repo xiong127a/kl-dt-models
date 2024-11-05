@@ -93,7 +93,7 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
         LambdaQueryWrapper<ModelSubscription> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelSubscription::getModelId, modelId);
         if (StrUtil.isNotEmpty(eventName)) {
-            wrapper.eq(ModelSubscription::getEventName, eventName);
+            wrapper.like(ModelSubscription::getEventName, eventName);
         }
         if (isEnable != null) {
             wrapper.eq(ModelSubscription::getEnable, isEnable);
@@ -125,6 +125,8 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
                 subscription.setCode(subscriptionDefinition.getCode());
                 subscription.setDescription(subscriptionDefinition.getDescription());
                 subscription.setModelId(definition.getId());
+                subscription.setEventName(subscriptionDefinition.getEventName());
+                subscription.setEventCode(subscriptionDefinition.getEventCode());
                 // 来源
                 subscription.setSourceType(subscriptionDefinition.getSourceType());
                 subscription.setSourceCode(subscriptionDefinition.getSourceCode());
@@ -187,7 +189,7 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
             list = list.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
         }
         if (StrUtil.isNotEmpty(eventName)) {
-            list = list.stream().filter(e -> e.getEventName().equalsIgnoreCase(eventName)).toList();
+            list = list.stream().filter(e -> e.getEventName() != null && e.getEventName().contains(eventName)).toList();
         }
         if (isAsync != null) {
             list = list.stream().filter(e -> e.getAsync() == isAsync).toList();
