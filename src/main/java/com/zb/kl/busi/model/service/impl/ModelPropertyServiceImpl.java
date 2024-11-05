@@ -239,7 +239,11 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
                 return checkResponse;
             }
-            if (ModelType.DataSchema.name().equals(modelPropertyVo.getModelType().name())) {
+            ModelInformation modelInformation = modelInformationService.getById(modelPropertyVo.getModelId());
+            if (ModelType.DataSchema.equals(modelPropertyVo.getModelType())) {
+                // DataSchema模型的code生成
+                SchemaModelCmd dataSchemaVo = modelPropertyVo.getDataSchemaVo();
+                dataSchemaVo.setCode(generateDataSchemaCode(dataSchemaVo.getCode(), modelInformation.getCode()));
                 // 保存并发布数据模型（DataSchema）
                 APIResponse<Object> schemaModelResponse = schemaModelInformationService.saveOrUpdateSchemaModelInformation(modelPropertyVo.getDataSchemaVo());
                 if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
@@ -266,7 +270,6 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
                 }
             }else {
                 modelPropertyVo.setId(IdUtil.simpleUUID());
-                ModelInformation modelInformation = modelInformationService.getById(modelPropertyVo.getModelId());
                 if (modelInformation != null) {
                     modelPropertyVo.setSourceCode(modelInformation.getCode());
                 }
@@ -290,6 +293,17 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
         return response;
     }
 
+    private String generateDataSchemaCode(String oldCode, String twinCode) {
+        String prefix = "DS_";
+        String realCode;
+        if (oldCode.contains(prefix)) {
+            realCode = oldCode.substring(prefix.length());
+        } else {
+            realCode = oldCode;
+        }
+        return prefix + realCode + "_" + twinCode;
+    }
+
     private APIResponse<Object> checkProperty(ModelProperty modelProperty) {
         // 检查name是否填写
         if (StrUtil.isEmpty(modelProperty.getName())) {
@@ -303,7 +317,7 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，属性对应模型类型[modelType]缺失！");
         }
         // 检查modelId是否填写
-        if (StrUtil.isEmpty(modelProperty.getCode())) {
+        if (StrUtil.isEmpty(modelProperty.getModelId())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
         } else {
             ModelInformation modelInformation = modelInformationService.getById(modelProperty.getModelId());
