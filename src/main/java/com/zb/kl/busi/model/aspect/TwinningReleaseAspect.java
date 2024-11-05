@@ -61,19 +61,30 @@ public class TwinningReleaseAspect {
     @Transactional(rollbackFor = Exception.class)
     public Object aroundSaveOrUpdate(ProceedingJoinPoint joinPoint) throws Throwable {
 //        Object savePoint = TransactionAspectSupport.currentTransactionStatus().createSavepoint();
-        TransactionStatus transactionStatus = transactionManager.getTransaction(new DefaultTransactionDefinition());
+        TransactionStatus transactionStatus = null;
         try {
+            transactionStatus = transactionManager.getTransaction(new DefaultTransactionDefinition());
             log.info("---环绕通知！---");
             Object proceed = joinPoint.proceed();
             release2(joinPoint, proceed, false);
-            transactionManager.commit(transactionStatus);
             return proceed;
         } catch (Throwable throwable) {
             log.info("---环绕通知异常回滚！---");
 //            TransactionAspectSupport.currentTransactionStatus().rollbackToSavepoint(savePoint);
 //            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            assert transactionStatus != null;
             transactionManager.rollback(transactionStatus);
             throw new GlobalException(throwable.getMessage());
+        } finally {
+            try {
+                if (transactionStatus != null && transactionStatus.isNewTransaction()
+                        && !transactionStatus.isCompleted()) {
+                    //TODO: arms日志输出 堆栈相关信息
+                    transactionManager.commit(transactionStatus);
+                }
+            } catch (Exception e) {
+                log.error(e.getMessage());
+            }
         }
     }
 
@@ -92,13 +103,25 @@ public class TwinningReleaseAspect {
 
     @AfterReturning(returning = "response", pointcut = "delete()")
     public void afterReturningDelete(JoinPoint joinPoint, Object response) {
-        TransactionStatus transactionStatus = transactionManager.getTransaction(new DefaultTransactionDefinition());
+        TransactionStatus transactionStatus = null;
         try {
+            transactionStatus = transactionManager.getTransaction(new DefaultTransactionDefinition());
             this.release2(joinPoint, response, true);
         } catch (Throwable throwable) {
             log.info("---AfterReturning通知异常回滚！---");
+            assert transactionStatus != null;
             transactionManager.rollback(transactionStatus);
             throw new GlobalException(throwable.getMessage());
+        } finally {
+            try {
+                if (transactionStatus != null && transactionStatus.isNewTransaction()
+                        && !transactionStatus.isCompleted()) {
+                    //TODO: arms日志输出 堆栈相关信息
+                    transactionManager.commit(transactionStatus);
+                }
+            } catch (Exception e) {
+                log.error(e.getMessage());
+            }
         }
     }
 
