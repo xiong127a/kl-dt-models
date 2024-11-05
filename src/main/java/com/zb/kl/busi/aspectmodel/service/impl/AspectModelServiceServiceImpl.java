@@ -211,11 +211,10 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     @Override
     public APIResponse saveOrUpdateAspectModelService(AspectModelServiceImplEntity aspectModelService) {
         APIResponse response = new APIResponse();
+        /*校验名称*/
+        checkName(aspectModelService);
         try {
             log.info("AspectModelServiceServiceImpl.saveOrUpdateAspectModelService,数字模型的服务定义表新增或者修改的请求参数为:{}", JSON.toJSONString(aspectModelService));
-
-            /*校验名称*/
-            checkName(aspectModelService);
 
             aspectModelService.setExtraInfo(JSON.toJSONString(aspectModelService.getExtraInfos()));
             aspectModelService.setExternalService(ExternalServiceState.OUTSIDE.getCode());
