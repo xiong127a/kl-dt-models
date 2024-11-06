@@ -733,7 +733,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             if (!CollectionUtils.isEmpty(list)) {
                 for (AspectModelProperty property : list) {
                     LambdaQueryWrapper<AspectModelProperty> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-                    lambdaQueryWrapper.eq(AspectModelProperty::getAmiId, modelId);
+                    lambdaQueryWrapper.ne(AspectModelProperty::getAmiId, modelId);
                     lambdaQueryWrapper.and(lqw -> lqw.eq(AspectModelProperty::getName, property.getName()).or().eq(AspectModelProperty::getCode, property.getCode()));
                     List<AspectModelProperty> oldPropertyList = propertyService.list(lambdaQueryWrapper);
                     if (!CollectionUtils.isEmpty(oldPropertyList)) {
