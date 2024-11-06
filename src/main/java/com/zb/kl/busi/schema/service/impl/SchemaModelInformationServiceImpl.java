@@ -40,6 +40,7 @@ import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtmetadata.types.collections.ExtraInfoCollection;
 import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
+import com.zb.kl.util.Const;
 import com.zb.kl.util.HttpUtil;
 import com.zb.kl.util.UuidUtil;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
@@ -452,6 +453,13 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                 pro.setDescription(v.getDescription());
                 pro.setDataType(dataType);
                 pro.setOrder(v.getOrdinal());
+                pro.setIsLocalOnly(false);
+                boolean isLogged = Const.ENABLED.equals(v.getStoreHistoricalData());
+                pro.setIsLogged(isLogged);
+                boolean isPersistent = Const.ENABLED.equals(v.getPersistence());
+                pro.setIsPersistent(isPersistent);
+                pro.setIsReadOnly(false);
+                pro.setIsPrivate(false);
 
                 //拓展信息的对象 去掉长度解析
                 Map<String, Object> extraInfoMap = Maps.newHashMap();

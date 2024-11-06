@@ -40,6 +40,7 @@ import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtmetadata.types.ProcessType;
 import com.zb.kl.kldtmetadata.types.collections.ExtraInfoCollection;
 import com.zb.kl.util.CodeGenerateUtil;
+import com.zb.kl.util.Const;
 import com.zb.kl.util.DateUtil;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
@@ -1026,11 +1027,13 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 pro.setDescription(v.getDescription());
                 pro.setDataType(v.getDataType());
 //                pro.setOrder(v.getOrdinal());
-                pro.setIsLocalOnly(true);
-                pro.setIsLogged(true);
-                pro.setIsPersistent(true);
-                pro.setIsReadOnly(true);
-                pro.setIsPrivate(true);
+                pro.setIsLocalOnly(false);
+                boolean isLogged = Const.ENABLED.equals(v.getStoreHistoricalData());
+                pro.setIsLogged(isLogged);
+                boolean isPersistent = Const.ENABLED.equals(v.getPersistence());
+                pro.setIsPersistent(isPersistent);
+                pro.setIsReadOnly(false);
+                pro.setIsPrivate(false);
 
                 boolean isEntityKey = "1".equals(v.getEntityKey());
                 pro.setIsEntityKey(isEntityKey);
