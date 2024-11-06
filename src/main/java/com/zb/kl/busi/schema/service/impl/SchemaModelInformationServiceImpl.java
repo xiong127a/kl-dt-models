@@ -343,6 +343,9 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                     qw.in(SchemaModelProperty::getSchemaId, pIds);
                     propertyService.remove(qw); //批量删除属性信息
                     response = APIResponse.success(0, "删除成功!");
+                    for (String dataSchemaId : idList) {
+                        dataSchemaClient.delete(dataSchemaId);
+                    }
                 } else {
                     response = APIResponse.failure(1, "删除失败!");
 

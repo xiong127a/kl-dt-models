@@ -249,10 +249,23 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
                 if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
                     return schemaModelResponse;
                 }
+                if (StrUtil.isNotEmpty(modelPropertyVo.getAspectId())) {
+                    // 当前是数据模型（DataSchema）若上一次保存的是数字模型（Aspect）则删除数字模型关联
+                    modelPropertyVo.setAspectId(null);
+                    modelPropertyVo.setAspectCategoryId(null);
+                }
                 String schemaId = (String) schemaModelResponse.getData();
                 modelPropertyVo.setDataSchemaId(schemaId);
                 modelPropertyVo.setAspectParentCategoryId("自定义模型");
             } else {
+                if (StrUtil.isNotEmpty(modelPropertyVo.getDataSchemaId())) {
+                    // 当前是数字模型（Aspect）若上一次保存的是数据模型（DataSchema）则删除数据模型关联和DataSchema
+                    APIResponse<Object> schemaModelResponse = schemaModelInformationService.deleteSchemaModelInformation(modelPropertyVo.getDataSchemaId());
+                    if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
+                        return schemaModelResponse;
+                    }
+                    modelPropertyVo.setDataSchemaId(null);
+                }
                 if (StrUtil.isNotEmpty(modelPropertyVo.getAspectCategoryId())) {
                     AspectModelType aspectModelType = aspectModelTypeService.getById(modelPropertyVo.getAspectCategoryId());
                     modelPropertyVo.setAspectParentCategoryId(aspectModelType.getAspectModelType());
