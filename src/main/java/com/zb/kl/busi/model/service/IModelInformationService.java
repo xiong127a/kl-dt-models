@@ -53,6 +53,13 @@ public interface IModelInformationService extends IService<ModelInformation> {
     APIResponse<TwinningDefinition> getModelInformationDefinitionDetailById(String id);
 
     /**
+     * 根据code查询构建后的模型定义详情
+     * @param code 孪生体编码
+     * @return 模型定义详情
+     */
+    APIResponse<TwinningDefinition> getModelInformationDefinitionDetailByCode(String code);
+
+    /**
      * 根据id查询详情
      * @param id 主键id
      * @return 模型详情
