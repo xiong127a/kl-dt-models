@@ -149,7 +149,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
             LambdaQueryWrapper<AspectModelProperty> qw = new LambdaQueryWrapper<>();
             qw.eq(AspectModelProperty::getAmiId, id);
-            if (StrUtil.isNotBlank(name)){
+            if (StrUtil.isNotBlank(name)) {
                 qw.like(AspectModelProperty::getName, name);
                 qw.or().like(AspectModelProperty::getCode, name);
             }
@@ -220,6 +220,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
     /**
      * 填充数字系统信息
+     *
      * @param digitalSystemCode
      * @param information
      */
@@ -635,7 +636,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                                 //operateProperty(propertyList, modelId); //更新属性信息
                                 response = APIResponse.success(0, "更新成功!", modelId);
                                 //保存时同步更新模型状态
-                                modelInformationPublishOrRevocation(modelId,Constent.RENEWAL);
+                                modelInformationPublishOrRevocation(modelId, Constent.RENEWAL);
                             } else {
                                 response = APIResponse.failure(1, "更新失败!");
                             }
@@ -674,7 +675,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                                 //operateProperty(propertyList, modelId); //新增属性信息
                                 response = APIResponse.success(0, "新增成功!", modelId);
                                 //保存时同步更新模型状态
-                                modelInformationPublishOrRevocation(modelId,Constent.PUBLISH);
+                                modelInformationPublishOrRevocation(modelId, Constent.PUBLISH);
                             } else {
                                 response = APIResponse.failure(1, "新增失败!");
                             }
@@ -698,7 +699,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      * 操作属性的新增和修改
      *
      * @param propertyList 模型属性
-     * @param modelId 数字模型id
+     * @param modelId      数字模型id
      */
     @Override
     public APIResponse aspectModelProperty(List<AspectModelProperty> propertyList, String modelId) {
@@ -733,7 +734,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             if (!CollectionUtils.isEmpty(list)) {
                 for (AspectModelProperty property : list) {
                     LambdaQueryWrapper<AspectModelProperty> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-                    lambdaQueryWrapper.ne(AspectModelProperty::getAmiId, modelId);
+                    lambdaQueryWrapper.eq(AspectModelProperty::getAmiId, modelId);
+                    lambdaQueryWrapper.ne(AspectModelProperty::getId, property.getId());
                     lambdaQueryWrapper.and(lqw -> lqw.eq(AspectModelProperty::getName, property.getName()).or().eq(AspectModelProperty::getCode, property.getCode()));
                     List<AspectModelProperty> oldPropertyList = propertyService.list(lambdaQueryWrapper);
                     if (!CollectionUtils.isEmpty(oldPropertyList)) {
@@ -1042,7 +1044,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 Map<String, Object> extraInfoMap = Maps.newHashMap();
                 Object dataLength;
                 if (null != (dataLength = (v.getDataLength())) && CharSequenceUtil.isNumeric(Convert.toStr(dataLength))) {
-                    extraInfoMap.put("maxLength",Integer.parseInt(Convert.toStr(dataLength)));
+                    extraInfoMap.put("maxLength", Integer.parseInt(Convert.toStr(dataLength)));
                 }
 
                 pro.setExtraInfos(extraInfoMap);
@@ -1071,40 +1073,40 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 //                if (!CollectionUtils.isEmpty(list)) {
 //                    response = APIResponse.failure(1, "该记录的状态为“已发布”或“待更新”，不可删除!");
 //                } else {
-                    LambdaQueryWrapper<DigitalTwinProperty2> twinProQw = new LambdaQueryWrapper<>();
-                    twinProQw.in(DigitalTwinProperty2::getAspectId, idList);
-                    List<DigitalTwinProperty2> twinProperty2List = twinPropertyService.list(twinProQw);
-                    if (!CollectionUtils.isEmpty(twinProperty2List)) {
-                        response = APIResponse.failure(1, "该模型已经和孪生体属性绑定，不可删除!");
-                    } else {
-                        //删除数字模型列表
-                        boolean flag = this.removeByIds(idList);
-                        if (flag) {
-                            List<String> pIds = CharSequenceUtil.split(ids, ",");
-                            LambdaUpdateWrapper<AspectModelProperty> qw = new LambdaUpdateWrapper<>();
-                            qw.in(AspectModelProperty::getAmiId, pIds);
-                            propertyService.remove(qw); //批量删除属性信息
+                LambdaQueryWrapper<DigitalTwinProperty2> twinProQw = new LambdaQueryWrapper<>();
+                twinProQw.in(DigitalTwinProperty2::getAspectId, idList);
+                List<DigitalTwinProperty2> twinProperty2List = twinPropertyService.list(twinProQw);
+                if (!CollectionUtils.isEmpty(twinProperty2List)) {
+                    response = APIResponse.failure(1, "该模型已经和孪生体属性绑定，不可删除!");
+                } else {
+                    //删除数字模型列表
+                    boolean flag = this.removeByIds(idList);
+                    if (flag) {
+                        List<String> pIds = CharSequenceUtil.split(ids, ",");
+                        LambdaUpdateWrapper<AspectModelProperty> qw = new LambdaUpdateWrapper<>();
+                        qw.in(AspectModelProperty::getAmiId, pIds);
+                        propertyService.remove(qw); //批量删除属性信息
 
-                            LambdaUpdateWrapper<AspectModelServiceImplEntity> qws = new LambdaUpdateWrapper<>();
-                            qws.in(AspectModelServiceImplEntity::getAmiId, pIds);
-                            List<AspectModelServiceImplEntity> aspectModelServiceList = serviceService.list(qws);
-                            if (!CollectionUtils.isEmpty(aspectModelServiceList)) {
-                                List<String> serviceIds = aspectModelServiceList.stream().map(AspectModelServiceImplEntity::getId).collect(Collectors.toList());
-                                LambdaUpdateWrapper<AspectModelServiceEntity> qwsi = new LambdaUpdateWrapper<>();
-                                qwsi.in(AspectModelServiceEntity::getServiceId, serviceIds);
-                                serviceService.removeByIds(serviceIds); //批量删除服务定义信息
-                                serviceInfoService.remove(qwsi); //批量删除服务实现信息
-                            }
-
-                            LambdaUpdateWrapper<AspectModelSubscription> qwSubscription = new LambdaUpdateWrapper<>();
-                            qwSubscription.in(AspectModelSubscription::getAmiId, pIds);
-                            subscriptionService.remove(qwSubscription); //批量删除订阅信息
-
-                            response = APIResponse.success(0, "删除成功!");
-                        } else {
-                            response = APIResponse.failure(1, "删除失败!");
+                        LambdaUpdateWrapper<AspectModelServiceImplEntity> qws = new LambdaUpdateWrapper<>();
+                        qws.in(AspectModelServiceImplEntity::getAmiId, pIds);
+                        List<AspectModelServiceImplEntity> aspectModelServiceList = serviceService.list(qws);
+                        if (!CollectionUtils.isEmpty(aspectModelServiceList)) {
+                            List<String> serviceIds = aspectModelServiceList.stream().map(AspectModelServiceImplEntity::getId).collect(Collectors.toList());
+                            LambdaUpdateWrapper<AspectModelServiceEntity> qwsi = new LambdaUpdateWrapper<>();
+                            qwsi.in(AspectModelServiceEntity::getServiceId, serviceIds);
+                            serviceService.removeByIds(serviceIds); //批量删除服务定义信息
+                            serviceInfoService.remove(qwsi); //批量删除服务实现信息
                         }
+
+                        LambdaUpdateWrapper<AspectModelSubscription> qwSubscription = new LambdaUpdateWrapper<>();
+                        qwSubscription.in(AspectModelSubscription::getAmiId, pIds);
+                        subscriptionService.remove(qwSubscription); //批量删除订阅信息
+
+                        response = APIResponse.success(0, "删除成功!");
+                    } else {
+                        response = APIResponse.failure(1, "删除失败!");
                     }
+                }
 //                }
             }
             log.info("AspectModelInformationServiceImpl.deleteAspectModelInformation,数字模型列表删除的响应参数为:{}", JSON.toJSONString(response));
@@ -1123,8 +1125,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             //删除数字模型列表
             boolean flag = propertyService.removeByIds(idList);
             return flag ? APIResponse.success(0, "删除成功!") : APIResponse.failure(1, "删除失败!");
-        }else {
-            return APIResponse.failure(1,"模型属性id为空.");
+        } else {
+            return APIResponse.failure(1, "模型属性id为空.");
         }
     }
 
@@ -1134,7 +1136,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             return APIResponse.success(propertyService.getById(id));
         } catch (Exception e) {
             e.printStackTrace();
-            return APIResponse.failure(1,"查询失败.");
+            return APIResponse.failure(1, "查询失败.");
         }
     }
 
