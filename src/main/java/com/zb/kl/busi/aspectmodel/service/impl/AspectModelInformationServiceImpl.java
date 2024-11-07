@@ -830,7 +830,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             log.info("AspectModelInformationServiceImpl.saveOrUpdateAspectModelInformation,数字模型列表发布或者撤回的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
-            response = APIResponse.success(1, e.getMessage());
+            response = APIResponse.failure(1, e.getMessage());
         }
         return response;
     }
