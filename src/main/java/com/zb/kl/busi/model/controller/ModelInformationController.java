@@ -95,6 +95,19 @@ public class ModelInformationController {
         return response;
     }
 
+    @ApiOperation(value = "模型定义详情（code）",notes = "根据code查询模型（孪生体、数字模型）定义的详情")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "code",value = "模型code",dataType = "String",required = true,example = "DT_soldier")
+    })
+    @GetMapping(value = "/definitionDetailByCode")
+    public APIResponse<TwinningDefinition> definitionDetailByCode(String code){
+        log.info("ModelInformationController.definitionDetailByCode:根据code查询模型（孪生体、数字模型）的详情的请求参数code为:{}", code);
+        APIResponse<TwinningDefinition> response = new APIResponse<>();
+        response = modelInformationService.getModelInformationDefinitionDetailByCode(code);
+        log.info("ModelInformationController.definitionDetailByCode:根据code查询模型（孪生体、数字模型）的详情的响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
     @ApiOperation(value = "新增或保存",notes = "模型（孪生体、数字模型）表的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdate")
     public APIResponse<Object> saveOrUpdate(@RequestBody ModelInformationVo modelInformationVo){

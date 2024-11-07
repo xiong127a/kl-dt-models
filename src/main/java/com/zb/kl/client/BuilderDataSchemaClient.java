@@ -3,6 +3,7 @@ package com.zb.kl.client;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.util.http.Httpclient;
@@ -66,6 +67,8 @@ public class BuilderDataSchemaClient {
             Integer code = jsonObject.getInteger("code");
             if (Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
                 return jsonObject.getBoolean("data");
+            } else {
+                throw new GlobalException(jsonObject.getString("msg"));
             }
         }
         return null;

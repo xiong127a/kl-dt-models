@@ -21,6 +21,7 @@ import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
@@ -249,10 +250,26 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
                 if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
                     return schemaModelResponse;
                 }
+                if (StrUtil.isNotEmpty(modelPropertyVo.getAspectId())) {
+                    // 当前是数据模型（DataSchema）若上一次保存的是数字模型（Aspect）则删除数字模型关联
+                    modelPropertyVo.setAspectId(null);
+                    modelPropertyVo.setAspectCategoryId(null);
+                }
                 String schemaId = (String) schemaModelResponse.getData();
                 modelPropertyVo.setDataSchemaId(schemaId);
                 modelPropertyVo.setAspectParentCategoryId("自定义模型");
             } else {
+                if (StrUtil.isNotBlank(modelPropertyVo.getId())) {
+                    ModelProperty tempModelProperty = this.getById(modelPropertyVo.getId());
+                    if (StrUtil.isNotEmpty(tempModelProperty.getDataSchemaId())) {
+                        // 当前是数字模型（Aspect）若上一次保存的是数据模型（DataSchema）则删除数据模型关联和DataSchema
+                        APIResponse<Object> schemaModelResponse = schemaModelInformationService.deleteSchemaModelInformation(tempModelProperty.getDataSchemaId());
+                        if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
+                            return schemaModelResponse;
+                        }
+                        modelPropertyVo.setDataSchemaId(null);
+                    }
+                }
                 if (StrUtil.isNotEmpty(modelPropertyVo.getAspectCategoryId())) {
                     AspectModelType aspectModelType = aspectModelTypeService.getById(modelPropertyVo.getAspectCategoryId());
                     modelPropertyVo.setAspectParentCategoryId(aspectModelType.getAspectModelType());

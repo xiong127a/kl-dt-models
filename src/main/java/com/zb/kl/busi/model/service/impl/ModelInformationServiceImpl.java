@@ -128,6 +128,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         return response;
     }
 
+    @Override
     public APIResponse<TwinningDefinition> getModelInformationDefinitionDetailById(String id) {
         APIResponse<TwinningDefinition> response = new APIResponse<>();
         try {
@@ -137,6 +138,21 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             log.info("ModelInformationServiceImpl.getModelInformationBuildDetailById,模型（孪生体、数字模型）的构建定义详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
             log.error("ModelInformationServiceImpl.getModelInformationBuildDetailById,模型（孪生体、数字模型）的构建定义详情的请求异常,异常信息为:{}", e.getMessage());
+            response = APIResponse.failure(1, "获取模型定义详情失败！");
+        }
+        return response;
+    }
+
+    @Override
+    public APIResponse<TwinningDefinition> getModelInformationDefinitionDetailByCode(String code) {
+        APIResponse<TwinningDefinition> response = new APIResponse<>();
+        try {
+            log.info("ModelInformationServiceImpl.getModelInformationDefinitionDetailByCode,模型（孪生体、数字模型）的构建定义详情的请求参数code为:{}", code);
+            TwinningDefinition detail = twinningClient.detailByCode(code);
+            response = APIResponse.success(detail);
+            log.info("ModelInformationServiceImpl.getModelInformationDefinitionDetailByCode,模型（孪生体、数字模型）的构建定义详情的请求参数code为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            log.error("ModelInformationServiceImpl.getModelInformationDefinitionDetailByCode,模型（孪生体、数字模型）的构建定义详情的请求异常,异常信息为:{}", e.getMessage());
             response = APIResponse.failure(1, "获取模型定义详情失败！");
         }
         return response;
