@@ -26,6 +26,8 @@ import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
 import com.zb.kl.busi.digitaltwin.vo.ServerLinkInfoVo;
+import com.zb.kl.busi.model.entity.ModelProperty;
+import com.zb.kl.busi.model.service.IModelPropertyService;
 import com.zb.kl.busi.schema.entity.SchemaModelProperty;
 import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.APIResponse;
@@ -86,6 +88,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
     @Resource
     private IDigitalTwinPropertyService twinPropertyService;
+    @Resource
+    private IModelPropertyService modelPropertyService;
 
     @Resource
     private IDigitalTwinManageMenuService twinManageMenuService;
@@ -1076,9 +1080,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 //                if (!CollectionUtils.isEmpty(list)) {
 //                    response = APIResponse.failure(1, "该记录的状态为“已发布”或“待更新”，不可删除!");
 //                } else {
-                LambdaQueryWrapper<DigitalTwinProperty2> twinProQw = new LambdaQueryWrapper<>();
-                twinProQw.in(DigitalTwinProperty2::getAspectId, idList);
-                List<DigitalTwinProperty2> twinProperty2List = twinPropertyService.list(twinProQw);
+                LambdaQueryWrapper<ModelProperty> twinProQw = new LambdaQueryWrapper<>();
+                twinProQw.in(ModelProperty::getAspectId, idList);
+                List<ModelProperty> twinProperty2List = modelPropertyService.list(twinProQw);
                 if (!CollectionUtils.isEmpty(twinProperty2List)) {
                     response = APIResponse.failure(1, "该模型已经和孪生体属性绑定，不可删除!");
                 } else {
