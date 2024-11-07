@@ -66,6 +66,7 @@ public class TwinningReleaseAspect {
             transactionStatus = transactionManager.getTransaction(new DefaultTransactionDefinition());
             log.info("---环绕通知！---");
             Object proceed = joinPoint.proceed();
+            transactionManager.commit(transactionStatus);
             release2(joinPoint, proceed, false);
             return proceed;
         } catch (Throwable throwable) {
