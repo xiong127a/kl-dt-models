@@ -51,14 +51,12 @@ import com.zb.kl.common.PageInfo;
 @Slf4j
 @Service
 @Transactional
-public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionMapper, ModelSubscription> implements IModelSubscriptionService {
+public class ModelSubscriptionServiceImpl extends ModelCommonServiceImpl<ModelSubscriptionMapper, ModelSubscription> implements IModelSubscriptionService {
 
     @Autowired
     private  ObjectMapper objectMapper;
     @Resource
     private CommonInterface commonInterface;
-    @Resource
-    private IModelInformationService informationService;
     @Resource
     private BuilderTwinningClient twinningClient;
     @Resource
@@ -274,7 +272,7 @@ public class ModelSubscriptionServiceImpl extends ServiceImpl<ModelSubscriptionM
         APIResponse<Object> response = APIResponse.failure(1,"保存失败!");
         try{
             log.info("ModelSubscriptionServiceImpl.saveOrUpdateModelSubscription,模型（孪生体模型）订阅新增或者修改的请求参数为:{}", JSONObject.toJSONString(subscriptionVo));
-            APIResponse<Object> checkResponse = checkSubscription(subscriptionVo);
+            APIResponse<Object> checkResponse = check(subscriptionVo);
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
                 return checkResponse;
             }

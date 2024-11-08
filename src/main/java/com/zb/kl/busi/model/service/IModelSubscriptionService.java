@@ -24,7 +24,7 @@ import java.util.List;
  * @author qianyue
  * @since 2024-09-18 11:15:13
  */
-public interface IModelSubscriptionService extends IService<ModelSubscription> {
+public interface IModelSubscriptionService extends IModelCommonService<ModelSubscription> {
 
     /**
      * 分页查询列表

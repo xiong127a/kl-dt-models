@@ -61,7 +61,7 @@ import javax.annotation.Resource;
 @Slf4j
 @Service
 @Transactional
-public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, ModelService> implements IModelServiceService {
+public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelServiceMapper, ModelService> implements IModelServiceService {
 
     @Autowired
     private  ObjectMapper objectMapper;
@@ -71,8 +71,6 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
     private RuleService ruleService;
     @Resource
     private IModelServiceInfoService serviceInfoService;
-    @Resource
-    private IModelInformationService informationService;
     @Resource
     private BuilderTwinningClient twinningClient;
     @Resource
@@ -285,7 +283,7 @@ public class ModelServiceServiceImpl extends ServiceImpl<ModelServiceMapper, Mod
         APIResponse<Object> response=new APIResponse<>();
         try{
             log.info("ModelServiceServiceImpl.saveOrUpdateModelService,服务（孪生体、数字模型等）新增或者修改的请求参数为:{}",JSONObject.toJSONString(modelServiceVo));
-            APIResponse<Object> checkResponse = checkService(modelServiceVo);
+            APIResponse<Object> checkResponse = check(modelServiceVo);
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
                 return checkResponse;
             }

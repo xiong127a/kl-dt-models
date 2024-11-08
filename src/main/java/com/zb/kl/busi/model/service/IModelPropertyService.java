@@ -26,7 +26,7 @@ import java.util.List;
  * @author qianyue
  * @since 2024-08-27 17:43:20
  */
-public interface IModelPropertyService extends IService<ModelProperty> {
+public interface IModelPropertyService extends IModelCommonService<ModelProperty> {
 
     /**
      * 根据模型id查询该模型下的所有属性

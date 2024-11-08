@@ -36,7 +36,7 @@ import java.util.List;
 public class ModelCommonServiceImpl<M extends BaseMapper<T>, T extends ModelBaseEntity> extends ServiceImpl<M, T> implements IModelCommonService<T> {
 
     @Resource
-    private IModelInformationService informationService;
+    protected IModelInformationService informationService;
 
     @Override
     public List<T> listByModelId(String modelId) {
@@ -45,45 +45,65 @@ public class ModelCommonServiceImpl<M extends BaseMapper<T>, T extends ModelBase
         return this.list(wrapper);
     }
 
-    protected APIResponse<Object> check(T modelEventVo) {
+    protected APIResponse<Object> check(T modelElementVo) {
         // 检查name是否填写
-        if (StrUtil.isEmpty(modelEventVo.getName())) {
+        if (StrUtil.isEmpty(modelElementVo.getName())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name]缺失！");
         }
         // 检查code是否填写
-        if (StrUtil.isEmpty(modelEventVo.getCode())) {
+        if (StrUtil.isEmpty(modelElementVo.getCode())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]缺失！");
         }
         // 检查modelId是否填写
-        if (StrUtil.isEmpty(modelEventVo.getModelId())) {
+        if (StrUtil.isEmpty(modelElementVo.getModelId())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
         } else {
-            ModelInformation modelInformation = informationService.getById(modelEventVo.getModelId());
+            ModelInformation modelInformation = informationService.getById(modelElementVo.getModelId());
             if (modelInformation == null) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]错误，对应模型不存在！");
             }
         }
-        // 新增code不能重复
-        if (StrUtil.isEmpty(modelEventVo.getId())) {
+        if (StrUtil.isEmpty(modelElementVo.getId())) {
+            // 新增code不能重复
             LambdaQueryWrapper<T> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(T::getCode, modelEventVo.getCode());
-            wrapper.eq(T::getModelId, modelEventVo.getModelId());
+            wrapper.eq(T::getCode, modelElementVo.getCode());
+            wrapper.eq(T::getModelId, modelElementVo.getModelId());
             List<T> list = this.list(wrapper);
             if (!list.isEmpty()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code][" + modelElementVo.getCode() + "]已存在！");
             }
-            // 编辑code不能重复
+            // 新增name不能重复
+            LambdaQueryWrapper<T> wrapper2 = new LambdaQueryWrapper<>();
+            wrapper2.eq(T::getName, modelElementVo.getName());
+            wrapper2.eq(T::getModelId, modelElementVo.getModelId());
+            List<T> list2 = this.list(wrapper2);
+            if (!list2.isEmpty()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name][" + modelElementVo.getName() + "]已存在！");
+            }
         } else {
+            // 编辑code不能重复
             LambdaQueryWrapper<T> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(T::getCode, modelEventVo.getCode());
-            wrapper.eq(T::getId, modelEventVo.getId());
-            wrapper.eq(T::getModelId, modelEventVo.getModelId());
+            wrapper.eq(T::getCode, modelElementVo.getCode());
+            wrapper.eq(T::getId, modelElementVo.getId());
+            wrapper.eq(T::getModelId, modelElementVo.getModelId());
             List<T> list = this.list(wrapper);
             if (list.isEmpty()) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该id下无对应数据！");
             }
             if (list.size() > 1) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code][" + modelElementVo.getCode() + "]已存在！");
+            }
+            // 编辑name不能重复
+            LambdaQueryWrapper<T> wrapper2 = new LambdaQueryWrapper<>();
+            wrapper2.eq(T::getName, modelElementVo.getName());
+            wrapper2.eq(T::getId, modelElementVo.getId());
+            wrapper2.eq(T::getModelId, modelElementVo.getModelId());
+            List<T> list2 = this.list(wrapper2);
+            if (list2.isEmpty()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该id下无对应数据！");
+            }
+            if (list2.size() > 1) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name][" + modelElementVo.getName() + "]已存在！");
             }
         }
         return APIResponse.success();

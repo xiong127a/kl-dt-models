@@ -27,7 +27,7 @@ import java.util.List;
  * @author qianyue
  * @since 2024-08-29 14:26:31
  */
-public interface IModelServiceService extends IService<ModelService> {
+public interface IModelServiceService extends IModelCommonService<ModelService> {
 
     /**
      * 查询孪生体模型构建的完整服务列表

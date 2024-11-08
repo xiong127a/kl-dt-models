@@ -6,7 +6,6 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
@@ -21,7 +20,6 @@ import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
-import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
@@ -30,7 +28,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -51,10 +48,10 @@ import javax.annotation.Resource;
 @Slf4j
 @Service
 @Transactional
-public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, ModelProperty> implements IModelPropertyService {
+public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelPropertyMapper, ModelProperty> implements IModelPropertyService {
 
-    @Resource
-    private IModelInformationService modelInformationService;
+//    @Resource
+//    private IModelInformationService informationService;
     @Resource
     private BuilderTwinningClient twinningClient;
     @Resource
@@ -236,11 +233,11 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
         try{
             log.info("ModelPropertyServiceImpl.saveOrUpdateModelProperty,模型属性（孪生体、数字模型等）新增或者修改的请求参数为:{}", JSONObject.toJSONString(modelPropertyVo));
             // 必要属性校验
-            APIResponse<Object> checkResponse = checkProperty(modelPropertyVo);
+            APIResponse<Object> checkResponse = check(modelPropertyVo);
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
                 return checkResponse;
             }
-            ModelInformation modelInformation = modelInformationService.getById(modelPropertyVo.getModelId());
+            ModelInformation modelInformation = informationService.getById(modelPropertyVo.getModelId());
             if (ModelType.DataSchema.equals(modelPropertyVo.getModelType())) {
                 // DataSchema模型的code生成
                 SchemaModelCmd dataSchemaVo = modelPropertyVo.getDataSchemaVo();
@@ -321,49 +318,14 @@ public class ModelPropertyServiceImpl extends ServiceImpl<ModelPropertyMapper, M
         return prefix + realCode + "_" + twinCode;
     }
 
-    private APIResponse<Object> checkProperty(ModelProperty modelProperty) {
-        // 检查name是否填写
-        if (StrUtil.isEmpty(modelProperty.getName())) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name]缺失！");
-        }
-        // 检查code是否填写
-        if (StrUtil.isEmpty(modelProperty.getCode())) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]缺失！");
-        }
+    @Override
+    public APIResponse<Object> check(ModelProperty modelProperty) {
         if (null == modelProperty.getModelType()) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，属性对应模型类型[modelType]缺失！");
         }
-        // 检查modelId是否填写
-        if (StrUtil.isEmpty(modelProperty.getModelId())) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
-        } else {
-            ModelInformation modelInformation = modelInformationService.getById(modelProperty.getModelId());
-            if (modelInformation == null) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]错误，对应模型不存在！");
-            }
-        }
-        // 新增code不能重复
-        if (StrUtil.isEmpty(modelProperty.getId())) {
-            LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(ModelProperty::getCode, modelProperty.getCode());
-            wrapper.eq(ModelProperty::getModelId, modelProperty.getModelId());
-            List<ModelProperty> list = this.list(wrapper);
-            if (!list.isEmpty()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
-            }
-        // 编辑code不能重复
-        } else {
-            LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(ModelProperty::getCode, modelProperty.getCode());
-            wrapper.eq(ModelProperty::getId, modelProperty.getId());
-            wrapper.eq(ModelProperty::getModelId, modelProperty.getModelId());
-            List<ModelProperty> list = this.list(wrapper);
-            if (list.isEmpty()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该属性id下无数据！");
-            }
-            if (list.size() > 1) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code]已存在！");
-            }
+        APIResponse<Object> check = super.check(modelProperty);
+        if (!Objects.equals(ResponseCode.SUCCESS.getCode(), check.getCode())) {
+            return check;
         }
         return APIResponse.success();
     }
