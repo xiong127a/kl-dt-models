@@ -8,7 +8,7 @@
             dtd.*
         FROM digital_thread_definition dtd
         <where>
-            dtd.del_flag = 0
+            dtd.delete_flag = 0
             <if test="queryParam.projectCode!=null">
                 and dtd.project_code = #{queryParam.projectCode}
             </if>
