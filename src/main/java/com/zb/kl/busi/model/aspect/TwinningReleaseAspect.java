@@ -73,8 +73,14 @@ public class TwinningReleaseAspect {
             log.info("---环绕通知异常回滚！---");
 //            TransactionAspectSupport.currentTransactionStatus().rollbackToSavepoint(savePoint);
 //            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-            assert transactionStatus != null;
-            transactionManager.rollback(transactionStatus);
+            try {
+                if (transactionStatus != null && transactionStatus.isNewTransaction()
+                        && !transactionStatus.isCompleted()) {
+                    transactionManager.rollback(transactionStatus);
+                }
+            } catch (Exception e) {
+                log.error(e.getMessage());
+            }
             throw new GlobalException(throwable.getMessage());
         } finally {
             try {
@@ -110,8 +116,14 @@ public class TwinningReleaseAspect {
             this.release2(joinPoint, response, true);
         } catch (Throwable throwable) {
             log.info("---AfterReturning通知异常回滚！---");
-            assert transactionStatus != null;
-            transactionManager.rollback(transactionStatus);
+            try {
+                if (transactionStatus != null && transactionStatus.isNewTransaction()
+                        && !transactionStatus.isCompleted()) {
+                    transactionManager.rollback(transactionStatus);
+                }
+            } catch (Exception e) {
+                log.error(e.getMessage());
+            }
             throw new GlobalException(throwable.getMessage());
         } finally {
             try {
