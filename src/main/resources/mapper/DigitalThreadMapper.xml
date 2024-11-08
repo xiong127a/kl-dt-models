@@ -5,13 +5,12 @@
     <!-- 查询数字线程分页列表 -->
     <select id="getDigitalThreadPageList" resultType="com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity">
         SELECT
-            dtd.*,
-            dte.entity_name belongEntityName
+            dtd.*
         FROM digital_thread_definition dtd
-        LEFT JOIN digital_twin_entity dte ON dte.entity_code = dtd.belong_entity_code
         <where>
+            dtd.del_flag = 0
             <if test="queryParam.projectCode!=null">
-                project_code = #{queryParam.projectCode}
+                and dtd.project_code = #{queryParam.projectCode}
             </if>
             <if test="queryParam.belongEntityCode!=null and queryParam.belongEntityCode!=''">
                 and dtd.belong_entity_code = #{queryParam.belongEntityCode}

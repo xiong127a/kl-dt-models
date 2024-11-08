@@ -32,6 +32,14 @@ public class DigitalTwinParameters {
      * 孪生体服务名
      */
     private String serviceName;
+    /**
+     * 实体code
+     */
+    private String entityCode;
+    /**
+     * 数字系统id
+     */
+    private String digitalSystemId;;
 
     /**
      *  http params
@@ -77,4 +85,19 @@ public class DigitalTwinParameters {
         this.dtParams = dtParams;
     }
 
+    public String getEntityCode() {
+        return entityCode;
+    }
+
+    public void setEntityCode(String entityCode) {
+        this.entityCode = entityCode;
+    }
+
+    public String getDigitalSystemId() {
+        return digitalSystemId;
+    }
+
+    public void setDigitalSystemId(String digitalSystemId) {
+        this.digitalSystemId = digitalSystemId;
+    }
 }
