@@ -77,6 +77,11 @@ public class TaskDefinition implements Serializable {
     private String digitalSystemId;
 
     /**
+     * 数据源节点类型:MYSQL、KAFKA等,task_type为DIGITALSYSTEM 时使用
+     */
+    private String nodeType;
+
+    /**
      * 孪生体服务名称
      */
     private String twinBodyServiceName;
