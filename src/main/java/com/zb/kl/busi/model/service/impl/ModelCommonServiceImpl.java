@@ -81,28 +81,29 @@ public class ModelCommonServiceImpl<M extends BaseMapper<T>, T extends ModelBase
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name][" + modelElementVo.getName() + "]已存在！");
             }
         } else {
-            // 编辑code不能重复
-            LambdaQueryWrapper<T> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(T::getCode, modelElementVo.getCode());
-            wrapper.eq(T::getId, modelElementVo.getId());
-            wrapper.eq(T::getModelId, modelElementVo.getModelId());
-            List<T> list = this.list(wrapper);
-            if (list.isEmpty()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该id下无对应数据！");
+            LambdaQueryWrapper<T> idWrapper = new LambdaQueryWrapper<>();
+            idWrapper.eq(T::getId, modelElementVo.getId());
+            idWrapper.eq(T::getModelId, modelElementVo.getModelId());
+            List<T> idList = this.list(idWrapper);
+            if (idList.isEmpty()) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), String.format("保存失败，该id[%s]下无对应数据！", modelElementVo.getId()));
             }
-            if (list.size() > 1) {
+            // 编辑code不能重复
+            LambdaQueryWrapper<T> codeWrapper = new LambdaQueryWrapper<>();
+            codeWrapper.eq(T::getCode, modelElementVo.getCode());
+            codeWrapper.eq(T::getId, modelElementVo.getId());
+            codeWrapper.eq(T::getModelId, modelElementVo.getModelId());
+            List<T> codeList = this.list(codeWrapper);
+            if (codeList.size() > 1) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code][" + modelElementVo.getCode() + "]已存在！");
             }
             // 编辑name不能重复
-            LambdaQueryWrapper<T> wrapper2 = new LambdaQueryWrapper<>();
-            wrapper2.eq(T::getName, modelElementVo.getName());
-            wrapper2.eq(T::getId, modelElementVo.getId());
-            wrapper2.eq(T::getModelId, modelElementVo.getModelId());
-            List<T> list2 = this.list(wrapper2);
-            if (list2.isEmpty()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，该id下无对应数据！");
-            }
-            if (list2.size() > 1) {
+            LambdaQueryWrapper<T> nameWrapper = new LambdaQueryWrapper<>();
+            nameWrapper.eq(T::getName, modelElementVo.getName());
+            nameWrapper.eq(T::getId, modelElementVo.getId());
+            nameWrapper.eq(T::getModelId, modelElementVo.getModelId());
+            List<T> nameList = this.list(nameWrapper);
+            if (nameList.size() > 1) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name][" + modelElementVo.getName() + "]已存在！");
             }
         }
