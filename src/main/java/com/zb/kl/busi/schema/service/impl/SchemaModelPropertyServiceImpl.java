@@ -16,20 +16,12 @@ import com.zb.kl.busi.schema.vo.SchemaModelPropertyVo;
 import com.zb.kl.busi.schema.mapper.SchemaModelPropertyMapper;
 import com.zb.kl.busi.schema.service.ISchemaModelPropertyService;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
-import com.zb.util.excelOperate.ExcelOperateUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.beans.factory.annotation.Autowired;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
@@ -85,13 +77,27 @@ public class SchemaModelPropertyServiceImpl extends ServiceImpl<SchemaModelPrope
                 size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
                 Long pageNo = Long.parseLong(current); //开始页
                 Long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                String search = null;
                 for(Map.Entry<String,Object> mp:columnMap.entrySet()){
                     String key = mp.getKey();
                     Object value= mp.getValue();
                     if(ObjectUtil.isNotEmpty(value)){
-                        qw.eq(key,value);
+                        if ("name".equals(key) || "code".equals(key)) {
+                            if ("name".equals(key)) {
+                                search = String.valueOf(value);
+                            }
+                        } else {
+                            qw.eq(key,value);
+                        }
                     }
+                }
+                if (StrUtil.isNotEmpty(search)) {
+                    String finalSearch = search;
+                    qw.and(w -> {
+                        w.like("name", finalSearch).or();
+                        w.like("code", finalSearch);
+                    });
                 }
 
                 IPage<SchemaModelProperty> page = new Page<>(pageNo, pageSize);
