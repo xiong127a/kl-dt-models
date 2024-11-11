@@ -2,10 +2,9 @@ package com.zb.kl.client;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
-import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
-import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -56,44 +55,41 @@ public class BuilderDataSchemaClient {
     /**
      * 数据模型发布
      * @param text 数据模型定义
-     * @return 就否成功
+     * @return 响应
      */
-    public Boolean release(String text) {
+    public APIResponse<Object> release(String text) {
         log.info("BuilderDataSchemaClient.release.parameter:{}", text);
         String result = httpclient().postJSON(releaseUrl, JSON.parseObject(text));
         log.info("BuilderDataSchemaClient.release.result:{}", result);
+        APIResponse<Object> response = APIResponse.failure();
         if (StringUtils.isNotEmpty(result)) {
-            JSONObject jsonObject = JSON.parseObject(result);
-            Integer code = jsonObject.getInteger("code");
-            if (Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
-                return jsonObject.getBoolean("data");
-            } else {
-                throw new GlobalException(jsonObject.getString("msg"));
+            try {
+                response = JSON.parseObject(result, APIResponse.class);
+            } catch (Exception e) {
+                response = APIResponse.failure(ResponseCode.FAILED.getCode(), "发布失败！DataSchema模型调用发布失败，请检查服务！");
             }
         }
-        return null;
+        return response;
     }
 
     /**
      * 数据模型删除
      * @param id 数据模型id
-     * @return 是否成功
+     * @return 响应
      */
-    public boolean delete(String id) {
+    public APIResponse<Object> delete(String id) {
         log.info("BuilderDataSchemaClient.delete:parameter:{}", id);
         String result = httpclient().get(deleteUrl + "?id=" + id);
         log.info("BuilderDataSchemaClient.delete:result:{}", result);
-        if (StringUtils.isEmpty(result)) {
-            log.error("模型删除失败！");
-            return false;
+        APIResponse<Object> response = APIResponse.failure();
+        if (StringUtils.isNotEmpty(result)) {
+            try {
+                response = JSON.parseObject(result, APIResponse.class);
+            } catch (Exception e) {
+                response = APIResponse.failure(ResponseCode.FAILED.getCode(), "删除失败！DataSchema模型调用删除失败，请检查服务！");
+            }
         }
-        JSONObject jsonObject = JSON.parseObject(result);
-        Integer code = jsonObject.getInteger("code");
-        if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
-            log.error("模型删除失败！响应码异常！" + result);
-            return false;
-        }
-        return true;
+        return response;
     }
 
     private Httpclient httpclient() {

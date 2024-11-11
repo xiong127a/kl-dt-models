@@ -352,7 +352,10 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                     propertyService.remove(qw); //批量删除属性信息
                     response = APIResponse.success(0, "删除成功!");
                     for (String dataSchemaId : idList) {
-                        dataSchemaClient.delete(dataSchemaId);
+                        APIResponse<Object> deleteResponse = dataSchemaClient.delete(dataSchemaId);
+                        if (!ResponseCode.SUCCESS.getCode().equals(deleteResponse.getCode())) {
+                            throw new GlobalException(deleteResponse.getMsg());
+                        }
                     }
                 } else {
                     response = APIResponse.failure(1, "删除失败!");
@@ -362,6 +365,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
             log.info("SchemaModelInformationServiceImpl.deleteSchemaModelInformation,自定义模型列表删除的响应参数为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
             log.error("SchemaModelInformationServiceImpl.deleteSchemaModelInformation,自定义模型列表删除异常:{}", e.getMessage());
+            throw new GlobalException(e.getMessage());
         }
         return response;
     }
@@ -382,21 +386,16 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                         definitionList.add(dataSchemaDefinition);
                     }
                 }
-                Boolean modelFlag = false;
                 //调用模型定义的接口
                 if (!CollectionUtils.isEmpty(definitionList)) {
                     DataSchemaDefinition v = definitionList.get(0);
                     //TODO 调用模型定义的接口 新接口开发中。。。
-                    modelFlag = dataSchemaClient.release(JSON.toJSONString(v));
-                    if (modelFlag == null) {
-                        throw new GlobalException("调用构建服务异常！");
+                    response = dataSchemaClient.release(JSON.toJSONString(v));
+                    if (!ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
+                        throw new GlobalException(response.getMsg());
                     }
-                    if (modelFlag) {
-                        log.info("SchemaModelInformationServiceImpl.modelPublishOperate,调用模型定义接口成功!!");
-                        response = APIResponse.success();
-                    } else {
-                        response = APIResponse.failure(ResponseCode.FAILED.getCode(), "发布失败！数据模型（DataSchema）存在错误！");
-                    }
+                    log.info("SchemaModelInformationServiceImpl.modelPublishOperate,调用模型定义接口成功!!");
+                    response = APIResponse.success();
                 }
             }
             log.info("SchemaModelInformationServiceImpl.modelPublishOperate,自定义模型列表发布或者撤回的响应参数为:{}", JSON.toJSONString(response));
