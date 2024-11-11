@@ -20,6 +20,7 @@ import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
@@ -302,7 +303,8 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             }
             log.info("ModelPropertyServiceImpl.saveOrUpdateModelProperty,模型属性（孪生体、数字模型等）新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
-            log.error("ModelPropertyServiceImpl.saveOrUpdateModelProperty,模型属性（孪生体、数字模型等）新增或者修改的异常:",e);
+            log.error("ModelPropertyServiceImpl.saveOrUpdateModelProperty,模型属性（孪生体、数字模型等）新增或者修改的异常:", e);
+            throw new GlobalException(e.getMessage());
         }
         return response;
     }

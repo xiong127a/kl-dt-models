@@ -203,7 +203,10 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                             operateProperty2(cmd.getPropertyList(), modelId);
                             response = APIResponse.success(0, "更新成功!", schemaModelInformation.getId());
                             //保存时同步更新模型状态
-                            modelPublishOperate(modelId);
+                            APIResponse<Object> releaseResponse = modelPublishOperate(modelId);
+                            if (!ResponseCode.SUCCESS.getCode().equals(releaseResponse.getCode())) {
+                                throw new GlobalException(releaseResponse.getMsg());
+                            }
                         } else {
                             response = APIResponse.failure(1, "更新失败!");
                         }
@@ -231,7 +234,10 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                             operateProperty2(cmd.getPropertyList(), modelId);
                             response = APIResponse.success(0, "新增成功!", schemaModelInformation.getId());
                             //保存时同步更新模型状态
-                            modelPublishOperate(modelId);
+                            APIResponse<Object> releaseResponse = modelPublishOperate(modelId);
+                            if (!ResponseCode.SUCCESS.getCode().equals(releaseResponse.getCode())) {
+                                throw new GlobalException(releaseResponse.getMsg());
+                            }
                         } else {
                             response = APIResponse.failure(1, "新增失败!");
                         }
@@ -241,6 +247,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
             }
         } catch (Exception e) {
             log.error("SchemaModelInformationServiceImpl.saveOrUpdateSchemaModelInformation,自定义模型列表新增或者修改的异常:{}", e.getMessage());
+            throw new GlobalException(e.getMessage());
         }
         return response;
     }
@@ -359,10 +366,10 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
         return response;
     }
 
-    public APIResponse modelPublishOperate(String ids) {
-        APIResponse response = new APIResponse();
+    public APIResponse<Object> modelPublishOperate(String ids) {
+        APIResponse<Object> response = APIResponse.failure();
         try {
-            log.info("AspectModelInformationServiceImpl.saveOrUpdateAspectModelInformation,自定义模型列表发布或者撤回的请求参数id为:{},操作类型:{}", ids);
+            log.info("SchemaModelInformationServiceImpl.modelPublishOperate,自定义模型列表发布或者撤回的请求参数ids为:{}", ids);
             if (CharSequenceUtil.isNotBlank(ids)) {
                 List<DataSchemaDefinition> definitionList = new ArrayList<>();
                 List<String> idList = CharSequenceUtil.split(ids, ",");
@@ -385,16 +392,17 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                         throw new GlobalException("调用构建服务异常！");
                     }
                     if (modelFlag) {
-                        log.info("AspectModelInformationServiceImpl.modelPublishOperate,调用模型定义接口成功!!");
+                        log.info("SchemaModelInformationServiceImpl.modelPublishOperate,调用模型定义接口成功!!");
+                        response = APIResponse.success();
                     } else {
-                        throw new GlobalException("调用模型定义接口失败!!");
+                        response = APIResponse.failure(ResponseCode.FAILED.getCode(), "发布失败！数据模型（DataSchema）存在错误！");
                     }
                 }
             }
-            log.info("AspectModelInformationServiceImpl.saveOrUpdateAspectModelInformation,自定义模型列表发布或者撤回的响应参数为:{}", JSON.toJSONString(response));
+            log.info("SchemaModelInformationServiceImpl.modelPublishOperate,自定义模型列表发布或者撤回的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
-            response = APIResponse.success(1, e.getMessage());
+            throw new GlobalException(e.getMessage());
         }
         return response;
     }
