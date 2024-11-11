@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.zb.kl.busi.digital_thread.dto.DigitalThreadEntityDTO;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
+import com.zb.kl.busi.digital_thread.entity.TaskEntity;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadVo;
@@ -117,7 +118,23 @@ public class DigitalThreadController {
                                                              @RequestParam("code") Long code) {
         log.info("enter DigitalThreadController.getDigitalThread()");
 
-        return APIResponse.success(this.digitalThreadService.getDigitalThread(projectCode, code));
+        DigitalThreadInfoVo digitalThreadInfoVo = this.digitalThreadService.getDigitalThread(projectCode, code);
+        List<TaskEntity> tasks = digitalThreadInfoVo.getTasks();
+
+        for (TaskEntity task : tasks) {
+            /**
+             * 数据源类型时，需要将nodeType和taskType的值反一下,nodeType是具体的数据源类型,如Mysql、KAFKA等,前端用taskTYpe展示的
+             * 因为多分那就写了一种类型的插件:DIGITALSYSTEM,而前端又是通过taskType判断的
+             */
+            if ("DIGITALSYSTEM".equalsIgnoreCase(task.getTaskType())){
+                String taskType = task.getTaskType();
+                String nodeType = task.getNodeType();
+                task.setTaskType(nodeType);
+                task.setNodeType(taskType);
+            }
+
+        }
+        return APIResponse.success(digitalThreadInfoVo);
     }
 
     @ApiOperation(value = "数字线程列表")

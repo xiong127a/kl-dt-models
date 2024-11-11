@@ -385,13 +385,13 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
                 log.info("实体节点参数taskParams={}", JSON.toJSON(taskParams));
                 //孪生体节点参数
                 DigitalTwinParameters dtParameters = JSON.parseObject(taskParams, DigitalTwinParameters.class);
-                //孪生体节点参数
+                /*//孪生体节点参数
                 DigitalTwinDefine dtDefine = dtParameters.getDtDefine();
                 //孪生体信息
                 TwinningDefinition twinningDefinition = dtDefine.getTwin();
                 //孪生体id
                 String twinId = twinningDefinition.getId();
-                task.setTwinBodyId(twinId);
+                task.setTwinBodyId(twinId);*/
                 task.setDigitalSystemId(dtParameters.getDigitalSystemId());
             }
 

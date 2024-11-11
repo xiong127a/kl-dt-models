@@ -194,20 +194,6 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         List<TaskEntity> tasks = this.taskService.list(new LambdaQueryWrapper<TaskEntity>()
                 .in(TaskEntity::getCode, taskCodes));
 
-        for (TaskEntity task : tasks) {
-            /**
-             * 数据源类型时，需要将nodeType和taskType的值反一下,nodeType是具体的数据源类型,如Mysql、KAFKA等,前端用taskTYpe展示的
-             * 因为多分那就写了一种类型的插件:DIGITALSYSTEM,而前端又是通过taskType判断的
-             */
-            if ("DIGITALSYSTEM".equalsIgnoreCase(task.getTaskType())){
-                String taskType = task.getTaskType();
-                String nodeType = task.getNodeType();
-                task.setTaskType(nodeType);
-                task.setNodeType(taskType);
-            }
-
-        }
-
         return DigitalThreadInfoVo.builder()
                 .digitalThread(entity)
                 .relations(relations)
