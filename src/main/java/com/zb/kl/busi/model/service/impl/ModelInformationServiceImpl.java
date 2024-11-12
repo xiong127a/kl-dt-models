@@ -695,6 +695,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 definition.setUpdateTime(relation.getUpdateTime());
                 definition.setModelId(relation.getRelationId());
                 definition.setModelCode(relation.getRelationCode());
+                definition.setModelName(relation.getRelationName());
                 definition.setMemberName(relation.getName());
                 definition.setModelType(ModelType.DigitalTwin);
                 definition.setRelationshipType(RelationshipType.DEPENDENCY);
