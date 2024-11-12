@@ -15,8 +15,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceEntity;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceImplEntity;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceParam;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelService;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelServiceMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceInfoService;
@@ -61,7 +61,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
-public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServiceMapper, AspectModelServiceImplEntity> implements IAspectModelServiceService {
+public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServiceMapper, AspectModelService> implements IAspectModelServiceService {
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -79,11 +79,11 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     DtBuilderApi dtBuilderApi;
 
     @Override
-    public List<ServiceDefinition> getAspectModelServiceList(AspectModelServiceImplEntity aspectModelService) {
+    public List<ServiceDefinition> getAspectModelServiceList(AspectModelService aspectModelService) {
         List<ServiceDefinition> serviceDefinition = new ArrayList<>();
         try {
             log.info("AspectModelServiceServiceImpl.getAspectModelServiceList,数字模型的服务与内置服务列表查询的请求参数为:{}", JSON.toJSONString(aspectModelService));
-            List<AspectModelServiceImplEntity> list = getAspectModelServiceImplEntityList(aspectModelService);
+            List<AspectModelService> list = getAspectModelServiceImplEntityList(aspectModelService);
             serviceDefinition = getServiceDefinition(list);
             log.info("AspectModelServiceServiceImpl.getAspectModelServiceList,数字模型的服务与内置服务列表的响应参数为:{}", serviceDefinition);
         } catch (Exception e) {
@@ -94,11 +94,11 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     }
 
     @Override
-    public List<ServiceDefinitionVo> getAspectModelServices(AspectModelServiceImplEntity aspectModelService) {
+    public List<ServiceDefinitionVo> getAspectModelServices(AspectModelService aspectModelService) {
         List<ServiceDefinitionVo> serviceDefinition = new ArrayList<>();
         try {
             log.info("AspectModelServiceServiceImpl.getAspectModelServices,数字模型的服务与内置服务列表查询的请求参数为:{}", JSON.toJSONString(aspectModelService));
-            List<AspectModelServiceImplEntity> list = getAspectModelServiceImplEntityList(aspectModelService);
+            List<AspectModelService> list = getAspectModelServiceImplEntityList(aspectModelService);
             serviceDefinition = getServiceDefinitionVo(list);
             log.info("AspectModelServiceServiceImpl.getAspectModelServices,数字模型的服务与内置服务列表的响应参数为:{}", serviceDefinition);
         } catch (Exception e) {
@@ -109,8 +109,8 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     }
 
     @Override
-    public List<AspectModelServiceImplEntity> getAspectModelServiceImplEntityList(AspectModelServiceImplEntity aspectModelService) {
-        List<AspectModelServiceImplEntity> list = new ArrayList<>();
+    public List<AspectModelService> getAspectModelServiceImplEntityList(AspectModelService aspectModelService) {
+        List<AspectModelService> list = new ArrayList<>();
         if (ObjectUtil.isNotEmpty(aspectModelService)) {
             Map<String, Object> map = objectMapper.convertValue(aspectModelService, new TypeReference<Map<String, Object>>() {
             });
@@ -122,12 +122,12 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     }
 
     @Override
-    public List<ServiceImplementationDefinition> getServiceImplementationDefinition(List<AspectModelServiceImplEntity> list) {
+    public List<ServiceImplementationDefinition> getServiceImplementationDefinition(List<AspectModelService> list) {
         return list.stream()
                 .map((this::buildServiceImplementationDefinition)).collect(Collectors.toList());
     }
 
-    private ServiceImplementationDefinition buildServiceImplementationDefinition(AspectModelServiceImplEntity service) {
+    private ServiceImplementationDefinition buildServiceImplementationDefinition(AspectModelService service) {
         ServiceImplementationDefinition definition = new ServiceImplementationDefinition();
         definition.setId(service.getId());
         definition.setName(service.getName());
@@ -141,12 +141,12 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     }
 
     @Override
-    public APIResponse<PageInfo<AspectModelServiceImplEntity>> getAspectModelServicePageList(AspectModelServiceVo aspectModelService) {
-        APIResponse<PageInfo<AspectModelServiceImplEntity>> response = new APIResponse<>();
+    public APIResponse<PageInfo<AspectModelService>> getAspectModelServicePageList(AspectModelServiceVo aspectModelService) {
+        APIResponse<PageInfo<AspectModelService>> response = new APIResponse<>();
         try {
             log.info("AspectModelServiceServiceImpl.getAspectModelServicePageList,数字模型的服务定义表分页查询列表的请求参数为:{}", JSON.toJSONString(aspectModelService));
             if (ObjectUtil.isNotEmpty(aspectModelService)) {
-                QueryWrapper<AspectModelServiceImplEntity> qw = new QueryWrapper<>();
+                QueryWrapper<AspectModelService> qw = new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(aspectModelService, new TypeReference<Map<String, Object>>() {
                 });
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
@@ -164,9 +164,9 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                     }
                 }
 
-                IPage<AspectModelServiceImplEntity> page = new Page<>(pageNo, pageSize);
-                IPage<AspectModelServiceImplEntity> pageInfo = this.page(page, qw);
-                PageInfo<AspectModelServiceImplEntity> result = PageInfo.page(pageInfo);
+                IPage<AspectModelService> page = new Page<>(pageNo, pageSize);
+                IPage<AspectModelService> pageInfo = this.page(page, qw);
+                PageInfo<AspectModelService> result = PageInfo.page(pageInfo);
                 response = APIResponse.success(result);
             }
             log.info("AspectModelServiceServiceImpl.getAspectModelServicePageList,数字模型的服务定义表分页查询列表的响应参数为:{}", JSON.toJSONString(response));
@@ -178,11 +178,11 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     }
 
     @Override
-    public APIResponse<AspectModelServiceImplEntity> getAspectModelServiceDetailById(String id) {
-        APIResponse<AspectModelServiceImplEntity> response = new APIResponse<>();
+    public APIResponse<AspectModelService> getAspectModelServiceDetailById(String id) {
+        APIResponse<AspectModelService> response = new APIResponse<>();
         try {
             log.info("AspectModelServiceServiceImpl.getAspectModelServiceDetailById,数字模型的服务定义表的详情的请求参数id为:{}", id);
-            AspectModelServiceImplEntity aspectModelService = new AspectModelServiceImplEntity();
+            AspectModelService aspectModelService = new AspectModelService();
             if (CharSequenceUtil.isNotBlank(id)) {
                 aspectModelService = this.getById(id);
             }
@@ -191,9 +191,9 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                 JSONObject json = JSON.parseObject(aspectModelService.getExtraInfo());
                 aspectModelService.setExtraInfos(json);
             }
-            AspectModelServiceEntity aspectModelServiceInfo = new AspectModelServiceEntity();
-            aspectModelServiceInfo.setServiceId(id);
-            aspectModelService.setAspectModelServiceInfoEntities(aspectModelServiceInfoService.getAspectModelServiceInfoList(aspectModelServiceInfo).getData());
+            AspectModelServiceParam aspectModelServiceParam = new AspectModelServiceParam();
+            aspectModelServiceParam.setServiceId(id);
+            aspectModelService.setAspectModelServiceInfoEntities(aspectModelServiceInfoService.getAspectModelServiceInfoList(aspectModelServiceParam).getData());
 
 
             response = APIResponse.success(aspectModelService);
@@ -209,7 +209,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
 
     @Transactional(rollbackFor = {GlobalException.class})
     @Override
-    public APIResponse saveOrUpdateAspectModelService(AspectModelServiceImplEntity aspectModelService) {
+    public APIResponse saveOrUpdateAspectModelService(AspectModelService aspectModelService) {
         APIResponse response = new APIResponse();
         /*校验名称*/
         checkName(aspectModelService);
@@ -239,8 +239,8 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                     response = APIResponse.failure(1, "新增失败!");
                 }
             }
-            List<AspectModelServiceEntity> aspectModelServiceInfoEntities = aspectModelService.getAspectModelServiceInfoEntities();
-            aspectModelServiceInfoService.saveOrUpdateAspectModelServiceInfoList(aspectModelServiceInfoEntities, aspectModelService.getId());
+            List<AspectModelServiceParam> aspectModelServiceParamList = aspectModelService.getAspectModelServiceInfoEntities();
+            aspectModelServiceInfoService.saveOrUpdateAspectModelServiceInfoList(aspectModelServiceParamList, aspectModelService.getId());
 
             log.info("AspectModelServiceServiceImpl.saveOrUpdateAspectModelService,数字模型的服务定义表新增或者修改的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
@@ -260,8 +260,8 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                 List<String> idList = CharSequenceUtil.split(ids, ",");
                 boolean flag = this.removeByIds(idList);
                 if (flag) {
-                    LambdaUpdateWrapper<AspectModelServiceEntity> qwsi = new LambdaUpdateWrapper<>();
-                    qwsi.in(AspectModelServiceEntity::getServiceId, ids);
+                    LambdaUpdateWrapper<AspectModelServiceParam> qwsi = new LambdaUpdateWrapper<>();
+                    qwsi.in(AspectModelServiceParam::getServiceId, ids);
                     aspectModelServiceInfoService.remove(qwsi);//批量删除服务实现信息
                     response = APIResponse.success(0, "删除成功!");
                 } else {
@@ -281,16 +281,16 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
      *
      * @param aspectModelService 数字模型服务定义
      */
-    private void checkName(AspectModelServiceImplEntity aspectModelService) {
+    private void checkName(AspectModelService aspectModelService) {
         String serviceCode = aspectModelService.getCode();
         String serviceId = aspectModelService.getId();
         if (CharSequenceUtil.isNotBlank(serviceId)) {
-            LambdaQueryWrapper<AspectModelServiceImplEntity> qw = new LambdaQueryWrapper<>();
-            qw.eq(AspectModelServiceImplEntity::getCode, serviceCode);
-            qw.eq(AspectModelServiceImplEntity::getAmiId, aspectModelService.getAmiId());
-            List<AspectModelServiceImplEntity> aspectModelServiceEntities = this.list(qw);
+            LambdaQueryWrapper<AspectModelService> qw = new LambdaQueryWrapper<>();
+            qw.eq(AspectModelService::getCode, serviceCode);
+            qw.eq(AspectModelService::getAmiId, aspectModelService.getAmiId());
+            List<AspectModelService> aspectModelServiceEntities = this.list(qw);
             if (!CollectionUtils.isEmpty(aspectModelServiceEntities)) {
-                AspectModelServiceImplEntity aspectModelServiceEntity = aspectModelServiceEntities.get(0);
+                AspectModelService aspectModelServiceEntity = aspectModelServiceEntities.get(0);
                 if (!aspectModelServiceEntity.getId().equals(serviceId)) {
                     throw new GlobalException(1, "服务编码已存在！");
                 }
@@ -341,19 +341,19 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
 
     }
 
-    public List<ServiceDefinition> getServiceDefinition(List<AspectModelServiceImplEntity> list) {
-        List<String> serviceIds = list.stream().map(AspectModelServiceImplEntity::getId).collect(Collectors.toList());
-        Map<String, List<AspectModelServiceEntity>> serviceInfoMap = aspectModelServiceInfoService.getServiceInfoByServiceIds(serviceIds);
+    public List<ServiceDefinition> getServiceDefinition(List<AspectModelService> list) {
+        List<String> serviceIds = list.stream().map(AspectModelService::getId).collect(Collectors.toList());
+        Map<String, List<AspectModelServiceParam>> serviceInfoMap = aspectModelServiceInfoService.getServiceInfoByServiceIds(serviceIds);
         return list.stream()
                 .map(service -> buildServiceDefinition(service, serviceInfoMap)).collect(Collectors.toList());
     }
 
-    private ServiceDefinition buildServiceDefinition(AspectModelServiceImplEntity service, Map<String, List<AspectModelServiceEntity>> serviceInfoMap) {
+    private ServiceDefinition buildServiceDefinition(AspectModelService service, Map<String, List<AspectModelServiceParam>> serviceInfoMap) {
         ServiceDefinition definition = BeanUtil.copyProperties(service, ServiceDefinition.class);
         //definition.setCode(null);
-        List<AspectModelServiceEntity> AspectModelServiceEntityInfos = serviceInfoMap.get(service.getId());
-        if (org.apache.commons.collections4.CollectionUtils.isNotEmpty(AspectModelServiceEntityInfos)) {
-            List<FieldDefinition> fieldDefinitionList = AspectModelServiceEntityInfos.stream().map(this::buildFieldDefinition).collect(Collectors.toList());
+        List<AspectModelServiceParam> aspectModelServiceParamList = serviceInfoMap.get(service.getId());
+        if (org.apache.commons.collections4.CollectionUtils.isNotEmpty(aspectModelServiceParamList)) {
+            List<FieldDefinition> fieldDefinitionList = aspectModelServiceParamList.stream().map(this::buildFieldDefinition).collect(Collectors.toList());
             definition.setParameters(fieldDefinitionList);
         }
         FieldDefinition result = new FieldDefinition();
@@ -367,19 +367,19 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
         return definition;
     }
 
-    public List<ServiceDefinitionVo> getServiceDefinitionVo(List<AspectModelServiceImplEntity> list) {
-        List<String> serviceIds = list.stream().map(AspectModelServiceImplEntity::getId).collect(Collectors.toList());
-        Map<String, List<AspectModelServiceEntity>> serviceInfoMap = aspectModelServiceInfoService.getServiceInfoByServiceIds(serviceIds);
+    public List<ServiceDefinitionVo> getServiceDefinitionVo(List<AspectModelService> list) {
+        List<String> serviceIds = list.stream().map(AspectModelService::getId).collect(Collectors.toList());
+        Map<String, List<AspectModelServiceParam>> serviceInfoMap = aspectModelServiceInfoService.getServiceInfoByServiceIds(serviceIds);
         return list.stream()
                 .map(service -> buildServiceDefinitionVo(service, serviceInfoMap)).collect(Collectors.toList());
     }
 
-    private ServiceDefinitionVo buildServiceDefinitionVo(AspectModelServiceImplEntity service, Map<String, List<AspectModelServiceEntity>> serviceInfoMap) {
+    private ServiceDefinitionVo buildServiceDefinitionVo(AspectModelService service, Map<String, List<AspectModelServiceParam>> serviceInfoMap) {
         ServiceDefinitionVo definition = BeanUtil.copyProperties(service, ServiceDefinitionVo.class);
         //definition.setCode(null);
-        List<AspectModelServiceEntity> AspectModelServiceEntityInfos = serviceInfoMap.get(service.getId());
-        if (org.apache.commons.collections4.CollectionUtils.isNotEmpty(AspectModelServiceEntityInfos)) {
-            List<FieldDefinition> fieldDefinitionList = AspectModelServiceEntityInfos.stream().map(this::buildFieldDefinition).collect(Collectors.toList());
+        List<AspectModelServiceParam> aspectModelServiceParamList = serviceInfoMap.get(service.getId());
+        if (org.apache.commons.collections4.CollectionUtils.isNotEmpty(aspectModelServiceParamList)) {
+            List<FieldDefinition> fieldDefinitionList = aspectModelServiceParamList.stream().map(this::buildFieldDefinition).collect(Collectors.toList());
             definition.setParameters(fieldDefinitionList);
         }
         FieldDefinition result = new FieldDefinition();
@@ -395,7 +395,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
         return definition;
     }
 
-    private FieldDefinition buildFieldDefinition(AspectModelServiceEntity info) {
+    private FieldDefinition buildFieldDefinition(AspectModelServiceParam info) {
         FieldDefinition field = new FieldDefinition();
         field.setCode(info.getCode());
         field.setName(info.getName());

@@ -1,11 +1,10 @@
 package com.zb.kl.busi.aspectmodel.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceImplEntity;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceVo;
 
 import com.zb.kl.busi.aspectmodel.vo.ServiceDefinitionVo;
-import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
@@ -22,7 +21,7 @@ import java.util.List;
  * @author hhw
  * @since 2024-04-17 15:24:38
  */
-public interface IAspectModelServiceService extends IService<AspectModelServiceImplEntity> {
+public interface IAspectModelServiceService extends IService<AspectModelService> {
 
     /**
      * 分页查询列表
@@ -30,7 +29,7 @@ public interface IAspectModelServiceService extends IService<AspectModelServiceI
      * @param aspectModelService 查询条件,包括当前页数的key: page,以及每页显示的条数的key: size
      * @return
      */
-    APIResponse<PageInfo<AspectModelServiceImplEntity>> getAspectModelServicePageList(AspectModelServiceVo aspectModelService);
+    APIResponse<PageInfo<AspectModelService>> getAspectModelServicePageList(AspectModelServiceVo aspectModelService);
 
     /**
      * 按条件查询列表
@@ -38,7 +37,7 @@ public interface IAspectModelServiceService extends IService<AspectModelServiceI
      * @param aspectModelService 查询的数据的字段名和字段值
      * @return
      */
-    List<ServiceDefinition> getAspectModelServiceList(AspectModelServiceImplEntity aspectModelService);
+    List<ServiceDefinition> getAspectModelServiceList(AspectModelService aspectModelService);
 
     /**
      * 按条件查询列表
@@ -46,7 +45,7 @@ public interface IAspectModelServiceService extends IService<AspectModelServiceI
      * @param aspectModelService 查询的数据的字段名和字段值
      * @return
      */
-    List<ServiceDefinitionVo> getAspectModelServices(AspectModelServiceImplEntity aspectModelService);
+    List<ServiceDefinitionVo> getAspectModelServices(AspectModelService aspectModelService);
 
     /**
      * 按条件查询列表
@@ -54,7 +53,7 @@ public interface IAspectModelServiceService extends IService<AspectModelServiceI
      * @param aspectModelService 查询的数据的字段名和字段值
      * @return
      */
-    List<AspectModelServiceImplEntity> getAspectModelServiceImplEntityList(AspectModelServiceImplEntity aspectModelService);
+    List<AspectModelService> getAspectModelServiceImplEntityList(AspectModelService aspectModelService);
 
     /**
      * 根据id查询详情
@@ -62,7 +61,7 @@ public interface IAspectModelServiceService extends IService<AspectModelServiceI
      * @param id 主键id
      * @return
      */
-    APIResponse<AspectModelServiceImplEntity> getAspectModelServiceDetailById(String id);
+    APIResponse<AspectModelService> getAspectModelServiceDetailById(String id);
 
     /**
      * 新增或者更新
@@ -70,7 +69,7 @@ public interface IAspectModelServiceService extends IService<AspectModelServiceI
      * @param aspectModelService 需要处理的对象
      * @return
      */
-    APIResponse saveOrUpdateAspectModelService(AspectModelServiceImplEntity aspectModelService);
+    APIResponse saveOrUpdateAspectModelService(AspectModelService aspectModelService);
 
     /**
      * 按条件进行删除
@@ -85,14 +84,14 @@ public interface IAspectModelServiceService extends IService<AspectModelServiceI
      * @param list 服务列表
      * @return 服务实现列表
      */
-    List<ServiceImplementationDefinition> getServiceImplementationDefinition(List<AspectModelServiceImplEntity> list);
+    List<ServiceImplementationDefinition> getServiceImplementationDefinition(List<AspectModelService> list);
 
     /**
      *  service转definition
      * @param list 服务列表
      * @return 服务定义列表
      */
-    List<ServiceDefinition> getServiceDefinition(List<AspectModelServiceImplEntity> list);
+    List<ServiceDefinition> getServiceDefinition(List<AspectModelService> list);
 
 
 }

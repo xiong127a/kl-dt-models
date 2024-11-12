@@ -1,8 +1,8 @@
 package com.zb.kl.busi.aspectmodel.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceEntity;
-import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceInfoVo;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceParam;
+import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceParamVo;
 
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
@@ -19,42 +19,42 @@ import java.util.Map;
  * @author hhw
  * @since 2024-04-18 10:37:13
  */
-public interface IAspectModelServiceInfoService extends IService<AspectModelServiceEntity> {
+public interface IAspectModelServiceInfoService extends IService<AspectModelServiceParam> {
 
     /**
      * 分页查询列表
      * @param aspectModelServiceInfo 查询条件,包括当前页数的key: page,以及每页显示的条数的key: size
      * @return
      */
-    APIResponse<PageInfo<AspectModelServiceEntity>> getAspectModelServiceInfoPageList(AspectModelServiceInfoVo aspectModelServiceInfo);
+    APIResponse<PageInfo<AspectModelServiceParam>> getAspectModelServiceInfoPageList(AspectModelServiceParamVo aspectModelServiceInfo);
 
     /**
      * 按条件查询列表
-     * @param aspectModelServiceInfo 查询的数据的字段名和字段值
+     * @param aspectModelServiceParam 查询的数据的字段名和字段值
      * @return
      */
-    APIResponse<List<AspectModelServiceEntity>> getAspectModelServiceInfoList(AspectModelServiceEntity aspectModelServiceInfo);
+    APIResponse<List<AspectModelServiceParam>> getAspectModelServiceInfoList(AspectModelServiceParam aspectModelServiceParam);
 
     /**
      * 通过服务的查询服务请求参数
      *
      * @param serviceIds 服务ids
      */
-    Map<String, List<AspectModelServiceEntity>> getServiceInfoByServiceIds(List<String> serviceIds);
+    Map<String, List<AspectModelServiceParam>> getServiceInfoByServiceIds(List<String> serviceIds);
 
     /**
      * 根据id查询详情
      * @param id 主键id
      * @return
      */
-    APIResponse<AspectModelServiceEntity> getAspectModelServiceInfoDetailById(String id);
+    APIResponse<AspectModelServiceParam> getAspectModelServiceInfoDetailById(String id);
 
     /**
      * 新增或者更新
-     * @param aspectModelServiceInfo 需要处理的对象
+     * @param aspectModelServiceParam 需要处理的对象
      * @return
      */
-    APIResponse saveOrUpdateAspectModelServiceInfo(AspectModelServiceEntity aspectModelServiceInfo);
+    APIResponse saveOrUpdateAspectModelServiceInfo(AspectModelServiceParam aspectModelServiceParam);
 
     /**
      * 新增或者更新
@@ -62,7 +62,7 @@ public interface IAspectModelServiceInfoService extends IService<AspectModelServ
      * @param list 需要处理的对象
      * @return
      */
-    void saveOrUpdateAspectModelServiceInfoList(List<AspectModelServiceEntity> list, String serviceId);
+    void saveOrUpdateAspectModelServiceInfoList(List<AspectModelServiceParam> list, String serviceId);
 
     /**
      * 按条件进行删除

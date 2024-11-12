@@ -23,7 +23,7 @@ import java.util.List;
 @Data
 @TableName("aspect_model_service")
 @ApiModel(value = "自定义模型的服务实现表对象", description = "自定义模型的服务实现表对象")
-public class AspectModelServiceImplEntity implements Serializable {
+public class AspectModelService implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -204,6 +204,6 @@ public class AspectModelServiceImplEntity implements Serializable {
      */
     @ApiModelProperty("自定义模型服务请求参数 list")
     @TableField(exist = false)
-    private List<AspectModelServiceEntity> aspectModelServiceInfoEntities;
+    private List<AspectModelServiceParam> aspectModelServiceInfoEntities; // TODO 跟前端同步改名
 
 }

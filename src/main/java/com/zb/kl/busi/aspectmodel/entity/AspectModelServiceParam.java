@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 @Data
 @TableName("aspect_model_service_info")
 @ApiModel(value = "自定义模型的服务实现表对象", description = "自定义模型的服务实现表对象")
-public class AspectModelServiceEntity implements Serializable {
+public class AspectModelServiceParam implements Serializable {
 
     private static final long serialVersionUID = 1L;
 

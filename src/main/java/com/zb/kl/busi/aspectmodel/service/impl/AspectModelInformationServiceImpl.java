@@ -22,13 +22,11 @@ import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
 import com.zb.kl.busi.aspectmodel.service.*;
 import com.zb.kl.busi.aspectmodel.vo.*;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
-import com.zb.kl.busi.digitaltwin.entity.DigitalTwinProperty2;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
 import com.zb.kl.busi.digitaltwin.vo.ServerLinkInfoVo;
 import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.busi.model.service.IModelPropertyService;
-import com.zb.kl.busi.schema.entity.SchemaModelProperty;
 import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constants;
@@ -58,10 +56,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import javax.annotation.Resource;
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -322,7 +317,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      * @param id
      */
     private List<ServerInfoVo> modelService(JSONObject data, String id, String serviceCategory) {
-        AspectModelServiceImplEntity aspectModelService = new AspectModelServiceImplEntity();
+        AspectModelService aspectModelService = new AspectModelService();
         aspectModelService.setAmiId(id);
         List<ServerInfoVo> serverInfoVoList = new ArrayList<>();
         if (Constent.DIGITAL_TWIN_TYPE_CUSTOM.equals(serviceCategory)) {
@@ -947,9 +942,9 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      */
     private void getModelService(String id, AspectDefinition aspectDefinition) {
         /*数字模型服务信息*/
-        AspectModelServiceImplEntity aspectModelService = new AspectModelServiceImplEntity();
+        AspectModelService aspectModelService = new AspectModelService();
         aspectModelService.setAmiId(id);
-        List<AspectModelServiceImplEntity> serviceImplList = aspectModelServiceService.getAspectModelServiceImplEntityList(aspectModelService);
+        List<AspectModelService> serviceImplList = aspectModelServiceService.getAspectModelServiceImplEntityList(aspectModelService);
 
         if (org.apache.commons.collections4.CollectionUtils.isNotEmpty(serviceImplList)) {
             aspectDefinition.setServiceImplementations(aspectModelServiceService.getServiceImplementationDefinition(serviceImplList));
@@ -962,7 +957,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
      */
     private void getModelServiceDetail(String id, AspectDefinition aspectDefinition) {
         /*数字模型服务信息*/
-        AspectModelServiceImplEntity aspectModelService = new AspectModelServiceImplEntity();
+        AspectModelService aspectModelService = new AspectModelService();
         aspectModelService.setAmiId(id);
         List<ServiceDefinition> serviceDefinitionList = aspectModelServiceService.getAspectModelServiceList(aspectModelService);
 
@@ -1094,13 +1089,13 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                         qw.in(AspectModelProperty::getAmiId, pIds);
                         propertyService.remove(qw); //批量删除属性信息
 
-                        LambdaUpdateWrapper<AspectModelServiceImplEntity> qws = new LambdaUpdateWrapper<>();
-                        qws.in(AspectModelServiceImplEntity::getAmiId, pIds);
-                        List<AspectModelServiceImplEntity> aspectModelServiceList = serviceService.list(qws);
+                        LambdaUpdateWrapper<AspectModelService> qws = new LambdaUpdateWrapper<>();
+                        qws.in(AspectModelService::getAmiId, pIds);
+                        List<AspectModelService> aspectModelServiceList = serviceService.list(qws);
                         if (!CollectionUtils.isEmpty(aspectModelServiceList)) {
-                            List<String> serviceIds = aspectModelServiceList.stream().map(AspectModelServiceImplEntity::getId).collect(Collectors.toList());
-                            LambdaUpdateWrapper<AspectModelServiceEntity> qwsi = new LambdaUpdateWrapper<>();
-                            qwsi.in(AspectModelServiceEntity::getServiceId, serviceIds);
+                            List<String> serviceIds = aspectModelServiceList.stream().map(AspectModelService::getId).collect(Collectors.toList());
+                            LambdaUpdateWrapper<AspectModelServiceParam> qwsi = new LambdaUpdateWrapper<>();
+                            qwsi.in(AspectModelServiceParam::getServiceId, serviceIds);
                             serviceService.removeByIds(serviceIds); //批量删除服务定义信息
                             serviceInfoService.remove(qwsi); //批量删除服务实现信息
                         }

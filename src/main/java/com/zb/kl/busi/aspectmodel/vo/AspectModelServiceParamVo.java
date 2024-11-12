@@ -1,7 +1,7 @@
 package com.zb.kl.busi.aspectmodel.vo;
 
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceEntity;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceParam;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -20,7 +20,7 @@ import java.io.Serializable;
  */
 @ApiModel(value = "自定义模型的服务实现表请求对象",description = "自定义模型的服务实现表请求对象")
 @Data
-public class AspectModelServiceInfoVo extends AspectModelServiceEntity implements Serializable {
+public class AspectModelServiceParamVo extends AspectModelServiceParam implements Serializable {
 
     @TableField(exist = false)
     @ApiModelProperty("当前页数")

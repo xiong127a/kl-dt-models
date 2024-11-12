@@ -11,10 +11,10 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceEntity;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceParam;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelServiceInfoMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceInfoService;
-import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceInfoVo;
+import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceParamVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
@@ -26,6 +26,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -41,19 +42,19 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
-public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelServiceInfoMapper, AspectModelServiceEntity> implements IAspectModelServiceInfoService {
+public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelServiceInfoMapper, AspectModelServiceParam> implements IAspectModelServiceInfoService {
 
     @Autowired
     private ObjectMapper objectMapper;
 
     @Override
-    public APIResponse<List<AspectModelServiceEntity>> getAspectModelServiceInfoList(AspectModelServiceEntity aspectModelServiceInfo) {
-        APIResponse<List<AspectModelServiceEntity>> response = new APIResponse<>();
+    public APIResponse<List<AspectModelServiceParam>> getAspectModelServiceInfoList(AspectModelServiceParam aspectModelServiceParam) {
+        APIResponse<List<AspectModelServiceParam>> response = new APIResponse<>();
         try {
-            log.info("AspectModelServiceInfoServiceImpl.getAspectModelServiceInfoList,数字模型的服务实现表查询列表的请求参数为:{}", JSON.toJSONString(aspectModelServiceInfo));
-            List<AspectModelServiceEntity> list = new ArrayList<>();
-            if (ObjectUtil.isNotEmpty(aspectModelServiceInfo)) {
-                Map<String, Object> map = objectMapper.convertValue(aspectModelServiceInfo, new TypeReference<Map<String, Object>>() {
+            log.info("AspectModelServiceInfoServiceImpl.getAspectModelServiceInfoList,数字模型的服务实现表查询列表的请求参数为:{}", JSON.toJSONString(aspectModelServiceParam));
+            List<AspectModelServiceParam> list = new ArrayList<>();
+            if (ObjectUtil.isNotEmpty(aspectModelServiceParam)) {
+                Map<String, Object> map = objectMapper.convertValue(aspectModelServiceParam, new TypeReference<Map<String, Object>>() {
                 });
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
@@ -74,12 +75,12 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
     }
 
     @Override
-    public APIResponse<PageInfo<AspectModelServiceEntity>> getAspectModelServiceInfoPageList(AspectModelServiceInfoVo aspectModelServiceInfo) {
-        APIResponse<PageInfo<AspectModelServiceEntity>> response = new APIResponse<>();
+    public APIResponse<PageInfo<AspectModelServiceParam>> getAspectModelServiceInfoPageList(AspectModelServiceParamVo aspectModelServiceInfo) {
+        APIResponse<PageInfo<AspectModelServiceParam>> response = new APIResponse<>();
         try {
             log.info("AspectModelServiceInfoServiceImpl.getAspectModelServiceInfoPageList, 自 定义模型的服务实现表分页查询列表的请求参数为:{}", JSON.toJSONString(aspectModelServiceInfo));
             if (ObjectUtil.isNotEmpty(aspectModelServiceInfo)) {
-                QueryWrapper<AspectModelServiceEntity> qw = new QueryWrapper<>();
+                QueryWrapper<AspectModelServiceParam> qw = new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(aspectModelServiceInfo, new TypeReference<Map<String, Object>>() {
                 });
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
@@ -97,9 +98,9 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
                     }
                 }
 
-                IPage<AspectModelServiceEntity> page = new Page<>(pageNo, pageSize);
-                IPage<AspectModelServiceEntity> pageInfo = this.page(page, qw);
-                PageInfo<AspectModelServiceEntity> result = PageInfo.page(pageInfo);
+                IPage<AspectModelServiceParam> page = new Page<>(pageNo, pageSize);
+                IPage<AspectModelServiceParam> pageInfo = this.page(page, qw);
+                PageInfo<AspectModelServiceParam> result = PageInfo.page(pageInfo);
                 response = APIResponse.success(result);
             }
             log.info("AspectModelServiceInfoServiceImpl.getAspectModelServiceInfoPageList,数字模型的服务实现表分页查询列表的响应参数为:{}", JSON.toJSONString(response));
@@ -111,25 +112,25 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
     }
 
     @Override
-    public Map<String,List<AspectModelServiceEntity>> getServiceInfoByServiceIds(List<String> serviceIds){
+    public Map<String,List<AspectModelServiceParam>> getServiceInfoByServiceIds(List<String> serviceIds){
         if(CollectionUtils.isEmpty(serviceIds)){
             return null;
         }
-        LambdaQueryWrapper<AspectModelServiceEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(AspectModelServiceEntity::getServiceId, serviceIds);
-        return this.list(wrapper).stream().collect(Collectors.groupingBy(AspectModelServiceEntity::getServiceId));
+        LambdaQueryWrapper<AspectModelServiceParam> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(AspectModelServiceParam::getServiceId, serviceIds);
+        return this.list(wrapper).stream().collect(Collectors.groupingBy(AspectModelServiceParam::getServiceId));
     }
 
     @Override
-    public APIResponse<AspectModelServiceEntity> getAspectModelServiceInfoDetailById(String id) {
-        APIResponse<AspectModelServiceEntity> response = new APIResponse<>();
+    public APIResponse<AspectModelServiceParam> getAspectModelServiceInfoDetailById(String id) {
+        APIResponse<AspectModelServiceParam> response = new APIResponse<>();
         try {
             log.info("AspectModelServiceInfoServiceImpl.getAspectModelServiceInfoDetailById,数字模型的服务实现表的详情的请求参数id为:{}", id);
-            AspectModelServiceEntity aspectModelServiceInfo = new AspectModelServiceEntity();
+            AspectModelServiceParam aspectModelServiceParam = new AspectModelServiceParam();
             if (CharSequenceUtil.isNotBlank(id)) {
-                aspectModelServiceInfo = this.getById(id);
+                aspectModelServiceParam = this.getById(id);
             }
-            response = APIResponse.success(aspectModelServiceInfo);
+            response = APIResponse.success(aspectModelServiceParam);
             log.info("AspectModelServiceInfoServiceImpl.getAspectModelServiceInfoDetailById,数字模型的服务实现表的详情的请求参数id为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
@@ -141,19 +142,19 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
 
 
     @Override
-    public APIResponse saveOrUpdateAspectModelServiceInfo(AspectModelServiceEntity aspectModelServiceInfo) {
+    public APIResponse saveOrUpdateAspectModelServiceInfo(AspectModelServiceParam aspectModelServiceParam) {
         APIResponse response = new APIResponse();
         try {
-            log.info("AspectModelServiceInfoServiceImpl.saveOrUpdateAspectModelServiceInfo,数字模型的服务实现表新增或者修改的请求参数为:{}", JSON.toJSONString(aspectModelServiceInfo));
-            if (CharSequenceUtil.isNotBlank(aspectModelServiceInfo.getId())) {
-                boolean flag = this.saveOrUpdate(aspectModelServiceInfo);
+            log.info("AspectModelServiceInfoServiceImpl.saveOrUpdateAspectModelServiceInfo,数字模型的服务实现表新增或者修改的请求参数为:{}", JSON.toJSONString(aspectModelServiceParam));
+            if (CharSequenceUtil.isNotBlank(aspectModelServiceParam.getId())) {
+                boolean flag = this.saveOrUpdate(aspectModelServiceParam);
                 if (flag) {
                     response = APIResponse.success(0, "更新成功!");
                 } else {
                     response = APIResponse.failure(1, "更新失败!");
                 }
             } else {
-                boolean flag = this.saveOrUpdate(aspectModelServiceInfo);
+                boolean flag = this.saveOrUpdate(aspectModelServiceParam);
                 if (flag) {
                     response = APIResponse.success(0, "新增成功!");
                 } else {
@@ -169,20 +170,23 @@ public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelSe
     }
 
     @Override
-    public void saveOrUpdateAspectModelServiceInfoList(List<AspectModelServiceEntity> list, String serviceId) {
-        LambdaQueryWrapper<AspectModelServiceEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AspectModelServiceEntity::getServiceId, serviceId);
+    public void saveOrUpdateAspectModelServiceInfoList(List<AspectModelServiceParam> list, String serviceId) {
+        LambdaQueryWrapper<AspectModelServiceParam> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AspectModelServiceParam::getServiceId, serviceId);
         this.remove(wrapper);
         if (CollectionUtils.isEmpty(list)) {
             return;
         }
-        list.forEach(service -> {
-            if (StringUtils.isEmpty(service.getId())) {
-                service.setId(UuidUtil.getUuid());
+        list.forEach(param -> {
+            if (StringUtils.isEmpty(param.getId())) {
+                param.setId(UuidUtil.getUuid());
             }
-            service.setCode(service.getName());
-            service.setServiceId(serviceId);
-            service.setExtraInfo(JSON.toJSONString(service.getExtraInfos()));
+            // TODO 此处加code和name
+            param.setCode(param.getName());
+            param.setServiceId(serviceId);
+            param.setCreateTime(LocalDateTime.now());
+            param.setUpdateTime(LocalDateTime.now());
+            param.setExtraInfo(JSON.toJSONString(param.getExtraInfos()));
         });
         this.saveBatch(list);
     }
