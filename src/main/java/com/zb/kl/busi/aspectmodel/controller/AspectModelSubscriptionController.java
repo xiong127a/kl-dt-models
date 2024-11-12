@@ -15,6 +15,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import springfox.documentation.annotations.ApiIgnore;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -31,6 +32,7 @@ import java.util.List;
  * @since 2024-04-22 14:14:11
  */
 @Slf4j
+@ApiIgnore
 @Api(value = "数字模型的事件订阅信息控制器",tags = "数字模型的事件订阅信息控制器")
 @RestController
 @RequestMapping("/aspectModelSubscription")

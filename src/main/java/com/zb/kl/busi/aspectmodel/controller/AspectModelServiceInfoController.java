@@ -2,7 +2,6 @@ package com.zb.kl.busi.aspectmodel.controller;
 
 
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceEntity;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceInfoVo;
@@ -14,6 +13,7 @@ import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+import springfox.documentation.annotations.ApiIgnore;
 
 import javax.annotation.Resource;
 import java.util.List;
@@ -27,6 +27,7 @@ import java.util.List;
  * @since 2024-04-18 10:37:13
  */
 @Slf4j
+@ApiIgnore
 @Api(value = "数字模型的服务实现表控制器",tags = "数字模型的服务实现表控制器")
 @RestController
 @RequestMapping("/aspectModelServiceInfo")
