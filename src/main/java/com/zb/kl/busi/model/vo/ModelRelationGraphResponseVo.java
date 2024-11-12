@@ -12,6 +12,9 @@ public class ModelRelationGraphResponseVo implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    @ApiModelProperty("id")
+    private String id;
+
     @ApiModelProperty("关系唯一编码code")
     private String relaCode;
 
