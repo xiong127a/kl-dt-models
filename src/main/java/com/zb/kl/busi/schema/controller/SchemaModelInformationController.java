@@ -9,6 +9,7 @@ import com.zb.kl.busi.schema.entity.SchemaModelInformation;
 import com.zb.kl.busi.schema.vo.SchemaModelInformationVo;
 import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -28,7 +29,7 @@ import java.util.List;
  * @since 2024-09-13 14:22:05
  */
 @Slf4j
-@Api(value = "自定义模型(数据模型)列表控制器",tags = "自定义模型(数据模型)列表控制器")
+@Api(value = "模型（DataSchema）",tags = "模型（DataSchema）")
 @RestController
 @RequestMapping("/schemaModelInformation")
 public class SchemaModelInformationController {
@@ -66,6 +67,19 @@ public class SchemaModelInformationController {
         APIResponse<SchemaModelCmd> response = new APIResponse<>();
         response = schemaModelInformationService.getSchemaModelInformationDetailById(id);
         log.info("SchemaModelInformationController.detailById:根据id查询自定义模型列表的详情的响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "定义详情（id）",notes = "根据id查询DataSchema模型定义详情")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
+    })
+    @GetMapping(value = "/definitionDetailById")
+    public APIResponse<DataSchemaDefinition> definitionDetailById(String id){
+        log.info("SchemaModelInformationController.definitionDetailById:根据id查询DataSchema模型定义详情的请求参数id为:{}", id);
+        APIResponse<DataSchemaDefinition> response = new APIResponse<>();
+        response = schemaModelInformationService.definitionDetailById(id);
+        log.info("SchemaModelInformationController.definitionDetailById:根据id查询DataSchema模型定义详情的响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

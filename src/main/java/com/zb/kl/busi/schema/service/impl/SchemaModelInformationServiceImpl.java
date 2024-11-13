@@ -370,6 +370,18 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
         return response;
     }
 
+    @Override
+    public APIResponse<DataSchemaDefinition> definitionDetailById(String id) {
+        APIResponse<DataSchemaDefinition> response = APIResponse.failure();
+        try {
+            DataSchemaDefinition dataSchemaDefinition = dataSchemaClient.detail(id);
+            response = APIResponse.success(dataSchemaDefinition);
+        } catch (Exception e) {
+            throw new GlobalException(ResponseCode.FAILED.getCode(), e.getMessage());
+        }
+        return response;
+    }
+
     public APIResponse<Object> modelPublishOperate(String ids) {
         APIResponse<Object> response = APIResponse.failure();
         try {

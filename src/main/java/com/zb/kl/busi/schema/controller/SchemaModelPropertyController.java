@@ -15,6 +15,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import springfox.documentation.annotations.ApiIgnore;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -31,7 +32,8 @@ import java.util.List;
  * @since 2024-09-13 14:26:44
  */
 @Slf4j
-@Api(value = "自定义模型(数据模型)中的模型定义表控制器",tags = "自定义模型(数据模型)中的模型定义表控制器")
+@ApiIgnore
+@Api(value = "模型属性（数据模型DataSchema）",tags = "模型属性（数据模型DataSchema）")
 @RestController
 @RequestMapping("/schemaModelProperty")
 public class SchemaModelPropertyController {

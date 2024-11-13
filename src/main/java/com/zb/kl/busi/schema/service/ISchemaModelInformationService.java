@@ -7,6 +7,7 @@ import com.zb.kl.busi.schema.vo.SchemaModelInformationVo;
 
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
 
 import java.util.List;
 
@@ -56,4 +57,6 @@ public interface ISchemaModelInformationService extends IService<SchemaModelInfo
      * @return
      */
     APIResponse<Object> deleteSchemaModelInformation(String ids);
+
+    APIResponse<DataSchemaDefinition> definitionDetailById(String id);
 }
