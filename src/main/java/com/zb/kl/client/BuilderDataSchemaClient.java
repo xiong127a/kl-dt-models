@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
@@ -48,6 +49,7 @@ public class BuilderDataSchemaClient {
             }
         } catch (Exception e) {
             e.printStackTrace();
+            throw new GlobalException("调用DataSchema详情失败！");
         }
         return null;
     }
