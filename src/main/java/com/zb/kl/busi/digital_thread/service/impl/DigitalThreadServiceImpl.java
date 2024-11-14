@@ -1,5 +1,6 @@
 package com.zb.kl.busi.digital_thread.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -647,15 +648,17 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             List<PropertyVo> globalParamList = JSON.parseArray(globalParams, PropertyVo.class);
 
             List<DigitalThreadGlobalParamDTO> globalParamDTOList = new ArrayList<>();
-            for (PropertyVo propertyVo : globalParamList) {
-                DigitalThreadGlobalParamDTO digitalThreadGlobalParamDTO = new DigitalThreadGlobalParamDTO();
-                digitalThreadGlobalParamDTO.setName(propertyVo.getProp());
-                digitalThreadGlobalParamDTO.setDataType(propertyVo.getType());
-                Map<String, Object> extraInfosMap = new HashMap<>();
-                extraInfosMap.put("defaultValue", propertyVo.getValue());
-                digitalThreadGlobalParamDTO.setExtraInfos(extraInfosMap);
-                globalParamDTOList.add(digitalThreadGlobalParamDTO);
-                digitalThreadEntityDTO.setGlobalParams(globalParamDTOList);
+            if (CollUtil.isNotEmpty(globalParamList)){
+                for (PropertyVo propertyVo : globalParamList) {
+                    DigitalThreadGlobalParamDTO digitalThreadGlobalParamDTO = new DigitalThreadGlobalParamDTO();
+                    digitalThreadGlobalParamDTO.setName(propertyVo.getProp());
+                    digitalThreadGlobalParamDTO.setDataType(propertyVo.getType());
+                    Map<String, Object> extraInfosMap = new HashMap<>();
+                    extraInfosMap.put("defaultValue", propertyVo.getValue());
+                    digitalThreadGlobalParamDTO.setExtraInfos(extraInfosMap);
+                    globalParamDTOList.add(digitalThreadGlobalParamDTO);
+                    digitalThreadEntityDTO.setGlobalParams(globalParamDTOList);
+                }
             }
             resultList.add(digitalThreadEntityDTO);
         }
