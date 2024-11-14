@@ -63,35 +63,54 @@ public class TwinningReleaseAspect {
 //        Object savePoint = TransactionAspectSupport.currentTransactionStatus().createSavepoint();
         TransactionStatus transactionStatus = null;
         try {
+            log.info("---环绕通知事务开始！---");
             transactionStatus = transactionManager.getTransaction(new DefaultTransactionDefinition());
-            log.info("---环绕通知！---");
+            System.out.println("--------------- isCompleted:" + transactionStatus.isCompleted() + ", isNewTransaction:" + transactionStatus.isNewTransaction());
+            log.info("---环绕通知主业务开始！---");
             Object proceed = joinPoint.proceed();
-            transactionManager.commit(transactionStatus);
+            log.info("---环绕通知主业务结束！---");
+//            log.info("---环绕通知主业务后事务提交开始！---");
+//            transactionManager.commit(transactionStatus);
+            System.out.println("-------------2-- isCompleted:" + transactionStatus.isCompleted() + ", isNewTransaction:" + transactionStatus.isNewTransaction());
+//            log.info("---环绕通知主业务后事务提交结束！---");
+            log.info("---环绕通知切面业务开始！---");
             release2(joinPoint, proceed, false);
+            log.info("---环绕通知切面业务结束！---");
             return proceed;
         } catch (Throwable throwable) {
-            log.info("---环绕通知异常回滚！---");
+            log.info("---环绕通知异常开始！---");
 //            TransactionAspectSupport.currentTransactionStatus().rollbackToSavepoint(savePoint);
 //            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             try {
+                System.out.println("-------------3-- isCompleted:" + transactionStatus.isCompleted() + ", isNewTransaction:" + transactionStatus.isNewTransaction());
                 if (transactionStatus != null && transactionStatus.isNewTransaction()
                         && !transactionStatus.isCompleted()) {
+                    log.info("---环绕通知异常事务回滚！---");
                     transactionManager.rollback(transactionStatus);
                 }
+                System.out.println("-------------4-- isCompleted:" + transactionStatus.isCompleted() + ", isNewTransaction:" + transactionStatus.isNewTransaction());
             } catch (Exception e) {
+                log.info("---环绕通知异常事务回滚异常！---");
                 log.error(e.getMessage());
             }
+            log.info("---环绕通知异常结束！---");
             throw new GlobalException(throwable.getMessage());
         } finally {
+            log.info("---环绕通知最终开始！---");
             try {
+                System.out.println("-------------5-- isCompleted:" + transactionStatus.isCompleted() + ", isNewTransaction:" + transactionStatus.isNewTransaction());
                 if (transactionStatus != null && transactionStatus.isNewTransaction()
                         && !transactionStatus.isCompleted()) {
                     //TODO: arms日志输出 堆栈相关信息
+                    log.info("---环绕通知最终事务提交！---");
                     transactionManager.commit(transactionStatus);
                 }
+                System.out.println("-------------6-- isCompleted:" + transactionStatus.isCompleted() + ", isNewTransaction:" + transactionStatus.isNewTransaction());
             } catch (Exception e) {
+                log.info("---环绕通知最终事务提交异常！---");
                 log.error(e.getMessage());
             }
+            log.info("---环绕通知最终结束！---");
         }
     }
 
