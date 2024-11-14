@@ -571,11 +571,13 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     .filter(k -> CharSequenceUtil.isNotBlank(k.getDigitalTwinService().getName()))
                     .filter(k -> CharSequenceUtil.isNotBlank(k.getDigitalTwinService().getCode()))
                     .collect(Collectors.toList());
+            log.info("过滤数字孪生服务名称和代码均不为空的结果列表:{}", JSON.toJSONString(result));
             if (!CollectionUtils.isEmpty(result)) {
                 result = result.stream()
                         .filter(v -> v.getDigitalTwinService().getName().toUpperCase().contains(request.getName().toUpperCase())
                                 || v.getDigitalTwinService().getCode().toUpperCase().contains(request.getName().toUpperCase()))
                         .collect(Collectors.toList());
+                log.info("过滤数字孪生服务名称和代码包含输入参数的结果列表:{}", JSON.toJSONString(result));
             }
         }
 
@@ -585,7 +587,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 result = result.stream().filter(v -> v.getDigitalTwinService().getResponseType().toUpperCase().contains(request.getDataType().toUpperCase())).collect(Collectors.toList());
             }
         }
-        result = serverInfoVoList.stream().sorted((v1, v2) -> v2.getDigitalTwinService().getCreateTime().compareTo(v1.getDigitalTwinService().getCreateTime())).toList();
+        result = result.stream().sorted((v1, v2) -> v2.getDigitalTwinService().getCreateTime().compareTo(v1.getDigitalTwinService().getCreateTime())).toList();
 
         return result;
     }

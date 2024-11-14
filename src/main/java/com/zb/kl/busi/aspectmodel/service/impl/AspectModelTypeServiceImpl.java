@@ -71,7 +71,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                 qw.eq(AspectModelType::getAspectModelType,aspectModelType);
             }
             list = this.list(qw);
-            List<AspectModelType> resultList = ListOperationUtil.sortedFieldOperate(list, "desc", "createTime");
+            List<AspectModelType> resultList = ListOperationUtil.sortedFieldOperate(list, "asc", "orderNum");
             response=APIResponse.success(resultList);
             log.info("AspectModelTypeServiceImpl.getAspectModelTypeList,数字模型的树形菜单查询列表的响应参数为:{}", JSON.toJSONString(response));
         }catch (Exception e){
@@ -151,6 +151,7 @@ public class AspectModelTypeServiceImpl extends ServiceImpl<AspectModelTypeMappe
                 String name = aspectModelType.getName();
                 LambdaQueryWrapper<AspectModelType> qw=new LambdaQueryWrapper<>();
                 qw.eq(AspectModelType::getAspectModelType, aspectModelType.getAspectModelType());
+                qw.ne(AspectModelType::getId,aspectModelType.getId());
                 qw.eq(AspectModelType::getName,name);
                 List<AspectModelType> list = this.list(qw);
                 List<AspectModelType> result = list.stream().filter(v -> !v.getId().equals(aspectModelType.getId())).collect(Collectors.toList());
