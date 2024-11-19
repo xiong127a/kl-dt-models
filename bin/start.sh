@@ -7,7 +7,7 @@ else
     kill -9  ${pid}
  
 fi
-rm -rf kl-dt-builder.log
+rm -rf kl-dt-models.log
 JAVA_MEM_OPTS=" -XX:+PrintClassHistogram -XX:+UseZGC -XX:+UseStringDeduplication -Xms2G -Xmx4G "
 
 #不生成启动日志
