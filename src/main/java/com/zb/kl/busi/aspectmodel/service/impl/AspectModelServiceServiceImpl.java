@@ -3,6 +3,7 @@ package com.zb.kl.busi.aspectmodel.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -19,14 +20,16 @@ import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceParam;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelService;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelServiceMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
-import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceInfoService;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceParamService;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceVo;
 import com.zb.kl.busi.aspectmodel.vo.ServiceDefinitionVo;
+import com.zb.kl.busi.model.entity.ModelService;
 import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.ResponseCode;
 import com.zb.kl.common.api.DtBuilderApi;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
@@ -45,10 +48,7 @@ import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -61,6 +61,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@Transactional
 public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServiceMapper, AspectModelService> implements IAspectModelServiceService {
 
     @Autowired
@@ -73,7 +74,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
     public IAspectModelPropertyService aspectModelPropertyService;
 
     @Resource
-    public IAspectModelServiceInfoService aspectModelServiceInfoService;
+    public IAspectModelServiceParamService aspectModelServiceParamService;
 
     @Resource
     DtBuilderApi dtBuilderApi;
@@ -193,7 +194,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
             }
             AspectModelServiceParam aspectModelServiceParam = new AspectModelServiceParam();
             aspectModelServiceParam.setServiceId(id);
-            aspectModelService.setAspectModelServiceInfoEntities(aspectModelServiceInfoService.getAspectModelServiceInfoList(aspectModelServiceParam).getData());
+            aspectModelService.setAspectModelServiceInfoEntities(aspectModelServiceParamService.getAspectModelServiceInfoList(aspectModelServiceParam).getData());
 
 
             response = APIResponse.success(aspectModelService);
@@ -224,7 +225,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
             if (CharSequenceUtil.isNotBlank(aspectModelService.getId())) {
                 boolean flag = this.saveOrUpdate(aspectModelService);
                 if (flag) {
-                    response = APIResponse.success(0, "更新成功!");
+                    response = APIResponse.success(0, "更新成功!", aspectModelService.getAmiId());
                 } else {
                     response = APIResponse.failure(1, "更新失败!");
                 }
@@ -234,46 +235,70 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                 aspectModelService.setId(UuidUtil.getUuid());
                 boolean flag = this.saveOrUpdate(aspectModelService);
                 if (flag) {
-                    response = APIResponse.success(0, "新增成功!");
+                    response = APIResponse.success(0, "新增成功!", aspectModelService.getAmiId());
                 } else {
                     response = APIResponse.failure(1, "新增失败!");
                 }
             }
             List<AspectModelServiceParam> aspectModelServiceParamList = aspectModelService.getAspectModelServiceInfoEntities();
-            aspectModelServiceInfoService.saveOrUpdateAspectModelServiceInfoList(aspectModelServiceParamList, aspectModelService.getId());
+            aspectModelServiceParamService.saveOrUpdateAspectModelServiceInfoList(aspectModelServiceParamList, aspectModelService.getId());
 
             log.info("AspectModelServiceServiceImpl.saveOrUpdateAspectModelService,数字模型的服务定义表新增或者修改的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
             e.printStackTrace();
             log.error("AspectModelServiceServiceImpl.saveOrUpdateAspectModelService,数字模型的服务定义表新增或者修改的异常:", e);
+            throw new GlobalException("保存失败！");
         }
         return response;
     }
 
-    @Transactional(rollbackFor = GlobalException.class)
     @Override
-    public APIResponse deleteAspectModelService(String ids) {
-        APIResponse response = new APIResponse();
-        try {
-            log.info("AspectModelServiceServiceImpl.deleteAspectModelService,数字模型的服务定义表删除的请求参数为:{}", ids);
-            if (CharSequenceUtil.isNotBlank(ids)) {
-                List<String> idList = CharSequenceUtil.split(ids, ",");
+    public APIResponse<Object> deleteAspectModelService(String ids) {
+        APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
+        try{
+            log.info("AspectModelServiceServiceImpl.deleteAspectModelService,服务（数字模型）删除的请求参数为:{}",ids);
+            if(StrUtil.isNotBlank(ids)){
+                List<String> idList = StrUtil.split(ids, ",");
+                HashSet<String> modelIdSet = new HashSet<>();
+                for (String id : idList) {
+                    AspectModelService modelService = this.getById(id);
+                    if (modelService == null) {
+                        throw new GlobalException("删除失败！服务[id:" + id + "]不存在！");
+                    }
+                    modelIdSet.add(modelService.getAmiId());
+                }
+                if (modelIdSet.size() != 1) {
+                    return APIResponse.failure(1,"删除失败！集合中包含不同模型服务！");
+                }
+                for (String serviceId : idList) {
+                    LambdaQueryWrapper<AspectModelServiceParam> wrapper = new LambdaQueryWrapper<>();
+                    wrapper.eq(AspectModelServiceParam::getServiceId, serviceId);
+                    aspectModelServiceParamService.remove(wrapper);
+                }
                 boolean flag = this.removeByIds(idList);
-                if (flag) {
-                    LambdaUpdateWrapper<AspectModelServiceParam> qwsi = new LambdaUpdateWrapper<>();
-                    qwsi.in(AspectModelServiceParam::getServiceId, ids);
-                    aspectModelServiceInfoService.remove(qwsi);//批量删除服务实现信息
-                    response = APIResponse.success(0, "删除成功!");
-                } else {
-                    response = APIResponse.failure(1, "删除失败!");
+                if(flag){
+                    response = APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
                 }
             }
-            log.info("AspectModelServiceServiceImpl.deleteAspectModelService,数字模型的服务定义表删除的响应参数为:{}", JSON.toJSONString(response));
-        } catch (Exception e) {
-            e.printStackTrace();
-            log.error("AspectModelServiceServiceImpl.deleteAspectModelService,数字模型的服务定义表删除异常:", e);
+            log.info("AspectModelServiceServiceImpl.deleteAspectModelService,服务（数字模型）删除的响应结果为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            log.error("AspectModelServiceServiceImpl.deleteAspectModelService,服务（数字模型）删除异常:",e);
+            throw new GlobalException("删除失败！");
         }
         return response;
+    }
+
+    @Override
+    public boolean deleteByModelId(String modelId) {
+        LambdaUpdateWrapper<AspectModelService> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(AspectModelService::getAmiId, modelId);
+        List<AspectModelService> list = this.list(wrapper);
+        List<String> idList = list.stream().map(AspectModelService::getId).toList();
+        if (!idList.isEmpty()) {
+            APIResponse<Object> response = deleteAspectModelService(String.join(",", idList));
+            return ResponseCode.SUCCESS.getCode().equals(response.getCode());
+        }
+        return false;
     }
 
     /**
@@ -343,7 +368,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
 
     public List<ServiceDefinition> getServiceDefinition(List<AspectModelService> list) {
         List<String> serviceIds = list.stream().map(AspectModelService::getId).collect(Collectors.toList());
-        Map<String, List<AspectModelServiceParam>> serviceInfoMap = aspectModelServiceInfoService.getServiceInfoByServiceIds(serviceIds);
+        Map<String, List<AspectModelServiceParam>> serviceInfoMap = aspectModelServiceParamService.getServiceInfoByServiceIds(serviceIds);
         return list.stream()
                 .map(service -> buildServiceDefinition(service, serviceInfoMap)).collect(Collectors.toList());
     }
@@ -369,7 +394,7 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
 
     public List<ServiceDefinitionVo> getServiceDefinitionVo(List<AspectModelService> list) {
         List<String> serviceIds = list.stream().map(AspectModelService::getId).collect(Collectors.toList());
-        Map<String, List<AspectModelServiceParam>> serviceInfoMap = aspectModelServiceInfoService.getServiceInfoByServiceIds(serviceIds);
+        Map<String, List<AspectModelServiceParam>> serviceInfoMap = aspectModelServiceParamService.getServiceInfoByServiceIds(serviceIds);
         return list.stream()
                 .map(service -> buildServiceDefinitionVo(service, serviceInfoMap)).collect(Collectors.toList());
     }

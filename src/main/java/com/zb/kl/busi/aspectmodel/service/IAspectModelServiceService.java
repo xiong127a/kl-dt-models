@@ -80,6 +80,13 @@ public interface IAspectModelServiceService extends IService<AspectModelService>
     APIResponse deleteAspectModelService(String ids);
 
     /**
+     * 根据模型id删除模型服务
+     * @param modelId 模型id
+     * @return 是否删除
+     */
+    boolean deleteByModelId(String modelId);
+
+    /**
      *  service转definition
      * @param list 服务列表
      * @return 服务实现列表

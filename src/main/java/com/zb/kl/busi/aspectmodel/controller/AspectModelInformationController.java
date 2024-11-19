@@ -2,17 +2,21 @@ package com.zb.kl.busi.aspectmodel.controller;
 
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
 import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
 import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelInformationVo;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelPropertyVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -40,6 +44,8 @@ public class AspectModelInformationController {
 
     @Resource
     private IAspectModelInformationService aspectModelInformationService;
+    @Resource
+    private IAspectModelPropertyService aspectModelPropertyService;
 
 
     @ApiOperation(value = "根据id查询数字模型(包含内置数字系统)的详情", notes = "根据id查询数字模型的详情")
@@ -75,7 +81,7 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "新增或编辑", notes = "数字模型的新增或者编辑接口")
+    @ApiOperation(value = "新增或编辑（数字模型）", notes = "数字模型的新增或者编辑接口")
     @PostMapping(value = "/saveOrUpdateAspectModelInformation")
     public APIResponse saveOrUpdateAspectModelInformation(@RequestBody AspectModelInformationRequest aspectModelInformation) {
         log.info("AspectModelInformationController.saveOrUpdateAspectModelInformation:数字模型列表的新增或者保存接口请求参数为:{}", JSON.toJSONString(aspectModelInformation));
@@ -91,10 +97,10 @@ public class AspectModelInformationController {
         log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:数字模型列表与属性的新增或者保存接口请求参数为:{}", JSON.toJSONString(propertyList));
         APIResponse response = new APIResponse<>();
         if (propertyList.isEmpty()) {
-            return APIResponse.failure(0, "属性数据不能为空");
+            return APIResponse.failure(1, "属性数据不能为空");
         }
         if (StringUtils.isEmpty(propertyList.get(0).getAmiId())) {
-            return APIResponse.failure(0, "数字模型id不能为空");
+            return APIResponse.failure(1, "数字模型id不能为空");
         }
         response = aspectModelInformationService.aspectModelProperty(propertyList, propertyList.get(0).getAmiId());
         log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:数字模型列表与属性的新增或者保存接口响应参数为:{}", JSON.toJSONString(response));
@@ -146,10 +152,10 @@ public class AspectModelInformationController {
     @ApiOperation(value = "属性删除（ids）", notes = "数字模型属性的删除接口")
     @GetMapping(value = "/deleteAspectModelProperty")
     public APIResponse deleteAspectModelProperty(String ids) {
-        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:数字模型属性的删除接口请求参数为:{}", ids);
+        log.info("AspectModelInformationController.deleteAspectModelProperty:数字模型属性的删除接口请求参数为:{}", ids);
         APIResponse response = new APIResponse<>();
-        response = aspectModelInformationService.deleteAspectModelProperty(ids);
-        log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:数字模型属性的删除接口响应参数为:{}", JSON.toJSONString(response));
+        response = aspectModelPropertyService.deleteAspectModelProperty(ids);
+        log.info("AspectModelInformationController.deleteAspectModelProperty:数字模型属性的删除接口响应结果为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -167,17 +173,17 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "模型定义（id）", notes = "根据id查询数字模型基本信息、属性、服务")
+    @ApiOperation(value = "模型完整定义（id、组装）", notes = "根据id查询数字模型基本信息、属性、服务，并拼装上根数字模型的服务")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
     })
     @GetMapping(value = "/queryModelCombinationById")
     public APIResponse<AspectDefinition> queryModelCombinationById(String id) {
-        log.info("AspectModelInformationController.queryModelsByIds:数字模型列表的查询接口请求参数为:{}", id);
+        log.info("AspectModelInformationController.queryModelCombinationById:数字模型列表的查询接口请求参数为:{}", id);
         APIResponse<AspectDefinition> response = new APIResponse<>();
         AspectDefinition modelled = aspectModelInformationService.modelCombination(id, Constent.DETAIL);
         response = APIResponse.success(modelled);
-        log.info("AspectModelInformationController.queryModelsByIds:数字模型列表的查询接口响应参数为:{}", JSON.toJSONString(response));
+        log.info("AspectModelInformationController.queryModelCombinationById:数字模型列表的查询接口响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 
@@ -238,6 +244,24 @@ public class AspectModelInformationController {
         APIResponse response = new APIResponse<>();
         response = aspectModelInformationService.getDigitalSystemModel(digitalSystemCode);
         log.info("AspectModelInformationController.getDigitalSystemModel:服务查看接口响应参数为:{}", JSON.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "测试-模型原始定义生成",notes = "模型（数字模型）的原始定义接口")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "id",value = "模型id",dataType = "String",required = true,example = "44d41970353849fd816352badbfc1017")
+    })
+    @GetMapping(value = "/definition")
+    public APIResponse<AspectDefinition> definition(String id){
+        log.info("AspectModelInformationController.definition:模型（数字模型）的原始定义接口请求参数为:{}", id);
+        APIResponse<AspectDefinition> response = APIResponse.failure();
+        AspectDefinition definition = aspectModelInformationService.definition(id);
+        if (definition == null) {
+            response = APIResponse.failure(ResponseCode.FAILED.getCode(), "参数错误！当前id对应的数字模型不存在！");
+        } else {
+            response = APIResponse.success(definition);
+        }
+        log.info("AspectModelInformationController.definition:模型（数字模型）的原始定义接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

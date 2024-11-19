@@ -7,6 +7,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -28,10 +29,7 @@ import com.zb.kl.busi.digitaltwin.vo.ServerLinkInfoVo;
 import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.busi.model.service.IModelPropertyService;
 import com.zb.kl.client.BuilderAspectsClient;
-import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.Constants;
-import com.zb.kl.common.Constent;
-import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.*;
 import com.zb.kl.common.api.DtBuilderApi;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.*;
@@ -77,7 +75,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     @Resource
     private IAspectModelServiceService serviceService;
     @Resource
-    private IAspectModelServiceInfoService serviceInfoService;
+    private IAspectModelServiceParamService serviceParamService;
     @Resource
     private IAspectModelSubscriptionService subscriptionService;
 
@@ -103,7 +101,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
     @Resource
     DtBuilderApi dtBuilderApi;
-
+    @Resource
+    private BuilderAspectsClient aspectClient;
 
     /**
      * 调用外部接口
@@ -638,7 +637,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                                 //operateProperty(propertyList, modelId); //更新属性信息
                                 response = APIResponse.success(0, "更新成功!", modelId);
                                 //保存时同步更新模型状态
-                                modelInformationPublishOrRevocation(modelId, Constent.RENEWAL);
+                                // 此处发布操作改用切面发布
+//                                modelInformationPublishOrRevocation(modelId, Constent.RENEWAL);
                             } else {
                                 response = APIResponse.failure(1, "更新失败!");
                             }
@@ -677,7 +677,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                                 //operateProperty(propertyList, modelId); //新增属性信息
                                 response = APIResponse.success(0, "新增成功!", modelId);
                                 //保存时同步更新模型状态
-                                modelInformationPublishOrRevocation(modelId, Constent.PUBLISH);
+//                                modelInformationPublishOrRevocation(modelId, Constent.PUBLISH);
                             } else {
                                 response = APIResponse.failure(1, "新增失败!");
                             }
@@ -971,9 +971,10 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 String code = GetDataByObjectUtill.getStringToObject(ja, "code");
                 String msg = GetDataByObjectUtill.getStringToObject(ja, "msg");
                 if ("0".equals(code)) {
-                    JSONObject data = ja.getJSONObject("data");
-                    if (ObjectUtil.isNotEmpty(data)) {
-                        AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
+                    String data = ja.getString("data");
+                    if (StrUtil.isNotEmpty(data)) {
+//                        AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
+                        AspectDefinition definition = JSON.parseObject(data, AspectDefinition.class);
                         List<ServiceDefinition> services = definition.getServices();   //获取服务列表
                         if (!CollectionUtils.isEmpty(services)) {
                             serviceDefinitionList.addAll(services);
@@ -1081,57 +1082,38 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 twinProQw.in(ModelProperty::getAspectId, idList);
                 List<ModelProperty> twinProperty2List = modelPropertyService.list(twinProQw);
                 if (!CollectionUtils.isEmpty(twinProperty2List)) {
-                    response = APIResponse.failure(1, "该模型已经和孪生体属性绑定，不可删除!");
+                    AspectModelInformation modelInformation = this.getById(twinProperty2List.get(0).getModelId());
+                    response = APIResponse.failure(1, String.format("删除失败！该模型已经被孪生体[%s]的属性[%s]绑定，不可删除!", modelInformation.getCode(), twinProperty2List.get(0).getCode()));
                 } else {
-                    //删除数字模型列表
-                    boolean flag = this.removeByIds(idList);
-                    if (flag) {
-                        List<String> pIds = CharSequenceUtil.split(ids, ",");
-                        LambdaUpdateWrapper<AspectModelProperty> qw = new LambdaUpdateWrapper<>();
-                        qw.in(AspectModelProperty::getAmiId, pIds);
-                        propertyService.remove(qw); //批量删除属性信息
-
-                        LambdaUpdateWrapper<AspectModelService> qws = new LambdaUpdateWrapper<>();
-                        qws.in(AspectModelService::getAmiId, pIds);
-                        List<AspectModelService> aspectModelServiceList = serviceService.list(qws);
-                        if (!CollectionUtils.isEmpty(aspectModelServiceList)) {
-                            List<String> serviceIds = aspectModelServiceList.stream().map(AspectModelService::getId).collect(Collectors.toList());
-                            LambdaUpdateWrapper<AspectModelServiceParam> qwsi = new LambdaUpdateWrapper<>();
-                            qwsi.in(AspectModelServiceParam::getServiceId, serviceIds);
-                            serviceService.removeByIds(serviceIds); //批量删除服务定义信息
-                            serviceInfoService.remove(qwsi); //批量删除服务实现信息
+                    for (String modelId : idList) {
+                        if (StrUtil.isNotEmpty(modelId)) {
+                            // 删除模型属性
+                            propertyService.deleteByModelId(modelId);
+                            // 删除模型服务
+                            serviceService.deleteByModelId(modelId);
+                            // 删除模型订阅
+//                            subscriptionService.deleteByModelId(modelId);
                         }
-
-                        LambdaUpdateWrapper<AspectModelSubscription> qwSubscription = new LambdaUpdateWrapper<>();
-                        qwSubscription.in(AspectModelSubscription::getAmiId, pIds);
-                        subscriptionService.remove(qwSubscription); //批量删除订阅信息
-
-                        response = APIResponse.success(0, "删除成功!");
+                    }
+                    // 调用构建服务删除
+                    for (String id : idList) {
+                        aspectClient.aspectUnrelease(id);
+                    }
+                    // 删除模型基本信息
+                    boolean flag = this.removeByIds(idList);
+                    if(flag){
+                        response = APIResponse.success(0,"删除成功!", idList);
                     } else {
-                        response = APIResponse.failure(1, "删除失败!");
+                        throw  new GlobalException("删除失败！");
                     }
                 }
-//                }
             }
             log.info("AspectModelInformationServiceImpl.deleteAspectModelInformation,数字模型列表删除的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {
-            e.printStackTrace();
             log.error("AspectModelInformationServiceImpl.deleteAspectModelInformation,数字模型列表删除异常:", e);
-            response = APIResponse.failure(1, e.getMessage());
+            throw new GlobalException(e.getMessage());
         }
         return response;
-    }
-
-    @Override
-    public APIResponse deleteAspectModelProperty(String ids) {
-        if (CharSequenceUtil.isNotBlank(ids)) {
-            List<String> idList = CharSequenceUtil.split(ids, ",");
-            //删除数字模型列表
-            boolean flag = propertyService.removeByIds(idList);
-            return flag ? APIResponse.success(0, "删除成功!") : APIResponse.failure(1, "删除失败!");
-        } else {
-            return APIResponse.failure(1, "模型属性id为空.");
-        }
     }
 
     @Override
@@ -1253,6 +1235,33 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         }
 
         return APIResponse.success(new DigitalSystemDefinition());
+    }
+
+    @Override
+    public AspectDefinition definition(String id) {
+        AspectModelInformation information = this.getById(id);  //获取模型定义的基本信息
+        if (information == null) {
+            return null;
+        }
+        return modelCombination(id, null);
+    }
+
+    @Override
+    public APIResponse<Object> release(String id) {
+        // ---数字模型发布---
+        log.info("AspectModelInformationServiceImpl.release:数字模型发布:id:{}", id);
+        if (StrUtil.isEmpty(id)) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "发布的模型id不能为空！");
+        }
+        AspectDefinition definition = this.definition(id);
+        if (definition == null) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), String.format("发布失败！该模型id[%s]对应的数字模型源数据不存在！", id));
+        }
+        String modelJson = JSON.toJSONString(definition, SerializerFeature.DisableCircularReferenceDetect);
+        log.info("AspectModelInformationServiceImpl.release:数字模型完整定义发布:modelJson:{}", modelJson);
+        APIResponse<Object> releaseResp = aspectClient.release(modelJson);
+        log.info("AspectModelInformationServiceImpl.release:数字模型发布结果:{}", JSON.toJSONString(releaseResp));
+        return releaseResp;
     }
 
 }

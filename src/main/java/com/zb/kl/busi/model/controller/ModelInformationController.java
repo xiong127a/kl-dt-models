@@ -153,7 +153,7 @@ public class ModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "测试-模型定义",notes = "模型（孪生体、数字模型）的定义接口")
+    @ApiOperation(value = "测试-模型原始定义生成",notes = "模型（孪生体、数字模型）的定义生成接口")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "id",value = "模型id",dataType = "String",required = true,example = "44d41970353849fd816352badbfc1017")
     })

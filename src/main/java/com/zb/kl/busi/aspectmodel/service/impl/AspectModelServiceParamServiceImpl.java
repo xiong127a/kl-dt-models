@@ -13,7 +13,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceParam;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelServiceInfoMapper;
-import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceInfoService;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceParamService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceParamVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
 
 /**
  * <p>
- * 数字模型的服务实现表 服务实现类
+ * 数字模型输入（参数）实现类
  * </p>
  *
  * @author hhw
@@ -42,7 +42,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
-public class AspectModelServiceInfoServiceImpl extends ServiceImpl<AspectModelServiceInfoMapper, AspectModelServiceParam> implements IAspectModelServiceInfoService {
+public class AspectModelServiceParamServiceImpl extends ServiceImpl<AspectModelServiceInfoMapper, AspectModelServiceParam> implements IAspectModelServiceParamService {
 
     @Autowired
     private ObjectMapper objectMapper;

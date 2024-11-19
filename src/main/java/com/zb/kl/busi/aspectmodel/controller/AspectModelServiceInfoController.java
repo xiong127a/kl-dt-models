@@ -5,7 +5,7 @@ import com.alibaba.fastjson.JSON;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceParam;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceParamVo;
-import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceInfoService;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceParamService;
 import com.zb.kl.common.APIResponse;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -34,7 +34,7 @@ import java.util.List;
 public class AspectModelServiceInfoController {
 
     @Resource
-    private IAspectModelServiceInfoService aspectModelServiceInfoService;
+    private IAspectModelServiceParamService aspectModelServiceInfoService;
 
     @ApiOperation(value = "数字模型的服务实现表的分页查询列表",notes = "数字模型的服务实现表的分页查询列表")
     @GetMapping(value = "/getAspectModelServiceInfoPageList")

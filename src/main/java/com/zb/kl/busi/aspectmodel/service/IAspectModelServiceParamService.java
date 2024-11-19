@@ -13,13 +13,13 @@ import java.util.Map;
 
 /**
  * <p>
- * 数字模型的服务实现表 服务类
+ * 数字模型输入（参数）接口类
  * </p>
  *
  * @author hhw
  * @since 2024-04-18 10:37:13
  */
-public interface IAspectModelServiceInfoService extends IService<AspectModelServiceParam> {
+public interface IAspectModelServiceParamService extends IService<AspectModelServiceParam> {
 
     /**
      * 分页查询列表

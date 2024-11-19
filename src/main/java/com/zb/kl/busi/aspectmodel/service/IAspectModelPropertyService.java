@@ -43,9 +43,14 @@ public interface IAspectModelPropertyService extends IService<AspectModelPropert
     /**
      * 按条件进行删除
      * @param ids 主键id,多个之间用逗号分隔
-     * @return
+     * @return 响应，成功则包含模型id
      */
-    APIResponse deleteAspectModelProperty(String ids);
+    APIResponse<Object> deleteAspectModelProperty(String ids);
 
-   
+    /**
+     * 根据模型id删除属性
+     * @param modelId 模型id
+     * @return 是否删除
+     */
+    boolean deleteByModelId(String modelId);
 }

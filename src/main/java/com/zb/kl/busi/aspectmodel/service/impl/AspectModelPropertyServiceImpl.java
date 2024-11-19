@@ -8,6 +8,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -17,8 +18,11 @@ import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelPropertyVo;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelPropertyMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelPropertyService;
+import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.common.ResponseCode;
+import com.zb.kl.exception.GlobalException;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,11 +30,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.common.Constent;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * <p>
@@ -42,6 +48,7 @@ import com.zb.kl.common.Constent;
  */
 @Slf4j
 @Service
+@Transactional
 public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPropertyMapper, AspectModelProperty> implements IAspectModelPropertyService {
 
     @Autowired
@@ -147,27 +154,47 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
     }
 
     @Override
-    public APIResponse deleteAspectModelProperty(String ids) {
-        APIResponse response=new APIResponse();
+    public APIResponse<Object> deleteAspectModelProperty(String ids) {
+        APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
         try{
-            log.info("AspectModelPropertyServiceImpl.deleteAspectModelProperty,数字模型中的属性定义表删除的请求参数为:{}",ids);
-            if(CharSequenceUtil.isNotBlank(ids)){
-                List<String> idList = CharSequenceUtil.split(ids, ",");
+            log.info("AspectModelInformationServiceImpl.deleteAspectModelProperty, 属性（数字模型）删除的请求参数为:{}",ids);
+            if(StrUtil.isNotBlank(ids)){
+                List<String> idList = StrUtil.split(ids, ",");
+                HashSet<String> modelIdSet = new HashSet<>();
+                for (String id : idList) {
+                    AspectModelProperty modelService = this.getById(id);
+                    if (modelService == null) {
+                        throw new GlobalException("删除失败！属性[id:" + id + "]不存在！");
+                    }
+                    modelIdSet.add(modelService.getAmiId());
+                }
+                if (modelIdSet.size() != 1) {
+                    return APIResponse.failure(1,"删除失败！集合中包含不同模型服务！");
+                }
                 boolean flag = this.removeByIds(idList);
                 if(flag){
-                    response=APIResponse.success(0,"删除成功!");
-                }else {
-                    response=APIResponse.failure(1,"删除失败!");
-
+                    response = APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
                 }
             }
-            log.info("AspectModelPropertyServiceImpl.deleteAspectModelProperty,数字模型中的属性定义表删除的响应参数为:{}",JSON.toJSONString(response));
+            log.info("AspectModelInformationServiceImpl.deleteAspectModelProperty, 属性（数字模型）删除的响应结果为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
-            e.printStackTrace();
-            log.error("AspectModelPropertyServiceImpl.deleteAspectModelProperty,数字模型中的属性定义表删除异常:",e);
+            log.error("AspectModelInformationServiceImpl.deleteAspectModelProperty, 属性（数字模型）删除异常:",e);
+            throw new GlobalException("删除失败！");
         }
         return response;
     }
 
+    @Override
+    public boolean deleteByModelId(String modelId) {
+        LambdaUpdateWrapper<AspectModelProperty> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(AspectModelProperty::getAmiId, modelId);
+        List<AspectModelProperty> list = this.list(wrapper);
+        List<String> idList = list.stream().map(AspectModelProperty::getId).toList();
+        if (!idList.isEmpty()) {
+            APIResponse<Object> response = deleteAspectModelProperty(String.join(",", idList));
+            return ResponseCode.SUCCESS.getCode().equals(response.getCode());
+        }
+        return false;
+    }
   
 }

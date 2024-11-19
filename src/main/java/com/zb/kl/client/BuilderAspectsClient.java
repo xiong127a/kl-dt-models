@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
@@ -45,7 +46,8 @@ public class BuilderAspectsClient {
     private String aspectListAllUrl;
     @Value("${app.http.builder-aspect-unrelease-url}")
     private String aspectUnreleaseUrl;
-
+    @Value("${app.http.builder-aspect-release-url}")
+    private String releaseUrl;
 
     /**
      * 调用外部接口
@@ -127,18 +129,37 @@ public class BuilderAspectsClient {
      * @return 撤销发布是否成功
      */
     public boolean aspectUnrelease(String aspectId) {
-        String result = httpclient().get(aspectUnreleaseUrl + "?id=" + aspectId);
-        log.info("BuilderAspectsClient.aspectUnrelease.result:{}", result);
-        if (StringUtils.isEmpty(result)) {
-            log.error("模型撤销发布失败！");
-            return false;
-        }
-        JSONObject jsonObject = JSON.parseObject(result);
-        Integer code = jsonObject.getInteger("code");
-        if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
-            log.error("模型撤销发布失败！响应码异常！" + result);
-            return false;
+        try {
+            String result = httpclient().get(aspectUnreleaseUrl + "?id=" + aspectId);
+            log.info("BuilderAspectsClient.aspectUnrelease.result:{}", result);
+            if (StringUtils.isEmpty(result)) {
+                log.error("模型撤销发布失败！");
+                return false;
+            }
+            JSONObject jsonObject = JSON.parseObject(result);
+            Integer code = jsonObject.getInteger("code");
+            if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
+                log.error("模型撤销发布失败！响应码异常！" + result);
+                return false;
+            }
+        } catch (Exception e) {
+            log.error("调用构建服务删除数字模型失败！请检查构建服务状态！{}", e.getMessage());
+            throw new GlobalException("调用构建服务删除数字模型失败！请检查构建服务状态！");
         }
         return true;
+    }
+
+    public APIResponse<Object> release(String twinJson) {
+        String result = httpclient().postJSON(releaseUrl, JSON.parseObject(twinJson));
+        log.info("BuilderAspectsClient.release.result:{}", result);
+        try {
+            if (StringUtils.isNotEmpty(result)) {
+                return JSON.parseObject(result, APIResponse.class);
+            }
+        } catch (Exception e) {
+            log.error("BuilderAspectsClient.release.Exception:{}", e.getMessage());
+            throw new GlobalException("调用构建服务失败！");
+        }
+        return APIResponse.failure();
     }
 }

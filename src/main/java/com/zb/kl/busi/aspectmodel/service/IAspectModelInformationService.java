@@ -87,14 +87,6 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
     APIResponse modelInformationPublishOrRevocation(String ids,String operateType);
 
     /**
-     * 按条件进行删除
-     * @param ids 主键id,多个之间用逗号分隔
-     * @return
-     */
-    APIResponse deleteAspectModelProperty(String ids);
-
-
-    /**
      * 根据模型的id集合查询模型属性信息
      * @param id 主键id
      * @return
@@ -141,5 +133,18 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
      */
     APIResponse getDigitalSystemModel(String digitalSystemCode);
 
-   
+
+    /**
+     * 数字模型定义生成
+     * @param id 数字模型id
+     * @return 数字模型定义
+     */
+    AspectDefinition definition(String id);
+
+    /**
+     *
+     * @param id
+     * @return
+     */
+    APIResponse<Object> release(String id);
 }
