@@ -16,10 +16,11 @@ import com.zb.kl.kldtcommons.utils.response.Response;
 public interface IExecutorService {
 
     /**
-     * 发布数字线程
+     * 发布数字线程：该接口已不用
      * @param projectCode
      * @param digitalThreadCode
      */
+    @Deprecated
     void releaseDigitalThread(Long projectCode, Long digitalThreadCode);
 
     /**

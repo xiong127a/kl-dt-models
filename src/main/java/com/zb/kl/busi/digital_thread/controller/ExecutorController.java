@@ -36,6 +36,7 @@ public class ExecutorController {
 
     private final IExecutorService executorService;
 
+    @Deprecated
     @ApiOperation(value = "发布/撤销数字线程")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),

@@ -15,14 +15,11 @@ import com.zb.kl.busi.digital_thread.dto.DigitalThreadEntityDTO;
 import com.zb.kl.busi.digital_thread.dto.DigitalThreadGlobalParamDTO;
 import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.mapper.TwinCalculateAbilityRelationMapper;
+import com.zb.kl.busi.digital_thread.service.*;
 import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
 import com.zb.kl.kldtcommons.enums.LineStateEnum;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
-import com.zb.kl.busi.digital_thread.service.IDigitalThreadLogService;
-import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
-import com.zb.kl.busi.digital_thread.service.IDigitalThreadTaskRelationService;
-import com.zb.kl.busi.digital_thread.service.ITaskService;
 import com.zb.kl.busi.digital_thread.vo.*;
 import com.zb.kl.common.*;
 import com.zb.kl.exception.GlobalException;
@@ -32,7 +29,6 @@ import com.zb.kl.util.UserUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
-import org.jaxen.util.SingletonList;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
@@ -42,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.ServletOutputStream;
@@ -82,6 +79,8 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
     @Value("${app.http.builder-twin-body-tree-url}")
     private String twinBodyTreeUrl;
+    @Value("${app.http.builder-release-digital-thread-url}")
+    private String releaseDigitalThreadUrl;
 
     @Override
     public PageInfo<DigitalThreadEntity> listDigitalThreadPage(Long projectCode, Long currentPage, Long pageSize, String digitalThreadName, String belongEntityCode) {
@@ -254,44 +253,120 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
     @Override
     @Transactional
-    public void addDigitalThread(Long projectCode, String name, String belongEntityCode, String taskDefinitionJson, String relationJson, String locations,
-                                 ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description) {
+    public APIResponse addDigitalThread(Long projectCode, String name, String belongEntityCode, String taskDefinitionJson, String relationJson, String locations,
+                                        ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description) {
+        APIResponse response = new APIResponse();
         log.info("enter DigitalThreadServiceImpl.addDigitalThread() projectCode = {} name = {} belongEntityCode = {} taskDefinitionJson = {} " +
                 "relationJson = {} locations = {} executionType = {} timeout = {} globalParams = {} otherParamsJson = {} description = {}",
                 projectCode, name, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
 
+        try {
+            UserDto user = UserUtil.getUser();
+            DigitalThreadEntity digitalThread = this.getDigitalThreadByProjectCodeAndName(projectCode, name);
+            if (!ObjectUtils.isEmpty(digitalThread)) {
+                throw new GlobalException(ResponseEnum.DIGITAL_THREAD_NAME_EXIST, name);
+            }
+
+            //生成任务节点定义
+            List<TaskEntity> tasks = this.parseTaskDefinition(taskDefinitionJson);
+
+            //解析孪生体之间关系
+            List<DigitalThreadTaskRelationEntity> relations = this.parseDigitalThreadTaskRelation(relationJson, tasks);
+            //数字线程code
+            Long digitalThreadCode = CodeGenerateUtil.getInstance().genCode();
+            DigitalThreadEntity entity = DigitalThreadEntity.builder()
+                    .projectCode(projectCode)
+                    .userId(user.getUserId())
+                    .username(user.getNickName())
+                    .code(digitalThreadCode)
+                    .name(name)
+                    .belongEntityCode(belongEntityCode)
+                    .executionType(executionType)
+                    .timeout(timeout)
+                    .locations(locations)
+                    .globalParams(globalParams)
+                    .description(description)
+                    .build();
+
+            APIResponse saveDigitalThreadResult = this.saveDigitalThread(entity, tasks, relations);
+            if (Objects.equals(saveDigitalThreadResult.getCode(), ResponseCode.SUCCESS.getCode())){
+                /**
+                 * 保存后到DS创建数字线程
+                 */
+                this.releaseDigitalThread(projectCode, digitalThreadCode);
+            }
+        } catch (Exception e) {
+            APIResponse.failure(-1, e.getMessage());
+            log.error("创建数字线程异常,e={}", e);
+        }
+        return APIResponse.success();
+    }
+
+    /**
+     * 发布：
+     * 调刘成接口构建孪生体
+     * @param projectCode
+     * @param digitalThreadCode
+     */
+    public void releaseDigitalThread(Long projectCode, Long digitalThreadCode) {
+        log.info("enter DigitalThreadServiceImpl.releaseDigitalThread() projectCode = {} digitalThreadCode = {}", projectCode, digitalThreadCode);
+
         UserDto user = UserUtil.getUser();
 
-        // todo 根据 projectCode 获取孪生能力中心并鉴权（目前没有孪生能力中心 故跳过）
+        DigitalThreadInfoVo digitalThread = getDigitalThread(projectCode, digitalThreadCode);
 
-        DigitalThreadEntity digitalThread = this.getDigitalThreadByProjectCodeAndName(projectCode, name);
-        if (!ObjectUtils.isEmpty(digitalThread)) {
-            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_NAME_EXIST, name);
+        DigitalThreadEntity entity = digitalThread.getDigitalThread();
+
+        if (LineStateEnum.ON_LINE.equals(entity.getReleaseState())) {
+            return;
         }
 
-        //生成任务节点定义
-        List<TaskEntity> tasks = this.parseTaskDefinition(taskDefinitionJson);
+        RestTemplate restTemplate;
+        try {
+            restTemplate = this.restTemplateBuilder.build();
 
-        //解析孪生体之间关系
-        List<DigitalThreadTaskRelationEntity> relations = this.parseDigitalThreadTaskRelation(relationJson, tasks);
+            String relationJson;
+            String taskDefinitionJson;
+            try {
+                relationJson = this.objectMapper.writeValueAsString(digitalThread.getRelations());
+                taskDefinitionJson = this.objectMapper.writeValueAsString(digitalThread.getTasks());
+            } catch (Exception e) {
+                log.error("Failed to serialize digital-thread-task-relation or tasks!", e);
+                throw new GlobalException(ResponseEnum.DATA_INVALID, e, entity.getName());
+            }
 
-        DigitalThreadEntity entity = DigitalThreadEntity.builder()
-                .projectCode(projectCode)
-                .userId(user.getUserId())
-                .username(user.getNickName())
-                .code(CodeGenerateUtil.getInstance().genCode())
-                .name(name)
-                .belongEntityCode(belongEntityCode)
-                .executionType(executionType)
-                .timeout(timeout)
-                .locations(locations)
-                .globalParams(globalParams)
-                .description(description)
-                .build();
+            //1.调刘成接口构建孪生体
+            DigitalThreadDefinitionRequest request = DigitalThreadDefinitionRequest.builder()
+                    .userId(user.getUserId())
+                    .username(user.getNickName())
+                    .projectCode(entity.getProjectCode())
+                    .belongEntityCode(entity.getBelongEntityCode())
+                    .digitalThreadCode(entity.getCode())
+                    .digitalThreadVersion(entity.getVersion())
+                    .timeout(entity.getTimeout())
+                    .name(entity.getName())
+                    .taskDefinitionJson(taskDefinitionJson)
+                    .relationJson(relationJson)
+                    .locations(entity.getLocations())
+                    .executionType(entity.getExecutionType())
+                    .globalParams(entity.getGlobalParams())
+                    .description(entity.getDescription())
+                    .build();
+            APIResponse response = restTemplate.postForObject(this.releaseDigitalThreadUrl, request, APIResponse.class);
+            if (ObjectUtils.isEmpty(response) || response.getFailed()) {
+                throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, entity.getName());
+            }
+        } catch (GlobalException e) {
+            log.error("构建孪生体接口异常,url={},e={}", releaseDigitalThreadUrl, e);
+            throw e;
+        } catch (Exception e) {
+            log.error("构建孪生体接口异常,url={},e={}", releaseDigitalThreadUrl, e);
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, entity.getName(), e);
+        }
 
-        this.saveDigitalThread(entity, tasks, relations);
+        entity.setReleaseState(LineStateEnum.ON_LINE);
 
-        // todo 发布创建数字线程事件（第一版无事件 故跳过）
+        this.digitalThreadMapper.updateById(entity);
     }
 
     @Override
@@ -814,13 +889,17 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
      * @param tasks
      * @param relations
      */
-    private void saveDigitalThread(DigitalThreadEntity entity, List<TaskEntity> tasks, List<DigitalThreadTaskRelationEntity> relations) {
+    private APIResponse saveDigitalThread(DigitalThreadEntity entity, List<TaskEntity> tasks, List<DigitalThreadTaskRelationEntity> relations) {
+        try {
+            this.saveOrUpdateDigitalThread(entity.getUserId(), entity.getUsername(), entity);
 
-        this.saveOrUpdateDigitalThread(entity.getUserId(), entity.getUsername(), entity);
+            this.taskService.saveOrUpdateTaskBatch(entity.getUserId(), entity.getUsername(), entity.getProjectCode(), tasks);
 
-        this.taskService.saveOrUpdateTaskBatch(entity.getUserId(), entity.getUsername(), entity.getProjectCode(), tasks);
-
-        this.digitalThreadTaskRelationService.saveRelation(entity.getUserId(), entity.getUsername(), entity, tasks, relations);
+            this.digitalThreadTaskRelationService.saveRelation(entity.getUserId(), entity.getUsername(), entity, tasks, relations);
+        } catch (Exception e) {
+            return APIResponse.failure(-1, e.getMessage());
+        }
+        return APIResponse.success();
     }
 
     /**

@@ -3,6 +3,7 @@ package com.zb.kl.busi.digital_thread.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.digital_thread.dto.DigitalThreadEntityDTO;
 import com.zb.kl.busi.digital_thread.entity.DigitalThreadEntity;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadInfoVo;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadVo;
@@ -58,6 +59,7 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
 
     /**
      * 新增数字线程
+     *
      * @param projectCode
      * @param name
      * @param taskDefinitionJson
@@ -68,9 +70,10 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * @param globalParams
      * @param otherParamsJson
      * @param description
+     * @return
      */
-    void addDigitalThread(Long projectCode, String name, String belongEntityCode, String taskDefinitionJson, String relationJson, String locations,
-                          ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description);
+    APIResponse addDigitalThread(Long projectCode, String name, String belongEntityCode, String taskDefinitionJson, String relationJson, String locations,
+                                 ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description);
 
     /**
      * 删除数字线程
