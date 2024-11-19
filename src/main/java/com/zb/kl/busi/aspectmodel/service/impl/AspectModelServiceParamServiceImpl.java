@@ -59,10 +59,10 @@ public class AspectModelServiceParamServiceImpl extends ServiceImpl<AspectModelS
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> CharSequenceUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
 
-                list.forEach(info -> {
-                    JSONObject jsonObject = JSON.parseObject(info.getExtraInfo());
-                    info.setExtraInfos(jsonObject);
-                });
+//                list.forEach(info -> {
+//                    JSONObject jsonObject = JSON.parseObject(info.getExtraInfo());
+//                    info.setExtraInfos(jsonObject);
+//                });
 
                 response = APIResponse.success(list);
             }
@@ -186,7 +186,7 @@ public class AspectModelServiceParamServiceImpl extends ServiceImpl<AspectModelS
             param.setServiceId(serviceId);
             param.setCreateTime(LocalDateTime.now());
             param.setUpdateTime(LocalDateTime.now());
-            param.setExtraInfo(JSON.toJSONString(param.getExtraInfos()));
+            param.setExtraInfo(param.getExtraInfo());
         });
         this.saveBatch(list);
     }

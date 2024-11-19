@@ -147,14 +147,6 @@ public class AspectModelServiceParam implements Serializable {
     private String extraInfo;
 
     /**
-     * 额外信息
-     */
-
-    @ApiModelProperty("额外信息")
-    @TableField(exist = false)
-    private JSONObject extraInfos;
-
-    /**
      * 能力id
      */
 
