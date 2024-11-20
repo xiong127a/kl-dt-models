@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
@@ -80,17 +81,24 @@ public class BuilderTwinningClient {
         return null;
     }
 
-    public String release(String twinJson) {
+    /**
+     * 孪生体发布
+     * @param twinJson 孪生体模型定义
+     * @return 响应（data:版本号）
+     */
+    public APIResponse<Object> release(String twinJson) {// TODO
         String result = httpclient().postJSON(releaseUrl, JSON.parseObject(twinJson));
         log.info("BuilderTwinningClient.release.result:{}", result);
-        if (StringUtils.isNotEmpty(result)) {
-            JSONObject jsonObject = JSON.parseObject(result);
-            Integer code = jsonObject.getInteger("code");
-            if (Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
-                return jsonObject.getString("data");
+        APIResponse<Object> response = APIResponse.failure(ResponseCode.FAILED.getCode(), "调用构建服务发布孪生体模型失败！");
+        try {
+            if (StringUtils.isNotEmpty(result)) {
+                response = JSON.parseObject(result, APIResponse.class);
             }
+        } catch (Exception e) {
+            log.error(response.getMsg() + e.getMessage());
+            throw new GlobalException(e.getMessage());
         }
-        return null;
+        return response;
     }
 
     public APIResponse<Object> delete(String twinId) {

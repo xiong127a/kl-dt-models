@@ -195,6 +195,9 @@ public class TwinningReleaseAspect {
             }
             String modelId = (String) data;
             APIResponse<Object> respRelease = modelInformationService.release(modelId);
+            if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
+                throw new GlobalException(respRelease.getMsg());
+            }
             ModelInformation modelInformation = modelInformationService.getById(modelId);
             if (!isDel) {
                 Response<Object> objectResponse = executorService.initTwinServiceByTwinCode(modelInformation.getCode());

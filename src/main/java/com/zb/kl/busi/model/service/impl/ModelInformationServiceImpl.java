@@ -394,7 +394,16 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         TwinningDefinition definition = this.definition(id);
         String modelJson = JSON.toJSONString(definition, SerializerFeature.DisableCircularReferenceDetect);
         log.info("ModelInformationServiceImpl.release:孪生体模型完整定义发布:modelJson:{}", modelJson);
-        String version = twinningClient.release(modelJson);
+        APIResponse<Object> releaseResp = twinningClient.release(modelJson);
+        String version = null;
+        if (!ResponseCode.SUCCESS.getCode().equals(releaseResp.getCode())) {
+            String msg = "The parent twin does not exist!";
+            if (msg.equals(releaseResp.getMsg())) {
+                releaseResp.setMsg("该孪生体的父孪生体未发布！请先发布父孪生体！");
+            }
+            return releaseResp;
+        }
+        version = (String) releaseResp.getData();
         log.info("ModelInformationServiceImpl.release:孪生体模型发布结果:version:{}", version);
         return APIResponse.success(version);
     }
