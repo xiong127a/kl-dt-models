@@ -293,7 +293,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 /**
                  * 保存后到DS创建数字线程
                  */
-                this.releaseDigitalThread(projectCode, digitalThreadCode);
+                //this.releaseDigitalThread(projectCode, digitalThreadCode);
             }
         } catch (Exception e) {
             APIResponse.failure(-1, e.getMessage());
