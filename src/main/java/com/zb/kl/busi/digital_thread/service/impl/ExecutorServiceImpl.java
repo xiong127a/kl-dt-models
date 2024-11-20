@@ -346,6 +346,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             log.info("销毁孪生体服务完成,出参={}", resultStr);
         } catch (Exception e) {
             log.error("销毁孪生体服务异常,e={}", e);
+            return Response.failure("调用执行引擎销毁孪生体异常失败!");
         }
         return Response.success("销毁孪生体服务成功！");
     }

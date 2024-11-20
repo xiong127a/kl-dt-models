@@ -103,11 +103,17 @@ public class BuilderTwinningClient {
 
     public APIResponse<Object> delete(String twinId) {
         String result = httpclient().get(deleteUrl + "?id=" + twinId);
-        log.info("BuilderTwinClient.twinningUnrelease.result:{}", result);
-        if (StringUtils.isEmpty(result)) {
-            throw new GlobalException("孪生体删除失败");
+        log.info("BuilderTwinClient.delete::result::{}", result);
+        APIResponse<Object> response = APIResponse.failure(ResponseCode.FAILED.getCode(), "调用构建服务删除孪生体模型失败！");
+        try {
+            if (StringUtils.isNotEmpty(result)) {
+                response = JSON.parseObject(result, APIResponse.class);
+            }
+        } catch (Exception e) {
+            log.error(response.getMsg() + e.getMessage());
+            throw new GlobalException(e.getMessage());
         }
-        return JSON.parseObject(result, APIResponse.class);
+        return response;
     }
 
     private Httpclient httpclient() {

@@ -28,6 +28,7 @@ import com.zb.kl.config.MinioComponent;
 import com.zb.kl.config.MinioConfig;
 import com.zb.kl.enumerate.TwinningStatus;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.*;
 import com.zb.kl.util.ImageUtil;
@@ -311,6 +312,9 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 for (String modelId : idList) {
                     if (StrUtil.isNotEmpty(modelId)) {
                         ModelInformation modelInformation = this.getById(modelId);
+                        if (modelInformation == null) {
+                            throw new GlobalException("当前模型id[" + modelId + "]不存在对应的孪生体模型！请检查！");
+                        }
                         codeList.add(modelInformation.getCode());
                         // 删除模型属性
                         propertyService.deleteByModelId(modelId);
@@ -324,13 +328,18 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                         subscriptionService.deleteByModelId(modelId);
                     }
                 }
+
+                // 调用构建服务删除
+                for (String id : idList) {
+                    APIResponse<Object> deleteResp = twinningClient.delete(id);
+                    if (!ResponseCode.SUCCESS.getCode().equals(deleteResp.getCode())) {
+                        throw new GlobalException(deleteResp.getMsg());
+                    }
+                }
+
                 // 调用引擎接口删除可执行孪生体
                 for (String code : codeList) {
                     executorService.destroyTwinServiceByTwinCode(code);
-                }
-                // 调用构建服务删除
-                for (String id : idList) {
-                    twinningClient.delete(id);
                 }
                 // 删除模型基本信息
                 boolean flag = this.removeByIds(idList);
@@ -340,7 +349,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             }
             log.info("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
-            log.error("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除异常:",e);
+            log.error("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除异常:{}",e.getMessage());
+            throw new GlobalException(e.getMessage());
         }
         return response;
     }
