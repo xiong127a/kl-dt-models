@@ -265,7 +265,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
                 .listRelationByTaskCodes(new HashSet<>(Collections.singletonList(code)));
 
         DigitalThreadEntity digitalThread = this.checkDigitalThread(relations.get(0).getDigitalThreadCode(), false);
-        if (LineStateEnum.ON_LINE.equals(digitalThread.getReleaseState()) && FlagEnum.YES.equals(entity.getFlag())) {
+        if (FlagEnum.YES.equals(entity.getFlag())) {
             if (!TaskExecuteTypeEnum.STREAM.equals(entity.getTaskExecuteType())) {
                 throw new GlobalException(ResponseEnum.NOT_SUPPORT_UPDATE_TASK_DEFINITION, entity.getName());
             }
@@ -657,11 +657,11 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskEntity> impleme
             throw new GlobalException(ResponseEnum.DIGITAL_THREAD_DEFINITION_NOT_EXIST, digitalThreadCode);
         }
 
-        if (isOnline) {
+        /*if (isOnline) {
             if (LineStateEnum.ON_LINE.equals(entity.getReleaseState())) {
                 throw new GlobalException(ResponseEnum.DIGITAL_THREAD_IS_ALREADY_ONLINE, entity.getName());
             }
-        }
+        }*/
 
         return entity;
     }

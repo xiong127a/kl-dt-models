@@ -2,6 +2,7 @@ package com.zb.kl.busi.digital_thread.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -10,12 +11,16 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.norinrd.interfaces.api.CommonInterface;
 import com.norinrd.interfaces.dto.UserDto;
 import com.zb.kl.busi.digital_thread.dto.DigitalThreadEntityDTO;
 import com.zb.kl.busi.digital_thread.dto.DigitalThreadGlobalParamDTO;
 import com.zb.kl.busi.digital_thread.entity.*;
 import com.zb.kl.busi.digital_thread.mapper.TwinCalculateAbilityRelationMapper;
 import com.zb.kl.busi.digital_thread.service.*;
+import com.zb.kl.busi.digitaltwin.dto.DigitalTwinDefine;
+import com.zb.kl.busi.digitaltwin.dto.DigitalTwinParameters;
+import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
 import com.zb.kl.kldtcommons.enums.LineStateEnum;
 import com.zb.kl.busi.digital_thread.mapper.DigitalThreadInstanceMapper;
@@ -23,6 +28,8 @@ import com.zb.kl.busi.digital_thread.mapper.DigitalThreadMapper;
 import com.zb.kl.busi.digital_thread.vo.*;
 import com.zb.kl.common.*;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.utils.RedisUtil;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.util.CodeGenerateUtil;
 import com.zb.kl.util.DateTimeUtil;
 import com.zb.kl.util.UserUtil;
@@ -41,6 +48,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
 import java.io.BufferedOutputStream;
@@ -61,6 +69,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, DigitalThreadEntity> implements IDigitalThreadService {
 
+    private static final String DIGITAL_TWIN = "DIGITALTWIN";
+    private static final String ABILITY_CODE = "abilityCode";
+    private static final String PROCESS_CODE = "processCode";
+    private static final String TWIN_ID = "twinId";
+
     private final DigitalThreadMapper digitalThreadMapper;
 
     private final DigitalThreadInstanceMapper digitalThreadInstanceMapper;
@@ -77,10 +90,18 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
     private final RestTemplateBuilder restTemplateBuilder;
 
+    @Resource
+    private CommonInterface commonInterface;
     @Value("${app.http.builder-twin-body-tree-url}")
     private String twinBodyTreeUrl;
     @Value("${app.http.builder-release-digital-thread-url}")
     private String releaseDigitalThreadUrl;
+    @Value("${app.http.builder-revoke-digital-thread-url}")
+    private String revokeDigitalThreadUrl;
+    //网关服务器IP
+    @Value("${app.http.gatewayURL}")
+    private String gatewayURL;
+    private static final String GATEWAY_INVOKE_URL = "/gateway/invoke";
 
     @Override
     public PageInfo<DigitalThreadEntity> listDigitalThreadPage(Long projectCode, Long currentPage, Long pageSize, String digitalThreadName, String belongEntityCode) {
@@ -293,7 +314,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 /**
                  * 保存后到DS创建数字线程
                  */
-                //this.releaseDigitalThread(projectCode, digitalThreadCode);
+                this.releaseDigitalThread(projectCode, digitalThreadCode);
             }
         } catch (Exception e) {
             APIResponse.failure(-1, e.getMessage());
@@ -380,6 +401,9 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         this.checkDigitalThreadState(entity, true);
 
+        //撤销数字线程
+        this.revokeDigitalThread(projectCode, code);
+
         // todo 根据 code 获取其对应定时任务 并检查定时任务是否上线 若未上线则删除（第一版无定时任务 故跳过）
 
         this.digitalThreadMapper.deleteById(entity.getId());
@@ -392,6 +416,117 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         this.taskService.deleteTaskByCodes(taskCodes);
 
         // todo 删除数字线程实例 删除任务实例
+    }
+
+    public void revokeDigitalThread(Long projectCode, Long digitalThreadCode) {
+        log.info("enter DigitalThreadServiceImpl.revokeDigitalThread() projectCode = {} digitalThreadCode = {}", projectCode, digitalThreadCode);
+
+//        XxlSsoUser user = UserInfoUtil.getUser();
+        UserDto user = commonInterface.getUser();
+
+        // todo 孪生能力中心权限校验
+
+        DigitalThreadEntity entity = this.checkDigitalThread(digitalThreadCode);
+
+        if (LineStateEnum.OFF_LINE.equals(entity.getReleaseState())) {
+            return;
+        }
+
+        // 调用构建模块撤销数字线程
+        RestTemplate restTemplate = this.restTemplateBuilder.build();
+        DigitalThreadRequest request = DigitalThreadRequest.builder()
+                .userId(user.getUserId())
+                .username(user.getUserName())
+                .projectCode(entity.getProjectCode())
+                .digitalThreadCode(entity.getCode())
+                .digitalThreadVersion(entity.getVersion())
+                .timeout(entity.getTimeout())
+                .build();
+        APIResponse response = restTemplate.postForObject(this.revokeDigitalThreadUrl, request, APIResponse.class);
+        if (ObjectUtils.isEmpty(response) || response.getFailed()) {
+            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, entity.getName());
+        }
+
+        entity.setReleaseState(LineStateEnum.OFF_LINE);
+
+        this.digitalThreadMapper.updateById(entity);
+        //调用慧康销毁孪生体服务
+        this.destroyTwinService(entity);
+    }
+
+    /**
+     * 查找任务节点是孪生体的，销毁孪生体服务
+     * @param digitalThreadEntity
+     */
+    private void destroyTwinService(DigitalThreadEntity digitalThreadEntity) {
+
+        try {
+            //工作流信息：包括工作流定义、任务间关系、各任务节点信息
+            DigitalThreadInfoVo digitalThreadInfoVo = this.getDigitalThread(digitalThreadEntity.getProjectCode(), digitalThreadEntity.getCode());
+
+            //任务节点
+            List<TaskEntity> tasksList = digitalThreadInfoVo.getTasks();
+            // 创建一个HashSet用于存储已处理的twinCode
+            Set<String> processedTwinCodes = new HashSet<>();
+            for (TaskEntity taskEntity : tasksList) {
+                //孪生体类型节点时启动孪生体服务
+                if (DIGITAL_TWIN.equalsIgnoreCase(taskEntity.getTaskType())){
+                    String taskParams = taskEntity.getTaskParams();
+                    log.info("节点参数taskParams={}", com.alibaba.fastjson.JSON.toJSON(taskParams));
+                    //孪生体节点参数
+                    DigitalTwinParameters dtParameters = com.alibaba.fastjson.JSON.parseObject(taskParams, DigitalTwinParameters.class);
+                    //孪生体节点参数
+                    DigitalTwinDefine dtDefine = dtParameters.getDtDefine();
+                    //孪生体信息
+                    TwinningDefinition twinningDefinition = dtDefine.getTwin();
+                    //孪生体id
+                    String twinId = twinningDefinition.getId();
+                    //孪生体code
+                    String twinCode = twinningDefinition.getCode();
+
+                    /**
+                     * 此处判断一个孪生体是否在同一个数字线程中编排过多次，编排过多次时只创建一次，不用重复创建
+                     */
+                    // 检查twinCode是否已经被初始化过，初始化过就进行下一个节点
+                    if (processedTwinCodes.contains(twinCode)) {
+                        continue;
+                    }
+                    processedTwinCodes.add(twinCode);
+
+                    try {
+                        //网关调用
+                        String url = gatewayURL + GATEWAY_INVOKE_URL;
+                        RequestParamDto requestParamDto = RequestParamDto.builder()
+                                .abilityCode(digitalThreadEntity.getProjectCode())
+                                .processCode(digitalThreadEntity.getCode())
+                                .twinId(twinId)
+                                .port("7667")
+                                .method("kunlun/digitalTwin/destroyDigitalTwin")
+                                .requestType("POST")
+                                .build();
+
+                        //服务参数
+                        Map methodParam = new HashMap();
+                        methodParam.put(ABILITY_CODE, digitalThreadEntity.getProjectCode());
+                        methodParam.put(PROCESS_CODE, digitalThreadEntity.getCode());
+                        methodParam.put(TWIN_ID, twinId);
+                        methodParam.put("twinCode", twinCode);
+                        requestParamDto.setParams(com.alibaba.fastjson.JSON.toJSONString(methodParam));
+                        log.info("销毁孪生体服务开始,url={},入参={}", url, com.alibaba.fastjson.JSON.toJSON(requestParamDto));
+                        String resultStr = HttpUtil.post(url, com.alibaba.fastjson.JSON.toJSONString(requestParamDto));
+                        log.info("销毁孪生体服务完成,出参={}", resultStr);
+                    } catch (Exception e) {
+                        log.error("销毁孪生体服务异常,e={}", e);
+                    }
+
+                    //删除网关中执行引擎和孪生体服务绑定关系
+                    RedisUtil.hashDelete(Constants.DT_CLUSTER  + digitalThreadEntity.getCode(), twinId);
+                }
+            }
+        } catch (Exception e) {
+            log.error("销毁孪生体服务异常,e={}", e);
+        }
+
     }
 
     @Override
@@ -954,13 +1089,13 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
      * @return
      */
     private boolean checkDigitalThreadState(DigitalThreadEntity entity, boolean isThrowException) {
-        if (LineStateEnum.ON_LINE.equals(entity.getReleaseState())) {
+        /*if (LineStateEnum.ON_LINE.equals(entity.getReleaseState())) {
             if (isThrowException) {
                 throw new GlobalException(ResponseEnum.DIGITAL_THREAD_IS_ALREADY_ONLINE, entity.getName());
             } else {
                 return false;
             }
-        }
+        }*/
 
         List<DigitalThreadInstanceEntity> digitalThreadInstances = this.digitalThreadInstanceMapper
                 .selectList(new LambdaQueryWrapper<DigitalThreadInstanceEntity>()
