@@ -29,6 +29,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
@@ -376,15 +377,39 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
      */
     @Override
     public APIResponse<List<ModelRelationGraphResponseVo>> getTwinRelationGraph(ModelRelationGraphRequestVo request) {
-        APIResponse response=new APIResponse();
+        APIResponse<List<ModelRelationGraphResponseVo>> response = APIResponse.success();
         try{
             log.info("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除的请求参数为:{}",JSONObject.toJSONString(request));
-            List<ModelRelationGraphResponseVo> list = modelRelationMapper.getTwinRelationGraph(request);
+            List<ModelRelationGraphResponseVo> list = new ArrayList<>();
+            APIResponse<List<ModelRelationVo>> relResp = this.getModelRelationFullList(request.getModelId(), null, null);
+            if (ResponseCode.SUCCESS.getCode().equals(relResp.getCode())) {
+                List<ModelRelationVo> relList = relResp.getData();
+                relList.forEach(e -> {
+                    ModelRelationGraphResponseVo vo = new ModelRelationGraphResponseVo();
+                    vo.setId(e.getId());
+                    vo.setRelaCode(e.getCode());
+                    vo.setRelaName(e.getName());
+                    vo.setModelId(e.getModelId());
+                    vo.setModelName(e.getModelName());
+                    ModelInformation modelInformation = informationService.getById(e.getModelId());
+                    if (modelInformation != null) {
+                        vo.setModelImgUrl(modelInformation.getUrl());
+                    }
+                    vo.setRelationModelId(e.getRelationId());
+                    vo.setRelationModelName(e.getRelationName());
+                    ModelInformation modelInformation2 = informationService.getById(e.getRelationId());
+                    if (modelInformation2 != null) {
+                        vo.setRelationModelImgUrl(modelInformation2.getUrl());
+                    }
+                    vo.setSourceType(e.getSourceType());
+                    list.add(vo);
+                });
+            }
             response = APIResponse.success(list);
             log.info("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
-            e.printStackTrace();
-            log.error("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除异常:",e);
+            log.error("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除异常:{}", e.getMessage());
+            throw new GlobalException("查询关系图表失败！");
         }
         return response;
     }

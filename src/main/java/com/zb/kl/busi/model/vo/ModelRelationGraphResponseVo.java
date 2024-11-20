@@ -39,4 +39,7 @@ public class ModelRelationGraphResponseVo implements Serializable {
     @ApiModelProperty("关联模型（孪生体、数字模型等）图片")
     private String relationModelImgUrl;
 
+    @ApiModelProperty("来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：继承）")
+    private String sourceType;
+
 }
