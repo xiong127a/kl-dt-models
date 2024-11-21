@@ -31,6 +31,7 @@ import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.*;
+import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
 import com.zb.kl.util.ImageUtil;
 import com.zb.kl.util.tree.Node;
 import lombok.extern.slf4j.Slf4j;
@@ -460,6 +461,13 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             propertyDefinition.setSourceCode(modelProperty.getSourceCode());
             propertyDefinition.setSourceName(modelInformation.getName());
             propertyDefinition.setDataType(DataType.ASPECT.name());
+            if (StrUtil.isNotEmpty(modelProperty.getExtraInfo())) {
+                JSONObject extraObj = JSON.parseObject(modelProperty.getExtraInfo());
+                Boolean isLogged = extraObj.getBoolean(ExtraInfos.EXTRA_INFO_ISLOGGED);
+                if (isLogged != null) {
+                    propertyDefinition.setIsLogged(isLogged);
+                }
+            }
 //            propertyDefinition.setOrder(modelProperty.getO);
             propertyDefinitionList.add(propertyDefinition);
             PropertyBindingDefinition propertyBindingDefinition = getPropertyBindingDefinition(modelProperty);
