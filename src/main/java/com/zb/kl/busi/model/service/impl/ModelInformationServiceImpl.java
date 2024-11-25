@@ -498,7 +498,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             List<FieldDefinition> fieldDefinitionList = modelServiceInfoList.stream().map(e -> {
                 FieldDefinition field = new FieldDefinition();
                 field.setName(e.getName());
-                field.setCode(e.getName());
+                field.setCode(e.getCode());
                 field.setDescription(e.getDescription());
                 field.setCreateTime(e.getCreateTime());
                 field.setUpdateTime(e.getUpdateTime());
