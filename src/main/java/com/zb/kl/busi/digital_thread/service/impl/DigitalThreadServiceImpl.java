@@ -584,9 +584,9 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         DigitalThreadEntity entity = this.checkDigitalThread(code);
 
-        if (LineStateEnum.ON_LINE.equals(entity.getReleaseState())) {
+        /*if (LineStateEnum.ON_LINE.equals(entity.getReleaseState())) {
             throw new GlobalException(ResponseEnum.DIGITAL_THREAD_IS_ALREADY_ONLINE, entity.getName());
-        }
+        }*/
 
         if (!entity.getName().equals(name)) {
             DigitalThreadEntity historyEntity = this.getDigitalThreadByProjectCodeAndName(projectCode, name);
