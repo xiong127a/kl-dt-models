@@ -116,9 +116,11 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             IPage<ModelInformation> page = null;
             LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
             if (StrUtil.isNotEmpty(search)) {
-                wrapper.like(ModelInformation::getName, search).or();
-                wrapper.like(ModelInformation::getCode, search).or();
-                wrapper.like(ModelInformation::getDescription, search);
+                wrapper.and( w -> {
+                    w.like(ModelInformation::getName, search).or();
+                    w.like(ModelInformation::getCode, search).or();
+                    w.like(ModelInformation::getDescription, search);
+                });
             }
             wrapper.eq(ModelInformation::getParentId, parentId);
             page = this.page(new Page<>(current, size), wrapper);

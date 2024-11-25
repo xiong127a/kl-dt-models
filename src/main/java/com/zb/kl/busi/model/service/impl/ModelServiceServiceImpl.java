@@ -216,10 +216,11 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
             LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ModelService::getModelId, modelId);
             if (StrUtil.isNotEmpty(search)) {
-                wrapper.like(ModelService::getName, search).or();
-                wrapper.like(ModelService::getCode, search).or();
-                wrapper.like(ModelService::getDescription, search);
-
+                wrapper.and( w -> {
+                    w.like(ModelService::getName, search).or();
+                    w.like(ModelService::getCode, search).or();
+                    w.like(ModelService::getDescription, search);
+                });
             }
             if (sourceType != null) {
                 wrapper.eq(ModelService::getSourceType, sourceType);

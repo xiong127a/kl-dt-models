@@ -148,9 +148,11 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ModelProperty::getModelId, modelId);
             if (StrUtil.isNotEmpty(search)) {
-                wrapper.like(ModelProperty::getName, search).or();
-                wrapper.like(ModelProperty::getCode, search).or();
-                wrapper.like(ModelProperty::getDescription, search);
+                wrapper.and( w -> {
+                    w.like(ModelProperty::getName, search).or();
+                    w.like(ModelProperty::getCode, search).or();
+                    w.like(ModelProperty::getDescription, search);
+                });
             }
             if (sourceType != null) {
                 wrapper.eq(ModelProperty::getSourceType, sourceType);
@@ -175,10 +177,11 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ModelProperty::getModelId, modelId);
             if (StrUtil.isNotEmpty(search)) {
-                wrapper.like(ModelProperty::getName, search).or();
-                wrapper.like(ModelProperty::getCode, search).or();
-                wrapper.like(ModelProperty::getDescription, search);
-
+                wrapper.and( w -> {
+                    w.like(ModelProperty::getName, search).or();
+                    w.like(ModelProperty::getCode, search).or();
+                    w.like(ModelProperty::getDescription, search);
+                });
             }
             if (sourceType != null) {
                 wrapper.eq(ModelProperty::getSourceType, sourceType);
