@@ -123,6 +123,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 });
             }
             wrapper.eq(ModelInformation::getParentId, parentId);
+            wrapper.orderByAsc(ModelInformation::getOrdinal);
+            wrapper.orderByDesc(ModelInformation::getCreateTime);
             page = this.page(new Page<>(current, size), wrapper);
             response=APIResponse.success(page);
             log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
@@ -362,6 +364,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelInformation::getParentId, id);
         wrapper.orderByAsc(ModelInformation::getOrdinal);
+        wrapper.orderByDesc(ModelInformation::getCreateTime);
         List<ModelInformation> modelInformationList = this.list(wrapper);
         List<Node> nodeList = modelInformationList.stream().map( e -> Node.builder()
                 .id(e.getId())
