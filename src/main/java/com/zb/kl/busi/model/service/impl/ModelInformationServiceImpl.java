@@ -5,7 +5,6 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -28,7 +27,6 @@ import com.zb.kl.config.MinioComponent;
 import com.zb.kl.config.MinioConfig;
 import com.zb.kl.enumerate.TwinningStatus;
 import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.*;
 import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
@@ -87,6 +85,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private IModelSubscriptionService subscriptionService;
     @Resource
     private IExecutorService executorService;
+    @Resource
+    private IModelTagService tagService;
 
     @Override
     public APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation){
@@ -109,8 +109,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     }
 
     @Override
-    public APIResponse<IPage<ModelInformation>> getModelInformationPageList(String parentId, String search, long current, long size){
-        APIResponse<IPage<ModelInformation>> response = new APIResponse<>();
+    public APIResponse<IPage<ModelInformationVo>> getModelInformationPageList(String parentId, String search, long current, long size){
+        APIResponse<IPage<ModelInformationVo>> response = new APIResponse<>();
         try{
             log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的请求参数为:{}，{}，{}", search, current, size);
             IPage<ModelInformation> page = null;
@@ -126,7 +126,15 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             wrapper.orderByAsc(ModelInformation::getOrdinal);
             wrapper.orderByDesc(ModelInformation::getCreateTime);
             page = this.page(new Page<>(current, size), wrapper);
-            response=APIResponse.success(page);
+            IPage<ModelInformationVo> page2 = page.convert(entity -> {
+                ModelInformationVo vo = JSON.parseObject(JSON.toJSONString(entity), ModelInformationVo.class);
+                ModelTag tag = new ModelTag();
+                tag.setModelId(vo.getId());
+                APIResponse<List<ModelTag>> modelTagList = tagService.getModelTagList(tag);
+                vo.setTags(modelTagList.getData());
+                return vo;
+            });
+            response=APIResponse.success(page2);
             log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             log.error("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的异常:",e);
@@ -172,12 +180,19 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             ModelInformation modelInformation = new ModelInformation();
             if (StrUtil.isNotBlank(id)) {
                 modelInformation=this.getById(id);
+                if (modelInformation != null) {
+                    ModelInformationVo vo = JSON.parseObject(JSON.toJSONString(modelInformation), ModelInformationVo.class);
+                    ModelTag tag = new ModelTag();
+                    tag.setModelId(vo.getId());
+                    APIResponse<List<ModelTag>> modelTagList = tagService.getModelTagList(tag);
+                    vo.setTags(modelTagList.getData());
+                    modelInformation = vo;
+                }
             }
             response = APIResponse.success(modelInformation);
             log.info("ModelInformationServiceImpl.getModelInformationDetailById,模型（孪生体、数字模型）表的详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
-            e.printStackTrace();
-            log.error("ModelInformationServiceImpl.getModelInformationDetailById,模型（孪生体、数字模型）表的详情的请求异常,异常信息为:{}", e);
+            log.error("ModelInformationServiceImpl.getModelInformationDetailById,模型（孪生体、数字模型）表的详情的请求异常,异常信息为:{}", e.getMessage());
             response = APIResponse.failure(1, e.getMessage());
         }
         return response;
@@ -238,6 +253,15 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 minioComponent.putObject(minioConfig.getBucketName(), modelInformation.getIcon(), ImageUtil.toInputStream(iconStr), MimeTypeUtils.IMAGE_PNG.getType());
                 String iconUrl = minioComponent.getObjectURL(minioConfig.getBucketName(), modelInformation.getIcon());
                 modelInformation.setUrl(iconUrl);
+            }
+            // 保存标签（别名）
+            List<ModelTag> tags = modelInformationVo.getTags();
+            if (tags != null && !tags.isEmpty()) {
+                tagService.deleteByModelId(modelInformation.getId());
+                for (ModelTag tag : tags) {
+                    tag.setModelId(modelInformation.getId());
+                    tagService.saveOrUpdateModelTag(tag);
+                }
             }
             boolean flag = this.saveOrUpdate(modelInformation);
             if(flag){

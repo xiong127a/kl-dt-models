@@ -3,12 +3,13 @@ package com.zb.kl.busi.model.vo;
 import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.zb.kl.busi.model.entity.ModelInformation;
+import com.zb.kl.busi.model.entity.ModelTag;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
-
+import java.util.List;
 
 
 /**
@@ -35,4 +36,7 @@ public class ModelInformationVo extends ModelInformation implements Serializable
     @ApiModelProperty("图片Base64字符串")
     private String iconStr;
 
+    @TableField(exist = false)
+    @ApiModelProperty("图片Base64字符串")
+    private List<ModelTag> tags;
 }

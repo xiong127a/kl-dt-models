@@ -36,7 +36,7 @@ public interface IModelInformationService extends IService<ModelInformation> {
      * @param size 页大小
      * @return 分页列表
      */
-    APIResponse<IPage<ModelInformation>> getModelInformationPageList(String parentId, String search, long current, long size);
+    APIResponse<IPage<ModelInformationVo>> getModelInformationPageList(String parentId, String search, long current, long size);
 
     /**
      * 按条件查询列表
