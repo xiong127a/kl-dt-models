@@ -14,6 +14,7 @@ import com.zb.kl.busi.model.entity.ModelTag;
 import com.zb.kl.busi.model.vo.ModelTagVo;
 import com.zb.kl.busi.model.mapper.ModelTagMapper;
 import com.zb.kl.busi.model.service.IModelTagService;
+import com.zb.kl.common.ResponseCode;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -127,6 +128,10 @@ public class ModelTagServiceImpl extends ServiceImpl<ModelTagMapper, ModelTag> i
         APIResponse<Object> response = new APIResponse<>();
         try{
             log.info("ModelTagServiceImpl.saveOrUpdateModelTag,模型标签（别名）新增或者修改的请求参数为:{}", JSONObject.toJSONString(modelTag));
+            APIResponse<Object> checkResp = check(modelTag);
+            if (!ResponseCode.SUCCESS.getCode().equals(checkResp.getCode())) {
+                return checkResp;
+            }
             if(StrUtil.isNotBlank(modelTag.getId())){
                 modelTag.setUpdateTime(LocalDateTime.now());
             }else {
@@ -149,6 +154,17 @@ public class ModelTagServiceImpl extends ServiceImpl<ModelTagMapper, ModelTag> i
             log.error("ModelTagServiceImpl.saveOrUpdateModelTag,模型标签（别名）新增或者修改的异常:{}", e.getMessage());
         }
         return response;
+    }
+
+    private APIResponse<Object> check(ModelTag modelTag) {
+        APIResponse<Object> resp = APIResponse.success();
+        LambdaQueryWrapper<ModelTag> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelTag::getName, modelTag.getName());
+        List<ModelTag> list = this.list(wrapper);
+        if (!list.isEmpty()) {
+            resp = APIResponse.failure(ResponseCode.FAILED.getCode(), "孪生体别名[" + modelTag.getName() + "]已存在，请更换！");
+        }
+        return resp;
     }
 
     @Override

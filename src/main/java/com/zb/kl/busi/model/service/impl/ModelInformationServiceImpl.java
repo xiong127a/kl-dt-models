@@ -259,8 +259,17 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             if (tags != null && !tags.isEmpty()) {
                 tagService.deleteByModelId(modelInformation.getId());
                 for (ModelTag tag : tags) {
+                    if (StrUtil.isEmpty(tag.getName())) {
+                        throw new GlobalException("孪生体别名为空，请补充！");
+                    }
+                    if (tag.getName().equals(modelInformation.getName())) {
+                        throw new GlobalException(String.format("孪生体名称[%s]不能和别名[%s]相同，请调整！", modelInformation.getName(), tag.getName()));
+                    }
                     tag.setModelId(modelInformation.getId());
-                    tagService.saveOrUpdateModelTag(tag);
+                    APIResponse<Object> tagResp = tagService.saveOrUpdateModelTag(tag);
+                    if (!ResponseCode.SUCCESS.getCode().equals(tagResp.getCode())) {
+                        throw new GlobalException(tagResp.getMsg());
+                    }
                 }
             }
             boolean flag = this.saveOrUpdate(modelInformation);
@@ -272,6 +281,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             log.info("ModelInformationServiceImpl.saveOrUpdateModelInformation,模型（孪生体、数字模型）表新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             log.error("ModelInformationServiceImpl.saveOrUpdateModelInformation,模型（孪生体、数字模型）表新增或者修改的异常:",e);
+            throw new GlobalException(e.getMessage());
         }
         return response;
     }
