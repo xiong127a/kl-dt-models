@@ -75,7 +75,7 @@ public class DigitalThreadController {
                                                                             @RequestParam("pageSize") Long pageSize,
                                                                             @RequestParam(value = "searchVal", required = false) String digitalThreadName,
                                                                             @RequestParam(value = "belongEntityCode", required = false) String belongEntityCode) {
-        log.info("enter DigitalThreadController.listDigitalThreadPage()");
+        log.info("enter DigitalThreadController.listDigitalThreadPageV2()");
 
         return APIResponse.success(this.digitalThreadService.listDigitalThreadPage(projectCode, pageNo, pageSize, digitalThreadName, belongEntityCode));
     }

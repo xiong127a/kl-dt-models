@@ -829,9 +829,9 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         String resultStr = null;
         try {
             resultStr = HttpUtil.post(getEntitiesByCodesUrl, JSON.toJSONString(belongEntityCodes));
-            log.info("通过网关调用执行服务结束,url={},入参={},结果={}", getEntitiesByCodesUrl, JSON.toJSON(belongEntityCodes), JSON.toJSON(resultStr));
+            log.info("调用builder查询实体名称结束,url={},入参={},结果={}", getEntitiesByCodesUrl, JSON.toJSON(belongEntityCodes), JSON.toJSON(resultStr));
         } catch (Exception e) {
-            log.error("通过网关调用执行服务异常,url={},入参={},e={}", getEntitiesByCodesUrl, JSON.toJSON(belongEntityCodes), e);
+            log.error("调用builder查询实体名称异常,url={},入参={},e={}", getEntitiesByCodesUrl, JSON.toJSON(belongEntityCodes), e);
         }
         if(StrUtil.isNotEmpty(resultStr)) {
             JSONObject jsonObject = JSON.parseObject(resultStr);
