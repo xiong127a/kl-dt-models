@@ -4,6 +4,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -20,6 +22,7 @@ import com.zb.kl.busi.digital_thread.mapper.TwinCalculateAbilityRelationMapper;
 import com.zb.kl.busi.digital_thread.service.*;
 import com.zb.kl.busi.digitaltwin.dto.DigitalTwinDefine;
 import com.zb.kl.busi.digitaltwin.dto.DigitalTwinParameters;
+import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.enums.ExecutionTypeEnum;
 import com.zb.kl.kldtcommons.enums.LineStateEnum;
@@ -102,6 +105,8 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
     @Value("${app.http.gatewayURL}")
     private String gatewayURL;
     private static final String GATEWAY_INVOKE_URL = "/gateway/invoke";
+    @Value("${app.http.builder-get-entities-by-codes-url}")
+    private String getEntitiesByCodesUrl;
 
     @Override
     public PageInfo<DigitalThreadEntity> listDigitalThreadPage(Long projectCode, Long currentPage, Long pageSize, String digitalThreadName, String belongEntityCode) {
@@ -163,6 +168,28 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             entity.setGlobalParamList(globalParamList);
             entity.setGlobalParamMap(globalParamMap);
         }
+
+        /******************************通过实体cpde查询实体名称-START**************************************/
+        try {
+            // 提取所有记录的 belongEntityCode
+            List<String> belongEntityCodes = result.getRecords().stream()
+                    .map(DigitalThreadEntity::getBelongEntityCode)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .collect(Collectors.toList());
+            // 调用另一个接口查询对应名称
+            Map<String, String> entityNameMap = getEntityNames(belongEntityCodes);
+            // 将查询到的名称设置回每个记录
+            for (DigitalThreadEntity entity : result.getRecords()) {
+                String belongEntityCodeValue = entity.getBelongEntityCode();
+                if (belongEntityCodeValue != null && entityNameMap.containsKey(belongEntityCodeValue)) {
+                    entity.setBelongEntityName(entityNameMap.get(belongEntityCodeValue));
+                }
+            }
+        } catch (Exception e) {
+            log.error("通过实体cpde查询实体名称异常,e={}", e);
+        }
+        /******************************通过实体cpde查询实体名称-END**************************************/
 
         return PageInfo.page(result);
     }
@@ -772,9 +799,52 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                     .build();
 
             digitalThreadInfos.add(vo);
+
+        }
+
+         // 提取所有记录的 belongEntityCode
+        List<String> belongEntityCodes = digitalThreads.stream()
+                .map(DigitalThreadEntity::getBelongEntityCode)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+
+        // 调用另一个接口查询对应名称
+        Map<String, String> entityNameMap = getEntityNames(belongEntityCodes);
+
+        // 将查询到的名称设置回每个记录
+        for (DigitalThreadEntity entity : digitalThreads) {
+            String belongEntityCodeValue = entity.getBelongEntityCode();
+            if (belongEntityCodeValue != null && entityNameMap.containsKey(belongEntityCodeValue)) {
+                entity.setBelongEntityName(entityNameMap.get(belongEntityCodeValue));
+            }
         }
 
         this.downloadDigitalThread(digitalThreadInfos, response);
+    }
+
+    // 假设有一个方法 getEntityNames 来查询实体名称
+    private Map<String, String> getEntityNames(List<String> belongEntityCodes) {
+        Map<String, String> entityNameMap = new HashMap<>();
+        String resultStr = null;
+        try {
+            resultStr = HttpUtil.post(getEntitiesByCodesUrl, JSON.toJSONString(belongEntityCodes));
+            log.info("通过网关调用执行服务结束,url={},入参={},结果={}", getEntitiesByCodesUrl, JSON.toJSON(belongEntityCodes), JSON.toJSON(resultStr));
+        } catch (Exception e) {
+            log.error("通过网关调用执行服务异常,url={},入参={},e={}", getEntitiesByCodesUrl, JSON.toJSON(belongEntityCodes), e);
+        }
+        if(StrUtil.isNotEmpty(resultStr)) {
+            JSONObject jsonObject = JSON.parseObject(resultStr);
+            if (jsonObject != null && jsonObject.containsKey("code") && jsonObject.get("code").equals(0)) {
+                JSONArray twinEntityArray = jsonObject.getJSONArray("data");
+                List<DigitalTwinEntity> digitalTwinEntityList = twinEntityArray.toJavaList(DigitalTwinEntity.class);
+                //将实体编码、名称组成map供取名称用
+                for (DigitalTwinEntity digitalTwinEntity : digitalTwinEntityList) {
+                    entityNameMap.put(digitalTwinEntity.getEntityCode(), digitalTwinEntity.getEntityName());
+                }
+            }
+        }
+        return entityNameMap;
     }
 
     @Override
