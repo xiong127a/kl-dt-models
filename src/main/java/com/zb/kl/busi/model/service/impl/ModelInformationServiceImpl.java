@@ -256,8 +256,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             }
             // 保存标签（别名）
             List<ModelTag> tags = modelInformationVo.getTags();
+            tagService.deleteByModelId(modelInformation.getId());
             if (tags != null && !tags.isEmpty()) {
-                tagService.deleteByModelId(modelInformation.getId());
                 for (ModelTag tag : tags) {
                     if (StrUtil.isEmpty(tag.getName())) {
                         throw new GlobalException("孪生体别名为空，请补充！");
