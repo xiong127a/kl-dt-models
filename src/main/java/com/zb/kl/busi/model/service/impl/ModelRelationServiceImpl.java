@@ -34,6 +34,7 @@ import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
+import com.zb.kl.kldtmetadata.types.RelationshipType;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
@@ -271,6 +272,11 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             BeanUtils.copyProperties(modelRelationVo, modelRelation);
             String relationId;
 
+            APIResponse<Object> checkResp = check(modelRelation);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResp.getCode())) {
+                return checkResp;
+            }
+
             //属性列表
             List<ModelRelationProperty> modelRelationPropertyList = modelRelationVo.getModelRelationPropertyList();
             LocalDateTime localDateTime = LocalDateTime.now();
@@ -324,6 +330,14 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             log.error("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的异常:",e);
         }
         return response;
+    }
+
+    protected APIResponse<Object> check(ModelRelation modelRelation) {
+        // 自定义关系中关系类型不能包含继承
+        if (RelationshipType.GENERALIZATION.equals(modelRelation.getRelationType())) {
+            return APIResponse.failure(ResponseCode.SUCCESS.getCode(), "自定义关系中关系类型不能包含继承!");
+        }
+        return APIResponse.success();
     }
 
     @Override
