@@ -44,8 +44,8 @@ public class TwinningReleaseAspect {
     private PlatformTransactionManager transactionManager;
 
     //切点入口 Controller包下面所有类的所有方法
-    private final String saveOrUpdate = "execution(* com.zb.kl.busi.model.controller.*Controller.save**(..))";
-    private final String delete = "execution(* com.zb.kl.busi.model.controller.*Controller.delete**(..))";
+    private final String saveOrUpdate = "execution(* com.zb.kl.busi.model.controller.*Controller.save**(..)) && !execution(* com.zb.kl.busi.model.controller.ModelTagController.save**(..))";
+    private final String delete = "execution(* com.zb.kl.busi.model.controller.*Controller.delete**(..)) && !execution(* com.zb.kl.busi.model.controller.ModelTagController.delete**(..))";
     //匹配方法上包含此注解的方法
     private final String annotationPointCut = "@annotation(com.platform.Aop.LogAnnotation)";
 
