@@ -6,13 +6,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zb.kl.busi.model.entity.ModelBaseEntity;
-import com.zb.kl.busi.model.entity.ModelEvent;
-import com.zb.kl.busi.model.entity.ModelEventField;
-import com.zb.kl.busi.model.entity.ModelInformation;
+import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.service.IModelCommonService;
 import com.zb.kl.busi.model.service.IModelInformationService;
-import com.zb.kl.busi.model.vo.ModelEventVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import lombok.extern.slf4j.Slf4j;
@@ -73,12 +69,14 @@ public class ModelCommonServiceImpl<M extends BaseMapper<T>, T extends ModelBase
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code][" + modelElementVo.getCode() + "]已存在！");
             }
             // 新增name不能重复
-            LambdaQueryWrapper<T> wrapper2 = new LambdaQueryWrapper<>();
-            wrapper2.eq(T::getName, modelElementVo.getName());
-            wrapper2.eq(T::getModelId, modelElementVo.getModelId());
-            List<T> list2 = this.list(wrapper2);
-            if (!list2.isEmpty()) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name][" + modelElementVo.getName() + "]已存在！");
+            if (!(modelElementVo instanceof ModelRelation)) {
+                LambdaQueryWrapper<T> wrapper2 = new LambdaQueryWrapper<>();
+                wrapper2.eq(T::getName, modelElementVo.getName());
+                wrapper2.eq(T::getModelId, modelElementVo.getModelId());
+                List<T> list2 = this.list(wrapper2);
+                if (!list2.isEmpty()) {
+                    return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name][" + modelElementVo.getName() + "]已存在！");
+                }
             }
         } else {
             LambdaQueryWrapper<T> idWrapper = new LambdaQueryWrapper<>();
@@ -98,13 +96,15 @@ public class ModelCommonServiceImpl<M extends BaseMapper<T>, T extends ModelBase
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code][" + modelElementVo.getCode() + "]已存在！");
             }
             // 编辑name不能重复
-            LambdaQueryWrapper<T> nameWrapper = new LambdaQueryWrapper<>();
-            nameWrapper.eq(T::getName, modelElementVo.getName());
-            nameWrapper.eq(T::getId, modelElementVo.getId());
-            nameWrapper.eq(T::getModelId, modelElementVo.getModelId());
-            List<T> nameList = this.list(nameWrapper);
-            if (nameList.size() > 1) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name][" + modelElementVo.getName() + "]已存在！");
+            if (!(modelElementVo instanceof ModelRelation)) {
+                LambdaQueryWrapper<T> nameWrapper = new LambdaQueryWrapper<>();
+                nameWrapper.eq(T::getName, modelElementVo.getName());
+                nameWrapper.eq(T::getId, modelElementVo.getId());
+                nameWrapper.eq(T::getModelId, modelElementVo.getModelId());
+                List<T> nameList = this.list(nameWrapper);
+                if (nameList.size() > 1) {
+                    return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name][" + modelElementVo.getName() + "]已存在！");
+                }
             }
         }
         return APIResponse.success();

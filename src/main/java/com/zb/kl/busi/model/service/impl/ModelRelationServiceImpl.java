@@ -12,7 +12,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
@@ -60,14 +59,12 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @Transactional
-public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, ModelRelation> implements IModelRelationService {
+public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelationMapper, ModelRelation> implements IModelRelationService {
 
     @Resource
     private  ObjectMapper objectMapper;
     @Resource
     private IModelRelationPropertyService relationPropertyService;
-    @Resource
-    private ModelRelationMapper modelRelationMapper;
     @Resource
     private ModelRelationPropertyMapper modelRelationPropertyMapper;
     @Resource
@@ -264,7 +261,7 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
 
 
     @Override
-    public APIResponse saveOrUpdateModelRelation(ModelRelationInsertVo modelRelationVo){
+    public synchronized APIResponse saveOrUpdateModelRelation(ModelRelationInsertVo modelRelationVo){
         APIResponse response=new APIResponse();
         try{
             log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的请求参数为:{}",JSONObject.toJSONString(modelRelationVo));
@@ -272,33 +269,37 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             BeanUtils.copyProperties(modelRelationVo, modelRelation);
             String relationId;
 
-            APIResponse<Object> checkResp = check(modelRelation);
-            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResp.getCode())) {
-                return checkResp;
-            }
-
-            //属性列表
-            List<ModelRelationProperty> modelRelationPropertyList = modelRelationVo.getModelRelationPropertyList();
+            boolean flag = false;
             LocalDateTime localDateTime = LocalDateTime.now();
-            if(StrUtil.isNotBlank(modelRelationVo.getId())){//更新
-
-                relationId = modelRelationVo.getId();
-
-            }else {//新增
-                relationId = IdUtil.getSnowflakeNextIdStr();
-                modelRelation.setId(relationId);
-                modelRelation.setCreateTime(localDateTime);
-                modelRelation.setUpdateTime(localDateTime);
-                modelRelation.setDeleted(false);
-                modelRelation.setUpdaterId(commonInterface.getUserId());
-                modelRelation.setCreatorId(commonInterface.getUserId());
-                modelRelation.setSourceType(OriginType.UserDef.name());
-                ModelInformation modelInformation = informationService.getById(modelRelation.getModelId());
-                if (modelInformation != null) {
-                    modelRelation.setSourceCode(modelInformation.getCode());
+//            synchronized (ModelRelationServiceImpl.class) {
+                APIResponse<Object> checkResp = check2(modelRelation);
+                if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResp.getCode())) {
+                    return checkResp;
                 }
-            }
-            boolean flag = this.saveOrUpdate(modelRelation);
+
+                //属性列表
+                if(StrUtil.isNotBlank(modelRelationVo.getId())){//更新
+                    relationId = modelRelationVo.getId();
+                    modelRelation.setUpdateTime(localDateTime);
+                    modelRelation.setUpdaterId(commonInterface.getUserId());
+                }else {//新增
+                    relationId = IdUtil.getSnowflakeNextIdStr();
+                    modelRelation.setId(relationId);
+                    modelRelation.setCreateTime(localDateTime);
+                    modelRelation.setUpdateTime(localDateTime);
+                    modelRelation.setDeleted(false);
+                    modelRelation.setUpdaterId(commonInterface.getUserId());
+                    modelRelation.setCreatorId(commonInterface.getUserId());
+                    modelRelation.setSourceType(OriginType.UserDef.name());
+                    ModelInformation modelInformation = informationService.getById(modelRelation.getModelId());
+                    if (modelInformation != null) {
+                        modelRelation.setSourceCode(modelInformation.getCode());
+                    }
+                }
+
+                flag = this.saveOrUpdate(modelRelation);
+//            }
+
             if(flag){
                 response= APIResponse.success(0,"成功!", modelRelation.getModelId());
             }else {
@@ -312,8 +313,8 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             deleteWrapper.eq(ModelRelationProperty::getRelationId, modelRelation.getId());
             modelRelationPropertyMapper.delete(deleteWrapper);
             //再新增
-            if(CollUtil.isNotEmpty(modelRelationPropertyList)){
-                for (ModelRelationProperty modelRelationProperty : modelRelationPropertyList) {
+            if(CollUtil.isNotEmpty(modelRelationVo.getModelRelationPropertyList())){
+                for (ModelRelationProperty modelRelationProperty : modelRelationVo.getModelRelationPropertyList()) {
                     modelRelationProperty.setId(IdUtil.getSnowflakeNextIdStr());
                     modelRelationProperty.setRelationId(relationId);
                     modelRelationProperty.setCreateTime(localDateTime);
@@ -326,16 +327,44 @@ public class ModelRelationServiceImpl extends ServiceImpl<ModelRelationMapper, M
             }
             log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
-            e.printStackTrace();
-            log.error("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的异常:",e);
+            log.error("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的异常:{}", e.getMessage());
+            throw new GlobalException(String.format("孪生体[%s]关系保存失败！", modelRelationVo.getModelCode()));
         }
         return response;
     }
 
-    protected APIResponse<Object> check(ModelRelation modelRelation) {
+    protected APIResponse<Object> check2(ModelRelation modelRelation) {
         // 自定义关系中关系类型不能包含继承
         if (RelationshipType.GENERALIZATION.equals(modelRelation.getRelationType())) {
             return APIResponse.failure(ResponseCode.SUCCESS.getCode(), "自定义关系中关系类型不能包含继承!");
+        }
+        APIResponse<Object> check = super.check(modelRelation);
+        if (!Objects.equals(ResponseCode.SUCCESS.getCode(), check.getCode())) {
+            return check;
+        }
+        if (modelRelation.getModelId().equals(modelRelation.getRelationId())) {
+            // 新增name不能重复
+            LambdaQueryWrapper<ModelRelation> wrapper2 = new LambdaQueryWrapper<>();
+            wrapper2.eq(ModelRelation::getName, modelRelation.getName());
+            wrapper2.eq(ModelRelation::getModelId, modelRelation.getModelId());
+            wrapper2.eq(ModelRelation::getRelationId, modelRelation.getRelationId());
+            List<ModelRelation> list2 = this.list(wrapper2);
+            if (StrUtil.isEmpty(modelRelation.getId())) {
+                if (!list2.isEmpty()) {
+                    return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，相一孪生体的关系名称[name][" + modelRelation.getName() + "]已存在！");
+                }
+            } else {
+                List<String> idList = list2.stream().map(ModelRelation::getId).toList();
+                if (idList.contains(modelRelation.getId())) {
+                    if (list2.size() > 1) {
+                        return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，同一孪生体的关系名称[name][" + modelRelation.getName() + "]已存在！");
+                    }
+                } else {
+                    if (!list2.isEmpty()) {
+                        return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，相一孪生体的关系名称[name][" + modelRelation.getName() + "]已存在！");
+                    }
+                }
+            }
         }
         return APIResponse.success();
     }
