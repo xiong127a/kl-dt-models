@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.model.entity.ModelInformation;
+import com.zb.kl.busi.model.entity.ModelPropertySetting;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.util.tree.Node;
@@ -113,4 +114,13 @@ public interface IModelInformationService extends IService<ModelInformation> {
      * @return
      */
     List<ModelInformation> getAllDigitalTwin();
+
+    /**
+     * 面属性排序、显示设置信息
+     * @param setting
+     * @return
+     */
+    APIResponse<Object> saveModelPropertySetting(ModelPropertySetting setting);
+
+    ModelPropertySetting getModelPropertySetting(String abilityCode, String twinCode);
 }

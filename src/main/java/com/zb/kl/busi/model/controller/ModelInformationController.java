@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.busi.digital_thread.service.IExecutorService;
 import com.zb.kl.busi.model.entity.ModelInformation;
+import com.zb.kl.busi.model.entity.ModelPropertySetting;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.common.APIResponse;
@@ -178,5 +179,25 @@ public class ModelInformationController {
     @GetMapping(value = "/getTwinByName")
     public APIResponse<ModelInformation> getTwinByName(String name){
         return APIResponse.success(modelInformationService.getTwinByName(name));
+    }
+
+    @ApiOperation(value = "面属性排序、显示设置信息",notes = "面属性排序、显示设置信息")
+    @PostMapping(value = "/saveModelPropertySetting")
+    APIResponse<Object> saveModelPropertySetting(@RequestBody ModelPropertySetting setting){
+        return modelInformationService.saveModelPropertySetting(setting);
+    }
+
+    @ApiOperation(value = "获取面属性设置",notes = "获取面属性设置")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "abilityCode",value = "能力code",dataType = "String",required = true, example = "15523003548256"),
+            @ApiImplicitParam(paramType = "query",name = "twinCode",value = "孪生体code",dataType = "String",required = true, example = "DT_airport"),
+    })
+    @GetMapping(value = "/getModelPropertySetting")
+    public APIResponse<ModelPropertySetting> getModelPropertySetting(String abilityCode, String twinCode){
+        ModelPropertySetting setting = modelInformationService.getModelPropertySetting(abilityCode, twinCode);
+        if(setting != null){
+            return APIResponse.success(setting);
+        }
+        return APIResponse.failure(7,"未找到对应的设置信息");
     }
 }

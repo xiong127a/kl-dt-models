@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.digital_thread.service.IExecutorService;
@@ -27,6 +28,7 @@ import com.zb.kl.config.MinioComponent;
 import com.zb.kl.config.MinioConfig;
 import com.zb.kl.enumerate.TwinningStatus;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.utils.SnowflakeIdWorker;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.*;
 import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
@@ -34,6 +36,7 @@ import com.zb.kl.util.ImageUtil;
 import com.zb.kl.util.tree.Node;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.json.JSONArray;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -87,6 +90,11 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private IExecutorService executorService;
     @Resource
     private IModelTagService tagService;
+
+    @Resource
+    private IModelPropertySettingService propertySettingService;
+
+    private final SnowflakeIdWorker sfw = new SnowflakeIdWorker(0, 1);
 
     @Override
     public APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation){
@@ -686,6 +694,48 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         LambdaQueryWrapper<ModelInformation> lqw = new LambdaQueryWrapper<>();
         lqw.eq(ModelInformation::getModelType, ModelType.DigitalTwin);
         return this.list(lqw);
+    }
+
+    @Override
+    public APIResponse<Object> saveModelPropertySetting(ModelPropertySetting setting) {
+        boolean flag;
+        Date date = new Date();
+        if(StrUtil.isEmpty(setting.getId())){
+            LambdaQueryWrapper<ModelPropertySetting> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelPropertySetting::getAbilityCode, setting.getAbilityCode());
+            wrapper.eq(ModelPropertySetting::getTwinCode, setting.getTwinCode());
+            if(propertySettingService.count(wrapper) > 0){
+                return APIResponse.failure(7, "已存在属性设置信息，请勿重复添加");
+            }
+            setting.setId(sfw.nextId()+"");
+            setting.setCreateTime(date);
+            setting.setUpdateTime(date);
+            flag = propertySettingService.save(setting);
+        }else{
+            setting.setUpdateTime(date);
+            flag = propertySettingService.updateById(setting);
+        }
+        if(!flag){
+            return APIResponse.failure(7, "保存属性设置信息失败");
+        }
+        return APIResponse.success();
+    }
+
+    @Override
+    public ModelPropertySetting getModelPropertySetting(String abilityCode, String twinCode) {
+        LambdaQueryWrapper<ModelPropertySetting> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelPropertySetting::getAbilityCode, abilityCode);
+        wrapper.eq(ModelPropertySetting::getTwinCode, twinCode);
+        ModelPropertySetting setting = propertySettingService.getOne(wrapper);
+        if(setting != null && StrUtil.isNotEmpty(setting.getAttributeSetting())){
+            try {
+                setting.setAttributeSettingObj(objectMapper.readTree(setting.getAttributeSetting()));
+                setting.setAttributeSetting(null);
+            }catch (JsonProcessingException e){
+                log.error("JSON序列化异常", e);
+            }
+        }
+        return setting;
     }
 
     private EntityReferencesDefinition getEntityReferences(String modelId) {
