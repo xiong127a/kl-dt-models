@@ -1,6 +1,7 @@
 package com.zb.kl.busi.model.controller;
 
 
+import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
@@ -108,6 +109,13 @@ public class ModelRelationController {
         response=modelRelationService.saveOrUpdateModelRelation(modelRelationInsertVo);
         log.info("ModelRelationController.saveOrUpdateModelRelation:关系（孪生体）的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
+    }
+
+    @ApiOperation(value = "能力中心-实体管理-添加实体",notes = "能力中心-实体管理-添加实体")
+    @PostMapping(value = "/addEntityAndRelation")
+    public APIResponse addEntityAndRelation(@RequestBody EntityAndRelationAddVo request){
+        log.info("ModelRelationController.addEntityAndRelation请求参数为:{}", JSONObject.toJSONString(request));
+        return modelRelationService.addEntityAndRelation(request);
     }
 
     @ApiOperation(value = "删除（ids）",notes = "关系（孪生体）的删除接口")

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.zb.kl.busi.model.entity.ModelRelation;
 import com.zb.kl.busi.model.vo.ModelRelationGraphRequestVo;
 import com.zb.kl.busi.model.vo.ModelRelationGraphResponseVo;
+import com.zb.kl.busi.model.vo.ModelRelationInsertVo;
 
 import java.util.List;
 
@@ -24,5 +25,11 @@ public interface ModelRelationMapper extends BaseMapper<ModelRelation>{
      * @return
      */
     List<ModelRelationGraphResponseVo> getTwinRelationGraph(ModelRelationGraphRequestVo request);
+
+    /**
+     * 检查组织孪生体和当前孪生体是否已创建“包含”关系
+     * @param modelRelationInsertVo
+     */
+    List<ModelRelation> checkRelation(ModelRelationInsertVo modelRelationInsertVo);
 
 }

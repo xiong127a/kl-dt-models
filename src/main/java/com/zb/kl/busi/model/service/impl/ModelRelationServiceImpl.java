@@ -31,16 +31,22 @@ import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.types.LinkType;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtmetadata.types.RelationshipType;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
@@ -68,14 +74,21 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     @Resource
     private ModelRelationPropertyMapper modelRelationPropertyMapper;
     @Resource
+    private ModelRelationMapper modelRelationMapper;
+    @Resource
     private CommonInterface commonInterface;
     @Resource
     private IModelInformationService informationService;
+    @Resource
+    private IModelInformationService modelInformationService;
     @Resource
     private BuilderTwinningClient twinningClient;
 
     @Value("${app.http.getEntityByTwinCodes}")
     private String getEntityByTwinCodes;
+    //网关服务器IP
+    @Value("${app.http.gatewayURL}")
+    private String gatewayURL;
 
     @Override
     public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
@@ -524,4 +537,94 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         return null;
     }
 
+    /**
+     * 能力中心-实体管理-添加实体
+     *
+     * @param request
+     * @return
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public APIResponse addEntityAndRelation(EntityAndRelationAddVo request) {
+        //默认的关系code,BH是包含的首字母
+        String relationCode = "REF_BH";
+        //1.创建组织孪生体和当前孪生体的“包含”关系
+        APIResponse saveModelRelationResponse = saveModelRelation(request, relationCode);
+        if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveModelRelationResponse.getCode())) {
+            return APIResponse.failure(-1, saveModelRelationResponse.getMsg());
+        }
+        //如果之前组织孪生体和当前孪生体已建立过关系则取出直接用
+        relationCode = String.valueOf(saveModelRelationResponse.getData());
+
+        //2.重新构建孪生体
+        APIResponse<Object> respRelease = modelInformationService.release(request.getModelId());
+        if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
+            throw new GlobalException(respRelease.getMsg());
+        }
+
+        //3.添加实体
+        APIResponse addOrgEntityResponse = null;
+        try {
+            addOrgEntityResponse = addOrganizationEntity(request, relationCode);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), addOrgEntityResponse.getCode())) {
+                throw new Exception();
+            }
+        } catch (Exception e) {
+            return APIResponse.failure(-1, "添加实体失败，原因：" + addOrgEntityResponse);
+        }
+        return APIResponse.success("添加实体成功");
+    }
+
+    @Override
+    public APIResponse saveModelRelation(EntityAndRelationAddVo request, String relationCode) {
+        //1.自动给组织孪生体和当前孪生体添加包含关系
+        ModelRelationInsertVo modelRelationInsertVo = new ModelRelationInsertVo();
+        modelRelationInsertVo.setCode(relationCode);
+        modelRelationInsertVo.setName("包含");
+        modelRelationInsertVo.setModelId(request.getModelId());
+        modelRelationInsertVo.setModelCode(request.getModelCode());
+        modelRelationInsertVo.setModelName(request.getModelName());
+        modelRelationInsertVo.setRelationId(request.getTwinId());
+        modelRelationInsertVo.setRelationCode(request.getTwinCode());
+        modelRelationInsertVo.setRelationName(request.getTwinName());
+        modelRelationInsertVo.setLinkType(LinkType.O2O);
+        modelRelationInsertVo.setRelationType(RelationshipType.ASSOCIATION);
+        //检查组织孪生体和当前孪生体是否已创建“包含”关系
+        List<ModelRelation> modelRelationList = modelRelationMapper.checkRelation(modelRelationInsertVo);
+        if (CollUtil.isEmpty(modelRelationList)){
+            APIResponse addModelRelationResponse = this.saveOrUpdateModelRelation(modelRelationInsertVo);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), addModelRelationResponse.getCode())){
+                return APIResponse.failure(-1, "添加实体时创建其和组织孪生体关系失败！");
+            }
+        }else{
+            //如果之前组织孪生体和当前孪生体已建立过关系则取出直接用
+            relationCode = modelRelationList.get(0).getCode();
+        }
+        return APIResponse.success(relationCode);
+    }
+
+    @Override
+    public APIResponse addOrganizationEntity(EntityAndRelationAddVo request, String relationCode) {
+        //2.通过网关创建实体
+        String url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/addOrganizationEntity";
+        Map<String, Object> requestMap = new HashMap<>();
+        requestMap.put("entityName", request.getEntityName());
+        requestMap.put("entityCode", request.getEntityCode());
+        requestMap.put("description", request.getDescription());
+        requestMap.put("organizationId", request.getOrganizationId());
+        requestMap.put("relationOrigin", "2");
+        requestMap.put("relationCode", relationCode);
+        requestMap.put("relationName", "包含");
+        requestMap.put("twinCode", request.getTwinCode());
+        requestMap.put("twinName", request.getTwinName());
+        requestMap.put("abilityCode", request.getAbilityCode());
+        requestMap.put("entityType", "2");
+        String resultStr = HttpUtil.post(url, com.alibaba.fastjson2.JSON.toJSONString(requestMap));
+        JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
+        if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)){
+            return APIResponse.success("添加实体成功！");
+        }else {
+            return APIResponse.failure(-1, "通过网关调用引擎添加实体失败,原因：" + gatewayResultJsonObj);
+        }
+    }
 }

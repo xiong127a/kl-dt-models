@@ -23,4 +23,14 @@
         </if>
     </select>
 
+    <!-- 检查组织孪生体和当前孪生体是否已创建“包含”关系 -->
+    <select id="checkRelation" resultType="com.zb.kl.busi.model.entity.ModelRelation">
+        SELECT
+            *
+        FROM model_relation
+        WHERE model_id = #{modelId}
+        and relation_id = #{relationId}
+        and name = '包含'
+    </select>
+
 </mapper>

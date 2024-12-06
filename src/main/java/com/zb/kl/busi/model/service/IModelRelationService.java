@@ -100,4 +100,15 @@ public interface IModelRelationService extends IService<ModelRelation> {
     List<TwinRelation> getOrganizationRelation(String twinCode, String twinRelationCode);
 
     List<DigitalTwinEntityVo> getTwinRelationEntity(String twinCode, String entityId);
+
+    /**
+     * 能力中心-实体管理-添加实体
+     * @param request
+     * @return
+     */
+    APIResponse addEntityAndRelation(EntityAndRelationAddVo request);
+
+    APIResponse saveModelRelation(EntityAndRelationAddVo request, String relationCode);
+
+    APIResponse addOrganizationEntity(EntityAndRelationAddVo request, String relationCode);
 }

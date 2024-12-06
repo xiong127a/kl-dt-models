@@ -1,0 +1,54 @@
+package com.zb.kl.busi.model.vo;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+import java.io.Serializable;
+
+/**
+ * 能力中心-实体管理-添加实体
+ */
+@Data
+@ApiModel(value = "能力中心-实体管理-添加实体增入参", description = "能力中心-实体管理-添加实体入参")
+public class EntityAndRelationAddVo implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty("能力code")
+    private String abilityCode;
+
+    @ApiModelProperty("实体名称")
+    private String entityName;
+
+    @ApiModelProperty("实体编码")
+    private String entityCode;
+
+    @ApiModelProperty("实体类型 1-组织实体;2-元素实体;3-管理中心实体")
+    private Integer entityType;
+
+    @ApiModelProperty("所属孪生体id")
+    private String twinId;
+
+    @ApiModelProperty("所属孪生体code")
+    private String twinCode;
+
+    @ApiModelProperty("所属孪生体名称")
+    private String twinName;
+
+    @ApiModelProperty("上级组织id")
+    private String organizationId;
+
+    @ApiModelProperty(value = "组织孪生体id", example = "a2c8d521d473471ba2aece630b8e9845")
+    private String modelId;
+
+    @ApiModelProperty(value = "组织孪生体code", example = "DT_organization")
+    private String modelCode;
+
+    @ApiModelProperty(value = "组织孪生体名称", example = "组织")
+    private String modelName;
+
+    @ApiModelProperty("描述")
+    private String description;
+
+}
