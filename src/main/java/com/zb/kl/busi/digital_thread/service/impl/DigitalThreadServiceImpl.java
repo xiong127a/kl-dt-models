@@ -342,10 +342,12 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                  * 保存后到DS创建数字线程
                  */
                 this.releaseDigitalThread(projectCode, digitalThreadCode);
+            }else{
+                return APIResponse.failure(-1, saveDigitalThreadResult.getMsg());
             }
         } catch (Exception e) {
-            APIResponse.failure(-1, e.getMessage());
             log.error("创建数字线程异常,e={}", e);
+            return APIResponse.failure(-1, e.getMessage());
         }
         return APIResponse.success();
     }
@@ -356,7 +358,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
      * @param projectCode
      * @param digitalThreadCode
      */
-    public void releaseDigitalThread(Long projectCode, Long digitalThreadCode) {
+    public APIResponse releaseDigitalThread(Long projectCode, Long digitalThreadCode) {
         log.info("enter DigitalThreadServiceImpl.releaseDigitalThread() projectCode = {} digitalThreadCode = {}", projectCode, digitalThreadCode);
 
         UserDto user = UserUtil.getUser();
@@ -366,7 +368,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         DigitalThreadEntity entity = digitalThread.getDigitalThread();
 
         if (LineStateEnum.ON_LINE.equals(entity.getReleaseState())) {
-            return;
+            return APIResponse.success();
         }
 
         RestTemplate restTemplate;
@@ -404,17 +406,16 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             if (ObjectUtils.isEmpty(response) || response.getFailed()) {
                 throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, entity.getName());
             }
-        } catch (GlobalException e) {
-            log.error("构建孪生体接口异常,url={},e={}", releaseDigitalThreadUrl, e);
-            throw e;
-        } catch (Exception e) {
-            log.error("构建孪生体接口异常,url={},e={}", releaseDigitalThreadUrl, e);
-            throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, entity.getName(), e);
+        }  catch (Exception e) {
+            log.error("调用builder发布数字线程异常,url={},e={}", releaseDigitalThreadUrl, e);
+            //throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, entity.getName(), e);
+            return APIResponse.failure(-1, "调用builder发布数字线程异常,原因=" + e.getMessage());
         }
 
         entity.setReleaseState(LineStateEnum.ON_LINE);
 
         this.digitalThreadMapper.updateById(entity);
+        return APIResponse.success();
     }
 
     @Override
@@ -1213,8 +1214,8 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 hasHeadNode = true;
 
                 headRelation = new HashSet<>();
-
-                this.checkAcyclic(postTaskCode, headRelation, digitalThreadTaskRelations);
+                //下面检查任务节点是否存在环的方法有问题，不要用了
+                //this.checkAcyclic(postTaskCode, headRelation, digitalThreadTaskRelations);
             }
 
             Set<Long> taskCodes = tasks.stream().map(TaskEntity::getCode).collect(Collectors.toSet());

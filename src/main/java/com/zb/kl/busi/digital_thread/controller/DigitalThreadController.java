@@ -178,10 +178,9 @@ public class DigitalThreadController {
                                    @RequestParam(value = "description", required = false) String description) {
         log.info("enter DigitalThreadController.addDigitalThread()");
 
-        this.digitalThreadService.addDigitalThread(projectCode, name, belongEntityCode, taskDefinitionJson, taskRelationJson, locations,
+        return this.digitalThreadService.addDigitalThread(projectCode, name, belongEntityCode, taskDefinitionJson, taskRelationJson, locations,
                 executionType, timeout, globalParams, otherParamsJson, description);
 
-        return APIResponse.success();
     }
 
     @ApiOperation(value = "删除数字线程")
