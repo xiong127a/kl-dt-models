@@ -569,7 +569,8 @@ public class ExecutorServiceImpl implements IExecutorService {
 
             APIResponse response = restTemplate.postForObject(this.onlineDigitalThreadUrl, request, APIResponse.class);
             if (ObjectUtils.isEmpty(response) || response.getFailed()) {
-                throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, digitalThread.getName());
+                //throw new GlobalException(ResponseEnum.DIGITAL_THREAD_RELEASE_FAILURE, digitalThread.getName());
+                return APIResponse.failure(-1, "上线数字线程失败,DS返回："+ response.getMsg()+ "，DS中不存在该线程,请先编辑下数字线程再上线");
             }
         } catch (GlobalException e) {
             throw e;

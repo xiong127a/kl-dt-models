@@ -446,6 +446,11 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         // todo 删除数字线程实例 删除任务实例
     }
 
+    /**
+     * 撤销数字线程，即删除DS的数字线程
+     * @param projectCode
+     * @param digitalThreadCode
+     */
     public void revokeDigitalThread(Long projectCode, Long digitalThreadCode) {
         log.info("enter DigitalThreadServiceImpl.revokeDigitalThread() projectCode = {} digitalThreadCode = {}", projectCode, digitalThreadCode);
 
@@ -640,10 +645,13 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 .locations(locations)
                 .globalParams(globalParams)
                 .description(description).build();
-
+        //更新model里的数字线程，不更新DS
         this.updateDigitalThread(user.getUserId(), user.getNickName(), digitalThread, tasks, relations);
-
-        // todo 发布更新数字线程事件（第一版无事件 故跳过）
+        //先撤销DS里的数字线程，再发布，因为现在改成保存即发布了，没有发布操作了，更新时需要将DS里的数字线程先撤销(删除)，再发布（新增）
+        //撤销数字线程，即删除DS里的数字线程
+        this.revokeDigitalThread(projectCode, code);
+        //发布数字线程，即在DS里新增数字线程
+        this.releaseDigitalThread(projectCode, code);
     }
 
     @Override
