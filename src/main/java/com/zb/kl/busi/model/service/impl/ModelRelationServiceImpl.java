@@ -582,14 +582,19 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             entityId = String.valueOf(jsonObject.get("message"));
 
             //4.添加实体别名
-            EntityAlias entityAlias = new EntityAlias();
-            entityAlias.setEntityId(entityId);
-            entityAlias.setAlias(request.getAlias());
-            APIResponse saveEntityAliasResponse = this.saveEntityAlias(entityAlias);
-            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveEntityAliasResponse.getCode())) {
-                throw new GlobalException(saveEntityAliasResponse.getMsg());
+            if (CollUtil.isNotEmpty(request.getAlias())){
+                EntityAlias entityAlias = new EntityAlias();
+                entityAlias.setEntityId(entityId);
+                entityAlias.setAlias(request.getAlias());
+                APIResponse saveEntityAliasResponse = this.saveEntityAlias(entityAlias);
+                if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveEntityAliasResponse.getCode())) {
+                    throw new GlobalException(saveEntityAliasResponse.getMsg());
+                }
             }
-            return APIResponse.success(new HashMap<>().put("entityId", entityId));
+            //返回实体id给前端，上传文件用
+            Map resultMap = new HashMap<>();
+            resultMap.put("entityId", entityId);
+            return APIResponse.success(resultMap);
         } catch (Exception e) {
             log.error("添加实体异常,e={}", e);
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
