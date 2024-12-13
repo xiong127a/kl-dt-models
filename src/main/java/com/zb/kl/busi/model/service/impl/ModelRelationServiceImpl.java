@@ -6,6 +6,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -29,12 +30,11 @@ import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
-import com.zb.kl.kldtmetadata.types.LinkType;
-import com.zb.kl.kldtmetadata.types.ModelType;
-import com.zb.kl.kldtmetadata.types.OriginType;
-import com.zb.kl.kldtmetadata.types.RelationshipType;
+import com.zb.kl.kldtmetadata.types.*;
+import com.zb.kl.kldtmetadata.types.collections.KVCollectionList;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
@@ -546,33 +546,60 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     @Override
     @Transactional(rollbackFor = Exception.class)
     public APIResponse addEntityAndRelation(EntityAndRelationAddVo request) {
-        //默认的关系code,BH是包含的首字母
-        String relationCode = "REF_BH";
-        //1.创建组织孪生体和当前孪生体的“包含”关系
-        APIResponse saveModelRelationResponse = saveModelRelation(request, relationCode);
-        if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveModelRelationResponse.getCode())) {
-            return APIResponse.failure(-1, saveModelRelationResponse.getMsg());
-        }
-        //如果之前组织孪生体和当前孪生体已建立过关系则取出直接用
-        relationCode = String.valueOf(saveModelRelationResponse.getData());
-
-        //2.重新构建孪生体
-        APIResponse<Object> respRelease = modelInformationService.release(request.getModelId());
-        if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
-            throw new GlobalException(respRelease.getMsg());
-        }
-
-        //3.添加实体
-        APIResponse addOrgEntityResponse = null;
+        String entityId = null;
         try {
-            addOrgEntityResponse = addOrganizationEntity(request, relationCode);
-            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), addOrgEntityResponse.getCode())) {
-                throw new Exception();
+            //默认的关系code,BH是包含的首字母
+            String relationCode = "REF_BH";
+            //1.创建组织孪生体和当前孪生体的“包含”关系
+            APIResponse saveModelRelationResponse = saveModelRelation(request, relationCode);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveModelRelationResponse.getCode())) {
+                //return APIResponse.failure(-1, saveModelRelationResponse.getMsg());
+                throw new GlobalException(saveModelRelationResponse.getMsg());
             }
+            //如果之前组织孪生体和当前孪生体已建立过关系则取出直接用
+            relationCode = String.valueOf(saveModelRelationResponse.getData());
+
+            //2.重新构建孪生体
+            APIResponse<Object> respRelease = modelInformationService.release(request.getModelId());
+            if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
+                throw new GlobalException(respRelease.getMsg());
+            }
+
+            /**
+             * 3.添加实体
+             * {"code":0,"msg":"请求成功！","data":{"schema":[{"code":"status","dataType":"BOOLEAN","ordinal":0},{"code":"message","dataType":"STRING","ordinal":0}],"data":[{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]}}
+             */
+            APIResponse addOrgEntityResponse = addOrganizationEntity(request, relationCode);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), addOrgEntityResponse.getCode())) {
+                throw new GlobalException(addOrgEntityResponse.getMsg());
+            }
+            JSONObject addOrgEntityResponseObj = (JSONObject) addOrgEntityResponse.getData();
+            // [{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]
+            JSONArray jsonArray = addOrgEntityResponseObj.getJSONArray("data");
+            JSONObject jsonObject = (JSONObject) jsonArray.get(0);
+
+            //添加成功后的实体id
+            entityId = String.valueOf(jsonObject.get("message"));
+
+            //4.添加实体别名
+            EntityAlias entityAlias = new EntityAlias();
+            entityAlias.setEntityId(entityId);
+            entityAlias.setAlias(request.getAlias());
+            APIResponse saveEntityAliasResponse = this.saveEntityAlias(entityAlias);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveEntityAliasResponse.getCode())) {
+                throw new GlobalException(saveEntityAliasResponse.getMsg());
+            }
+            return APIResponse.success(new HashMap<>().put("entityId", entityId));
         } catch (Exception e) {
-            return APIResponse.failure(-1, "添加实体失败，原因：" + addOrgEntityResponse);
+            log.error("添加实体异常,e={}", e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            //删除实体
+            if (entityId != null){
+                this.deleteEntity(entityId);
+            }
+            // 抛出全局异常
+            return APIResponse.failure(-1, "添加实体失败，原因：" + e.getMessage());
         }
-        return APIResponse.success("添加实体成功");
     }
 
     @Override
@@ -622,9 +649,44 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         String resultStr = HttpUtil.post(url, com.alibaba.fastjson2.JSON.toJSONString(requestMap));
         JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
         if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)){
-            return APIResponse.success("添加实体成功！");
+            return APIResponse.success(gatewayResultJsonObj.get("data"));
         }else {
             return APIResponse.failure(-1, "通过网关调用引擎添加实体失败,原因：" + gatewayResultJsonObj);
+        }
+    }
+
+    /**
+     * 删除实体
+     * @param request
+     * @param relationCode
+     * @return
+     */
+    public APIResponse deleteEntity(String entityId) {
+        //2.通过网关创建实体
+        String url = gatewayURL+"/instanceTwin/deleteById?id=" + entityId;
+        String resultStr = HttpUtil.get(url);
+        JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
+        if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)){
+            return APIResponse.success(gatewayResultJsonObj.get("data"));
+        }else {
+            return APIResponse.failure(-1, "删除实体失败,原因：" + gatewayResultJsonObj);
+        }
+    }
+
+    /**
+     * 添加实体别名
+     * @param request
+     * @param relationCode
+     * @return
+     */
+    public APIResponse saveEntityAlias(EntityAlias entityAlias) {
+        String url = gatewayURL+"/instanceTwin/saveEntityAlias";
+        String resultStr = HttpUtil.post(url, JSON.toJSONString(entityAlias));
+        JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
+        if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(100000)){
+            return APIResponse.success("添加实体别名成功！");
+        }else {
+            return APIResponse.failure(-1, String.valueOf(gatewayResultJsonObj.get("message")));
         }
     }
 }

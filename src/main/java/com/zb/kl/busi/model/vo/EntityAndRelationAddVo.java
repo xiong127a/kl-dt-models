@@ -1,10 +1,12 @@
 package com.zb.kl.busi.model.vo;
 
+import com.zb.kl.kldtcommons.entity.dto.Alias;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 能力中心-实体管理-添加实体
@@ -23,6 +25,9 @@ public class EntityAndRelationAddVo implements Serializable {
 
     @ApiModelProperty("实体编码")
     private String entityCode;
+
+    @ApiModelProperty("别名")
+    private List<Alias> alias;
 
     @ApiModelProperty("实体类型 1-组织实体;2-元素实体;3-管理中心实体")
     private Integer entityType;
