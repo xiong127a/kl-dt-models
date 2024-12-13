@@ -3,6 +3,7 @@ package com.zb.kl.busi.model.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
@@ -548,8 +549,8 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     public APIResponse addEntityAndRelation(EntityAndRelationAddVo request) {
         String entityId = null;
         try {
-            //默认的关系code,BH是包含的首字母
-            String relationCode = "REF_BH";
+            //默认的关系code：BH_孪生体名称全拼_两位随机数光宇
+            String relationCode = "REF_BH_" + request.getTwinCode();
             //1.创建组织孪生体和当前孪生体的“包含”关系
             APIResponse saveModelRelationResponse = saveModelRelation(request, relationCode);
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveModelRelationResponse.getCode())) {
