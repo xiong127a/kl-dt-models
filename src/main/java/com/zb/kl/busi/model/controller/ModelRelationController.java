@@ -118,6 +118,13 @@ public class ModelRelationController {
         return modelRelationService.addEntityAndRelation(request);
     }
 
+    @ApiOperation(value = "能力中心-实体管理-更新实体",notes = "能力中心-实体管理-更新实体")
+    @PostMapping(value = "/updateEntityAndRelation")
+    public APIResponse updateEntityAndRelation(@RequestBody EntityAndRelationAddVo request){
+        log.info("ModelRelationController.updateEntityAndRelation请求参数为:{}", JSONObject.toJSONString(request));
+        return modelRelationService.updateEntityAndRelation(request);
+    }
+
     @ApiOperation(value = "删除（ids）",notes = "关系（孪生体）的删除接口")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")

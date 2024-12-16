@@ -608,7 +608,56 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         }
     }
 
+    /**
+     * 能力中心-实体管理-更新实体
+     *
+     * @param request
+     * @return
+     */
     @Override
+    public APIResponse updateEntityAndRelation(EntityAndRelationAddVo request) {
+        String entityId = null;
+        try {
+            /**
+             * 1.更新实体
+             * {"abilityCode":"15535522299744","entityId":"d0be627e-3b61-4d34-b729-d343426fa053","entityName":"12641","entityCode":"jjiuu","entityType":2,"description":"","relationCode":"23ewrf","relationName":"efrgr","organizationId":"9ca68a1d-8084-4664-a2b0-c81956e530d3","twinCode":"DT_dabaozi"}
+             */
+            APIResponse addOrgEntityResponse = updateOrganizationEntity(request);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), addOrgEntityResponse.getCode())) {
+                throw new GlobalException(addOrgEntityResponse.getMsg());
+            }
+            JSONObject addOrgEntityResponseObj = (JSONObject) addOrgEntityResponse.getData();
+            // [{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]
+            JSONArray jsonArray = addOrgEntityResponseObj.getJSONArray("data");
+            JSONObject jsonObject = (JSONObject) jsonArray.get(0);
+
+            /**
+             * {"alias":[{"id":"","alias":"dsa"},{"id":"","alias":"dsa2"}],"entityCode":"jjiuu","entityName":"12641","entityId":"d0be627e-3b61-4d34-b729-d343426fa053"}
+             * 2.更新实体别名
+             */
+            if (CollUtil.isNotEmpty(request.getAlias())){
+                EntityAlias entityAlias = new EntityAlias();
+                entityAlias.setEntityId(entityId);
+                entityAlias.setEntityCode(request.getEntityCode());
+                entityAlias.setEntityName(request.getEntityName());
+                entityAlias.setAlias(request.getAlias());
+                APIResponse saveEntityAliasResponse = this.saveEntityAlias(entityAlias);
+                if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveEntityAliasResponse.getCode())) {
+                    throw new GlobalException(saveEntityAliasResponse.getMsg());
+                }
+            }
+        } catch (Exception e) {
+            log.error("更新实体异常,e={}", e);
+        }
+        return APIResponse.success();
+    }
+
+    /**
+     * 新增实体
+     * @param request
+     * @param relationCode
+     * @return
+     */
     public APIResponse saveModelRelation(EntityAndRelationAddVo request, String relationCode) {
         //1.自动给组织孪生体和当前孪生体添加包含关系
         ModelRelationInsertVo modelRelationInsertVo = new ModelRelationInsertVo();
@@ -636,7 +685,35 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         return APIResponse.success(relationCode);
     }
 
-    @Override
+    /**
+     * 更新实体
+     * @param request
+     * @param relationCode
+     * @return
+     */
+    public APIResponse updateOrganizationEntity(EntityAndRelationAddVo request) {
+        //2.通过网关创建实体
+        String url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/updateOrganizationEntity";
+        Map<String, Object> requestMap = new HashMap<>();
+        requestMap.put("abilityCode", request.getAbilityCode());
+        requestMap.put("description", request.getDescription());
+        requestMap.put("entityId", request.getEntityId());
+        requestMap.put("entityCode", request.getEntityCode());
+        requestMap.put("entityName", request.getEntityName());
+        requestMap.put("entityType", request.getEntityType());
+        requestMap.put("organizationId", request.getOrganizationId());
+        requestMap.put("relationCode", request.getRelationCode());
+        requestMap.put("relationName", request.getRelationName());
+        requestMap.put("twinCode", request.getTwinCode());
+        String resultStr = HttpUtil.post(url, com.alibaba.fastjson2.JSON.toJSONString(requestMap));
+        JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
+        if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)){
+            return APIResponse.success(gatewayResultJsonObj.get("data"));
+        }else {
+            return APIResponse.failure(-1, "通过网关调用引擎更新实体失败,原因：" + gatewayResultJsonObj);
+        }
+    }
+
     public APIResponse addOrganizationEntity(EntityAndRelationAddVo request, String relationCode) {
         //2.通过网关创建实体
         String url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/addOrganizationEntity";

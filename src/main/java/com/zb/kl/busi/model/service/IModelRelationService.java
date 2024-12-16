@@ -108,7 +108,13 @@ public interface IModelRelationService extends IService<ModelRelation> {
      */
     APIResponse addEntityAndRelation(EntityAndRelationAddVo request);
 
+    /**
+     * 能力中心-实体管理-更新实体
+     * @param request
+     * @return
+     */
+    APIResponse updateEntityAndRelation(EntityAndRelationAddVo request);
+
     APIResponse saveModelRelation(EntityAndRelationAddVo request, String relationCode);
 
-    APIResponse addOrganizationEntity(EntityAndRelationAddVo request, String relationCode);
 }
