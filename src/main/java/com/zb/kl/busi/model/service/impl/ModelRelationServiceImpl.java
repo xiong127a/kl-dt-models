@@ -616,7 +616,6 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
      */
     @Override
     public APIResponse updateEntityAndRelation(EntityAndRelationAddVo request) {
-        String entityId = null;
         try {
             /**
              * 1.更新实体
@@ -637,7 +636,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
              */
             if (CollUtil.isNotEmpty(request.getAlias())){
                 EntityAlias entityAlias = new EntityAlias();
-                entityAlias.setEntityId(entityId);
+                entityAlias.setEntityId(request.getEntityId());
                 entityAlias.setEntityCode(request.getEntityCode());
                 entityAlias.setEntityName(request.getEntityName());
                 entityAlias.setAlias(request.getAlias());
