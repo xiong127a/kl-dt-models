@@ -34,13 +34,22 @@ public class ValueTypes {
     @ApiModelProperty(value = "字段描述", example = "三字码")
     private String fieldNameDesc;
 
+    @ApiModelProperty(value = "孪生体编码", example = "ck_0409_aa")
+    private String twinCode;
+
     @ApiModelProperty(value = "孪生体名称", example = "ck_0409_aa")
     private String twinName;
 
-    @ApiModelProperty(value = "属性面", example = "flightPath")
+    @ApiModelProperty(value = "属性面编码", example = "flightPath")
+    private String propertyCode;
+
+    @ApiModelProperty(value = "属性面名称", example = "flightPath")
     private String propertyName;
 
-    @ApiModelProperty(value = "属性", example = "height")
+    @ApiModelProperty(value = "属性编码", example = "height")
+    private String aspectPropCode;
+
+    @ApiModelProperty(value = "属性名称", example = "height")
     private String aspectPropName;
 
     @ApiModelProperty(value = "字段类型:String、Double、Date", example = "String")

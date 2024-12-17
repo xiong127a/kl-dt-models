@@ -201,7 +201,7 @@ public class RuleServiceImpl implements RuleService {
             List<RuleText> ruleTextConditions = new ArrayList<>();
             //结果项
             List<RuleText> ruleTextResults = new ArrayList<>();
-            //规则用到的对象:ruleTextObjectsMap用来遍历前端json中对象去重,最后转成ruleTextObjects,key为【孪生体名称】_【属性面】_【属性】
+            //规则用到的对象:ruleTextObjectsMap用来遍历前端json中对象去重,最后转成ruleTextObjects,key为【孪生体code】_【属性面code】_【属性code】
             Map<String, RuleTextObject> ruleTextObjectsMap = new HashMap<>();
             List<RuleTextObject> ruleTextObjects = new ArrayList<>();
 
@@ -531,6 +531,9 @@ public class RuleServiceImpl implements RuleService {
             ruleTextObject.setTwinName(valueTypes.getTwinName());
             ruleTextObject.setPropertyName(valueTypes.getPropertyName());
             ruleTextObject.setAspectPropName(valueTypes.getAspectPropName());
+            ruleTextObject.setTwinCode(valueTypes.getTwinCode());
+            ruleTextObject.setPropertyCode(valueTypes.getPropertyCode());
+            ruleTextObject.setAspectPropCode(valueTypes.getAspectPropCode());
             ruleTextObject.setObjectType(valueTypes.getFieldType());
             ruleTextObject.setItemRange(whenThenFlag);
 
