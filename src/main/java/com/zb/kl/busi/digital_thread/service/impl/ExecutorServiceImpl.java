@@ -14,6 +14,7 @@ import com.zb.kl.busi.digital_thread.service.IDigitalThreadService;
 import com.zb.kl.busi.digital_thread.vo.*;
 import com.zb.kl.busi.digitaltwin.dto.DigitalTwinDefine;
 import com.zb.kl.busi.digitaltwin.dto.DigitalTwinParameters;
+import com.zb.kl.busi.digitaltwin.service.IDigitalTwinServiceService;
 import com.zb.kl.common.*;
 import com.zb.kl.common.enums.*;
 import com.zb.kl.kldtcommons.utils.response.Response;
@@ -31,8 +32,10 @@ import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.utils.RedisUtil;
 import com.zb.kl.util.DateTimeUtil;
 import com.zb.kl.util.UserUtil;
+import com.zb.util.http.Httpclient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.HttpEntity;
@@ -78,6 +81,8 @@ public class ExecutorServiceImpl implements IExecutorService {
 
     private final ITaskInstanceService taskInstanceService;
 
+    private final IDigitalTwinServiceService iDigitalTwinServiceService;
+
     private final RestTemplateBuilder restTemplateBuilder;
 
     private final ObjectMapper objectMapper;
@@ -95,6 +100,8 @@ public class ExecutorServiceImpl implements IExecutorService {
     private String startDigitalThreadUrl;
     @Value("${app.http.builder-offline-digital-thread-url}")
     private String offlineDigitalThreadUrl;
+    @Value("${app.http.builder-init-twin-service-by-twin-code-url}")
+    private String initTwinServiceUrl;
 
     //网关服务器IP
     @Value("${app.http.gatewayURL}")
@@ -267,7 +274,7 @@ public class ExecutorServiceImpl implements IExecutorService {
     }
 
     /**
-     * 使用twinCode初始化孪生体服务
+     * 使用twinCode初始化孪生体服务-通过网关
      * @param twinCode
      * @return
      */
@@ -306,6 +313,27 @@ public class ExecutorServiceImpl implements IExecutorService {
             log.error("初始化孪生体服务异常,e={}", e);
         }
         return Response.success("初始化孪生体服务成功！");
+    }
+
+    /**
+     * 使用twinCode初始化孪生体服务-不通过网关,通过builder调engine
+     * @param twinCode
+     * @return
+     */
+    @Override
+    public Response<Object> initTwinServiceByTwinCodeV2(String twinCode) {
+        String result = httpclient().get(initTwinServiceUrl + "/" + twinCode);
+        log.info("initTwinServiceByTwinCodeV2.result:{}", result);
+        Response<Object> response = Response.failure(ResponseCode.FAILED.getCode(), "调用构建服务初始化孪生体服务失败！");
+        try {
+            if (StringUtils.isNotEmpty(result)) {
+                response = JSON.parseObject(result, Response.class);
+            }
+        } catch (Exception e) {
+            log.error(response.getMessage() + e.getMessage());
+            throw new GlobalException(e.getMessage());
+        }
+        return response;
     }
 
     /**
@@ -850,6 +878,10 @@ public class ExecutorServiceImpl implements IExecutorService {
                 version +
                 StringEnum.SIGN_3.getCode() +
                 DateTimeUtil.generateTimestamp(null, DateTimeUtil.FORMATTER_1);
+    }
+
+    private Httpclient httpclient() {
+        return new Httpclient(new HashMap<>());
     }
 
 }

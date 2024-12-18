@@ -149,7 +149,9 @@ public class ModelInformationController {
         log.info("ModelInformationController.release:模型（孪生体、数字模型）的发布接口请求参数为:{}", id);
         APIResponse<Object> response = modelInformationService.release(id);
         ModelInformation modelInformation = modelInformationService.getById(id);
-        executorService.initTwinServiceByTwinCode(modelInformation.getCode());
+        //executorService.initTwinServiceByTwinCode(modelInformation.getCode());
+        //改为调用builder
+        executorService.initTwinServiceByTwinCodeV2(modelInformation.getCode());
         log.info("ModelInformationController.release:模型（孪生体、数字模型）的发布接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }

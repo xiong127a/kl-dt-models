@@ -93,6 +93,7 @@ public interface IExecutorService {
      * @return
      */
     Response<Object> initTwinServiceByTwinCode(String twinCode);
+    Response<Object> initTwinServiceByTwinCodeV2(String twinCode);
 
     /**
      * 使用twinCode销毁孪生体服务

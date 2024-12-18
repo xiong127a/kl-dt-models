@@ -200,7 +200,9 @@ public class TwinningReleaseAspect {
             }
             ModelInformation modelInformation = modelInformationService.getById(modelId);
             if (!isDel) {
-                Response<Object> objectResponse = executorService.initTwinServiceByTwinCode(modelInformation.getCode());
+                //Response<Object> objectResponse = executorService.initTwinServiceByTwinCode(modelInformation.getCode());
+                //改为调用builder
+                Response<Object> objectResponse = executorService.initTwinServiceByTwinCodeV2(modelInformation.getCode());
                 if (StatusCode.SUCCESS.getCode() != objectResponse.getCode()) {
                     throw new GlobalException(objectResponse.getMessage());
                 }
