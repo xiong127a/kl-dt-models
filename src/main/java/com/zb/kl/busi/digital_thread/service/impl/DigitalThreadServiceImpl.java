@@ -301,12 +301,12 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
     @Override
     @Transactional
-    public APIResponse addDigitalThread(Long projectCode, String name, String belongEntityCode, String taskDefinitionJson, String relationJson, String locations,
+    public APIResponse addDigitalThread(Long projectCode, String name, String belongEntityId, String belongEntityCode, String taskDefinitionJson, String relationJson, String locations,
                                         ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description) {
         APIResponse response = new APIResponse();
-        log.info("enter DigitalThreadServiceImpl.addDigitalThread() projectCode = {} name = {} belongEntityCode = {} taskDefinitionJson = {} " +
+        log.info("enter DigitalThreadServiceImpl.addDigitalThread() projectCode = {} name = {} belongEntityId = {} belongEntityCode = {} taskDefinitionJson = {} " +
                 "relationJson = {} locations = {} executionType = {} timeout = {} globalParams = {} otherParamsJson = {} description = {}",
-                projectCode, name, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
+                projectCode, name, belongEntityId, belongEntityCode, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
 
         try {
             UserDto user = UserUtil.getUser();
@@ -328,6 +328,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                     .username(user.getNickName())
                     .code(digitalThreadCode)
                     .name(name)
+                    .belongEntityId(belongEntityId)
                     .belongEntityCode(belongEntityCode)
                     .executionType(executionType)
                     .timeout(timeout)
@@ -605,11 +606,11 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
     @Override
     @Transactional
-    public void updateDigitalThread(Long projectCode, String belongEntityCode, Long code, String name, String taskDefinitionJson, String relationJson, String locations,
+    public void updateDigitalThread(Long projectCode, String belongEntityId, String belongEntityCode, Long code, String name, String taskDefinitionJson, String relationJson, String locations,
                                     ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description) {
-        log.info("enter DigitalThreadServiceImpl.updateDigitalThread() projectCode = {} belongEntityCode = {} code = {} name = {} taskDefinitionJson = {} " +
+        log.info("enter DigitalThreadServiceImpl.updateDigitalThread() projectCode = {} belongEntityId={} belongEntityCode = {} code = {} name = {} taskDefinitionJson = {} " +
                         "relationJson = {} locations = {} executionType = {} timeout = {} globalParams = {} otherParamsJson = {} description = {}",
-                projectCode, belongEntityCode, code, name, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
+                projectCode, belongEntityId, belongEntityCode, code, name, taskDefinitionJson, relationJson, locations, executionType, timeout, globalParams, otherParamsJson, description);
 
         UserDto user = UserUtil.getUser();
 
@@ -635,6 +636,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         DigitalThreadEntity digitalThread = DigitalThreadEntity.builder()
                 .id(entity.getId())
                 .projectCode(entity.getProjectCode())
+                .belongEntityId(belongEntityId)
                 .belongEntityCode(belongEntityCode)
                 .userId(entity.getUserId())
                 .username(entity.getUsername())

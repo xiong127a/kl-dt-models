@@ -72,7 +72,7 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * @param description
      * @return
      */
-    APIResponse addDigitalThread(Long projectCode, String name, String belongEntityCode, String taskDefinitionJson, String relationJson, String locations,
+    APIResponse addDigitalThread(Long projectCode, String name, String belongEntityId, String belongEntityCode, String taskDefinitionJson, String relationJson, String locations,
                                  ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description);
 
     /**
@@ -103,7 +103,7 @@ public interface IDigitalThreadService extends IService<DigitalThreadEntity> {
      * @param otherParamsJson
      * @param description
      */
-    void updateDigitalThread(Long projectCode, String entityCode, Long code, String name, String taskDefinitionJson, String relationJson, String locations,
+    void updateDigitalThread(Long projectCode, String belongEntityId, String belongEntityCode, Long code, String name, String taskDefinitionJson, String relationJson, String locations,
                              ExecutionTypeEnum executionType, Integer timeout, String globalParams, String otherParamsJson, String description);
 
     /**
