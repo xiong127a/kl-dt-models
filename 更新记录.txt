@@ -1,8 +1,13 @@
 
 2024.12.19
-    线程增加所属实体id
+    -- 线程增加所属实体id
     ALTER TABLE `kl_dt_models`.`digital_thread_definition`
     ADD COLUMN `belong_entity_id` varchar(50) NULL COMMENT '所属实体id' AFTER `project_code`;
+    ALTER TABLE `kl_dt_models`.`digital_thread_definition_log`
+    ADD COLUMN `belong_entity_id` varchar(50) NULL COMMENT '所属实体id' AFTER `project_code`;
+    -- 线程任务节点所属实体code字段加大
+    ALTER TABLE `kl_dt_model_uat`.`task_definition`
+    MODIFY COLUMN `entity_code` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '实体code' AFTER `username`;
 
 2024.12.10
     修复数字线程新建时任务节点成环提示报错；更新数字线程时同步更新DS里线程
