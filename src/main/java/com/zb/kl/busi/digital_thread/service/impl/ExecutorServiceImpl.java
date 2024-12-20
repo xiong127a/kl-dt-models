@@ -322,17 +322,24 @@ public class ExecutorServiceImpl implements IExecutorService {
      */
     @Override
     public Response<Object> initTwinServiceByTwinCodeV2(String twinCode) {
-        log.info("initTwinServiceByTwinCodeV2.url:{}", initTwinServiceUrl + "/" + twinCode);
-        String result = httpclient().get(initTwinServiceUrl + "/" + twinCode);
-        log.info("initTwinServiceByTwinCodeV2.result:{}", result);
-        Response<Object> response = Response.failure(ResponseCode.FAILED.getCode(), "调用构建服务初始化孪生体服务失败！");
+        Response<Object> response = null;
+        String result = null;
+        String url = null;
         try {
-            if (StringUtils.isNotEmpty(result)) {
-                response = JSON.parseObject(result, Response.class);
+            url = initTwinServiceUrl + "/" + twinCode;
+            result = httpclient().get(url);
+            log.info("initTwinServiceByTwinCodeV2调用builder-url={},result={}", url, result);
+            response = Response.failure(ResponseCode.FAILED.getCode(), "调用构建服务初始化孪生体服务失败！");
+            try {
+                if (StringUtils.isNotEmpty(result)) {
+                    response = JSON.parseObject(result, Response.class);
+                }
+            } catch (Exception e) {
+                log.error(response.getMessage() + e.getMessage());
+                throw new GlobalException(e.getMessage());
             }
         } catch (Exception e) {
-            log.error(response.getMessage() + e.getMessage());
-            throw new GlobalException(e.getMessage());
+            log.info("initTwinServiceByTwinCodeV2调用builder异常-url={},result={},e={}", url, result, e);
         }
         return response;
     }
