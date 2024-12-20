@@ -322,6 +322,7 @@ public class ExecutorServiceImpl implements IExecutorService {
      */
     @Override
     public Response<Object> initTwinServiceByTwinCodeV2(String twinCode) {
+        log.info("initTwinServiceByTwinCodeV2.url:{}", initTwinServiceUrl + "/" + twinCode);
         String result = httpclient().get(initTwinServiceUrl + "/" + twinCode);
         log.info("initTwinServiceByTwinCodeV2.result:{}", result);
         Response<Object> response = Response.failure(ResponseCode.FAILED.getCode(), "调用构建服务初始化孪生体服务失败！");

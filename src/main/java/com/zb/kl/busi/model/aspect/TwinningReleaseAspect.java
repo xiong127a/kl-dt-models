@@ -203,10 +203,11 @@ public class TwinningReleaseAspect {
                 //Response<Object> objectResponse = executorService.initTwinServiceByTwinCode(modelInformation.getCode());
                 //改为调用builder
                 Response<Object> objectResponse = executorService.initTwinServiceByTwinCodeV2(modelInformation.getCode());
-                if (StatusCode.SUCCESS.getCode() != objectResponse.getCode()) {
+                if (ResponseCode.SUCCESS.getCode() != objectResponse.getCode()) {
+                    log.error("TwinningReleaseAspect.release2:initTwinServiceByTwinCodeV2:{}", "响应结果未成功！");
                     throw new GlobalException(objectResponse.getMessage());
                 }
-                log.info("TwinningReleaseAspect.release2:initTwinServiceByTwinCode:{}", data);
+                log.info("TwinningReleaseAspect.release2:initTwinServiceByTwinCodeV2:{}", data);
             }
         }
         log.info("[Method executed] {}", method);
