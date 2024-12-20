@@ -1,4 +1,13 @@
 
+2024.12.20
+    -- 规则服务增加输入输出
+    ALTER TABLE `kl_dt_models`.`rule_text_object`
+    ADD COLUMN `twin_code` varchar(255) NULL COMMENT '孪生体code' AFTER `rule_text_id`;
+    ALTER TABLE `kl_dt_models`.`rule_text_object`
+    ADD COLUMN `property_code` varchar(255) NULL COMMENT '属性面code' AFTER `twin_name`;
+    ALTER TABLE `kl_dt_models`.`rule_text_object`
+    ADD COLUMN `aspect_prop_code` varchar(255) NULL COMMENT '属性code' AFTER `property_name`;
+
 2024.12.19
     -- 线程增加所属实体id
     ALTER TABLE `kl_dt_models`.`digital_thread_definition`
