@@ -135,7 +135,7 @@ app:
     builder-data-schema-detail-url: ${twin.builder-server-prefix}/dataSchema/detail                       #数据模型详情
     builder-get-entities-by-codes-url: ${twin.builder-server-prefix}/digitalTwinEntity/getEntityNameByCode
     #通过孪生体code初始化孪生体服务
-    builder-init-twin-service-by-twin-code-url: ${twin.builder-server-prefix}/initTwinServiceByTwinCode
+    builder-init-twin-service-by-twin-code-url: ${twin.builder-server-prefix}/digitalTwinService/initTwinServiceByTwinCode
     # dolphin
     list-digital-thread-instance-page: ${twin.dolphin-server-prefix}/digitalThreadInstance/listDigitalThreadInstancePage
     list-task-instance-page: ${twin.dolphin-server-prefix}/taskInstance/listTaskInstancePage
