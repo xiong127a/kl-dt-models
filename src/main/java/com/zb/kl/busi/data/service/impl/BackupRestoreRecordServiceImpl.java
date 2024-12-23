@@ -1,11 +1,11 @@
 package com.zb.kl.busi.data.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -15,14 +15,13 @@ import com.zb.kl.busi.data.entity.BackupRestoreRecord;
 import com.zb.kl.busi.data.vo.BackupRestoreRecordVo;
 import com.zb.kl.busi.data.mapper.BackupRestoreRecordMapper;
 import com.zb.kl.busi.data.service.IBackupRestoreRecordService;
+import com.zb.kl.enumerate.ExecStatus;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
-import com.zb.util.excelOperate.ExcelOperateUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.beans.factory.annotation.Autowired;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -184,5 +183,35 @@ public class BackupRestoreRecordServiceImpl extends ServiceImpl<BackupRestoreRec
         return response;
     }
 
-  
+    public int makeUnfinishedOperationToFailed(long minute) {
+        LambdaQueryWrapper<BackupRestoreRecord> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(BackupRestoreRecord::getStatus, ExecStatus.UNDERWAY);
+        List<BackupRestoreRecord> list = this.list(wrapper);
+        int count = 0;
+        for (BackupRestoreRecord record : list) {
+            LocalDateTime updateTime = record.getUpdateTime();
+            if (updateTime == null) {
+                updateTime = record.getCreateTime();
+            }
+            ZoneId zoneId = ZoneId.systemDefault();
+            Date updateDate = Date.from(updateTime.atZone(zoneId).toInstant());
+            long between = DateUtil.between(updateDate, new Date(), DateUnit.MINUTE);
+            if (between > minute) {
+                record.setStatus(ExecStatus.FAILED);
+                this.updateById(record);
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        LocalDateTime updateTime = LocalDateTime.now();
+         updateTime = updateTime.minusMinutes(13);
+//        Thread.sleep(500);
+        ZoneId zoneId = ZoneId.systemDefault();
+        Date updateDate = Date.from(updateTime.atZone(zoneId).toInstant());
+        long between = DateUtil.between(updateDate, new Date(), DateUnit.MINUTE);
+        System.out.println(between);
+    }
 }

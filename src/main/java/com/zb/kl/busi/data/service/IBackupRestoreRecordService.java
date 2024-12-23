@@ -60,5 +60,10 @@ public interface IBackupRestoreRecordService extends IService<BackupRestoreRecor
      */
     APIResponse deleteBackupRestoreRecord(String ids);
 
-    
+    /**
+     * 把未完成（意外中断）的操作标识成失败状态
+     * @param minute 分钟数  超过此分钟数就标识
+     * @return 影响的数据行数
+     */
+    int makeUnfinishedOperationToFailed(long minute);
 }
