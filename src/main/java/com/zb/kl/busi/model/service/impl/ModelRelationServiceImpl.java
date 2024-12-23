@@ -674,7 +674,8 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         modelRelationInsertVo.setRelationId(request.getTwinId());
         modelRelationInsertVo.setRelationCode(request.getTwinCode());
         modelRelationInsertVo.setRelationName(request.getTwinName());
-        modelRelationInsertVo.setLinkType(LinkType.O2O);
+        //一对多关系
+        modelRelationInsertVo.setLinkType(LinkType.O2M);
         modelRelationInsertVo.setRelationType(RelationshipType.ASSOCIATION);
         //检查组织孪生体和当前孪生体是否已创建“包含”关系
         List<ModelRelation> modelRelationList = modelRelationMapper.checkRelation(modelRelationInsertVo);
