@@ -1,0 +1,150 @@
+package com.zb.kl.busi.data.entity;
+
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.zb.kl.enumerate.ExecStatus;
+import com.zb.kl.enumerate.RecordType;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * <p>
+ * 备份恢复记录对象
+ * </p>
+ *
+ * @author qianyue
+ * @since 2024-12-06 17:30:40
+ */
+@Data
+@TableName("backup_restore_record")
+@ApiModel(value = "备份恢复记录对象", description = "备份恢复记录对象")
+public class BackupRestoreRecord implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 主键id
+    */
+    
+    @ApiModelProperty("主键id")
+    @TableId("id")
+    private String id;
+
+    /**
+     * 对象名称
+     */
+
+    @ApiModelProperty("对象名称")
+    @TableField("object_name")
+    private String objectName;
+
+    /**
+     * 版本号
+    */
+    
+    @ApiModelProperty("版本号")
+    @TableField("version")
+    private String version;
+
+    /**
+     * 记录类型（backup:备份；recovery:恢复）
+    */
+    
+    @ApiModelProperty("记录类型（backup:备份；recovery:恢复）")
+    @TableField("mold")
+    private RecordType mold;
+
+    /**
+     * 备份包url
+    */
+    
+    @ApiModelProperty("备份包url")
+    @TableField("url")
+    private String url;
+
+    /**
+     * 进度
+     */
+
+    @ApiModelProperty("进度")
+    @TableField("progress")
+    private Integer progress;
+
+    /**
+     * 操作记录
+     */
+
+    @ApiModelProperty("操作记录")
+    @TableField("note")
+    private String note;
+
+    /**
+     * 操作状态
+     */
+
+    @ApiModelProperty("操作状态（0:进行中，1:完成，-1:失败）")
+    @TableField("status")
+    private ExecStatus status;
+
+    /**
+     * 是否删除
+    */
+    
+    @ApiModelProperty("是否删除")
+    @TableField("deleted")
+    private Boolean deleted;
+
+    /**
+     * 创建者id
+    */
+    
+    @ApiModelProperty("创建者id")
+    @TableField("creator_id")
+    private String creatorId;
+
+    /**
+     * 创建者用户名
+    */
+    
+    @ApiModelProperty("创建者用户名")
+    @TableField("creator_username")
+    private String creatorUsername;
+
+    /**
+     * 更新者id
+    */
+    
+    @ApiModelProperty("更新者id")
+    @TableField("updater_id")
+    private String updaterId;
+
+    /**
+     * 更新者用户名
+    */
+    
+    @ApiModelProperty("更新者用户名")
+    @TableField("updater_username")
+    private String updaterUsername;
+
+    /**
+     * 创建时间
+    */
+    
+    @ApiModelProperty("创建时间")
+    @TableField("create_time")
+    private LocalDateTime createTime;
+
+    /**
+     * 更新时间
+    */
+    
+    @ApiModelProperty("更新时间")
+    @TableField("update_time")
+    private LocalDateTime updateTime;
+
+
+}

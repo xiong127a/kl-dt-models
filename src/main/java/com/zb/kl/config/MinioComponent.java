@@ -15,9 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
@@ -107,6 +105,18 @@ public class MinioComponent {
         return !bucketExists(bucketName);
     }
 
+    @SneakyThrows
+    public boolean delBucket(String bucketName) {
+        Iterable<Result<Item>> results = listObjects(bucketName, true);
+        for (Result<Item> result : results) {
+            Item deleteObject = result.get();
+            System.out.println("Deleting object: " + deleteObject.objectName());
+            minio.removeObject(RemoveObjectArgs.builder().bucket(bucketName).object(deleteObject.objectName()).build());
+        }
+        minio.removeBucket(RemoveBucketArgs.builder().bucket(bucketName).build());
+        return !bucketExists(bucketName);
+    }
+
 
     /**
      * 在test桶里创建文件夹对象 （此方法暂不用）
@@ -135,6 +145,11 @@ public class MinioComponent {
     @SneakyThrows
     public Iterable<Result<Item>> listObjects(String bucketName) {
         return minio.listObjects(ListObjectsArgs.builder().bucket(bucketName).build());
+    }
+
+    @SneakyThrows
+    public Iterable<Result<Item>> listObjects(String bucketName, boolean isRecursive) {
+        return minio.listObjects(ListObjectsArgs.builder().bucket(bucketName).recursive(isRecursive).build());
     }
 
     /**
@@ -281,6 +296,22 @@ public class MinioComponent {
                 e.printStackTrace();
             }
         }
+    }
+
+    public File download2(String bucketName, String objectName, String targetFile)  {
+
+        try (InputStream inputStream = getObject(bucketName, objectName);
+             FileOutputStream outputStream = new FileOutputStream(targetFile)) {
+            byte[] buf = new byte[1024];
+            int length = 0;
+            while ((length = inputStream.read(buf)) != -1) {
+                outputStream.write(buf, 0, length);
+            }
+            return new File(targetFile);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     /**

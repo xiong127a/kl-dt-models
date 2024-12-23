@@ -11,8 +11,8 @@ spring:
 #   active : demo
   servlet:
     multipart:
-      max-file-size: 100MB
-      max-request-size: 100MB
+      max-file-size: 500MB
+      max-request-size: 500MB
   jackson:
     time-zone: GMT+8
     date-format: "yyyy-MM-dd HH:mm:ss"
@@ -136,6 +136,8 @@ app:
     builder-get-entities-by-codes-url: ${twin.builder-server-prefix}/digitalTwinEntity/getEntityNameByCode
     #通过孪生体code初始化孪生体服务
     builder-init-twin-service-by-twin-code-url: ${twin.builder-server-prefix}/digitalTwinService/initTwinServiceByTwinCode
+    builder-backup-url: ${twin.builder-server-prefix}/br/backup
+    builder-restore-url: ${twin.builder-server-prefix}/br/restore
     # dolphin
     list-digital-thread-instance-page: ${twin.dolphin-server-prefix}/digitalThreadInstance/listDigitalThreadInstancePage
     list-task-instance-page: ${twin.dolphin-server-prefix}/taskInstance/listTaskInstancePage

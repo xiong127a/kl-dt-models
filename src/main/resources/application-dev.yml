@@ -109,3 +109,16 @@ minio:
   secretKey: 1234qwer #ENC(HygbFzaZ59NmL81vEXbceNXuU2fLGAf3)
   secure: false
   bucketName: digital-twin-icon
+  backupBucketName: digital-twin-backup  # 备份后的数据包存储位置
+
+backup:
+  root-dir: /opt/backup/
+  temp-package-dir: /tmp/
+backup-restore-config:
+  thread:
+    host: "192.168.5.163"
+    user: "root"
+    password: "Jd2019"
+    dbName: "dolphinscheduler_yjh"
+  minio: # minio中需要备份的桶
+    bucketName: digital-twin-icon,digital-twin-multimedia
