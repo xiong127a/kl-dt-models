@@ -54,7 +54,7 @@ public class BackupRestoreRecord implements Serializable {
      * 记录类型（backup:备份；recovery:恢复）
     */
     
-    @ApiModelProperty("记录类型（backup:备份；recovery:恢复）")
+    @ApiModelProperty("记录类型（BACKUP:备份；RESTORE:恢复）")
     @TableField("mold")
     private RecordType mold;
 
@@ -86,7 +86,7 @@ public class BackupRestoreRecord implements Serializable {
      * 操作状态
      */
 
-    @ApiModelProperty("操作状态（0:进行中，1:完成，-1:失败）")
+    @ApiModelProperty("操作状态（UNDERWAY:进行中，SUCCESS:完成，FAILED:失败）")
     @TableField("status")
     private ExecStatus status;
 
