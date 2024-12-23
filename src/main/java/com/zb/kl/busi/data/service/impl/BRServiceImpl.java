@@ -6,12 +6,15 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DataSourceProperty;
 import com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.norinrd.interfaces.dto.UserDto;
 import com.zb.kl.busi.data.entity.BackupRestoreRecord;
 import com.zb.kl.busi.data.service.IBRService;
 import com.zb.kl.busi.data.service.IBackupRestoreRecordService;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.ResponseCode;
 import com.zb.kl.config.MinioComponent;
 import com.zb.kl.enumerate.ExecStatus;
 import com.zb.kl.enumerate.RecordType;
@@ -147,6 +150,39 @@ public class BRServiceImpl {
             record = param;
         }
         return recordService.saveOrUpdate(record);
+    }
+
+    /**
+     * 设置记录的状态为失败
+     * @param recordId 记录id
+     * @return 是否成功
+     */
+    protected boolean failedStatus(String recordId) {
+        LambdaUpdateWrapper<BackupRestoreRecord> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.set(BackupRestoreRecord::getStatus, ExecStatus.FAILED);
+        wrapper.eq(BackupRestoreRecord::getId, recordId);
+        return recordService.update(wrapper);
+    }
+
+    /**
+     * 判断当前有没有正在备份或恢复的记录
+     * @return 响应
+     */
+    protected APIResponse<Object> ifPresentProgressing() {
+        LambdaUpdateWrapper<BackupRestoreRecord> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(BackupRestoreRecord::getStatus, ExecStatus.UNDERWAY);
+        List<BackupRestoreRecord> list = recordService.list(wrapper);
+        if (!list.isEmpty()) {
+            BackupRestoreRecord record = list.get(0);
+            if (RecordType.BACKUP.equals(record.getMold())) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "当前正在执行备份操作,请稍候...");
+            } else if (RecordType.RESTORE.equals(record.getMold())) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "当前正在执行恢复操作,请稍候...");
+            } else {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "当前正在执行其它操作,请稍候...");
+            }
+        }
+        return APIResponse.success();
     }
 
     private String getPrimaryDataSourcePropertyValue(String key) {

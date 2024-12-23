@@ -127,6 +127,11 @@ public class RestoreServiceImpl extends BRServiceImpl implements IRestoreService
 
     public APIResponse<Object> restoreAll(String objectName, boolean isUpload) {
 
+        APIResponse<Object> presentResponse = ifPresentProgressing();
+        if (!ResponseCode.SUCCESS.getCode().equals(presentResponse.getCode())) {
+            return presentResponse;
+        }
+
         // 生成记录id
         String recordId = IdUtil.simpleUUID();
         // 生成记录并保存
@@ -134,60 +139,65 @@ public class RestoreServiceImpl extends BRServiceImpl implements IRestoreService
         // 操作日志
         updateProgressOrNote(recordId, 5, "还原操作开始...");
 
-        String currDateFormat = DateUtil.format(new Date(), "yyyyMMddHHmmss");
-        // 下载
-        updateProgressOrNote(recordId, 25, "备份包下载操作开始...");
-        File downloadFile = download(objectName, currDateFormat);
-        if (downloadFile == null) {
-            updateProgressOrNote(recordId, 27, "备份包下载操作失败！", ExecStatus.FAILED);
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "备份管理中心没有此备份文件！");
-        }
-        // 解压数据包
-        updateProgressOrNote(recordId, 45, "解压备份包开始...");
-        File targetDir = handlePackage(downloadFile, currDateFormat);
-        if (targetDir == null) {
-            updateProgressOrNote(recordId, 47, "解压备份包失败", ExecStatus.FAILED);
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "备份文件解压失败！");
-        }
-        // 模型定义恢复
-        updateProgressOrNote(recordId, 65, "模型还原开始...");
-        APIResponse<Object> responseModel = restoreModel(targetDir.getPath());
-        if (!responseModel.getCode().equals(ResponseCode.SUCCESS.getCode())) {
-            updateProgressOrNote(recordId, 67, "模型数据还原失败！", ExecStatus.FAILED);
-            throw new GlobalException(responseModel.getMsg());
-        }
-        // Builder数据恢复
-        updateProgressOrNote(recordId, 75, "构建数据还原开始...");
-        APIResponse<Object> responseBuilder = restoreBuilder(targetDir.getPath());
-        if (!responseBuilder.getCode().equals(ResponseCode.SUCCESS.getCode())) {
-            updateProgressOrNote(recordId, 77, "构建数据还原失败！", ExecStatus.FAILED);
-            throw new GlobalException(responseBuilder.getMsg());
-        }
-        // 实体及实体缓存恢复
-        restoreEntity(null);
-        // 线程恢复（多芬数据）
-        updateProgressOrNote(recordId, 80, "线程数据还原开始...");
-        APIResponse<Object> responseThread = restoreThread(targetDir.getPath());
-        if (!responseThread.getCode().equals(ResponseCode.SUCCESS.getCode())) {
-            updateProgressOrNote(recordId, 82, "线程数据还原失败！", ExecStatus.FAILED);
-            throw new GlobalException(responseThread.getMsg());
-        }
+        try {
+            String currDateFormat = DateUtil.format(new Date(), "yyyyMMddHHmmss");
+            // 下载
+            updateProgressOrNote(recordId, 25, "备份包下载操作开始...");
+            File downloadFile = download(objectName, currDateFormat);
+            if (downloadFile == null) {
+                updateProgressOrNote(recordId, 27, "备份包下载操作失败！", ExecStatus.FAILED);
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "备份管理中心没有此备份文件！");
+            }
+            // 解压数据包
+            updateProgressOrNote(recordId, 45, "解压备份包开始...");
+            File targetDir = handlePackage(downloadFile, currDateFormat);
+            if (targetDir == null) {
+                updateProgressOrNote(recordId, 47, "解压备份包失败", ExecStatus.FAILED);
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "备份文件解压失败！");
+            }
+            // 模型定义恢复
+            updateProgressOrNote(recordId, 65, "模型还原开始...");
+            APIResponse<Object> responseModel = restoreModel(targetDir.getPath());
+            if (!responseModel.getCode().equals(ResponseCode.SUCCESS.getCode())) {
+                updateProgressOrNote(recordId, 67, "模型数据还原失败！", ExecStatus.FAILED);
+                throw new GlobalException(responseModel.getMsg());
+            }
+            // Builder数据恢复
+            updateProgressOrNote(recordId, 75, "构建数据还原开始...");
+            APIResponse<Object> responseBuilder = restoreBuilder(targetDir.getPath());
+            if (!responseBuilder.getCode().equals(ResponseCode.SUCCESS.getCode())) {
+                updateProgressOrNote(recordId, 77, "构建数据还原失败！", ExecStatus.FAILED);
+                throw new GlobalException(responseBuilder.getMsg());
+            }
+            // 实体及实体缓存恢复
+            restoreEntity(null);
+            // 线程恢复（多芬数据）
+            updateProgressOrNote(recordId, 80, "线程数据还原开始...");
+            APIResponse<Object> responseThread = restoreThread(targetDir.getPath());
+            if (!responseThread.getCode().equals(ResponseCode.SUCCESS.getCode())) {
+                updateProgressOrNote(recordId, 82, "线程数据还原失败！", ExecStatus.FAILED);
+                throw new GlobalException(responseThread.getMsg());
+            }
 
-        updateProgressOrNote(recordId, 85, "MINIO数据还原开始...");
-        APIResponse<Object> responseMinio = restoreMinio(targetDir.getPath());
-        if (!responseMinio.getCode().equals(ResponseCode.SUCCESS.getCode())) {
-            updateProgressOrNote(recordId, 87, "MINIO数据还原失败！", ExecStatus.FAILED);
-            throw new GlobalException(responseMinio.getMsg());
-        }
+            updateProgressOrNote(recordId, 85, "MINIO数据还原开始...");
+            APIResponse<Object> responseMinio = restoreMinio(targetDir.getPath());
+            if (!responseMinio.getCode().equals(ResponseCode.SUCCESS.getCode())) {
+                updateProgressOrNote(recordId, 87, "MINIO数据还原失败！", ExecStatus.FAILED);
+                throw new GlobalException(responseMinio.getMsg());
+            }
 
-        // 恢复孪生体可执行对象（实例）
-        updateProgressOrNote(recordId, 95, "可执行实例数据还原开始...");
-        APIResponse<Object> responseExecObj = this.restoreExecObj();
-        if (!responseExecObj.getCode().equals(ResponseCode.SUCCESS.getCode())) {
-            updateProgressOrNote(recordId, 97, "可执行实例数据还原失败！", ExecStatus.FAILED);
-            throw new GlobalException(responseExecObj.getMsg());
+            // 恢复孪生体可执行对象（实例）
+            updateProgressOrNote(recordId, 95, "可执行实例数据还原开始...");
+            APIResponse<Object> responseExecObj = this.restoreExecObj();
+            if (!responseExecObj.getCode().equals(ResponseCode.SUCCESS.getCode())) {
+                updateProgressOrNote(recordId, 97, "可执行实例数据还原失败！", ExecStatus.FAILED);
+                throw new GlobalException(responseExecObj.getMsg());
+            }
+            updateProgressOrNote(recordId, 100, "还原操作完成！", ExecStatus.SUCCESS);
+        } catch (Exception e) {
+            failedStatus(recordId);
+            throw new GlobalException(e.getMessage());
         }
-        updateProgressOrNote(recordId, 100, "还原操作完成！", ExecStatus.SUCCESS);
         // 保存操作记录
 //        saveRecord("", objectName);
         return APIResponse.success();

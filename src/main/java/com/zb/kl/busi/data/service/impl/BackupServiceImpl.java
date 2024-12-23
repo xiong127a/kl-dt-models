@@ -94,6 +94,12 @@ public class BackupServiceImpl extends BRServiceImpl implements IBackupService {
 
     @Override
     public APIResponse<Object> backupAll(String version) {
+
+        APIResponse<Object> presentResponse = ifPresentProgressing();
+        if (!ResponseCode.SUCCESS.getCode().equals(presentResponse.getCode())) {
+            return presentResponse;
+        }
+
         // 生成记录id
         String recordId = IdUtil.simpleUUID();
         String currDateStr = DateUtil.format(new Date(), "yyyyMMddHHmmss");
@@ -103,55 +109,60 @@ public class BackupServiceImpl extends BRServiceImpl implements IBackupService {
         // 操作日志
         updateProgressOrNote(recordId, 5, "备份操作开始...");
 
-        updateProgressOrNote(recordId, 10, "模型备份操作开始...");
-        APIResponse<Object> responseModel = backupModel(version);
-        if (!ResponseCode.SUCCESS.getCode().equals(responseModel.getCode())) {
-            updateProgressOrNote(recordId, 20, "模型备份操作失败！", ExecStatus.FAILED);
-            throw new GlobalException(responseModel.getMsg());
-        }
-        updateProgressOrNote(recordId, 55, "构建数据备份操作开始...");
-        APIResponse<Object> responseBuilder = backupBuilder(version);
-        if (!ResponseCode.SUCCESS.getCode().equals(responseBuilder.getCode())) {
-            updateProgressOrNote(recordId, 57, "构建数据备份操作失败！", ExecStatus.FAILED);
-            throw new GlobalException(responseBuilder.getMsg());
-        }
-
-        backupEntity(version);
-        updateProgressOrNote(recordId, 70, "线程数据备份操作开始...");
-        APIResponse<Object> responseThread = backupThread(version);
-        if (!ResponseCode.SUCCESS.getCode().equals(responseThread.getCode())) {
-            updateProgressOrNote(recordId, 73, "线程数据备份操作失败！", ExecStatus.FAILED);
-            throw new GlobalException(responseThread.getMsg());
-        }
-
-        updateProgressOrNote(recordId, 75, "MINIO数据备份操作开始...");
-        APIResponse<Object> responseMinio = backupMinio();
-        if (!ResponseCode.SUCCESS.getCode().equals(responseMinio.getCode())) {
-            updateProgressOrNote(recordId, 83, "MINIO数据备份操作失败！", ExecStatus.FAILED);
-            throw new GlobalException(responseMinio.getMsg());
-        }
-
-        updateProgressOrNote(recordId, 85, "备份数据打包开始...");
-        File pkgFile = backupPackage(objectName);
-        if (pkgFile == null) {
-            updateProgressOrNote(recordId, 73, "备份数据打包失败！", ExecStatus.FAILED);
-            throw new GlobalException("备份数据打包失败！");
-        }
-
-        // 上传MinIO
-        updateProgressOrNote(recordId, 90, "备份数据包上传开始...");
         try {
-            upload(pkgFile);
-        } catch (Exception e) {
-            log.error("备份数据包上传异常！" + e.getMessage());
-            log.info("备份数据包上传异常2！" + e.getMessage());
-            updateProgressOrNote(recordId, 92, "备份数据包上传失败！", ExecStatus.FAILED);
-            throw new GlobalException("备份数据包上传失败！");
-        }
-        // 保存操作记录
+            updateProgressOrNote(recordId, 10, "模型备份操作开始...");
+            APIResponse<Object> responseModel = backupModel(version);
+            if (!ResponseCode.SUCCESS.getCode().equals(responseModel.getCode())) {
+                updateProgressOrNote(recordId, 20, "模型备份操作失败！", ExecStatus.FAILED);
+                throw new GlobalException(responseModel.getMsg());
+            }
+            updateProgressOrNote(recordId, 55, "构建数据备份操作开始...");
+            APIResponse<Object> responseBuilder = backupBuilder(version);
+            if (!ResponseCode.SUCCESS.getCode().equals(responseBuilder.getCode())) {
+                updateProgressOrNote(recordId, 57, "构建数据备份操作失败！", ExecStatus.FAILED);
+                throw new GlobalException(responseBuilder.getMsg());
+            }
+
+            backupEntity(version);
+            updateProgressOrNote(recordId, 70, "线程数据备份操作开始...");
+            APIResponse<Object> responseThread = backupThread(version);
+            if (!ResponseCode.SUCCESS.getCode().equals(responseThread.getCode())) {
+                updateProgressOrNote(recordId, 73, "线程数据备份操作失败！", ExecStatus.FAILED);
+                throw new GlobalException(responseThread.getMsg());
+            }
+
+            updateProgressOrNote(recordId, 75, "MINIO数据备份操作开始...");
+            APIResponse<Object> responseMinio = backupMinio();
+            if (!ResponseCode.SUCCESS.getCode().equals(responseMinio.getCode())) {
+                updateProgressOrNote(recordId, 83, "MINIO数据备份操作失败！", ExecStatus.FAILED);
+                throw new GlobalException(responseMinio.getMsg());
+            }
+
+            updateProgressOrNote(recordId, 85, "备份数据打包开始...");
+            File pkgFile = backupPackage(objectName);
+            if (pkgFile == null) {
+                updateProgressOrNote(recordId, 73, "备份数据打包失败！", ExecStatus.FAILED);
+                throw new GlobalException("备份数据打包失败！");
+            }
+
+            // 上传MinIO
+            updateProgressOrNote(recordId, 90, "备份数据包上传开始...");
+            try {
+                upload(pkgFile);
+            } catch (Exception e) {
+                log.error("备份数据包上传异常！" + e.getMessage());
+                log.info("备份数据包上传异常2！" + e.getMessage());
+                updateProgressOrNote(recordId, 92, "备份数据包上传失败！", ExecStatus.FAILED);
+                throw new GlobalException("备份数据包上传失败！");
+            }
+            // 保存操作记录
 //            BackupRestoreRecord build = BackupRestoreRecord.builder().id(recordId).progress(100).status(ExecStatus.SUCCESS).build();
 //            saveOrUpdateRecord(build);
-        updateProgressOrNote(recordId, 100, "备份操作完成！", ExecStatus.SUCCESS, pkgFile.getName());
+            updateProgressOrNote(recordId, 100, "备份操作完成！", ExecStatus.SUCCESS, pkgFile.getName());
+        } catch (Exception e) {
+            failedStatus(recordId);
+            throw new GlobalException(e.getMessage());
+        }
         return APIResponse.success();
     }
 
