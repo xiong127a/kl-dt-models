@@ -12,6 +12,7 @@ import cn.hutool.extra.compress.archiver.Archiver;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.aspectmodel.entity.*;
 import com.zb.kl.busi.data.entity.BackupRestoreRecord;
@@ -149,6 +150,12 @@ public class BackupServiceImpl extends BRServiceImpl implements IBackupService {
             updateProgressOrNote(recordId, 90, "备份数据包上传开始...");
             try {
                 upload(pkgFile);
+                String objectURL = minioComponent.getObjectURL(bucketName, pkgFile.getName());
+                LambdaUpdateWrapper<BackupRestoreRecord> wrapper = new LambdaUpdateWrapper<>();
+                wrapper.eq(BackupRestoreRecord::getId, recordId);
+                wrapper.set(BackupRestoreRecord::getUrl, objectURL);
+                wrapper.set(BackupRestoreRecord::getObjectName, pkgFile.getName());
+                recordService.update(wrapper);
             } catch (Exception e) {
                 log.error("备份数据包上传异常！" + e.getMessage());
                 log.info("备份数据包上传异常2！" + e.getMessage());
@@ -158,7 +165,7 @@ public class BackupServiceImpl extends BRServiceImpl implements IBackupService {
             // 保存操作记录
 //            BackupRestoreRecord build = BackupRestoreRecord.builder().id(recordId).progress(100).status(ExecStatus.SUCCESS).build();
 //            saveOrUpdateRecord(build);
-            updateProgressOrNote(recordId, 100, "备份操作完成！", ExecStatus.SUCCESS, pkgFile.getName());
+            updateProgressOrNote(recordId, 100, "备份操作完成！", ExecStatus.SUCCESS);
         } catch (Exception e) {
             failedStatus(recordId);
             throw new GlobalException(e.getMessage());

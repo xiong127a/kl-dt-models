@@ -2,11 +2,14 @@ package com.zb.kl.busi.data.controller;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.RuntimeUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DataSourceProperty;
 import com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties;
 import com.zb.kl.busi.data.service.impl.BackupServiceImpl;
 import com.zb.kl.busi.data.service.impl.RestoreServiceImpl;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.ResponseCode;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -42,23 +45,27 @@ public class BackupRestoreController {
 
     @ApiOperation(value = "备份")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "version", value = "版本号", paramType = "query", dataType = "String")
+            @ApiImplicitParam(name = "json", value = "版本号JSON", paramType = "query", dataType = "JSON")
     })
     @PostMapping("/backup")
-    public APIResponse<Object> backup(@RequestParam(value = "version", required = false) String version) {
-        log.info("enter BackupRestoreController.backup()");
+//    public APIResponse<Object> backup(@RequestParam(value = "version", required = false) String version) {
+    public APIResponse<Object> backup(@RequestBody(required = false) JSONObject json) {
+        log.info("enter BackupRestoreController.backup::json::{}", json);
 
-        return backupService.backupAll(version);
+        return backupService.backupAll(json.getString("version"));
     }
 
     @ApiOperation(value = "恢复")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "objectName", value = "对象名", paramType = "query", dataType = "String")
+            @ApiImplicitParam(name = "json", value = "对象名JSON", paramType = "query", dataType = "JSON")
     })
     @PostMapping("/restore")
-    public APIResponse<Object> restore(@RequestParam(value = "objectName", required = true) String objectName) {
-        log.info("enter BackupRestoreController.restore()");
-
+    public APIResponse<Object> restore(@RequestBody JSONObject json) {
+        log.info("enter BackupRestoreController.restore::json::{}", json);
+        String objectName = json.getString("objectName");
+        if (StrUtil.isBlank(objectName)) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "请传入正确的参数！");
+        }
         return restoreService.restoreAll(objectName);
     }
 

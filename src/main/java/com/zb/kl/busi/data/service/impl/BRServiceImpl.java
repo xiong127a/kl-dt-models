@@ -141,6 +141,9 @@ public class BRServiceImpl {
                 if (StrUtil.isNotEmpty(param.getNote())) {
                     record.setNote(param.getNote());
                 }
+                if (StrUtil.isNotEmpty(param.getObjectName())) {
+                    record.setObjectName(param.getObjectName());
+                }
                 UserDto user = commonInterface.getUser();
                 record.setUpdaterId(user.getUserId() + "");
                 record.setUpdaterUsername(user.getUserName());
