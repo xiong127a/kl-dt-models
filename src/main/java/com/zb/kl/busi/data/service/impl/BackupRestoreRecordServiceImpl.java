@@ -98,6 +98,7 @@ public class BackupRestoreRecordServiceImpl extends ServiceImpl<BackupRestoreRec
                 if (backupRestoreRecord.getBeginTime() != null && backupRestoreRecord.getEndTime() != null) {
                     qw.between("create_time", backupRestoreRecord.getBeginTime(), backupRestoreRecord.getEndTime());
                 }
+                qw.orderByDesc("create_time");
 
                 IPage<BackupRestoreRecord> page = new Page<>(pageNo, pageSize);
                 IPage<BackupRestoreRecord> pageInfo = this.page(page, qw);
