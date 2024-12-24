@@ -258,7 +258,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                     // 重新保存时删除MinIO图片
                     minioComponent.removeObject(minioConfig.getBucketName(), modelInformation.getIcon());
                 }
-                minioComponent.putObject(minioConfig.getBucketName(), modelInformation.getIcon(), ImageUtil.toInputStream(iconStr), MimeTypeUtils.IMAGE_PNG.getType());
+                minioComponent.putObject(minioConfig.getBucketName(), modelInformation.getIcon(), ImageUtil.toInputStream(iconStr), MimeTypeUtils.IMAGE_PNG_VALUE);
                 String iconUrl = minioComponent.getObjectURL(minioConfig.getBucketName(), modelInformation.getIcon());
                 modelInformation.setUrl(iconUrl);
             }
@@ -481,6 +481,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         definition.setDescription(modelInformation.getDescription());
         definition.setModelType(ModelType.DigitalTwin);
         definition.setOriginType(OriginType.UserDef);
+        definition.setIconUrl(modelInformation.getUrl());
         definition.setCreateTime(modelInformation.getCreateTime());
         definition.setUpdateTime(modelInformation.getUpdateTime());
         String parentId = modelInformation.getParentId();
