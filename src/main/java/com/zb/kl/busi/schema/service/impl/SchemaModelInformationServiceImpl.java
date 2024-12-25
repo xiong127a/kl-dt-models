@@ -486,12 +486,14 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                 if (null != (dataLength = (v.getDataLength())) && CharSequenceUtil.isNumeric(Convert.toStr(dataLength))) {
                     extraInfoMap.put("maxLength",Integer.parseInt(Convert.toStr(dataLength)));
                 }
-                if (dataType.equals(DataType.ENUM.friendlyName())) {
-                    String extraInfo = v.getExtraInfo();
-                    extraInfoMap.put(ExtraInfos.EXTRA_TYPE_ENUM, extraInfo);
-                } else if (dataType.equals(DataType.ENUM_ARRAY.friendlyName())) {
-                    String extraInfo = v.getExtraInfo();
-                    extraInfoMap.put(ExtraInfos.EXTRA_TYPE_ENUM_ARRAY, extraInfo);
+                if (StrUtil.isNotEmpty(v.getExtraInfo())) {
+                    JSONObject extraInfoObj = JSONObject.parseObject(v.getExtraInfo());
+                    if (DataType.ENUM.friendlyName().equals(v.getDataType()) || DataType.ENUM_ARRAY.friendlyName().equals(v.getDataType())) {
+                        String enumOptions = extraInfoObj.getString(ExtraInfos.EXTRA_INFO_ENUMOPTIONS);
+                        if (StrUtil.isNotEmpty(enumOptions)) {
+                            extraInfoMap.put(ExtraInfos.EXTRA_INFO_ENUMOPTIONS, enumOptions);
+                        }
+                    }
                 }
 
                 pro.setExtraInfos(extraInfoMap);

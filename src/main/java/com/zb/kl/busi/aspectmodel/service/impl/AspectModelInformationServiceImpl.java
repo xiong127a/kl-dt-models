@@ -33,10 +33,12 @@ import com.zb.kl.common.*;
 import com.zb.kl.common.api.DtBuilderApi;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.*;
+import com.zb.kl.kldtmetadata.types.DataType;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtmetadata.types.ProcessType;
 import com.zb.kl.kldtmetadata.types.collections.ExtraInfoCollection;
+import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
 import com.zb.kl.util.CodeGenerateUtil;
 import com.zb.kl.util.Const;
 import com.zb.kl.util.DateUtil;
@@ -1051,6 +1053,15 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                 if (null != (dataLength = (v.getDataLength())) && CharSequenceUtil.isNumeric(Convert.toStr(dataLength))) {
                     extraInfoMap.put("maxLength", Integer.parseInt(Convert.toStr(dataLength)));
                 }
+                if (StrUtil.isNotEmpty(v.getExtraInfo())) {
+                    JSONObject extraInfoObj = JSONObject.parseObject(v.getExtraInfo());
+                    if (DataType.ENUM.friendlyName().equals(v.getDataType()) || DataType.ENUM_ARRAY.friendlyName().equals(v.getDataType())) {
+                        String enumOptions = extraInfoObj.getString(ExtraInfos.EXTRA_INFO_ENUMOPTIONS);
+                        if (StrUtil.isNotEmpty(enumOptions)) {
+                            extraInfoMap.put(ExtraInfos.EXTRA_INFO_ENUMOPTIONS, enumOptions);
+                        }
+                    }
+                }
 
                 pro.setExtraInfos(extraInfoMap);
                 pro.setExtraInfoCollection(new ExtraInfoCollection());
@@ -1262,6 +1273,21 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         APIResponse<Object> releaseResp = aspectClient.release(modelJson);
         log.info("AspectModelInformationServiceImpl.release:数字模型发布结果:{}", JSON.toJSONString(releaseResp));
         return releaseResp;
+    }
+
+    @Override
+    public APIResponse<AspectDefinition> definitionDetailById(String id) {
+        APIResponse<AspectDefinition> response = new APIResponse<>();
+        try {
+            log.info("AspectModelInformationServiceImpl.definitionDetailById,数字模型的构建定义详情的请求参数id为:{}", id);
+            AspectDefinition aspect = aspectClient.findBuilderAspect(id);
+            response = APIResponse.success(aspect);
+            log.info("AspectModelInformationServiceImpl.definitionDetailById,数字模型的构建定义详情的请求参数id为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            log.error("AspectModelInformationServiceImpl.definitionDetailById,数字模型的构建定义详情的请求异常,异常信息为:{}", e.getMessage());
+            response = APIResponse.failure(1, "获取模型定义详情失败！");
+        }
+        return response;
     }
 
 }

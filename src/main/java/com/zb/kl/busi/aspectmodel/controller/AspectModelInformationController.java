@@ -16,7 +16,6 @@ import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
-import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -184,6 +183,19 @@ public class AspectModelInformationController {
         AspectDefinition modelled = aspectModelInformationService.modelCombination(id, Constent.DETAIL);
         response = APIResponse.success(modelled);
         log.info("AspectModelInformationController.queryModelCombinationById:数字模型列表的查询接口响应参数为:{}", JSON.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "模型定义详情（id）",notes = "根据id查询模型（孪生体、数字模型）定义的详情")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "3e9660a468de48bdb6ba1703fe0c722d")
+    })
+    @GetMapping(value = "/definitionDetailById")
+    public APIResponse<AspectDefinition> definitionDetailById(String id){
+        log.info("AspectModelInformationController.definitionDetailById:根据id查询数字模型的详情的请求参数id为:{}", id);
+        APIResponse<AspectDefinition> response = new APIResponse<>();
+        response = aspectModelInformationService.definitionDetailById(id);
+        log.info("AspectModelInformationController.definitionDetailById:根据id查询数字模型的详情的响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

@@ -147,4 +147,11 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
      * @return
      */
     APIResponse<Object> release(String id);
+
+    /**
+     * 根据数字模型id查询数字模型构建后的完整定义
+     * @param id 数字模型id
+     * @return 完整定义
+     */
+    APIResponse<AspectDefinition> definitionDetailById(String id);
 }
