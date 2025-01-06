@@ -23,5 +23,12 @@ import java.io.Serializable;
 @Data
 public class ModelServiceInfoVo extends ModelServiceInfo implements Serializable {
 
+    @TableField(exist = false)
+    @ApiModelProperty("当前页数")
+    private Long pageNo;
+
+    @TableField(exist = false)
+    @ApiModelProperty("每页显示条数")
+    private Long pageSize;
 
 }

@@ -31,8 +31,8 @@ import java.util.List;
 @Transactional
 public class ModelCommonServiceImpl<M extends BaseMapper<T>, T extends ModelBaseEntity> extends ServiceImpl<M, T> implements IModelCommonService<T> {
 
-    @Resource
-    protected IModelInformationService informationService;
+//    @Resource
+//    protected IModelInformationService informationService;
 
     @Override
     public List<T> listByModelId(String modelId) {
@@ -53,11 +53,6 @@ public class ModelCommonServiceImpl<M extends BaseMapper<T>, T extends ModelBase
         // 检查modelId是否填写
         if (StrUtil.isEmpty(modelElementVo.getModelId())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
-        } else {
-            ModelInformation modelInformation = informationService.getById(modelElementVo.getModelId());
-            if (modelInformation == null) {
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]错误，对应模型不存在！");
-            }
         }
         if (StrUtil.isEmpty(modelElementVo.getId())) {
             // 新增code不能重复
@@ -117,13 +112,13 @@ public class ModelCommonServiceImpl<M extends BaseMapper<T>, T extends ModelBase
         List<T> list = this.list(wrapper);
         List<String> idList = list.stream().map(T::getId).toList();
         if (!idList.isEmpty()) {
-            APIResponse<Object> response = deleteModelEvent(String.join(",", idList));
+            APIResponse<Object> response = deleteModelElement(String.join(",", idList));
             return ResponseCode.SUCCESS.getCode().equals(response.getCode());
         }
         return false;
     }
 
-    public APIResponse<Object> deleteModelEvent(String ids) {
+    public APIResponse<Object> deleteModelElement(String ids) {
         APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
         try{
             log.info("ModelCommonServiceImpl.deleteModelEvent,模型（孪生体）事件删除的请求参数为:{}",ids);
@@ -131,8 +126,8 @@ public class ModelCommonServiceImpl<M extends BaseMapper<T>, T extends ModelBase
                 List<String> idList = StrUtil.split(ids, ",");
                 HashSet<String> modelIdSet = new HashSet<>();
                 for (String id : idList) {
-                    T modelEvent = this.getById(id);
-                    modelIdSet.add(modelEvent.getModelId());
+                    T modelElement = this.getById(id);
+                    modelIdSet.add(modelElement.getModelId());
                 }
                 if (modelIdSet.size() != 1) {
                     return APIResponse.failure(1,"删除失败！集合中包含不同模型事件！");

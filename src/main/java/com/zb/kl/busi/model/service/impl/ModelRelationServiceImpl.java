@@ -478,6 +478,17 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     }
 
     @Override
+    protected APIResponse<Object> check(ModelRelation modelElementVo) {
+        if (StrUtil.isNotEmpty(modelElementVo.getModelId())) {
+            ModelInformation modelInformation = informationService.getById(modelElementVo.getModelId());
+            if (modelInformation == null) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]错误，对应模型不存在！");
+            }
+        }
+        return super.check(modelElementVo);
+    }
+
+    @Override
     public List<TwinRelation> getOrganizationRelation(String twinCode, String twinRelationCode) {
         LambdaQueryWrapper<ModelRelation> qw = new LambdaQueryWrapper<>();
         qw.eq(ModelRelation::getModelCode, twinCode).eq(ModelRelation::getRelationCode, twinRelationCode);

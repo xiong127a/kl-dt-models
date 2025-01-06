@@ -53,6 +53,9 @@ import com.zb.kl.common.PageInfo;
 @Transactional
 public class ModelSubscriptionServiceImpl extends ModelCommonServiceImpl<ModelSubscriptionMapper, ModelSubscription> implements IModelSubscriptionService {
 
+    @Resource
+    protected IModelInformationService informationService;
+
     @Autowired
     private  ObjectMapper objectMapper;
     @Resource
@@ -416,6 +419,17 @@ public class ModelSubscriptionServiceImpl extends ModelCommonServiceImpl<ModelSu
         LambdaQueryWrapper<ModelSubscription> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelSubscription::getModelId, modelId);
         return this.list(wrapper);
+    }
+
+    @Override
+    protected APIResponse<Object> check(ModelSubscription modelElementVo) {
+        if (StrUtil.isNotEmpty(modelElementVo.getModelId())) {
+            ModelInformation modelInformation = informationService.getById(modelElementVo.getModelId());
+            if (modelInformation == null) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]错误，对应模型不存在！");
+            }
+        }
+        return super.check(modelElementVo);
     }
 
     @Override

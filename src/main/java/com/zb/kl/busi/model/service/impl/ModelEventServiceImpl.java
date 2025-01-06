@@ -408,8 +408,19 @@ public class ModelEventServiceImpl extends ModelCommonServiceImpl<ModelEventMapp
 //    }
 
     @Override
+    protected APIResponse<Object> check(ModelEvent modelElementVo) {
+        if (StrUtil.isNotEmpty(modelElementVo.getModelId())) {
+            ModelInformation modelInformation = informationService.getById(modelElementVo.getModelId());
+            if (modelInformation == null) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]错误，对应模型不存在！");
+            }
+        }
+        return super.check(modelElementVo);
+    }
+
+    @Override
     public APIResponse<Object> deleteModelEvent(String ids) {
-        APIResponse<Object> response = super.deleteModelEvent(ids);
+        APIResponse<Object> response = super.deleteModelElement(ids);
         if (ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
             try{
                 log.info("ModelEventServiceImpl.deleteModelEvent,模型（孪生体）事件删除的请求参数为:{}",ids);

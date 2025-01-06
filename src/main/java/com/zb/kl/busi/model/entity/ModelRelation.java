@@ -91,5 +91,21 @@ public class ModelRelation extends ModelBaseEntity {
     @TableField("visible")
     private Boolean visible;
 
+    /**
+     * 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
+     */
+
+    @ApiModelProperty("来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）")
+    @TableField("source_type")
+    private String sourceType;
+
+    /**
+     * 来源模型id（关联model_information表id），可能会有内置模型id
+     */
+
+    @ApiModelProperty("来源模型code（关联model_information表code），可能会有内置模型code")
+    @TableField("source_code")
+    private String sourceCode;
+
 
 }

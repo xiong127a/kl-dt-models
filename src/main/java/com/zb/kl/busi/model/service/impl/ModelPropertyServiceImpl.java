@@ -51,8 +51,8 @@ import javax.annotation.Resource;
 @Transactional
 public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelPropertyMapper, ModelProperty> implements IModelPropertyService {
 
-//    @Resource
-//    private IModelInformationService informationService;
+    @Resource
+    private IModelInformationService informationService;
     @Resource
     private BuilderTwinningClient twinningClient;
     @Resource
@@ -328,11 +328,13 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
         if (null == modelProperty.getModelType()) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，属性对应模型类型[modelType]缺失！");
         }
-        APIResponse<Object> check = super.check(modelProperty);
-        if (!Objects.equals(ResponseCode.SUCCESS.getCode(), check.getCode())) {
-            return check;
+        if (StrUtil.isNotEmpty(modelProperty.getModelId())) {
+            ModelInformation modelInformation = informationService.getById(modelProperty.getModelId());
+            if (modelInformation == null) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]错误，对应模型不存在！");
+            }
         }
-        return APIResponse.success();
+        return super.check(modelProperty);
     }
 
     @Override

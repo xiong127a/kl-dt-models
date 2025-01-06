@@ -10,7 +10,6 @@ import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
@@ -41,7 +40,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -62,6 +60,9 @@ import javax.annotation.Resource;
 @Service
 @Transactional
 public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelServiceMapper, ModelService> implements IModelServiceService {
+
+    @Resource
+    protected IModelInformationService informationService;
 
     @Autowired
     private  ObjectMapper objectMapper;
@@ -498,5 +499,16 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
         LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelService::getModelId, modelId);
         return this.list(wrapper);
+    }
+
+    @Override
+    protected APIResponse<Object> check(ModelService modelElementVo) {
+        if (StrUtil.isNotEmpty(modelElementVo.getModelId())) {
+            ModelInformation modelInformation = informationService.getById(modelElementVo.getModelId());
+            if (modelInformation == null) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]错误，对应模型不存在！");
+            }
+        }
+        return super.check(modelElementVo);
     }
 }
