@@ -133,6 +133,10 @@ app:
     builder-data-schema-release-url: ${twin.builder-server-prefix}/dataSchema/release                     #发布数据模型
     builder-data-schema-delete-url: ${twin.builder-server-prefix}/dataSchema/delete                       #删除数据模型
     builder-data-schema-detail-url: ${twin.builder-server-prefix}/dataSchema/detail                       #数据模型详情
+    builder-data-table-release-url: ${twin.builder-server-prefix}/dataTable/release                       #数据表模型发布
+    builder-data-table-delete-url: ${twin.builder-server-prefix}/dataTable/delete                         #数据表模型删除
+    builder-data-table-detail-url: ${twin.builder-server-prefix}/dataTable/detail                         #数据表模型详情
+    builder-data-table-detail-by-code-url: ${twin.builder-server-prefix}/dataTable/detailByCode           #数据表模型详情（BY code）
     builder-get-entities-by-codes-url: ${twin.builder-server-prefix}/digitalTwinEntity/getEntityNameByCode
     #通过孪生体code初始化孪生体服务
     builder-init-twin-service-by-twin-code-url: ${twin.builder-server-prefix}/digitalTwinService/initTwinServiceByTwinCode
