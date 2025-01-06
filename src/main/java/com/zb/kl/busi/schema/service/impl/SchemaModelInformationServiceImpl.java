@@ -19,10 +19,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.busi.aspectmodel.vo.ExtraInfo;
-import com.zb.kl.busi.model.entity.ModelServiceInfo;
-import com.zb.kl.busi.model.vo.ModelPropertyVo;
-import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.busi.schema.entity.SchemaModelInformation;
 import com.zb.kl.busi.schema.entity.SchemaModelProperty;
@@ -84,6 +82,8 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
     private BuilderDataSchemaClient dataSchemaClient;
     @Resource
     private CommonInterface commonInterface;
+    @Resource
+    private IAspectModelTypeService aspectModelTypeService;
 
     @Override
     public APIResponse<List<SchemaModelInformation>> getSchemaModelInformationList(SchemaModelInformation schemaModelInformation) {
@@ -129,7 +129,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                         qw.eq(key, value);
                     }
                 }
-
+                qw.orderByDesc("create_time");
                 IPage<SchemaModelInformation> page = new Page<>(pageNo, pageSize);
                 IPage<SchemaModelInformation> pageInfo = this.page(page, qw);
                 PageInfo<SchemaModelInformation> result = PageInfo.page(pageInfo);
@@ -137,8 +137,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
             }
             log.info("SchemaModelInformationServiceImpl.getSchemaModelInformationPageList,自定义模型列表分页查询列表的响应参数为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
-            e.printStackTrace();
-            log.error("SchemaModelInformationServiceImpl.getSchemaModelInformationPageList,自定义模型列表分页查询列表的异常:", e);
+            log.error("SchemaModelInformationServiceImpl.getSchemaModelInformationPageList,自定义模型列表分页查询列表的异常:{}", e.getMessage());
         }
         return response;
     }
@@ -153,9 +152,14 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                 SchemaModelInformation schemaModelInformation = this.getById(id);
                 schemaModelInformationVo = JSONObject.parseObject(JSONObject.toJSONString(schemaModelInformation), SchemaModelCmd.class);
                 LambdaQueryWrapper<SchemaModelProperty> propWrapper = new LambdaQueryWrapper<>();
-                propWrapper.eq(SchemaModelProperty::getSchemaId, schemaModelInformationVo.getId());
+                propWrapper.eq(SchemaModelProperty::getModelId, schemaModelInformationVo.getId());
                 List<SchemaModelProperty> list = propertyService.list(propWrapper);
                 schemaModelInformationVo.setPropertyList(list);
+                // 添加分类名称 用于回显
+                if (StrUtil.isNotEmpty(schemaModelInformationVo.getCategoryId())) {
+                    AspectModelType aspectModelType = aspectModelTypeService.getById(schemaModelInformationVo.getCategoryId());
+                    schemaModelInformationVo.setCategoryName(aspectModelType.getName());
+                }
             }
             response = APIResponse.success(schemaModelInformationVo);
             log.info("SchemaModelInformationServiceImpl.getSchemaModelInformationDetailById,自定义模型列表的详情的请求参数id为:{}", JSONObject.toJSONString(response));
@@ -178,6 +182,9 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
             }
             SchemaModelInformation schemaModelInformation = null;
             schemaModelInformation = (SchemaModelInformation) cmd;
+            if (!ModelType.DataSchema.equals(cmd.getModelType())) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "请传入正确的模型类型！");
+            }
             if (ObjectUtil.isNotEmpty(schemaModelInformation)) {
                 String modelId = schemaModelInformation.getId();
                 if (StrUtil.isNotBlank(modelId)) {
@@ -256,7 +263,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
         APIResponse<Object> response = new APIResponse<>();
         // 删除旧的数据模型属性项
         LambdaQueryWrapper<SchemaModelProperty> propWrapper = new LambdaQueryWrapper<>();
-        propWrapper.eq(SchemaModelProperty::getSchemaId, schemaId);
+        propWrapper.eq(SchemaModelProperty::getModelId, schemaId);
         propertyService.remove(propWrapper);
         if(CollectionUtils.isNotEmpty(propertyList)){
             propertyList.forEach(prop ->{
@@ -270,7 +277,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                     prop.setUpdateTime(LocalDateTime.now());
                     prop.setUpdaterId(commonInterface.getUserId());
                 }
-                prop.setSchemaId(schemaId);
+                prop.setModelId(schemaId);
             });
             boolean flag = propertyService.saveBatch(propertyList);
             if (flag) {
@@ -303,7 +310,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                 } else {
                     id = IdUtil.simpleUUID();
                     schemaModelProperty.setId(id);
-                    schemaModelProperty.setSchemaId(modelId);
+                    schemaModelProperty.setModelId(modelId);
                     LocalDateTime localDateTime = LocalDateTime.now();
                     schemaModelProperty.setCreateTime(localDateTime);
                     schemaModelProperty.setUpdateTime(localDateTime);
@@ -316,7 +323,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                 return amp;
             }).collect(Collectors.toList());
             LambdaQueryWrapper<SchemaModelProperty> propertyWrapper = new LambdaQueryWrapper<>();
-            propertyWrapper.eq(SchemaModelProperty::getSchemaId, modelId);
+            propertyWrapper.eq(SchemaModelProperty::getModelId, modelId);
             List<SchemaModelProperty> oldPropertyList = propertyService.list(propertyWrapper);
             if (!org.springframework.util.CollectionUtils.isEmpty(list)) {
                 List<String> oldPropIdList = oldPropertyList.stream().map(SchemaModelProperty::getId).toList();
@@ -348,7 +355,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                 if (flag) {
                     List<String> pIds = CharSequenceUtil.split(ids, ",");
                     LambdaUpdateWrapper<SchemaModelProperty> qw = new LambdaUpdateWrapper<>();
-                    qw.in(SchemaModelProperty::getSchemaId, pIds);
+                    qw.in(SchemaModelProperty::getModelId, pIds);
                     propertyService.remove(qw); //批量删除属性信息
                     response = APIResponse.success(0, "删除成功!");
                     for (String dataSchemaId : idList) {
@@ -459,7 +466,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
      */
     private void getModelProperty(String id, DataSchemaDefinition dataSchemaDefinition) {
         LambdaQueryWrapper<SchemaModelProperty> qw = new LambdaQueryWrapper<>();
-        qw.eq(SchemaModelProperty::getSchemaId, id);
+        qw.eq(SchemaModelProperty::getModelId, id);
         qw.orderByAsc(SchemaModelProperty::getOrdinal);
         List<SchemaModelProperty> list = propertyService.list(qw);   //获取属性定义的列表
         //属性定义列表

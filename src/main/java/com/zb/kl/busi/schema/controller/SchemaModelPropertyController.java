@@ -3,6 +3,8 @@ package com.zb.kl.busi.schema.controller;
 
 import com.alibaba.fastjson.JSONObject;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.zb.kl.busi.table.vo.TableModelPropertyVo;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.schema.entity.SchemaModelProperty;
 import com.zb.kl.busi.schema.vo.SchemaModelPropertyVo;
@@ -32,7 +34,7 @@ import java.util.List;
  * @since 2024-09-13 14:26:44
  */
 @Slf4j
-@ApiIgnore
+//@ApiIgnore
 @Api(value = "模型属性（数据模型DataSchema）",tags = "模型属性（数据模型DataSchema）")
 @RestController
 @RequestMapping("/schemaModelProperty")
@@ -41,59 +43,92 @@ public class SchemaModelPropertyController {
     @Resource
     private ISchemaModelPropertyService schemaModelPropertyService;
 
-    @ApiOperation(value = "自定义模型中的模型定义表的分页查询列表",notes = "自定义模型中的模型定义表的分页查询列表")
-    @GetMapping(value = "/getSchemaModelPropertyPageList")
-    public APIResponse<PageInfo<SchemaModelProperty>> getSchemaModelPropertyPageList(SchemaModelPropertyVo schemaModelProperty){
-        log.info("SchemaModelPropertyController.getSchemaModelPropertyPageList:自定义模型中的模型定义表的分页查询列表请求参数为:{}", JSONObject.toJSONString(schemaModelProperty));
+    @ApiOperation(value = "列表（分页）",notes = "数据模型（DataSchema）属性的分页查询列表")
+    @GetMapping(value = "/page")
+    public APIResponse<PageInfo<SchemaModelProperty>> page(SchemaModelPropertyVo schemaModelProperty){
+        log.info("SchemaModelPropertyController.page:数据模型（DataSchema）属性的分页查询列表请求参数为:{}", JSONObject.toJSONString(schemaModelProperty));
         APIResponse<PageInfo<SchemaModelProperty>> response=new APIResponse<>();
         response=schemaModelPropertyService.getSchemaModelPropertyPageList(schemaModelProperty);
-        log.info("SchemaModelPropertyController.getSchemaModelPropertyPageList:自定义模型中的模型定义表的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("SchemaModelPropertyController.page:数据模型（DataSchema）属性的分页查询列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "自定义模型中的模型定义表的查询列表",notes = "自定义模型中的模型定义表的查询列表")
-    @GetMapping(value = "/getSchemaModelPropertyList")
-    public APIResponse<List<SchemaModelProperty>> getSchemaModelPropertyList(SchemaModelProperty schemaModelProperty){
-        log.info("SchemaModelPropertyController.getSchemaModelPropertyList:自定义模型中的模型定义表的查询列表请求参数为:{}", JSONObject.toJSONString(schemaModelProperty));
+    @ApiOperation(value = "列表",notes = "数据模型（DataSchema）属性的查询列表")
+    @GetMapping(value = "/list")
+    public APIResponse<List<SchemaModelProperty>> list(SchemaModelProperty schemaModelProperty){
+        log.info("SchemaModelPropertyController.list:数据模型（DataSchema）属性的查询列表请求参数为:{}", JSONObject.toJSONString(schemaModelProperty));
         APIResponse<List<SchemaModelProperty>> response=new APIResponse<>();
         response=schemaModelPropertyService.getSchemaModelPropertyList(schemaModelProperty);
-        log.info("SchemaModelPropertyController.getSchemaModelPropertyList:自定义模型中的模型定义表的查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("SchemaModelPropertyController.list:数据模型（DataSchema）属性的查询列表响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "根据id查询自定义模型中的模型定义表的详情",notes = "根据id查询自定义模型中的模型定义表的详情")
+    @ApiOperation(value = "完整列表（搜索）",notes = "数据模型（DataSchema）属性的查询构建后的完整列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "28378584ec6840bfae2cd470d339c5cb"),
+            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "测试")
+    })
+    @GetMapping(value = "/fullList")
+    public APIResponse<List<SchemaModelPropertyVo>> fullList(String modelId, String search){
+        log.info("SchemaModelPropertyController.fullList:数据模型（DataSchema）属性的查询构建后的完整列表请求参数为: modelId:{}，search:{}", modelId, search);
+        APIResponse<List<SchemaModelPropertyVo>> response = new APIResponse<>();
+        response = schemaModelPropertyService.getModelPropertyFullList(modelId, search);
+        log.info("SchemaModelPropertyController.fullList:数据模型（DataSchema）属性的查询构建后的完整列表响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "完整列表（分页、搜索）",notes = "数据模型（DataSchema）属性的查询构建后的完整分页列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "28378584ec6840bfae2cd470d339c5cb"),
+            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "测试"),
+            @ApiImplicitParam(paramType = "query",name = "current",value = "当前页",dataType = "Long",required = true,example = "1"),
+            @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")
+    })
+    @GetMapping(value = "/fullPage")
+    public APIResponse<IPage<SchemaModelPropertyVo>> fullPage(String modelId,
+                                                             String search,
+                                                             @RequestParam(value = "current", defaultValue = "1") long current,
+                                                             @RequestParam(value = "size", defaultValue = "20") long size){
+        log.info("SchemaModelPropertyController.fullPage:数据模型（DataSchema）属性的查询构建后的完整列表（分页）请求参数为: modelId:{}，search:{}", modelId, search);
+        APIResponse<IPage<SchemaModelPropertyVo>> response = new APIResponse<>();
+        response = schemaModelPropertyService.getModelPropertyFullPageList(modelId, search, current, size);
+        log.info("SchemaModelPropertyController.fullPage:数据模型（DataSchema）属性的查询构建后的完整列表（分页）响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "详情（id）",notes = "数据模型（DataSchema）属性详情接口")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
     })
-    @GetMapping(value = "/getSchemaModelPropertyDetailById")
-    public APIResponse<SchemaModelProperty> getSchemaModelPropertyDetailById(String id){
-        log.info("SchemaModelPropertyController.getSchemaModelPropertyDetailById:根据id查询自定义模型中的模型定义表的详情的请求参数id为:{}", id);
+    @GetMapping(value = "/detailById")
+    public APIResponse<SchemaModelProperty> detailById(String id){
+        log.info("SchemaModelPropertyController.detailById:数据模型（DataSchema）属性详情接口请求参数id为:{}", id);
         APIResponse<SchemaModelProperty> response=new APIResponse<>();
         response=schemaModelPropertyService.getSchemaModelPropertyDetailById(id);
-        log.info("SchemaModelPropertyController.getSchemaModelPropertyDetailById:根据id查询自定义模型中的模型定义表的详情的响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("SchemaModelPropertyController.detailById:数据模型（DataSchema）属性详情接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "自定义模型中的模型定义表的新增或者保存接口",notes = "自定义模型中的模型定义表的新增或者保存接口")
-    @PostMapping(value = "/saveOrUpdateSchemaModelProperty")
-    public APIResponse saveOrUpdateSchemaModelProperty(@RequestBody SchemaModelProperty schemaModelProperty){
-        log.info("SchemaModelPropertyController.saveOrUpdateSchemaModelProperty:自定义模型中的模型定义表的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(schemaModelProperty));
-        APIResponse<List<SchemaModelProperty>> response=new APIResponse<>();
-        response=schemaModelPropertyService.saveOrUpdateSchemaModelProperty(schemaModelProperty);
-        log.info("SchemaModelPropertyController.saveOrUpdateSchemaModelProperty:自定义模型中的模型定义表的新增或者保存接口响应参数为:{}", JSONObject.toJSONString(response));
+    @ApiOperation(value = "保存或更新",notes = "数据模型（DataSchema）属性保存或更新接口")
+    @PostMapping(value = "/saveOrUpdate")
+    public APIResponse<Object> saveOrUpdate(@RequestBody SchemaModelProperty schemaModelProperty){
+        log.info("SchemaModelPropertyController.saveOrUpdate:数据模型（DataSchema）属性保存或更新接口请求参数为:{}", JSONObject.toJSONString(schemaModelProperty));
+        APIResponse<Object> response = new APIResponse<>();
+        response = schemaModelPropertyService.saveOrUpdateSchemaModelProperty(schemaModelProperty);
+        log.info("SchemaModelPropertyController.saveOrUpdate:数据模型（DataSchema）属性保存或更新接口响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 
-    @ApiOperation(value = "自定义模型中的模型定义表的删除接口",notes = "自定义模型中的模型定义表的删除接口")
+    @ApiOperation(value = "删除",notes = "数据模型（DataSchema）删除接口")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
     })
-    @GetMapping(value = "/deleteSchemaModelProperty")
-    public APIResponse deleteSchemaModelProperty(String ids){
-        log.info("SchemaModelPropertyController.deleteSchemaModelProperty:自定义模型中的模型定义表的删除接口请求参数为:{}", ids);
-        APIResponse<List<SchemaModelProperty>> response=new APIResponse<>();
-        response=schemaModelPropertyService.deleteSchemaModelProperty(ids);
-        log.info("SchemaModelPropertyController.deleteSchemaModelProperty:自定义模型中的模型定义表的删除接口响应参数为:{}", JSONObject.toJSONString(response));
+    @GetMapping(value = "/delete")
+    public APIResponse<Object> delete(String ids){
+        log.info("SchemaModelPropertyController.delete:数据模型（DataSchema）属性删除接口请求参数为:{}", ids);
+        APIResponse<Object> response = new APIResponse<>();
+        response = schemaModelPropertyService.deleteSchemaModelProperty(ids);
+        log.info("SchemaModelPropertyController.delete:数据模型（DataSchema）属性删除接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

@@ -1,17 +1,11 @@
 package com.zb.kl.busi.schema.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.zb.kl.busi.model.entity.ModelBaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import java.util.*;
-import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * <p>
@@ -24,33 +18,9 @@ import java.time.LocalDateTime;
 @Data
 @TableName("schema_model_property")
 @ApiModel(value = "自定义模型中的模型定义表对象", description = "自定义模型中的模型定义表对象")
-public class SchemaModelProperty implements Serializable {
+public class SchemaModelProperty extends ModelBaseEntity {
 
     private static final long serialVersionUID = 1L;
-
-    /**
-     * 主键id
-    */
-    
-    @ApiModelProperty("主键id")
-    @TableId("id")
-    private String id;
-
-    /**
-     * 字段名-编码
-    */
-    
-    @ApiModelProperty("字段名-编码")
-    @TableField("code")
-    private String code;
-
-    /**
-     * 字段说明
-    */
-    
-    @ApiModelProperty("字段说明")
-    @TableField("description")
-    private String description;
 
     /**
      * 数据类型
@@ -85,38 +55,6 @@ public class SchemaModelProperty implements Serializable {
     private String dataExample;
 
     /**
-     * 创建时间
-    */
-    
-    @ApiModelProperty("创建时间")
-    @TableField("create_time")
-    private LocalDateTime createTime;
-
-    /**
-     * 修改时间
-    */
-    
-    @ApiModelProperty("修改时间")
-    @TableField("update_time")
-    private LocalDateTime updateTime;
-
-    /**
-     * 创建者的id
-    */
-    
-    @ApiModelProperty("创建者的id")
-    @TableField("creator_id")
-    private String creatorId;
-
-    /**
-     * 更新者的id
-    */
-    
-    @ApiModelProperty("更新者的id")
-    @TableField("updater_id")
-    private String updaterId;
-
-    /**
      * 显示顺序
     */
     
@@ -124,21 +62,13 @@ public class SchemaModelProperty implements Serializable {
     @TableField("ordinal")
     private Integer ordinal;
 
-    /**
-     * 基本信息的id(aspect_model_information表的主键id)
-    */
-    
-    @ApiModelProperty("基本信息的id(schema_model_information表的主键id)")
-    @TableField("schema_id")
-    private String schemaId;
-
-    /**
-     * 名称
-    */
-    
-    @ApiModelProperty("名称")
-    @TableField("name")
-    private String name;
+//    /**
+//     * 基本信息的id(aspect_model_information表的主键id)
+//    */
+//
+//    @ApiModelProperty("基本信息的id(schema_model_information表的主键id)")
+//    @TableField("schema_id")
+//    private String modelId;
 
     /**
      * 实体唯一标识，1：是；0否

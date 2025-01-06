@@ -70,6 +70,14 @@ public class SchemaModelInformation implements Serializable {
     private ModelType modelType = ModelType.DataSchema;
 
     /**
+     * 分类id（对应aspect_model_type表id）
+     */
+
+    @ApiModelProperty("分类id（对应aspect_model_type表id）")
+    @TableField("category_id")
+    private String categoryId;
+
+    /**
      * 创建时间
     */
     

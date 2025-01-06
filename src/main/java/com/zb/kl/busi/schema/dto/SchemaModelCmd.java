@@ -30,4 +30,8 @@ public class SchemaModelCmd extends SchemaModelInformation implements Serializab
     @TableField(exist = false)
     @ApiModelProperty("模型定义的属性列表")
     private List<SchemaModelProperty> propertyList;
+
+    @TableField(exist = false)
+    @ApiModelProperty("分类名称")
+    private String categoryName;
 }
