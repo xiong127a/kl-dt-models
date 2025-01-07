@@ -84,7 +84,7 @@ public class TableModelServiceController {
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "28378584ec6840bfae2cd470d339c5cb"),
             @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "测试"),
-            @ApiImplicitParam(paramType = "query",name = "originType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）",dataType = "OriginType",required = false,example = "UserDef"),
+            @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）",dataType = "OriginType",required = false,example = "UserDef"),
             @ApiImplicitParam(paramType = "query",name = "processType",value = "辅助代码类型（js、drools）",dataType = "String",required = false,example = "js"),
             @ApiImplicitParam(paramType = "query",name = "current",value = "当前页",dataType = "Long",required = true,example = "1"),
             @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")

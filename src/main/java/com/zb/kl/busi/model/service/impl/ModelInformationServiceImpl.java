@@ -36,7 +36,6 @@ import com.zb.kl.util.ImageUtil;
 import com.zb.kl.util.tree.Node;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
-import org.json.JSONArray;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -766,7 +765,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             definition.setMemberType(MemberType.Property);
             if (ModelType.AspectModel.equals(property.getModelType())) {
                 set.add(property.getAspectId());
-                AspectDefinition aspect = aspectsClient.findBuilderAspect(property.getAspectId());
+                AspectDefinition aspect = aspectsClient.detail(property.getAspectId());
                 if (aspect == null) {
                     throw new GlobalException("属性[" + property.getCode() + "]绑定的数字模型[AspectModel:" + property.getAspectId() + "]不存在！");
                 }

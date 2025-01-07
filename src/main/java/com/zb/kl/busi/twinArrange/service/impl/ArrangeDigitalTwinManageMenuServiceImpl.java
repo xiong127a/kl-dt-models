@@ -848,7 +848,7 @@ public class ArrangeDigitalTwinManageMenuServiceImpl extends ServiceImpl<Arrange
         if (StringUtils.isEmpty(aspectId)) {
             return null;
         }
-        return builderAspectsClient.findBuilderAspect(aspectId);
+        return builderAspectsClient.detail(aspectId);
     }
 
 

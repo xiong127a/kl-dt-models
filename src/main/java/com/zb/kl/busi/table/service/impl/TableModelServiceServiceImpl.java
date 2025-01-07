@@ -27,6 +27,7 @@ import com.zb.kl.client.BuilderDataTableClient;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.*;
+import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
@@ -82,13 +83,16 @@ public class TableModelServiceServiceImpl extends ModelCommonServiceImpl<TableMo
         wrapper.eq(TableModelService::getModelId, modelId);
         wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
         List<TableModelService> modelServiceList = this.list(wrapper);
+        TableModelInformation tableModelInformation = informationService.getById(modelId);
         for (TableModelService modelService : modelServiceList) {
             TableModelServiceVo modelServiceVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), TableModelServiceVo.class);
             // 添加服务参数
             List<TableModelServiceParam> modelServiceParamList = serviceParamService.listByServiceId(modelServiceVo.getId());
-            List<com.zb.kl.busi.table.vo.TableModelServiceParamVo> modelServiceParamVoList = new ArrayList<>();
+            List<TableModelServiceParamVo> modelServiceParamVoList = new ArrayList<>();
             modelServiceParamList.forEach(modelServiceParam -> modelServiceParamVoList.add(JSONObject.parseObject(JSONObject.toJSONString(modelServiceParam), com.zb.kl.busi.table.vo.TableModelServiceParamVo.class)));
             modelServiceVo.setParams(modelServiceParamVoList);
+            modelServiceVo.setSourceType(OriginType.UserDef.name());
+            modelServiceVo.setSourceCode(tableModelInformation.getCode());
             retList.add(modelServiceVo);
         }
         DataTableDefinition definition = dataTableClient.detail(modelId);

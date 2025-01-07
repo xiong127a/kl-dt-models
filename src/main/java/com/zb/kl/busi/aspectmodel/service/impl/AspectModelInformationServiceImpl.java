@@ -809,7 +809,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     // TODO: need refactor  -- 2024-03-14
                     AspectDefinition v = definitionList.get(0);
                     if (Constent.REVOCATION.equals(operateType)) {    //模型定义撤回 TODO 临时处理BUG，撤回时后续需要调用构建撤回
-                        modelFlag = builderAspectsClient.aspectUnrelease(v.getId());
+                        APIResponse<Object> resp = builderAspectsClient.delete(v.getId());
+                        modelFlag = ResponseCode.SUCCESS.getCode().equals(resp.getCode());
                     } else {
                         modelFlag = invokeModelInterface(v);
                     }
@@ -1108,7 +1109,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
                     }
                     // 调用构建服务删除
                     for (String id : idList) {
-                        aspectClient.aspectUnrelease(id);
+                        aspectClient.delete(id);
                     }
                     // 删除模型基本信息
                     boolean flag = this.removeByIds(idList);
@@ -1177,7 +1178,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     @Override
     public PageInfo<AspectModelInformation> getAspectModelList(AspectModelInformationVo query) {
 
-        List<AspectDefinition> aspectListAll = builderAspectsClient.findAspectListAll();
+        List<AspectDefinition> aspectListAll = builderAspectsClient.listAll();
         List<AspectModelInformation> list = this.baseMapper.getAspectModelList(query);
         Set<String> idSet = list.stream().map(AspectModelInformation::getId).collect(Collectors.toSet());
         aspectListAll.forEach(aspect -> {
@@ -1280,7 +1281,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         APIResponse<AspectDefinition> response = new APIResponse<>();
         try {
             log.info("AspectModelInformationServiceImpl.definitionDetailById,数字模型的构建定义详情的请求参数id为:{}", id);
-            AspectDefinition aspect = aspectClient.findBuilderAspect(id);
+            AspectDefinition aspect = aspectClient.detail(id);
             response = APIResponse.success(aspect);
             log.info("AspectModelInformationServiceImpl.definitionDetailById,数字模型的构建定义详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {

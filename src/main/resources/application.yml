@@ -124,6 +124,7 @@ app:
     builder-twinning-detail-url: ${twin.builder-server-prefix}/twinning/getAndBuildModelById              #孪生体详情-构建后的
     builder-twinning-detail-by-code-url: ${twin.builder-server-prefix}/twinning/getAndBuildModelByCode    #孪生体详情-构建后的
     builder-aspect-detail-url: ${twin.builder-server-prefix}/aspect/getAndBuildModelById                  #数字模型详情-构建后的
+    builder-aspect-detail-by-code-url: ${twin.builder-server-prefix}/aspect/getAndBuildModelByCode        #根据code查询数字模型详情-构建后的
     builder-instance-twin-url: ${twin.builder-server-prefix}/instanceTwin/findPage                        #孪生体实体分页查询
     builder-instance-twin-count-url: ${twin.builder-server-prefix}/instanceTwin/instanceTwinCount         #孪生体实体数量统计
     builder-aspect-ids-url: ${twin.builder-server-prefix}/aspect/listModelsByIds                          #数字模型通过ids查询

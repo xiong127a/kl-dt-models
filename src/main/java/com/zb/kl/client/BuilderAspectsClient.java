@@ -9,6 +9,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
+import com.zb.kl.kldtmetadata.metadata.DataTableDefinition;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -40,12 +41,14 @@ public class BuilderAspectsClient {
     private String aspectByIdsUrl;
 
     @Value("${app.http.builder-aspect-detail-url}")
-    private String aspectDetailUrl;
+    private String detailUrl;
+    @Value("${app.http.builder-aspect-detail-by-code-url}")
+    private String detailByCodeUrl;
 
     @Value("${app.http.builder-aspect-list-all-url}")
     private String aspectListAllUrl;
     @Value("${app.http.builder-aspect-unrelease-url}")
-    private String aspectUnreleaseUrl;
+    private String deleteUrl;
     @Value("${app.http.builder-aspect-release-url}")
     private String releaseUrl;
 
@@ -60,11 +63,11 @@ public class BuilderAspectsClient {
 
     /**
      * 通过ids查询模型列表
-     * @param aspectIdList 模型ids
+     * @param ids 数字模型id集合
      * @return 模型列表
      */
-    public JSONArray queryAspectsByIds(String aspectIdList) {
-        String result = httpclient().get(aspectByIdsUrl + "?ids=" + aspectIdList);
+    public JSONArray queryAspectsByIds(String ids) {
+        String result = httpclient().get(aspectByIdsUrl + "?ids=" + ids);
         log.info("BuilderAspectsClient.queryAspectsByIds.result:{}", result);
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("查询数字模型列表失败");
@@ -79,13 +82,13 @@ public class BuilderAspectsClient {
     }
 
     /**
-     * 查询构建后的模型详情
-     *
+     * 查询构建后的数字模型详情
      * @param aspectId 模型id
+     * @return 数字模型定义
      */
-    public AspectDefinition findBuilderAspect(String aspectId) {
-        String result = httpclient().get(aspectDetailUrl + "?id=" + aspectId);
-        log.info("BuilderAspectsClient.findBuilderAspect.result:{}", result);
+    public AspectDefinition detail(String aspectId) {
+        String result = httpclient().get(detailUrl + "?id=" + aspectId);
+        log.info("BuilderAspectsClient.detail.result:{}", result);
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("模型查询失败");
         }
@@ -99,10 +102,32 @@ public class BuilderAspectsClient {
     }
 
     /**
-     * 查询数字模型列表（内置模型和自定义模型）
-     *
+     * 查询构建后的数字模型详情
+     * @param code 数字模型编码
      */
-    public List<AspectDefinition> findAspectListAll() {
+    public AspectDefinition detailByCode(String code) {
+
+        log.info("BuilderAspectsClient.detailByCode:数字模型详情的请求参数是:{}", code);
+        String result = httpclient().get(detailByCodeUrl + "?code=" + code);
+        log.info("BuilderAspectsClient.detailByCode:数字模型详情的请求响应结果是:{}", result);
+        try {
+            JSONObject jsonObject = JSON.parseObject(result);
+            Integer respCode = jsonObject.getInteger("code");
+            if (Objects.equals(respCode, ResponseCode.SUCCESS.getCode())) {
+                return jsonObject.getObject("data", AspectDefinition.class);
+            }
+        } catch (Exception e) {
+            log.error("BuilderAspectsClient.detailByCode:数字模型详情的请求异常:{}", e.getMessage());
+            throw new GlobalException("数字模型详情请求异常！请检查服务！");
+        }
+        return null;
+    }
+
+    /**
+     * 查询数字模型列表（内置模型和自定义模型）
+     * @return 数字模型定义集合
+     */
+    public List<AspectDefinition> listAll() {
         String result = httpclient().get(aspectListAllUrl);
         log.info("BuilderAspectsClient.findAspectListAll.result:{}", result);
         if (StringUtils.isEmpty(result)) {
@@ -124,33 +149,33 @@ public class BuilderAspectsClient {
     }
 
     /**
-     * 调用构建模块数字模型撤销发布
-     * @param aspectId 数字模型id
-     * @return 撤销发布是否成功
+     * 调用构建模块数字模型删除服务
+     * @param id 数字模型id
+     * @return 删除是否成功响应
      */
-    public boolean aspectUnrelease(String aspectId) {
-        try {
-            String result = httpclient().get(aspectUnreleaseUrl + "?id=" + aspectId);
-            log.info("BuilderAspectsClient.aspectUnrelease.result:{}", result);
-            if (StringUtils.isEmpty(result)) {
-                log.error("模型撤销发布失败！");
-                return false;
+    public APIResponse<Object> delete(String id) {
+        log.info("BuilderAspectsClient.delete:parameter:{}", id);
+        String result = httpclient().get(deleteUrl + "?id=" + id);
+        log.info("BuilderAspectsClient.delete:result:{}", result);
+        APIResponse<Object> response = APIResponse.failure();
+        if (StringUtils.isNotEmpty(result)) {
+            try {
+                response = JSON.parseObject(result, APIResponse.class);
+            } catch (Exception e) {
+                throw new GlobalException("删除失败！数字模型远程调用删除服务失败，请检查服务！");
             }
-            JSONObject jsonObject = JSON.parseObject(result);
-            Integer code = jsonObject.getInteger("code");
-            if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
-                log.error("模型撤销发布失败！响应码异常！" + result);
-                return false;
-            }
-        } catch (Exception e) {
-            log.error("调用构建服务删除数字模型失败！请检查构建服务状态！{}", e.getMessage());
-            throw new GlobalException("调用构建服务删除数字模型失败！请检查构建服务状态！");
         }
-        return true;
+        return response;
     }
 
-    public APIResponse<Object> release(String twinJson) {
-        String result = httpclient().postJSON(releaseUrl, JSON.parseObject(twinJson));
+    /**
+     * 调用构建模块数字模型发布服务
+     * @param text 模型定义字符串
+     * @return 发布响应
+     */
+    public APIResponse<Object> release(String text) {
+        log.info("BuilderAspectsClient.release.parameter:{}", text);
+        String result = httpclient().postJSON(releaseUrl, JSON.parseObject(text));
         log.info("BuilderAspectsClient.release.result:{}", result);
         try {
             if (StringUtils.isNotEmpty(result)) {
@@ -158,7 +183,7 @@ public class BuilderAspectsClient {
             }
         } catch (Exception e) {
             log.error("BuilderAspectsClient.release.Exception:{}", e.getMessage());
-            throw new GlobalException("调用构建服务失败！");
+            throw new GlobalException("发布失败！数字模型远程调用发布服务失败，请检查服务！");
         }
         return APIResponse.failure();
     }

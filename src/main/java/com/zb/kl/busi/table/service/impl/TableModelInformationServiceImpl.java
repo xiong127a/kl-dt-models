@@ -1,7 +1,5 @@
 package com.zb.kl.busi.table.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -16,11 +14,6 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
-import com.zb.kl.busi.model.entity.ModelInformation;
-import com.zb.kl.busi.model.entity.ModelProperty;
-import com.zb.kl.busi.model.entity.ModelService;
-import com.zb.kl.busi.model.entity.ModelServiceInfo;
-import com.zb.kl.busi.model.vo.ModelInformationVo;
 import com.zb.kl.busi.table.entity.TableModelInformation;
 import com.zb.kl.busi.table.entity.TableModelProperty;
 import com.zb.kl.busi.table.entity.TableModelService;
@@ -31,32 +24,26 @@ import com.zb.kl.busi.table.service.ITableModelServiceService;
 import com.zb.kl.busi.table.vo.TableModelInformationVo;
 import com.zb.kl.busi.table.mapper.TableModelInformationMapper;
 import com.zb.kl.busi.table.service.ITableModelInformationService;
-import com.zb.kl.client.BuilderDataTableClient;
+import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.*;
-import com.zb.kl.kldtmetadata.types.DataType;
+import com.zb.kl.kldtmetadata.types.AspectType;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtmetadata.types.ProcessType;
 import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
-import com.zb.util.excelOperate.ExcelOperateUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
@@ -85,7 +72,8 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
     @Resource
     private ITableModelServiceParamService serviceParamService;
     @Resource
-    private BuilderDataTableClient dataTableClient;
+//    private BuilderDataTableClient dataTableClient;
+    private BuilderAspectsClient dataTableClient;
 
     @Override
     public APIResponse<List<TableModelInformation>> getTableModelInformationList(TableModelInformation tableModelInformation){
@@ -297,7 +285,7 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
         APIResponse<BaseModelDefinition> response = new APIResponse<>();
         try {
             log.info("TableModelInformationServiceImpl.definitionDetailById, 模型（数据表）的构建定义详情的请求参数id为:{}", id);
-            DataTableDefinition definition = dataTableClient.detail(id);
+            AspectDefinition definition = dataTableClient.detail(id);
             response = APIResponse.success(definition);
             log.info("TableModelInformationServiceImpl.definitionDetailById, 模型（数据表）的构建定义详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
@@ -312,7 +300,7 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
         APIResponse<BaseModelDefinition> response = new APIResponse<>();
         try {
             log.info("TableModelInformationServiceImpl.definitionDetailByCode, 模型（数据表）的构建定义详情的请求参数code为:{}", code);
-            DataTableDefinition detail = dataTableClient.detailByCode(code);
+            AspectDefinition detail = dataTableClient.detailByCode(code);
             response = APIResponse.success(detail);
             log.info("TableModelInformationServiceImpl.definitionDetailByCode, 模型（数据表）的构建定义详情的请求参数code为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
@@ -342,7 +330,7 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
     @Override
     public BaseModelDefinition definitionGen(String id) {
         log.info("TableModelInformationServiceImpl.definitionGen::数据表模型定义:id:{}", id);
-        DataTableDefinition definition = new DataTableDefinition();
+        AspectDefinition definition = new AspectDefinition();
         // 数据表模型基础信息
         TableModelInformation modelInformation = this.getById(id);
         if (modelInformation == null) {
@@ -352,10 +340,11 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
         definition.setName(modelInformation.getName());
         definition.setCode(modelInformation.getCode());
         definition.setDescription(modelInformation.getDescription());
-        definition.setModelType(ModelType.DataTable);
+        definition.setModelType(ModelType.AspectModel);
         definition.setOriginType(OriginType.UserDef);
         definition.setCreateTime(modelInformation.getCreateTime());
         definition.setUpdateTime(modelInformation.getUpdateTime());
+        definition.setCategory(AspectType.DATA_TABLE.getName());
         // 数据表模型属性、孪生体模型属性绑定
         List<PropertyDefinition> propertyDefinitionList = new ArrayList<>();
         List<TableModelProperty> propertyList = propertyService.listByModelId(modelInformation.getId());
