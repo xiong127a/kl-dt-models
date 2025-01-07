@@ -72,8 +72,7 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
     @Resource
     private ITableModelServiceParamService serviceParamService;
     @Resource
-//    private BuilderDataTableClient dataTableClient;
-    private BuilderAspectsClient dataTableClient;
+    private BuilderAspectsClient aspectsClient;
 
     @Override
     public APIResponse<List<TableModelInformation>> getTableModelInformationList(TableModelInformation tableModelInformation){
@@ -260,7 +259,7 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
 
                 // 调用构建服务删除
                 for (String id : idList) {
-                    APIResponse<Object> deleteResp = dataTableClient.delete(id);
+                    APIResponse<Object> deleteResp = aspectsClient.delete(id);
                     if (!ResponseCode.SUCCESS.getCode().equals(deleteResp.getCode())) {
                         throw new GlobalException(deleteResp.getMsg());
                     }
@@ -285,7 +284,7 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
         APIResponse<BaseModelDefinition> response = new APIResponse<>();
         try {
             log.info("TableModelInformationServiceImpl.definitionDetailById, 模型（数据表）的构建定义详情的请求参数id为:{}", id);
-            AspectDefinition definition = dataTableClient.detail(id);
+            AspectDefinition definition = aspectsClient.detail(id);
             response = APIResponse.success(definition);
             log.info("TableModelInformationServiceImpl.definitionDetailById, 模型（数据表）的构建定义详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
@@ -300,7 +299,7 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
         APIResponse<BaseModelDefinition> response = new APIResponse<>();
         try {
             log.info("TableModelInformationServiceImpl.definitionDetailByCode, 模型（数据表）的构建定义详情的请求参数code为:{}", code);
-            AspectDefinition detail = dataTableClient.detailByCode(code);
+            AspectDefinition detail = aspectsClient.detailByCode(code);
             response = APIResponse.success(detail);
             log.info("TableModelInformationServiceImpl.definitionDetailByCode, 模型（数据表）的构建定义详情的请求参数code为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
@@ -322,7 +321,7 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
         }
         String modelJson = JSON.toJSONString(definition, SerializerFeature.DisableCircularReferenceDetect);
         log.info("TableModelInformationServiceImpl.release:数据表模型完整定义发布:modelJson:{}", modelJson);
-        APIResponse<Object> releaseResp = dataTableClient.release(modelJson);
+        APIResponse<Object> releaseResp = aspectsClient.release(modelJson);
         log.info("TableModelInformationServiceImpl.release:数据表模型发布结果:{}", JSON.toJSONString(releaseResp));
         return releaseResp;
     }

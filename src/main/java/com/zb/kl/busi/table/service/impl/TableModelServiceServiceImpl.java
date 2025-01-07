@@ -13,7 +13,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.service.impl.ModelCommonServiceImpl;
-import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.busi.table.vo.TableModelServiceParamVo;
 import com.zb.kl.busi.table.entity.TableModelInformation;
 import com.zb.kl.busi.table.entity.TableModelService;
@@ -23,7 +22,7 @@ import com.zb.kl.busi.table.service.ITableModelServiceParamService;
 import com.zb.kl.busi.table.vo.TableModelServiceVo;
 import com.zb.kl.busi.table.mapper.TableModelServiceMapper;
 import com.zb.kl.busi.table.service.ITableModelServiceService;
-import com.zb.kl.client.BuilderDataTableClient;
+import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.*;
@@ -33,7 +32,6 @@ import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,7 +68,7 @@ public class TableModelServiceServiceImpl extends ModelCommonServiceImpl<TableMo
     @Resource
     private ITableModelServiceParamService serviceParamService;
     @Resource
-    private BuilderDataTableClient dataTableClient;
+    private BuilderAspectsClient aspectsClient;
 
     public APIResponse<List<TableModelServiceVo>> getModelServiceFullList(String modelId,
                                                                        String search,
@@ -95,7 +93,7 @@ public class TableModelServiceServiceImpl extends ModelCommonServiceImpl<TableMo
             modelServiceVo.setSourceCode(tableModelInformation.getCode());
             retList.add(modelServiceVo);
         }
-        DataTableDefinition definition = dataTableClient.detail(modelId);
+        AspectDefinition definition = aspectsClient.detail(modelId);
         if (definition != null) {
             List<ServiceDefinition> services = definition.getServices();
             List<ServiceImplementationDefinition> serviceImplementations = definition.getServiceImplementations();
