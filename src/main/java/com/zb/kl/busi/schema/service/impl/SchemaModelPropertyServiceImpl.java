@@ -1,5 +1,6 @@
 package com.zb.kl.busi.schema.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -17,6 +18,8 @@ import com.zb.kl.busi.schema.mapper.SchemaModelPropertyMapper;
 import com.zb.kl.busi.schema.service.ISchemaModelPropertyService;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
+import com.zb.kl.util.Const;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
@@ -171,47 +174,87 @@ public class SchemaModelPropertyServiceImpl extends ModelCommonServiceImpl<Schem
         return response;
     }
 
+    @Override
+    public APIResponse<Object> saveOrUpdateSchemaModelPropertyList(List<SchemaModelProperty> propertyList) {
+        APIResponse<Object> response = APIResponse.failure();
+        try{
+            log.info("SchemaModelPropertyServiceImpl.saveOrUpdateSchemaModelPropertyList,模型属性（DataSchema）列表新增或修改的请求参数为:{}",JSONObject.toJSONString(propertyList));
+            if (CollectionUtil.isNotEmpty(propertyList)) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "数据模型属性不能为空！");
+            }
+            for (SchemaModelProperty property : propertyList) {
+                APIResponse<Object> checkResponse = check(property);
+                if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
+                    return checkResponse;
+                }
+                operateProperty(property);
+            }
+            boolean flag = this.saveBatch(propertyList);
+            if (flag) {
+                response = APIResponse.success(0, "成功!", propertyList.get(0).getModelId());
+            } else {
+                response = APIResponse.failure(1, "失败!");
+            }
+            log.info("SchemaModelPropertyServiceImpl.saveOrUpdateSchemaModelPropertyList,模型属性（DataSchema）列表新增或修改的响应结果为:{}",JSONObject.toJSONString(response));
+        }catch (Exception e){
+            log.error("SchemaModelPropertyServiceImpl.saveOrUpdateSchemaModelPropertyList,模型属性（DataSchema）列表新增或修改的异常:{}", e.getMessage());
+            throw new GlobalException("模型属性（DataSchema）列表新增或修改失败！");
+        }
+        return response;
+    }
 
     @Override
     public APIResponse<Object> saveOrUpdateSchemaModelProperty(SchemaModelProperty modelPropertyVo){
         APIResponse<Object> response = APIResponse.failure();
         try{
-            log.info("SchemaModelPropertyServiceImpl.saveOrUpdateSchemaModelProperty,模型属性（DataSchema）新增或者修改的请求参数为:{}",JSONObject.toJSONString(modelPropertyVo));
+            log.info("SchemaModelPropertyServiceImpl.saveOrUpdateSchemaModelProperty,模型属性（DataSchema）新增或修改的请求参数为:{}",JSONObject.toJSONString(modelPropertyVo));
             APIResponse<Object> checkResponse = check(modelPropertyVo);
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
                 return checkResponse;
             }
-            // 模型属性保存
-            if(StrUtil.isNotBlank(modelPropertyVo.getId())){
-                modelPropertyVo.setUpdaterId(commonInterface.getUserId());
-                modelPropertyVo.setUpdateTime(LocalDateTime.now());
-                boolean flag = this.saveOrUpdate(modelPropertyVo);
-                if(flag){
-                    response= APIResponse.success(0,"更新成功!", modelPropertyVo.getModelId());
-                }else {
-                    response=APIResponse.failure(1,"更新失败!");
-                }
+            SchemaModelProperty data = operateProperty(modelPropertyVo);
+            boolean flag = this.saveOrUpdate(data);
+            if(flag){
+                response=APIResponse.success(0,"成功!", modelPropertyVo.getModelId());
             }else {
-                modelPropertyVo.setId(IdUtil.simpleUUID());
-                modelPropertyVo.setDeleted(false);
-                modelPropertyVo.setCreatorId(commonInterface.getUserId());
-                modelPropertyVo.setUpdaterId(commonInterface.getUserId());
-                modelPropertyVo.setCreateTime(LocalDateTime.now());
-                modelPropertyVo.setUpdateTime(LocalDateTime.now());
-                modelPropertyVo.setOrdinal(0);
-                boolean flag = this.saveOrUpdate(modelPropertyVo);
-                if(flag){
-                    response=APIResponse.success(0,"新增成功!", modelPropertyVo.getModelId());
-                }else {
-                    response=APIResponse.failure(1,"新增失败!");
-                }
+                response=APIResponse.failure(1,"失败!");
             }
-            log.info("SchemaModelPropertyServiceImpl.saveOrUpdateSchemaModelProperty,模型属性（DataSchema）新增或者修改的响应结果为:{}",JSONObject.toJSONString(response));
+            log.info("SchemaModelPropertyServiceImpl.saveOrUpdateSchemaModelProperty,模型属性（DataSchema）新增或修改的响应结果为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
-            log.error("SchemaModelPropertyServiceImpl.saveOrUpdateSchemaModelProperty,模型属性（DataSchema）新增或者修改的异常:{}", e.getMessage());
+            log.error("SchemaModelPropertyServiceImpl.saveOrUpdateSchemaModelProperty,模型属性（DataSchema）新增或修改的异常:{}", e.getMessage());
             throw new GlobalException("模型属性（DataSchema）新增或者修改失败！");
         }
         return response;
+    }
+
+    private SchemaModelProperty operateProperty(SchemaModelProperty property) {
+        // 模型属性保存
+        if(StrUtil.isNotBlank(property.getId())){
+            property.setUpdaterId(commonInterface.getUserId());
+            property.setUpdateTime(LocalDateTime.now());
+        }else {
+            property.setId(IdUtil.simpleUUID());
+            property.setDeleted(false);
+            property.setCreatorId(commonInterface.getUserId());
+            property.setUpdaterId(commonInterface.getUserId());
+            property.setCreateTime(LocalDateTime.now());
+            property.setUpdateTime(LocalDateTime.now());
+            property.setOrdinal(0);
+        }
+        // 兼容，把属于扩展信息的属性（是否存储历史数据、是否持久化）合并转换成JSON存入扩展信息字段中
+        JSONObject extraInfo = new JSONObject();
+        if (StrUtil.isNotEmpty(property.getStoreHistoricalData())) {
+            boolean isLogged = Const.ENABLED.equals(property.getStoreHistoricalData());
+            extraInfo.put(ExtraInfos.EXTRA_INFO_ISLOGGED, isLogged);
+        }
+        if (StrUtil.isNotEmpty(property.getPersistence())) {
+            boolean isPersistent = Const.ENABLED.equals(property.getPersistence());
+            extraInfo.put(ExtraInfos.EXTRA_INFO_ISPERSISTENT, isPersistent);
+        }
+        if (!extraInfo.keySet().isEmpty()) {
+            property.setExtraInfo(extraInfo.toJSONString());
+        }
+        return property;
     }
 
     @Override

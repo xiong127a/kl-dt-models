@@ -7,6 +7,8 @@ import com.zb.kl.busi.schema.vo.SchemaModelInformationVo;
 
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
+import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
 import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
 
 import java.util.List;
@@ -58,5 +60,19 @@ public interface ISchemaModelInformationService extends IService<SchemaModelInfo
      */
     APIResponse<Object> deleteSchemaModelInformation(String ids);
 
-    APIResponse<DataSchemaDefinition> definitionDetailById(String id);
+    APIResponse<AspectDefinition> definitionDetailById(String id);
+
+    /**
+     * 模型发布
+     * @param id 模型id
+     * @return 是否成功
+     */
+    APIResponse<Object> release(String id);
+
+    /**
+     * 模型定义生成
+     * @param id 模型id
+     * @return 模型定义
+     */
+    BaseModelDefinition definitionGen(String id);
 }

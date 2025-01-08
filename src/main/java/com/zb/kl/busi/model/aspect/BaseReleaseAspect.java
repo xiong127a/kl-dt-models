@@ -34,7 +34,7 @@ public abstract class BaseReleaseAspect {
     protected Object aroundSaveOrUpdate(ProceedingJoinPoint joinPoint) throws Throwable {
         log.info("=======================================");
         log.info("= ----------------------------------- =");
-        log.info("= ------ 模型（数据表模型）环绕通知 ------ =");
+        log.info("= ------ 模型（{}）环绕通知 ------ =", getType());
         log.info("= ----------------------------------- =");
         log.info("=======================================");
         TransactionStatus transactionStatus = null;
@@ -144,4 +144,6 @@ public abstract class BaseReleaseAspect {
     }
 
     protected abstract APIResponse<Object> release(String modelId);
+
+    protected abstract String getType();
 }

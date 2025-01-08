@@ -20,7 +20,6 @@ import com.zb.kl.busi.model.mapper.ModelInformationMapper;
 import com.zb.kl.busi.model.service.*;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
 import com.zb.kl.client.BuilderAspectsClient;
-import com.zb.kl.client.BuilderDataSchemaClient;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
@@ -69,8 +68,6 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private BuilderTwinningClient twinningClient;
     @Resource
     private BuilderAspectsClient aspectsClient;
-    @Resource
-    private BuilderDataSchemaClient dataSchemaClient;
     @Resource
     private IModelPropertyService propertyService;
     @Resource
@@ -771,14 +768,14 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 }
                 definition.setModelCode(aspect.getCode());
                 definition.setModelType(ModelType.AspectModel);
-            } else if (ModelType.DataSchema.equals(property.getModelType())) {
-                set.add(property.getDataSchemaId());
-                DataSchemaDefinition detail = dataSchemaClient.detail(property.getDataSchemaId());
-                if (detail == null) {
-                    throw new GlobalException("属性[" + property.getCode() + "]绑定的数据模型[DataSchema:" + property.getDataSchemaId() + "]不存在！");
-                }
-                definition.setModelCode(detail.getCode());
-                definition.setModelType(ModelType.DataSchema);
+//            } else if (ModelType.DataSchema.equals(property.getModelType())) {
+//                set.add(property.getDataSchemaId());
+//                DataSchemaDefinition detail = dataSchemaClient.detail(property.getDataSchemaId());
+//                if (detail == null) {
+//                    throw new GlobalException("属性[" + property.getCode() + "]绑定的数据模型[DataSchema:" + property.getDataSchemaId() + "]不存在！");
+//                }
+//                definition.setModelCode(detail.getCode());
+//                definition.setModelType(ModelType.DataSchema);
             } else {
                 throw new GlobalException("属性[" + property.getCode() + "]未绑定模型！");
             }
