@@ -114,13 +114,35 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
                 Long pageNo = Long.parseLong(current); //开始页
                 Long pageSize = Long.parseLong(size);  //每页显示多少条
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+//                for(Map.Entry<String,Object> mp:columnMap.entrySet()){
+//                    String key = mp.getKey();
+//                    Object value= mp.getValue();
+//                    if(ObjectUtil.isNotEmpty(value)){
+//                        qw.eq(key,value);
+//                    }
+//                }
+                String search = null;
                 for(Map.Entry<String,Object> mp:columnMap.entrySet()){
                     String key = mp.getKey();
                     Object value= mp.getValue();
                     if(ObjectUtil.isNotEmpty(value)){
-                        qw.eq(key,value);
+                        if ("name".equals(key) || "code".equals(key)) {
+                            if ("name".equals(key)) {
+                                search = String.valueOf(value);
+                            }
+                        } else {
+                            qw.eq(key,value);
+                        }
                     }
                 }
+                if (StrUtil.isNotEmpty(search)) {
+                    String finalSearch = search;
+                    qw.and(w -> {
+                        w.like("name", finalSearch).or();
+                        w.like("code", finalSearch);
+                    });
+                }
+                qw.orderByDesc("create_time");
 
                 IPage<TableModelInformation> page = new Page<>(pageNo, pageSize);
                 IPage<TableModelInformation> pageInfo = this.page(page, qw);
