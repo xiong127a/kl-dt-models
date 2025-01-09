@@ -44,7 +44,7 @@ public interface ITableModelInformationService extends IService<TableModelInform
      * @param id 主键id
      * @return 响应
      */
-    APIResponse<TableModelInformation> getTableModelInformationDetailById(String id);
+    APIResponse<TableModelInformationVo> getTableModelInformationDetailById(String id);
 
     /**
      * 新增或者更新

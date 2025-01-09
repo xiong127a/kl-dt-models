@@ -66,9 +66,9 @@ public class TableModelInformationController {
             @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
     })
     @GetMapping(value = "/detailById")
-    public APIResponse<TableModelInformation> detailById(String id){
+    public APIResponse<TableModelInformationVo> detailById(String id){
         log.info("TableModelInformationController.detailById:详情（id）接口请求参数id为:{}", id);
-        APIResponse<TableModelInformation> response = new APIResponse<>();
+        APIResponse<TableModelInformationVo> response = new APIResponse<>();
         response = tableModelInformationService.getTableModelInformationDetailById(id);
         log.info("TableModelInformationController.detailById:详情（id）接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;

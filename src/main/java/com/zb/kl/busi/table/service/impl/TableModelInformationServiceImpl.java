@@ -14,6 +14,8 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
 import com.zb.kl.busi.table.entity.TableModelInformation;
 import com.zb.kl.busi.table.entity.TableModelProperty;
 import com.zb.kl.busi.table.entity.TableModelService;
@@ -71,6 +73,8 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
     private ITableModelServiceService serviceService;
     @Resource
     private ITableModelServiceParamService serviceParamService;
+    @Resource
+    private IAspectModelTypeService aspectModelTypeService;
     @Resource
     private BuilderAspectsClient aspectsClient;
 
@@ -131,15 +135,23 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
     }
 
     @Override
-    public APIResponse<TableModelInformation> getTableModelInformationDetailById(String id) {
-        APIResponse<TableModelInformation> response = new APIResponse<>();
+    public APIResponse<TableModelInformationVo> getTableModelInformationDetailById(String id) {
+        APIResponse<TableModelInformationVo> response = new APIResponse<>();
         try {
             log.info("TableModelInformationServiceImpl.getTableModelInformationDetailById,table_model_information的详情的请求参数id为:{}", id);
-            TableModelInformation tableModelInformation = new TableModelInformation();
+            TableModelInformationVo tableModelInformationVo = null;
             if (StrUtil.isNotBlank(id)) {
-                tableModelInformation=this.getById(id);
+                TableModelInformation tableModelInformation = this.getById(id);
+                if (tableModelInformation != null) {
+                    tableModelInformationVo = JSONObject.parseObject(JSON.toJSONString(tableModelInformation), TableModelInformationVo.class);
+                    // 添加分类名称 用于回显
+                    if (StrUtil.isNotEmpty(tableModelInformationVo.getCategoryId())) {
+                        AspectModelType aspectModelType = aspectModelTypeService.getById(tableModelInformation.getCategoryId());
+                        tableModelInformationVo.setCategoryName(aspectModelType.getName());
+                    }
+                }
             }
-            response = APIResponse.success(tableModelInformation);
+            response = APIResponse.success(tableModelInformationVo);
             log.info("TableModelInformationServiceImpl.getTableModelInformationDetailById,table_model_information的详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
             log.error("TableModelInformationServiceImpl.getTableModelInformationDetailById,table_model_information的详情的请求异常,异常信息为:{}", e.getMessage());

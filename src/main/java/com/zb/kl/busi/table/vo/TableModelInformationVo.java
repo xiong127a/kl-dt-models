@@ -31,6 +31,8 @@ public class TableModelInformationVo extends TableModelInformation implements Se
     @ApiModelProperty("每页显示条数")
     private Long pageSize;
 
-   
+    @TableField(exist = false)
+    @ApiModelProperty("分类名称")
+    private String categoryName;
 
 }
