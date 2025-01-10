@@ -67,7 +67,7 @@ public interface ISchemaModelPropertyService extends IModelCommonService<SchemaM
      * @param propertyList 数据模型属性列表
      * @return 新增或更新响应结果
      */
-    APIResponse<Object> saveOrUpdateSchemaModelPropertyList(List<SchemaModelProperty> propertyList);
+    APIResponse<Object> saveOrUpdateSchemaModelPropertyList(List<SchemaModelProperty> propertyList, String modelId);
 
     /**
      * 新增或者更新

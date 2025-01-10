@@ -255,7 +255,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
     }
 
     @Override
-    public APIResponse<Object> saveOrUpdateSchemaModelInformation(SchemaModelCmd modelInformationVo) {
+    public APIResponse<Object> saveOrUpdateSchemaModelInformation(SchemaModelCmd modelInformationVo, String modelId) {
         APIResponse<Object> response = APIResponse.failure();
         try {
             log.info("SchemaModelInformationServiceImpl.saveOrUpdateSchemaModelInformation, 数据模型（DataSchema）新增或修改的请求参数为:{}", JSONObject.toJSONString(modelInformationVo));
@@ -279,7 +279,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
             if(flag){
                 response= APIResponse.success(0,"成功!", modelInformationVo.getId());
                 if (CollectionUtil.isNotEmpty(modelInformationVo.getPropertyList())) {
-                    APIResponse<Object> propResponse = propertyService.saveOrUpdateSchemaModelPropertyList(modelInformationVo.getPropertyList());
+                    APIResponse<Object> propResponse = propertyService.saveOrUpdateSchemaModelPropertyList(modelInformationVo.getPropertyList(), modelId);
                     if (!Objects.equals(ResponseCode.SUCCESS.getCode(), propResponse.getCode())) {
                         throw new GlobalException("数据模型(DataSchema)属性列表保存失败！");
                     }

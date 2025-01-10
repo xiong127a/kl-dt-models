@@ -117,4 +117,15 @@ public interface IModelRelationService extends IService<ModelRelation> {
 
     APIResponse saveModelRelation(EntityAndRelationAddVo request, String relationCode);
 
+    /**
+     * 从实体管理-添加实体到能力中心
+     * @param abilityCode 能力code
+     * @param organizationIds 组织id，多个以逗号分割
+     * @param entityIds 管理中心实体id,多个以逗号分割
+     * @param entityType 实体类型，1：组织实体，2：元素实体
+     * @param twinCode 孪生体code
+     * @return
+     */
+    APIResponse manageCenterAddEntity(String abilityCode, String organizationIds, String entityIds, int entityType, String twinCode);
+
 }

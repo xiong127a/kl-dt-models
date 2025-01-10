@@ -247,7 +247,7 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                 SchemaModelCmd dataSchemaVo = modelPropertyVo.getDataSchemaVo();
                 dataSchemaVo.setCode(generateDataSchemaCode(dataSchemaVo.getCode(), modelInformation.getCode()));
                 // 保存并发布数据模型（DataSchema）
-                APIResponse<Object> schemaModelResponse = schemaModelInformationService.saveOrUpdateSchemaModelInformation(modelPropertyVo.getDataSchemaVo());
+                APIResponse<Object> schemaModelResponse = schemaModelInformationService.saveOrUpdateSchemaModelInformation(modelPropertyVo.getDataSchemaVo(), modelPropertyVo.getModelId());
                 if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
                     return schemaModelResponse;
                 }

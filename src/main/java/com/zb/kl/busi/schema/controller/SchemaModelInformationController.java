@@ -90,7 +90,7 @@ public class SchemaModelInformationController {
     public APIResponse<Object> saveOrUpdate(@RequestBody SchemaModelCmd cmd){
         log.info("SchemaModelInformationController.saveOrUpdate:数据模型（DataSchema）保存或更新接口请求参数为:{}", JSONObject.toJSONString(cmd));
         APIResponse<Object> response = new APIResponse<>();
-        response = schemaModelInformationService.saveOrUpdateSchemaModelInformation(cmd);
+        response = schemaModelInformationService.saveOrUpdateSchemaModelInformation(cmd, null);
         log.info("SchemaModelInformationController.saveOrUpdate:数据模型（DataSchema）保存或更新接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }

@@ -31,7 +31,9 @@ import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
+import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.*;
@@ -560,23 +562,8 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     public APIResponse addEntityAndRelation(EntityAndRelationAddVo request) {
         String entityId = null;
         try {
-            //默认的关系code：BH_孪生体名称全拼_两位随机数光宇
-            String relationCode = "REF_BH_" + request.getTwinCode();
-            //1.创建组织孪生体和当前孪生体的“包含”关系
-            APIResponse saveModelRelationResponse = saveModelRelation(request, relationCode);
-            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveModelRelationResponse.getCode())) {
-                //return APIResponse.failure(-1, saveModelRelationResponse.getMsg());
-                throw new GlobalException(saveModelRelationResponse.getMsg());
-            }
-            //如果之前组织孪生体和当前孪生体已建立过关系则取出直接用
-            relationCode = String.valueOf(saveModelRelationResponse.getData());
-
-            //2.重新构建孪生体
-            APIResponse<Object> respRelease = modelInformationService.release(request.getModelId());
-            if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
-                throw new GlobalException(respRelease.getMsg());
-            }
-
+            // 孪生体与组织关系
+            String relationCode = modelRelation(request, request.getTwinCode());
             /**
              * 3.添加实体
              * {"code":0,"msg":"请求成功！","data":{"schema":[{"code":"status","dataType":"BOOLEAN","ordinal":0},{"code":"message","dataType":"STRING","ordinal":0}],"data":[{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]}}
@@ -700,6 +687,71 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             relationCode = modelRelationList.get(0).getCode();
         }
         return APIResponse.success(relationCode);
+    }
+
+    @Override
+    public APIResponse manageCenterAddEntity(String abilityCode, String organizationIds, String entityIds, int entityType, String twinCode) {
+
+        LambdaQueryWrapper<ModelInformation> modelMapper = new LambdaQueryWrapper<>();
+        modelMapper.eq(ModelInformation::getCode, "DT_organization");
+        ModelInformation modelInfo = informationService.getOne(modelMapper);
+        if(modelInfo == null){
+            return APIResponse.failure(-1, "组织 孪生体模型不存在！");
+        }
+        EntityAndRelationAddVo vo = new EntityAndRelationAddVo();
+        vo.setModelId(modelInfo.getId());
+        vo.setModelCode(modelInfo.getCode());
+        vo.setModelName(modelInfo.getName());
+
+        modelMapper.clear();
+        modelMapper.eq(ModelInformation::getCode, twinCode);
+        ModelInformation modelTwin = informationService.getOne(modelMapper);
+        if(modelTwin == null){
+            return APIResponse.failure(-1, twinCode+" 孪生体模型不存在！");
+        }
+        vo.setTwinId(modelTwin.getId());
+        vo.setTwinCode(modelTwin.getCode());
+        vo.setTwinName(modelTwin.getName());
+
+        // 孪生体与组织关系
+        String relationCode = null;
+        String relationName = null;
+        if(entityType == 2){
+            relationName = "包含";
+            relationCode = modelRelation(vo, vo.getTwinCode());
+        }
+
+        String[] entityIdArray = entityIds.split(",");
+        for(String entityId : entityIdArray){
+            // 添加实体关系数据
+            String url = gatewayURL+"/instanceTwin/manageCenterAddEntity?abilityCode="+abilityCode+"&organizationIds="+organizationIds+"&entityIds="+entityId+"&entityType="+entityType+"&relationCode="+relationCode+"&relationName="+relationName;
+            String resultStr = HttpUtil.get(url);
+            JSONObject jsonObject = JSON.parseObject(resultStr);
+            if(jsonObject.getIntValue("code") != 100000){
+                return APIResponse.failure(-1, jsonObject.getString("msg"));
+            }
+        }
+        return APIResponse.success();
+    }
+
+    public String modelRelation(EntityAndRelationAddVo vo, String twinCode){
+        //默认的关系code：BH_孪生体名称全拼_两位随机数光宇
+        String relationCode = "REF_BH_" + twinCode;
+        //1.创建组织孪生体和当前孪生体的“包含”关系
+        APIResponse saveModelRelationResponse = saveModelRelation(vo, relationCode);
+        if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveModelRelationResponse.getCode())) {
+            //return APIResponse.failure(-1, saveModelRelationResponse.getMsg());
+            throw new GlobalException(saveModelRelationResponse.getMsg());
+        }
+        //如果之前组织孪生体和当前孪生体已建立过关系则取出直接用
+        relationCode = String.valueOf(saveModelRelationResponse.getData());
+
+        //2.重新构建孪生体
+        APIResponse<Object> respRelease = modelInformationService.release(vo.getModelId());
+        if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
+            throw new GlobalException(respRelease.getMsg());
+        }
+        return relationCode;
     }
 
     /**

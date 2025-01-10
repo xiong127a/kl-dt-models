@@ -2,6 +2,7 @@ package com.zb.kl.busi.model.controller;
 
 
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
@@ -10,6 +11,7 @@ import com.zb.kl.busi.model.service.IModelRelationService;
 import com.zb.kl.busi.model.vo.*;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.utils.response.Response;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -174,4 +176,19 @@ public class ModelRelationController {
         return APIResponse.success(modelRelationService.getTwinRelationEntity(twinCode, entityId));
     }
 
+    @ApiOperation(value = "获取当前实体所属孪生体所关联孪生体的所有实体", notes = "获取当前实体所属孪生体所关联孪生体的所有实体")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "organizationIds", value = "组织id，多个以逗号分割", dataType = "String"),
+            @ApiImplicitParam(paramType = "query", name = "entityIds", value = "管理中心实体id,多个以逗号分割", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "entityType", value = "实体类型，1：组织实体，2：元素实体", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "twinCode", value = "孪生体code", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/manageCenterAddEntity")
+    public APIResponse<Object> manageCenterAddEntity(String abilityCode, String organizationIds, String entityIds, int entityType, String twinCode){
+        if(entityType == 2 && StrUtil.isEmpty(organizationIds)){
+            return APIResponse.failure(-1, "请选择组织");
+        }
+        return APIResponse.success(modelRelationService.manageCenterAddEntity(abilityCode, organizationIds, entityIds, entityType, twinCode));
+    }
 }

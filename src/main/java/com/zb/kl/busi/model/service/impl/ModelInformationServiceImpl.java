@@ -777,7 +777,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
 //                definition.setModelCode(detail.getCode());
 //                definition.setModelType(ModelType.DataSchema);
             } else {
-                throw new GlobalException("属性[" + property.getCode() + "]未绑定模型！");
+//                throw new GlobalException("属性[" + property.getCode() + "]未绑定模型！");
             }
             list.add(definition);
         }
