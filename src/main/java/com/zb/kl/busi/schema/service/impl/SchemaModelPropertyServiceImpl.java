@@ -7,15 +7,19 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.model.service.impl.ModelCommonServiceImpl;
 import com.zb.kl.busi.schema.entity.SchemaModelProperty;
-import com.zb.kl.busi.schema.vo.SchemaModelPropertyVo;
 import com.zb.kl.busi.schema.mapper.SchemaModelPropertyMapper;
 import com.zb.kl.busi.schema.service.ISchemaModelPropertyService;
+import com.zb.kl.busi.schema.vo.SchemaModelPropertyVo;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constent;
+import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
@@ -23,19 +27,17 @@ import com.zb.kl.util.Const;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
-
-import java.time.LocalDateTime;
-import java.util.*;
-import java.util.stream.Collectors;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.Constent;
-import com.zb.kl.common.PageInfo;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -179,7 +181,7 @@ public class SchemaModelPropertyServiceImpl extends ModelCommonServiceImpl<Schem
         APIResponse<Object> response = APIResponse.failure();
         try{
             log.info("SchemaModelPropertyServiceImpl.saveOrUpdateSchemaModelPropertyList,模型属性（DataSchema）列表新增或修改的请求参数为:{}",JSONObject.toJSONString(propertyList));
-            if (CollectionUtil.isNotEmpty(propertyList)) {
+            if (CollectionUtil.isEmpty(propertyList)) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "数据模型属性不能为空！");
             }
             for (SchemaModelProperty property : propertyList) {
