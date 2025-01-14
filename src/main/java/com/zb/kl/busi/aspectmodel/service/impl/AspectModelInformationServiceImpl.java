@@ -1005,7 +1005,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             aspectDefinition.setCode(information.getCode()); // 编码
             aspectDefinition.setName(information.getName());
             aspectDefinition.setDescription(information.getDescription());
-            aspectDefinition.setCategory(information.getCategory());
+            aspectDefinition.setCategory(information.getAspectModelType());
             aspectDefinition.setModelType(ModelType.AspectModel);
             aspectDefinition.setOriginType(OriginType.UserDef);
             aspectDefinition.setCreateTime(information.getCreateTime());

@@ -660,11 +660,11 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
 
     private PropertyBindingDefinition getPropertyBindingDefinition(ModelProperty modelProperty) {
         PropertyBindingDefinition propertyBindingDefinition = new PropertyBindingDefinition();
-        if (ModelType.DataSchema.name().equals(modelProperty.getModelType().name())) {
-            propertyBindingDefinition.setDataSchemaId(modelProperty.getDataSchemaId());
-        } else {
+//        if (AspectType.DATA_SCHEMA.getName().equals(modelProperty.getAspectType())) {
+//            propertyBindingDefinition.setDataSchemaId(modelProperty.getAspectId());
+//        } else {
             propertyBindingDefinition.setAspectId(modelProperty.getAspectId());
-        }
+//        }
         propertyBindingDefinition.setId(modelProperty.getId());
         propertyBindingDefinition.setName(modelProperty.getName());
         propertyBindingDefinition.setCode(modelProperty.getCode());
@@ -751,7 +751,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
 //        }
         Set<String> set = new HashSet<>();
         for (ModelProperty property : propertyList) {
-            if (set.contains(property.getAspectId()) || set.contains(property.getDataSchemaId())) {
+            if (set.contains(property.getAspectId())) {
                 continue;
             }
             RelationshipDefinition definition = new RelationshipDefinition();
@@ -777,7 +777,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
 //                definition.setModelCode(detail.getCode());
 //                definition.setModelType(ModelType.DataSchema);
             } else {
-//                throw new GlobalException("属性[" + property.getCode() + "]未绑定模型！");
+                throw new GlobalException("属性[" + property.getCode() + "]未绑定模型！");
             }
             list.add(definition);
         }

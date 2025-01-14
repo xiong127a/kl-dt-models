@@ -51,7 +51,7 @@ public interface ISchemaModelInformationService extends IService<SchemaModelInfo
      * @param cmd 数据模型VO对象
      * @return 响应（数据模型id）
      */
-    APIResponse<Object> saveOrUpdateSchemaModelInformation(SchemaModelCmd cmd, String modelId);
+    APIResponse<Object> saveOrUpdateSchemaModelInformation(SchemaModelCmd cmd);
 
     /**
      * 按条件进行删除

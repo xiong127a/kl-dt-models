@@ -177,7 +177,7 @@ public class SchemaModelPropertyServiceImpl extends ModelCommonServiceImpl<Schem
     }
 
     @Override
-    public APIResponse<Object> saveOrUpdateSchemaModelPropertyList(List<SchemaModelProperty> propertyList, String modelId) {
+    public APIResponse<Object> saveOrUpdateSchemaModelPropertyList(List<SchemaModelProperty> propertyList) {
         APIResponse<Object> response = APIResponse.failure();
         try{
             log.info("SchemaModelPropertyServiceImpl.saveOrUpdateSchemaModelPropertyList,模型属性（DataSchema）列表新增或修改的请求参数为:{}",JSONObject.toJSONString(propertyList));
@@ -185,9 +185,6 @@ public class SchemaModelPropertyServiceImpl extends ModelCommonServiceImpl<Schem
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "数据模型属性不能为空！");
             }
             for (SchemaModelProperty property : propertyList) {
-                if(StrUtil.isEmpty(property.getModelId())){
-                    property.setModelId(modelId);
-                }
                 APIResponse<Object> checkResponse = check(property);
                 if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
                     return checkResponse;

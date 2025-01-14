@@ -2,13 +2,14 @@ package com.zb.kl.busi.table.vo;
 
 import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.zb.kl.busi.schema.entity.SchemaModelProperty;
 import com.zb.kl.busi.table.entity.TableModelInformation;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
-
+import java.util.List;
 
 
 /**
@@ -34,5 +35,9 @@ public class TableModelInformationVo extends TableModelInformation implements Se
     @TableField(exist = false)
     @ApiModelProperty("分类名称")
     private String categoryName;
+
+    @TableField(exist = false)
+    @ApiModelProperty("模型属性列表")
+    private List<SchemaModelProperty> propertyList;
 
 }

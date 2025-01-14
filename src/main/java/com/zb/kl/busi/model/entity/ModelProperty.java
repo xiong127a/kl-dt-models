@@ -1,14 +1,11 @@
 package com.zb.kl.busi.model.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * <p>
@@ -34,35 +31,36 @@ public class ModelProperty extends ModelBaseEntity {
     private String aspectId;
 
     /**
-     * (数字模型父分类的ID)对应模型类型的aspect_model_type(aspect_model_type表的aspect_model_type)或‘自定义模型’
+     * (数字模型类型)对应模型类型的aspect_model_type(aspect_model_type表的aspect_model_type)
      */
 
-    @ApiModelProperty("(数字模型父分类的ID)对应模型类型的aspect_model_type(aspect_model_type表的aspect_model_type)或‘自定义模型’")
-    @TableField("aspect_parent_category_id")
-    private String aspectParentCategoryId;
+    @ApiModelProperty("(数字模型类型)对应模型类型的aspect_model_type(aspect_model_type表的aspect_model_type)")
+    @TableField("aspect_type")
+    private String aspectType;
 
     /**
      * (数字模型类型的ID)对应模型类型的id(aspect_model_type表的主键id)
      */
 
-    @ApiModelProperty("(数字模型类型的ID)对应模型类型的id(aspect_model_type表的主键id)")
-    @TableField("aspect_category_id")
-    private String aspectCategoryId;
-
-    /**
-     * (数据模型的ID)对应数字模型的基本信息的id(schema_model_information表的主键id)
-     */
-    @ApiModelProperty("(数据模型的ID)对应数字模型的基本信息的id(schema_model_information表的主键id)")
-    @TableField("data_schema_id")
-    private String dataSchemaId;
+    @ApiModelProperty("(数字模型分类ID)对应模型类型的id(aspect_model_type表的主键id)")
+    @TableField("category_id")
+    private String categoryId;
 
     /**
      * 类型: 1:自定义 2:模型引用
     */
     
-    @ApiModelProperty("对应绑定的模型类型: AspectModel:数字模型; DataSchema:自定义模型")
+    @ApiModelProperty("对应绑定的模型类型: AspectModel:数字模型（默认）")
     @TableField("model_type")
-    private ModelType modelType;
+    private ModelType modelType = ModelType.AspectModel;
+
+    /**
+     * 是否私有（true:是；false:否）
+     */
+
+    @ApiModelProperty("是否私有（true:是；false:否）")
+    @TableField("personal")
+    private boolean personal;
 
     /**
      * 其它附加信息，暂时不用

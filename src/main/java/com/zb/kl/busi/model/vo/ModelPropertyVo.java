@@ -4,6 +4,7 @@ import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
+import com.zb.kl.busi.table.vo.TableModelInformationVo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -37,5 +38,17 @@ public class ModelPropertyVo extends ModelProperty implements Serializable {
     @TableField(exist = false)
     @ApiModelProperty("数据模型")
     private SchemaModelCmd dataSchemaVo;
+
+    @TableField(exist = false)
+    @ApiModelProperty("数据表模型")
+    private TableModelInformationVo dataTableVo;
+
+    @ApiModelProperty("同'aspectType'，兼容")
+    @TableField(value = "aspect_parent_category_id", exist = false)
+    private String aspectParentCategoryId;
+
+    @ApiModelProperty("同‘categoryId’，兼容")
+    @TableField(value = "aspect_category_id", exist = false)
+    private String aspectCategoryId;
 
 }

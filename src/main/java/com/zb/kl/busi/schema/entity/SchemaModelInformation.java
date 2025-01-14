@@ -78,6 +78,14 @@ public class SchemaModelInformation implements Serializable {
     private String categoryId;
 
     /**
+     * 是否私有
+     */
+
+    @ApiModelProperty("是否私有, true:私有；false:公共")
+    @TableField("personal")
+    private Boolean personal;
+
+    /**
      * 创建时间
     */
     
