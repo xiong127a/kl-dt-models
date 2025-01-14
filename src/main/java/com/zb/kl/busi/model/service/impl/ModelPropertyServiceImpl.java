@@ -237,7 +237,7 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             response = APIResponse.success(modelPropertyVo);
             log.info("ModelPropertyServiceImpl.getModelPropertyDetailById,模型属性（孪生体、数字模型等）的详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
-            log.error("ModelPropertyServiceImpl.getModelPropertyDetailById,模型属性（孪生体、数字模型等）的详情的请求异常,异常信息为:{}", e);
+            log.error("ModelPropertyServiceImpl.getModelPropertyDetailById,模型属性（孪生体、数字模型等）的详情的请求异常,异常信息为:{}", e.getMessage());
             response = APIResponse.failure(1, e.getMessage());
         }
         return response;
@@ -271,7 +271,7 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             if (StrUtil.isNotEmpty(modelPropertyVo.getId())) {
                 // 当前是数字模型（Aspect）若上一次保存的是数据模型（DataSchema）则删除数据模型关联和DataSchema
                 ModelProperty modelProperty = this.getById(modelPropertyVo.getId());
-                if (!modelProperty.getAspectType().equals(modelPropertyVo.getAspectType())) {
+                if (!(modelProperty.isPersonal() == modelPropertyVo.isPersonal() && modelProperty.getAspectType().equals(modelPropertyVo.getAspectType()))) {
                     if (AspectType.DATA_SCHEMA.getName().equals(modelProperty.getAspectType())) {
                         // 删除数据模型
                         APIResponse<Object> schemaModelResponse = schemaModelInformationService.deleteSchemaModelInformation(modelPropertyVo.getAspectId());
@@ -288,58 +288,49 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                 }
             }
             ModelInformation modelInformation = informationService.getById(modelPropertyVo.getModelId());
-            if (AspectType.DATA_SCHEMA.getName().equals(modelPropertyVo.getAspectType())) {
-                // DataSchema模型的code生成
-                SchemaModelCmd dataSchemaVo = modelPropertyVo.getDataSchemaVo();
-                dataSchemaVo.setName(modelPropertyVo.getName());
-                dataSchemaVo.setCode(generateDataSchemaCode(modelPropertyVo.getCode(), modelInformation.getCode()));
-                dataSchemaVo.setDescription(modelPropertyVo.getDescription());
-                dataSchemaVo.setPersonal(true);
-                dataSchemaVo.setModelType(ModelType.AspectModel);
-                // 保存自定义模型（数据模型（DataSchema））
-                APIResponse<Object> schemaModelResponse = schemaModelInformationService.saveOrUpdateSchemaModelInformation(dataSchemaVo);
-                if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
-                    return schemaModelResponse;
+            if (modelPropertyVo.isPersonal()) {
+                if (AspectType.DATA_SCHEMA.getName().equals(modelPropertyVo.getAspectType())) {
+                    // DataSchema模型的code生成
+                    SchemaModelCmd dataSchemaVo = modelPropertyVo.getDataSchemaVo();
+                    dataSchemaVo.setName(modelPropertyVo.getName());
+                    dataSchemaVo.setCode(generateDataSchemaCode(modelPropertyVo.getCode(), modelInformation.getCode()));
+                    dataSchemaVo.setDescription(modelPropertyVo.getDescription());
+                    dataSchemaVo.setPersonal(true);
+                    dataSchemaVo.setModelType(ModelType.AspectModel);
+                    // 保存自定义模型（数据模型（DataSchema））
+                    APIResponse<Object> schemaModelResponse = schemaModelInformationService.saveOrUpdateSchemaModelInformation(dataSchemaVo);
+                    if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
+                        return schemaModelResponse;
+                    }
+                    modelPropertyVo.setCategoryId("");
+                    String schemaId = (String) schemaModelResponse.getData();
+                    // 发布
+                    APIResponse<Object> releaseResp = schemaModelInformationService.release(schemaId);
+                    if (!ResponseCode.SUCCESS.getCode().equals(releaseResp.getCode())) {
+                        throw new GlobalException(releaseResp.getMsg());
+                    }
+                    modelPropertyVo.setAspectId(schemaId);
+                } else if (AspectType.DATA_TABLE.getName().equals(modelPropertyVo.getAspectType())) {
+                    // 数字模型增加数据表模型类型
+                    TableModelInformationVo dataTableVo = modelPropertyVo.getDataTableVo();
+                    dataTableVo.setName(modelPropertyVo.getName());
+                    dataTableVo.setCode(generateDataTableCode(modelPropertyVo.getCode(), modelInformation.getCode()));
+                    dataTableVo.setDescription(modelPropertyVo.getDescription());
+                    dataTableVo.setPersonal(true);
+                    dataTableVo.setModelType(ModelType.AspectModel);
+                    APIResponse<Object> tableResp = tableModelInformationService.saveOrUpdateTableModelInformation(dataTableVo);
+                    if (!ResponseCode.SUCCESS.getCode().equals(tableResp.getCode())) {
+                        return tableResp;
+                    }
+                    modelPropertyVo.setCategoryId("");
+                    String tableModelId = (String) tableResp.getData();
+                    APIResponse<Object> releaseResp = tableModelInformationService.release(tableModelId);
+                    if (!ResponseCode.SUCCESS.getCode().equals(releaseResp.getCode())) {
+                        throw new GlobalException(releaseResp.getMsg());
+                    }
+                    modelPropertyVo.setAspectId(tableModelId);
                 }
-                modelPropertyVo.setCategoryId("");
-                String schemaId = (String) schemaModelResponse.getData();
-                // 发布
-                APIResponse<Object> releaseResp = schemaModelInformationService.release(schemaId);
-                if (!ResponseCode.SUCCESS.getCode().equals(releaseResp.getCode())) {
-                    throw new GlobalException(releaseResp.getMsg());
-                }
-                modelPropertyVo.setAspectId(schemaId);
-            } else if (AspectType.DATA_TABLE.getName().equals(modelPropertyVo.getAspectType())) {
-                // 数字模型增加数据表模型类型
-                TableModelInformationVo dataTableVo = modelPropertyVo.getDataTableVo();
-                dataTableVo.setName(modelPropertyVo.getName());
-                dataTableVo.setCode(generateDataTableCode(modelPropertyVo.getCode(), modelInformation.getCode()));
-                dataTableVo.setDescription(modelPropertyVo.getDescription());
-                dataTableVo.setPersonal(true);
-                dataTableVo.setModelType(ModelType.AspectModel);
-                APIResponse<Object> tableResp = tableModelInformationService.saveOrUpdateTableModelInformation(dataTableVo);
-                if (!ResponseCode.SUCCESS.getCode().equals(tableResp.getCode())) {
-                    return tableResp;
-                }
-                modelPropertyVo.setCategoryId("");
-                String tableModelId = (String) tableResp.getData();
-                APIResponse<Object> releaseResp = tableModelInformationService.release(tableModelId);
-                if (!ResponseCode.SUCCESS.getCode().equals(releaseResp.getCode())) {
-                    throw new GlobalException(releaseResp.getMsg());
-                }
-                modelPropertyVo.setAspectId(tableModelId);
             } else {
-
-//                if (StrUtil.isNotBlank(modelPropertyVo.getId())) {
-//                    ModelProperty tempModelProperty = this.getById(modelPropertyVo.getId());
-//                    if (AspectType.DATA_SCHEMA.getName().equals(modelPropertyVo.getAspectType())) {
-//                        // 当前是数字模型（Aspect）若上一次保存的是数据模型（DataSchema）则删除数据模型关联和DataSchema
-//                        APIResponse<Object> schemaModelResponse = schemaModelInformationService.deleteSchemaModelInformation(tempModelProperty.getAspectId());
-//                        if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
-//                            return schemaModelResponse;
-//                        }
-//                    }
-//                }
                 if (StrUtil.isNotEmpty(modelPropertyVo.getCategoryId())) {
                     AspectModelType aspectModelType = aspectModelTypeService.getById(modelPropertyVo.getCategoryId());
                     modelPropertyVo.setAspectType(aspectModelType.getAspectModelType());
@@ -366,16 +357,16 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                 modelPropertyVo.setUpdaterId(commonInterface.getUserId());
                 modelPropertyVo.setCreateTime(LocalDateTime.now());
                 modelPropertyVo.setUpdateTime(LocalDateTime.now());
-                boolean flag = this.saveOrUpdate(modelPropertyVo);
-                if(flag){
-                    response=APIResponse.success(0,"新增成功!", modelPropertyVo.getModelId());
-                }else {
-                    response=APIResponse.failure(1,"新增失败!");
-                }
+            }
+            boolean flag = this.saveOrUpdate(modelPropertyVo);
+            if(flag){
+                response= APIResponse.success(0,"保存成功!", modelPropertyVo.getModelId());
+            }else {
+                response=APIResponse.failure(1,"保存失败!");
             }
             log.info("ModelPropertyServiceImpl.saveOrUpdateModelProperty,模型属性（孪生体、数字模型等）新增或者修改的响应结果为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
-            log.error("ModelPropertyServiceImpl.saveOrUpdateModelProperty,模型属性（孪生体、数字模型等）新增或者修改的异常:", e);
+            log.error("ModelPropertyServiceImpl.saveOrUpdateModelProperty,模型属性（孪生体、数字模型等）新增或者修改的异常:{}", e.getMessage());
             throw new GlobalException(e.getMessage());
         }
         return response;
