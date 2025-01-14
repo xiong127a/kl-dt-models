@@ -19,6 +19,7 @@ import com.zb.kl.busi.model.vo.ModelPropertyVo;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
 import com.zb.kl.busi.table.service.ITableModelInformationService;
+import com.zb.kl.busi.table.vo.TableModelInformationVo;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
@@ -264,6 +265,9 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
                 return checkResponse;
             }
+            if (AspectType.from(modelPropertyVo.getAspectType()) == null) {
+                return APIResponse.failure(1, String.format("数字模型类型[aspectType][%s]值错误!", modelPropertyVo.getAspectType()));
+            }
             if (StrUtil.isNotEmpty(modelPropertyVo.getId())) {
                 // 当前是数字模型（Aspect）若上一次保存的是数据模型（DataSchema）则删除数据模型关联和DataSchema
                 ModelProperty modelProperty = this.getById(modelPropertyVo.getId());
@@ -298,14 +302,24 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                 // 发布
                 APIResponse<Object> releaseResp = schemaModelInformationService.release(schemaId);
                 if (!ResponseCode.SUCCESS.getCode().equals(releaseResp.getCode())) {
-                    return releaseResp;
+                    throw new GlobalException(releaseResp.getMsg());
                 }
                 modelPropertyVo.setAspectId(schemaId);
-                if (AspectType.from(modelPropertyVo.getAspectType()) == null) {
-                    return APIResponse.failure(1, String.format("数据模型类型[aspectType][%s]值错误!", modelPropertyVo.getAspectType()));
-                }
             } else if (AspectType.DATA_TABLE.getName().equals(modelPropertyVo.getAspectType())) {
-                // TODO 面增加数据表类型
+                // 数字模型增加数据表模型类型
+                TableModelInformationVo dataTableVo = modelPropertyVo.getDataTableVo();
+                dataTableVo.setCode(generateDataTableCode(modelPropertyVo.getCode(), modelInformation.getCode()));
+                APIResponse<Object> tableResp = tableModelInformationService.saveOrUpdateTableModelInformation(modelPropertyVo.getDataTableVo());
+                if (!ResponseCode.SUCCESS.getCode().equals(tableResp.getCode())) {
+                    return tableResp;
+                }
+                modelPropertyVo.setCategoryId("");
+                String tableModelId = (String) tableResp.getData();
+                APIResponse<Object> releaseResp = tableModelInformationService.release(tableModelId);
+                if (!ResponseCode.SUCCESS.getCode().equals(releaseResp.getCode())) {
+                    throw new GlobalException(releaseResp.getMsg());
+                }
+                modelPropertyVo.setAspectId(tableModelId);
             } else {
 
 //                if (StrUtil.isNotBlank(modelPropertyVo.getId())) {

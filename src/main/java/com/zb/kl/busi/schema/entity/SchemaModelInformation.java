@@ -65,7 +65,7 @@ public class SchemaModelInformation implements Serializable {
      * 模型类型：AspectModel(数字模型); DigitalTwin(孪生体模型); DataSchema(数据模型)
     */
     
-    @ApiModelProperty("模型类型：AspectModel(数字模型); DigitalTwin(孪生体模型); DataSchema(数据模型)")
+    @ApiModelProperty("模型类型：AspectModel(数字模型、默认); DigitalTwin(孪生体模型);")
     @TableField("model_type")
     private ModelType modelType = ModelType.AspectModel;
 

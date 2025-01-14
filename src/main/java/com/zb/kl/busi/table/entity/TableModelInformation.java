@@ -65,9 +65,9 @@ public class TableModelInformation implements Serializable {
      * 模型类型：DataTable(数据表模型)；AspectModel(数字模型); DigitalTwin(孪生体模型); DataSchema(数据模型)
     */
     
-    @ApiModelProperty("模型类型：DataTable(数据表模型)；AspectModel(数字模型); DigitalTwin(孪生体模型); DataSchema(数据模型)")
+    @ApiModelProperty("模型类型：AspectModel(数字模型、默认); DigitalTwin(孪生体模型);")
     @TableField("model_type")
-    private ModelType modelType;
+    private ModelType modelType = ModelType.AspectModel;
 
     /**
      * 分类id（对应aspect_model_type表id）

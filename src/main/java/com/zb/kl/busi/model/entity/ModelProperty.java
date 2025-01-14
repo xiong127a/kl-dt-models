@@ -34,7 +34,7 @@ public class ModelProperty extends ModelBaseEntity {
      * (数字模型类型)对应模型类型的aspect_model_type(aspect_model_type表的aspect_model_type)
      */
 
-    @ApiModelProperty("(数字模型类型)对应模型类型的aspect_model_type(aspect_model_type表的aspect_model_type)")
+    @ApiModelProperty("数字模型类型（值：时空模型、几何模型、地理模型、气象模型、AI模型、LLM模型、数据表、数据模型）；对应模型类型表aspect_model_type的aspect_model_type字段")
     @TableField("aspect_type")
     private String aspectType;
 
@@ -42,7 +42,7 @@ public class ModelProperty extends ModelBaseEntity {
      * (数字模型类型的ID)对应模型类型的id(aspect_model_type表的主键id)
      */
 
-    @ApiModelProperty("(数字模型分类ID)对应模型类型的id(aspect_model_type表的主键id)")
+    @ApiModelProperty("(数字模型分类ID)对应模型类型表aspect_model_type的主键id)")
     @TableField("category_id")
     private String categoryId;
 

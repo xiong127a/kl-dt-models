@@ -4,9 +4,11 @@ import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.zb.kl.busi.schema.entity.SchemaModelProperty;
 import com.zb.kl.busi.table.entity.TableModelInformation;
+import com.zb.kl.busi.table.entity.TableModelProperty;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.apache.poi.ss.formula.functions.T;
 
 import java.io.Serializable;
 import java.util.List;
@@ -38,6 +40,6 @@ public class TableModelInformationVo extends TableModelInformation implements Se
 
     @TableField(exist = false)
     @ApiModelProperty("模型属性列表")
-    private List<SchemaModelProperty> propertyList;
+    private List<TableModelProperty> propertyList;
 
 }
