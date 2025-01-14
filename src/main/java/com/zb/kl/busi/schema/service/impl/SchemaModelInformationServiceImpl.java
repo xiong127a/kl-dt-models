@@ -145,6 +145,7 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
                         w.like("code", finalSearch);
                     });
                 }
+                qw.eq("personal", false);
                 qw.orderByDesc("create_time");
                 IPage<SchemaModelInformation> page = new Page<>(pageNo, pageSize);
                 IPage<SchemaModelInformation> pageInfo = this.page(page, qw);

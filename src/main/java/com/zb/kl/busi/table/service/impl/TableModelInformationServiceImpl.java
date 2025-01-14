@@ -142,6 +142,7 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
                         w.like("code", finalSearch);
                     });
                 }
+                qw.eq("personal", false);
                 qw.orderByDesc("create_time");
 
                 IPage<TableModelInformation> page = new Page<>(pageNo, pageSize);

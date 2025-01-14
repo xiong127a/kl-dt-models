@@ -83,7 +83,7 @@ public class SchemaModelInformation implements Serializable {
 
     @ApiModelProperty("是否私有, true:私有；false:公共")
     @TableField("personal")
-    private Boolean personal;
+    private Boolean personal = false;
 
     /**
      * 创建时间

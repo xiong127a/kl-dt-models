@@ -291,9 +291,13 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             if (AspectType.DATA_SCHEMA.getName().equals(modelPropertyVo.getAspectType())) {
                 // DataSchema模型的code生成
                 SchemaModelCmd dataSchemaVo = modelPropertyVo.getDataSchemaVo();
+                dataSchemaVo.setName(modelPropertyVo.getName());
                 dataSchemaVo.setCode(generateDataSchemaCode(modelPropertyVo.getCode(), modelInformation.getCode()));
+                dataSchemaVo.setDescription(modelPropertyVo.getDescription());
+                dataSchemaVo.setPersonal(true);
+                dataSchemaVo.setModelType(ModelType.AspectModel);
                 // 保存自定义模型（数据模型（DataSchema））
-                APIResponse<Object> schemaModelResponse = schemaModelInformationService.saveOrUpdateSchemaModelInformation(modelPropertyVo.getDataSchemaVo());
+                APIResponse<Object> schemaModelResponse = schemaModelInformationService.saveOrUpdateSchemaModelInformation(dataSchemaVo);
                 if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
                     return schemaModelResponse;
                 }
@@ -308,8 +312,12 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             } else if (AspectType.DATA_TABLE.getName().equals(modelPropertyVo.getAspectType())) {
                 // 数字模型增加数据表模型类型
                 TableModelInformationVo dataTableVo = modelPropertyVo.getDataTableVo();
+                dataTableVo.setName(modelPropertyVo.getName());
                 dataTableVo.setCode(generateDataTableCode(modelPropertyVo.getCode(), modelInformation.getCode()));
-                APIResponse<Object> tableResp = tableModelInformationService.saveOrUpdateTableModelInformation(modelPropertyVo.getDataTableVo());
+                dataTableVo.setDescription(modelPropertyVo.getDescription());
+                dataTableVo.setPersonal(true);
+                dataTableVo.setModelType(ModelType.AspectModel);
+                APIResponse<Object> tableResp = tableModelInformationService.saveOrUpdateTableModelInformation(dataTableVo);
                 if (!ResponseCode.SUCCESS.getCode().equals(tableResp.getCode())) {
                     return tableResp;
                 }
