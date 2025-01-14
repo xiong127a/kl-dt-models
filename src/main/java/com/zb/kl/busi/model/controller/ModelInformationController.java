@@ -197,9 +197,6 @@ public class ModelInformationController {
     @GetMapping(value = "/getModelPropertySetting")
     public APIResponse<ModelPropertySetting> getModelPropertySetting(String abilityCode, String twinCode){
         ModelPropertySetting setting = modelInformationService.getModelPropertySetting(abilityCode, twinCode);
-        if(setting != null){
-            return APIResponse.success(setting);
-        }
-        return APIResponse.failure(7,"未找到对应的设置信息");
+        return APIResponse.success(setting);
     }
 }
