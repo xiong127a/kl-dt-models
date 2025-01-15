@@ -8,20 +8,15 @@ import com.zb.kl.busi.table.vo.TableModelInformationVo;
 import com.zb.kl.busi.table.service.ITableModelInformationService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
-import com.zb.kl.kldtmetadata.metadata.DataTableDefinition;
-import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.types.ModelType;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.io.File;
 import java.util.List;
 
 /**
@@ -46,6 +41,7 @@ public class TableModelInformationController {
     public APIResponse<PageInfo<TableModelInformation>> page(TableModelInformationVo tableModelInformation){
         log.info("TableModelInformationController.page:列表（分页）接口请求参数为:{}", JSONObject.toJSONString(tableModelInformation));
         APIResponse<PageInfo<TableModelInformation>> response = new APIResponse<>();
+        tableModelInformation.setModelType(ModelType.AspectModel);
         response = tableModelInformationService.getTableModelInformationPageList(tableModelInformation);
         log.info("TableModelInformationController.page:列表（分页）接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
@@ -79,6 +75,7 @@ public class TableModelInformationController {
     public APIResponse<Object> saveOrUpdate(@RequestBody TableModelInformationVo modelInformationVo){
         log.info("TableModelInformationController.saveOrUpdate:新增或编辑接口接口请求参数为:{}", JSONObject.toJSONString(modelInformationVo));
         APIResponse<Object> response = new APIResponse<>();
+        modelInformationVo.setModelType(ModelType.AspectModel);
         response = tableModelInformationService.saveOrUpdateTableModelInformation(modelInformationVo);
         log.info("TableModelInformationController.saveOrUpdate:新增或编辑接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
