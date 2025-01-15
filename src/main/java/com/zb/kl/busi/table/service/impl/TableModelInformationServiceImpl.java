@@ -193,7 +193,6 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
                 return checkResponse;
             }
-            modelInformationVo.setModelType(ModelType.DataTable);
             // 模型属性保存
             if(StrUtil.isNotBlank(modelInformationVo.getId())){
                 modelInformationVo.setUpdaterId(commonInterface.getUserId());
