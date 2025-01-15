@@ -4,10 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
-import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
 import com.zb.kl.kldtmetadata.metadata.DataTableDefinition;
-import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -25,6 +22,7 @@ import java.util.Objects;
  */
 @Slf4j
 @Component
+@Deprecated
 public class BuilderDataTableClient {
 
     @Value("${app.http.builder-data-table-release-url}")
