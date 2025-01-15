@@ -369,6 +369,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                         eventService.deleteByModelId(modelId);
                         // 删除模型订阅
                         subscriptionService.deleteByModelId(modelId);
+                        // 删除模型标签（别名）
+                        tagService.deleteByModelId(modelId);
                     }
                 }
 
