@@ -268,7 +268,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             } else if (Constent.DIGITAL_TWIN.equals(serviceType)) {
                 url = constants.twinServerUrl;
             }
-            String result = httpclient().get(url + "?id=" + request.getId());
+            String result = httpclient().get(url + "?id=" + ModelType.AspectModel.name());
 
             if (CharSequenceUtil.isBlank(result)) {
                 return response;
@@ -327,10 +327,10 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             serverInfoVoList = builderServerInfoVos(id, aspectModelServiceList, serverInfoVoList, OriginType.UserDef.name());
         } else if (Constent.DIGITAL_TWIN_TYPE_BUILD_IN.equals(serviceCategory)) {
             /*内置服务*/
-            AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
+            AspectDefinition definition = JSON.parseObject(data.toJSONString(), AspectDefinition.class);
             if (ObjectUtil.isNotEmpty(definition)) {
                 List<ServiceDefinition> services = definition.getServices();   //获取服务列表
-                serverInfoVoList = builderServerInfo(ModelType.AspectModel.name(), services, serverInfoVoList, OriginType.Builtin.name());
+                serverInfoVoList = builderServerInfo(ModelType.AspectModel.name(), services, OriginType.Builtin.name());
             }
         } else {
             /*数字模型服务信息*/
@@ -338,10 +338,11 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
             serverInfoVoList = builderServerInfoVos(id, aspectModelServiceList, serverInfoVoList, OriginType.UserDef.name());
 
             /*内置服务*/
-            AspectDefinition definition = objectMapper.convertValue(data, AspectDefinition.class);
+            AspectDefinition definition = JSON.parseObject(data.toJSONString(), AspectDefinition.class);
             if (ObjectUtil.isNotEmpty(definition)) {
                 List<ServiceDefinition> services = definition.getServices();   //获取服务列表
-                serverInfoVoList = builderServerInfo(ModelType.AspectModel.name(), services, serverInfoVoList, OriginType.Builtin.name());
+                List<ServerInfoVo> serverInfoVoList2 = builderServerInfo(ModelType.AspectModel.name(), services, OriginType.Builtin.name());
+                serverInfoVoList.addAll(serverInfoVoList2);
             }
         }
 
@@ -351,7 +352,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     /**
      * 封装模型服务
      */
-    private List<ServerInfoVo> builderServerInfo(String id, List<ServiceDefinition> services, List<ServerInfoVo> serverInfoVoList, String originType) {
+    private List<ServerInfoVo> builderServerInfo(String id, List<ServiceDefinition> services, String originType) {
+        List<ServerInfoVo> serverInfoVoList = new ArrayList<>();
         if (!CollectionUtils.isEmpty(services)) {
             serverInfoVoList = services.stream().map(v -> {
 
