@@ -255,7 +255,7 @@ public class MinioComponent {
     }
 
     /**
-     * 获取文件外链
+     * 获取文件外链，取永久访问地方（需要桶访问策略是public）
      * @param bucketName bucket名称
      * @param objectName 文件名称
      * @return url
@@ -268,7 +268,8 @@ public class MinioComponent {
                 .object(objectName)
 //                .expiry(60 * 60 * 24)
                 .build();
-        return minio.getPresignedObjectUrl(build);
+        String url = minio.getPresignedObjectUrl(build);
+        return url.substring(0, url.indexOf("?"));
     }
 
     /**
