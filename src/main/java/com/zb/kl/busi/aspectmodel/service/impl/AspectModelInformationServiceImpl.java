@@ -1027,6 +1027,7 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         if (!CollectionUtils.isEmpty(list)) {
             List<PropertyDefinition> propertyDefinitionList = list.stream().filter(v -> ObjectUtil.isNotEmpty(v)).map(v -> {
                 PropertyDefinition pro = new PropertyDefinition();
+                pro.setId(v.getId());
                 pro.setCode(v.getCode());
                 pro.setName(v.getName());
                 pro.setDescription(v.getDescription());
