@@ -97,6 +97,13 @@ public interface IModelInformationService extends IService<ModelInformation> {
 
     /**
      * 模型定义
+     * @param code 模型code
+     * @return 模型定义
+     */
+    TwinningDefinition definitionGen(String code);
+
+    /**
+     * 模型定义
      * @param id 模型id
      * @return 模型定义
      */

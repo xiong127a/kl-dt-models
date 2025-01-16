@@ -464,6 +464,18 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         return APIResponse.success(version);
     }
 
+    public TwinningDefinition definitionGen(String code) {
+        LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelInformation::getCode, code);
+        List<ModelInformation> list = this.list(wrapper);
+        if (list.size() != 1) {
+            log.error("孪生体生成原始定义时code不唯一（重复）！");
+            return null;
+        }
+        ModelInformation modelInformation = list.get(0);
+        return definition(modelInformation.getId());
+    }
+
     public TwinningDefinition definition(String id) {
         // ---孪生体模型发布---
         log.info("ModelInformationServiceImpl.definition:孪生体模型定义:id:{}", id);
