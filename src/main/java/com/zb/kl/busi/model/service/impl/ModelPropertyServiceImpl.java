@@ -406,14 +406,22 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
                 List<String> dataSchemaIdList = new ArrayList<>();
+                List<String> dataTableIdList = new ArrayList<>();
                 HashSet<String> modelIdSet = new HashSet<>();
                 for (String id : idList) {
                     ModelProperty modelProperty = this.getById(id);
                     modelIdSet.add(modelProperty.getModelId());
-                    if (AspectType.DATA_SCHEMA.getName().equals(modelProperty.getAspectType())) {
-                        // 删除数据模型（DataSchema）
-                        if (StrUtil.isNotEmpty(modelProperty.getAspectId())) {
-                            dataSchemaIdList.add(modelProperty.getAspectId());
+                    // 删除属性上绑定的私有数字模型（数据表模型、数据模型），公共模型不需要处理
+                    if (modelProperty.isPersonal()) {
+                        if (AspectType.DATA_SCHEMA.getName().equals(modelProperty.getAspectType())) {
+                            // 删除数据模型（DataSchema）
+                            if (StrUtil.isNotEmpty(modelProperty.getAspectId())) {
+                                dataSchemaIdList.add(modelProperty.getAspectId());
+                            }
+                        } else if (AspectType.DATA_TABLE.getName().equals(modelProperty.getAspectType())) {
+                            if (StrUtil.isNotEmpty(modelProperty.getAspectId())) {
+                                dataTableIdList.add(modelProperty.getAspectId());
+                            }
                         }
                     }
                 }
