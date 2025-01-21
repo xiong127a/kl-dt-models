@@ -3,6 +3,7 @@ package com.zb.kl.busi.schema.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.schema.entity.SchemaModelInformation;
@@ -105,6 +106,18 @@ public class SchemaModelInformationController {
         APIResponse<Object> response = new APIResponse<>();
         response = schemaModelInformationService.deleteSchemaModelInformation(ids);
         log.info("SchemaModelInformationController.delete:数据模型（DataSchema）删除接口响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "发布",notes = "模型（数据模型）的发布接口")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "id",value = "模型id",dataType = "String",required = true,example = "0f70ee0b1eb049b7993f4f54bf637eed")
+    })
+    @GetMapping(value = "/release")
+    public APIResponse<Object> release(String id){
+        log.info("SchemaModelInformationController.release:模型（数据模型）的发布接口请求参数为:{}", id);
+        APIResponse<Object> response = schemaModelInformationService.release(id);
+        log.info("SchemaModelInformationController.release:模型（数据模型）的发布接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

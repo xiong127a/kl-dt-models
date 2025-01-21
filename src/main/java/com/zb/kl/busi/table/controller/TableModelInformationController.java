@@ -100,9 +100,21 @@ public class TableModelInformationController {
     })
     @GetMapping(value = "/definitionGen")
     public APIResponse<BaseModelDefinition> definitionGen(String id){
-        log.info("ModelInformationController.definition:模型（孪生体、数字模型）的定义接口请求参数为:{}", id);
+        log.info("TableModelInformationController.definitionGen:模型（数据表模型）的定义接口请求参数为:{}", id);
         APIResponse<BaseModelDefinition> response = APIResponse.success(tableModelInformationService.definitionGen(id));
-        log.info("ModelInformationController.definition:模型（孪生体、数字模型）的定义接口响应结果为:{}", JSONObject.toJSONString(response));
+        log.info("TableModelInformationController.definitionGen:模型（数据表模型）的定义接口响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @ApiOperation(value = "发布",notes = "模型（数据表模型）的发布接口")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "id",value = "模型id",dataType = "String",required = true,example = "0f70ee0b1eb049b7993f4f54bf637eed")
+    })
+    @GetMapping(value = "/release")
+    public APIResponse<Object> release(String id){
+        log.info("TableModelInformationController.release:模型（数据表模型）的发布接口请求参数为:{}", id);
+        APIResponse<Object> response = tableModelInformationService.release(id);
+        log.info("TableModelInformationController.release:模型（数据表模型）的发布接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
    
