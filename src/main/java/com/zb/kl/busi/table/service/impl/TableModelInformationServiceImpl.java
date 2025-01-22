@@ -1,5 +1,6 @@
 package com.zb.kl.busi.table.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -197,12 +198,6 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
             if(StrUtil.isNotBlank(modelInformationVo.getId())){
                 modelInformationVo.setUpdaterId(commonInterface.getUserId());
                 modelInformationVo.setUpdateTime(LocalDateTime.now());
-                boolean flag = this.saveOrUpdate(modelInformationVo);
-                if(flag){
-                    response= APIResponse.success(0,"更新成功!", modelInformationVo.getId());
-                }else {
-                    response=APIResponse.failure(1,"更新失败!");
-                }
             }else {
                 modelInformationVo.setId(IdUtil.simpleUUID());
                 modelInformationVo.setDeleted(false);
@@ -210,12 +205,25 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
                 modelInformationVo.setUpdaterId(commonInterface.getUserId());
                 modelInformationVo.setCreateTime(LocalDateTime.now());
                 modelInformationVo.setUpdateTime(LocalDateTime.now());
-                boolean flag = this.saveOrUpdate(modelInformationVo);
-                if(flag){
-                    response=APIResponse.success(0,"新增成功!", modelInformationVo.getId());
-                }else {
-                    response=APIResponse.failure(1,"新增失败!");
+            }
+            boolean flag = this.saveOrUpdate(modelInformationVo);
+            if(flag){
+                response=APIResponse.success(0,"成功!", modelInformationVo.getId());
+                if (CollectionUtil.isNotEmpty(modelInformationVo.getPropertyList())) {
+                    // 兼容
+                    for (TableModelProperty property : modelInformationVo.getPropertyList()) {
+                        property.setModelId(modelInformationVo.getId());
+                        property.setId(null);
+                    }
+                    // 先删除上一次的属性
+                    propertyService.deleteByModelId(modelInformationVo.getId());
+                    APIResponse<Object> propResponse = propertyService.saveOrUpdateTableModelPropertyList(modelInformationVo.getPropertyList());
+                    if (!Objects.equals(ResponseCode.SUCCESS.getCode(), propResponse.getCode())) {
+                        throw new GlobalException("数据表模型(DataTable)属性列表保存失败！");
+                    }
                 }
+            }else {
+                response=APIResponse.failure(1,"失败!");
             }
             log.info("TableModelInformationServiceImpl.saveOrUpdateTableModelInformation, 模型新增或编辑的响应结果为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){

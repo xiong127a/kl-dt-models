@@ -1,16 +1,9 @@
 package com.zb.kl.busi.table.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.model.service.IModelCommonService;
-import com.zb.kl.busi.model.vo.ModelPropertyVo;
 import com.zb.kl.busi.table.entity.TableModelProperty;
 import com.zb.kl.busi.table.vo.TableModelPropertyVo;
-import org.springframework.web.multipart.MultipartFile;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
@@ -67,6 +60,13 @@ public interface ITableModelPropertyService extends IModelCommonService<TableMod
      * @return 响应
      */
     APIResponse<TableModelProperty> getTableModelPropertyDetailById(String id);
+
+    /**
+     * 新增或更新数据表模型属性列表
+     * @param propertyList 数据表模型属性列表
+     * @return 新增或更新响应结果
+     */
+    APIResponse<Object> saveOrUpdateTableModelPropertyList(List<TableModelProperty> propertyList);
 
     /**
      * 新增或者更新
