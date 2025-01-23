@@ -62,22 +62,22 @@ public interface IModelPropertyService extends IModelCommonService<ModelProperty
      * @param modelId 模型id
      * @param search 搜索关键字（名称、编码、描述）
      * @param sourceType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
-     * @param aspectId 数字模型id
+     * @param aspectType 数字模型类型
      * @param current 当前页
      * @param size 页大小
      * @return 属性列表（分页）
      */
-    APIResponse<IPage<ModelPropertyVo>> getModelPropertyFullPageList(String modelId, String search, String sourceType, String aspectId, long current, long size);
+    APIResponse<IPage<ModelPropertyVo>> getModelPropertyFullPageList(String modelId, String search, String sourceType, String aspectType, long current, long size);
 
     /**
      * 按条件查询构建后的完整属性列表
      * @param modelId 模型id
      * @param search 搜索关键字（名称、编码、描述）
      * @param sourceType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
-     * @param aspectId 数字模型id
+     * @param aspectType 数字模型类型
      * @return 属性列表
      */
-    APIResponse<List<ModelPropertyVo>> getModelPropertyFullList(String modelId, String search, String sourceType, String aspectId);
+    APIResponse<List<ModelPropertyVo>> getModelPropertyFullList(String modelId, String search, String sourceType, String aspectType);
 
     /**
      * 根据id查询详情

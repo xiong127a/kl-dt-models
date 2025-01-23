@@ -88,17 +88,17 @@ public class ModelPropertyController {
             @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "44d41970353849fd816352badbfc1017"),
             @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
             @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：继承）",dataType = "String",required = false,example = "UserDef"),
-            @ApiImplicitParam(paramType = "query",name = "aspectParentCategoryId",value = "数字模型父分类id",dataType = "String",required = false,example = "时空模型")
+            @ApiImplicitParam(paramType = "query",name = "aspectType",value = "数字模型类型",dataType = "String",required = false,example = "时空模型")
 //            @ApiImplicitParam(paramType = "query",name = "aspectId",value = "数字模型id",dataType = "String",required = false,example = "5deffbc687c84f6985a4d0bb7bc7a615")
     })
     @GetMapping(value = "/getModelPropertyFullList")
     public APIResponse<List<ModelPropertyVo>> getModelPropertyFullList(String modelId,
                                                                  String search,
                                                                  String sourceType,
-                                                                 String aspectParentCategoryId){
-        log.info("ModelPropertyController.getModelPropertyFullList:模型属性（孪生体、数字模型等）的查询构建后的完整列表请求参数为: modelId:{}，search:{}，sourceType:{}，aspectParentCategoryId:{}", modelId, search, sourceType, aspectParentCategoryId);
+                                                                 String aspectType){
+        log.info("ModelPropertyController.getModelPropertyFullList:模型属性（孪生体、数字模型等）的查询构建后的完整列表请求参数为: modelId:{}，search:{}，sourceType:{}，aspectType:{}", modelId, search, sourceType, aspectType);
         APIResponse<List<ModelPropertyVo>> response = new APIResponse<>();
-        response = modelPropertyService.getModelPropertyFullList(modelId, search, sourceType, aspectParentCategoryId);
+        response = modelPropertyService.getModelPropertyFullList(modelId, search, sourceType, aspectType);
         log.info("ModelPropertyController.getModelPropertyFullList:模型属性（孪生体、数字模型等）的查询构建后的完整列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -108,7 +108,7 @@ public class ModelPropertyController {
             @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "44d41970353849fd816352badbfc1017"),
             @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = "小学"),
             @ApiImplicitParam(paramType = "query",name = "sourceType",value = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：继承）",dataType = "String",required = false,example = "UserDef"),
-            @ApiImplicitParam(paramType = "query",name = "aspectParentCategoryId",value = "数字模型父分类id",dataType = "String",required = false,example = "时空模型"),
+            @ApiImplicitParam(paramType = "query",name = "aspectType",value = "数字模型类型",dataType = "String",required = false,example = "时空模型"),
 //            @ApiImplicitParam(paramType = "query",name = "aspectId",value = "数字模型id",dataType = "String",required = false,example = "5deffbc687c84f6985a4d0bb7bc7a615"),
             @ApiImplicitParam(paramType = "query",name = "current",value = "当前页",dataType = "Long",required = true,example = "1"),
             @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")
@@ -117,12 +117,12 @@ public class ModelPropertyController {
     public APIResponse<IPage<ModelPropertyVo>> getModelPropertyFullPageList(String modelId,
                                                                      String search,
                                                                      String sourceType,
-                                                                     String aspectParentCategoryId,
+                                                                     String aspectType,
                                                                      @RequestParam(value = "current", defaultValue = "1") long current,
                                                                      @RequestParam(value = "size", defaultValue = "20") long size){
-        log.info("ModelPropertyController.getModelPropertyFullPageList:模型属性（孪生体、数字模型等）的查询构建后的完整列表（分页）请求参数为: modelId:{}，search:{}，sourceType:{}，aspectParentCategoryId:{}", modelId, search, sourceType, aspectParentCategoryId);
+        log.info("ModelPropertyController.getModelPropertyFullPageList:模型属性（孪生体、数字模型等）的查询构建后的完整列表（分页）请求参数为: modelId:{}，search:{}，sourceType:{}，aspectType:{}", modelId, search, sourceType, aspectType);
         APIResponse<IPage<ModelPropertyVo>> response = new APIResponse<>();
-        response = modelPropertyService.getModelPropertyFullPageList(modelId, search, sourceType, aspectParentCategoryId, current, size);
+        response = modelPropertyService.getModelPropertyFullPageList(modelId, search, sourceType, aspectType, current, size);
         log.info("ModelPropertyController.getModelPropertyFullPageList:模型属性（孪生体、数字模型等）的查询构建后的完整列表（分页）响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }

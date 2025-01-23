@@ -29,6 +29,8 @@ import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.util.PageUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.units.qual.N;
+import org.redisson.RedissonNode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
@@ -75,13 +77,13 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
     }
 
     @Override
-    public APIResponse<IPage<ModelPropertyVo>> getModelPropertyFullPageList(String modelId, String search, String sourceType, String aspectId, long current, long size) {
-        log.info("ModelPropertyServiceImpl.getModelPropertyFullPageList, 属性（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{},{}", modelId, search, sourceType, aspectId, current, size);
-        APIResponse<List<ModelPropertyVo>> response = getModelPropertyFullList(modelId, search, sourceType, aspectId);
+    public APIResponse<IPage<ModelPropertyVo>> getModelPropertyFullPageList(String modelId, String search, String sourceType, String aspectType, long current, long size) {
+        log.info("ModelPropertyServiceImpl.getModelPropertyFullPageList, 属性（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{},{}", modelId, search, sourceType, aspectType, current, size);
+        APIResponse<List<ModelPropertyVo>> response = getModelPropertyFullList(modelId, search, sourceType, aspectType);
         return APIResponse.success(PageUtils.pageList(response.getData(), current, size));
     }
 
-    public APIResponse<List<ModelPropertyVo>> getModelPropertyFullList(String modelId, String search, String sourceType, String aspectId) {
+    public APIResponse<List<ModelPropertyVo>> getModelPropertyFullList(String modelId, String search, String sourceType, String aspectType) {
         // 获取当前孪生体模型自定义服务（及服务实现）
         LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelProperty::getModelId, modelId);
@@ -128,19 +130,19 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             }
         }
         // 搜索筛选
-        retList = serviceFiltration(retList, search, sourceType, aspectId);
+        retList = serviceFiltration(retList, search, sourceType, aspectType);
         return APIResponse.success(retList);
     }
 
-    private List<ModelPropertyVo> serviceFiltration(List<ModelPropertyVo> list, String search, String sourceType, String aspectId) {
+    private List<ModelPropertyVo> serviceFiltration(List<ModelPropertyVo> list, String search, String sourceType, String aspectType) {
         if (StrUtil.isNotEmpty(search)) {
             list = list.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
         }
         if (StrUtil.isNotEmpty(sourceType)) {
             list = list.stream().filter(e -> e.getSourceType().equalsIgnoreCase(sourceType)).toList();
         }
-        if (StrUtil.isNotEmpty(aspectId)) {
-            list = list.stream().filter(e -> aspectId.equalsIgnoreCase(e.getAspectType())).toList();
+        if (StrUtil.isNotEmpty(aspectType)) {
+            list = list.stream().filter(e -> aspectType.equalsIgnoreCase(e.getAspectType())).toList();
         }
         return list;
     }
@@ -224,12 +226,15 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                             }
                         }
                     }
-                    // 兼容
-                    if (ModelType.AspectModel.equals(modelPropertyVo.getModelType())) {
-                        if (AspectType.DATA_SCHEMA.getName().equals(modelPropertyVo.getAspectType())) {
-                            modelPropertyVo.setModelType(ModelType.DataSchema);
+                    if (AspectType.DATA_TABLE.getName().equals(modelPropertyVo.getAspectType())) {
+                        if (StrUtil.isNotEmpty(modelPropertyVo.getAspectId())) {
+                            APIResponse<TableModelInformationVo> tableResponse = tableModelInformationService.getTableModelInformationDetailById(modelPropertyVo.getAspectId());
+                            if (ResponseCode.SUCCESS.getCode().equals(tableResponse.getCode())) {
+                                modelPropertyVo.setDataTableVo(tableResponse.getData());
+                            }
                         }
                     }
+                    // 兼容
                     modelPropertyVo.setAspectParentCategoryId(modelPropertyVo.getAspectType());
                     modelPropertyVo.setAspectCategoryId(modelPropertyVo.getCategoryId());
                 }
@@ -271,16 +276,18 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             if (StrUtil.isNotEmpty(modelPropertyVo.getId())) {
                 // 当前是数字模型（Aspect）若上一次保存的是数据模型（DataSchema）则删除数据模型关联和DataSchema
                 ModelProperty modelProperty = this.getById(modelPropertyVo.getId());
-                if (!(modelProperty.isPersonal() == modelPropertyVo.isPersonal() && modelProperty.getAspectType().equals(modelPropertyVo.getAspectType()))) {
+                if (modelProperty.isPersonal() && !(modelPropertyVo.isPersonal() && modelProperty.getAspectType().equals(modelPropertyVo.getAspectType()))) {
                     if (AspectType.DATA_SCHEMA.getName().equals(modelProperty.getAspectType())) {
+                        // 注意：此处得先删除关系，才能删除数字模型
+
                         // 删除数据模型
-                        APIResponse<Object> schemaModelResponse = schemaModelInformationService.deleteSchemaModelInformation(modelPropertyVo.getAspectId());
+                        APIResponse<Object> schemaModelResponse = schemaModelInformationService.deleteSchemaModelInformation(modelProperty.getAspectId());
                         if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
                             return schemaModelResponse;
                         }
                     } else if (AspectType.DATA_TABLE.getName().equals(modelProperty.getAspectType())) {
                         // 删除数据表模型
-                        APIResponse<Object> tableResp = tableModelInformationService.deleteTableModelInformation(modelPropertyVo.getAspectId());
+                        APIResponse<Object> tableResp = tableModelInformationService.deleteTableModelInformation(modelProperty.getAspectId());
                         if (!ResponseCode.SUCCESS.getCode().equals(tableResp.getCode())) {
                             return tableResp;
                         }
