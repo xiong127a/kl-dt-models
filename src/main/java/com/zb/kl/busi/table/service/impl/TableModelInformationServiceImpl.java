@@ -168,6 +168,8 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
                 TableModelInformation tableModelInformation = this.getById(id);
                 if (tableModelInformation != null) {
                     tableModelInformationVo = JSONObject.parseObject(JSON.toJSONString(tableModelInformation), TableModelInformationVo.class);
+                    List<TableModelProperty> tableModelProperties = propertyService.listByModelId(id);
+                    tableModelInformationVo.setPropertyList(tableModelProperties);
                     // 添加分类名称 用于回显
                     if (StrUtil.isNotEmpty(tableModelInformationVo.getCategoryId())) {
                         AspectModelType aspectModelType = aspectModelTypeService.getById(tableModelInformation.getCategoryId());
@@ -210,7 +212,6 @@ public class TableModelInformationServiceImpl extends ServiceImpl<TableModelInfo
             if(flag){
                 response=APIResponse.success(0,"成功!", modelInformationVo.getId());
                 if (CollectionUtil.isNotEmpty(modelInformationVo.getPropertyList())) {
-                    // 兼容
                     for (TableModelProperty property : modelInformationVo.getPropertyList()) {
                         property.setModelId(modelInformationVo.getId());
                         property.setId(null);

@@ -280,7 +280,6 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
             if(flag){
                 response= APIResponse.success(0,"成功!", modelInformationVo.getId());
                 if (CollectionUtil.isNotEmpty(modelInformationVo.getPropertyList())) {
-                    // 兼容
                     for (SchemaModelProperty property : modelInformationVo.getPropertyList()) {
                         property.setModelId(modelInformationVo.getId());
                         property.setId(null);
