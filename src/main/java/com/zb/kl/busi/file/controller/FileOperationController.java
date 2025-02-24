@@ -31,6 +31,7 @@ import java.util.Map;
 public class FileOperationController {
     private final UploadService uploadService;
 
+    @ApiOperation(value = "上传")
     @ApiImplicitParam(name = "file", value = "文件", required = true, dataType = "MultipartFile", paramType = "query")
     @PostMapping("/upload")
     public Response<Map<String, Object>> upload(@RequestParam("file") MultipartFile multipartFile) {
@@ -49,6 +50,7 @@ public class FileOperationController {
         }
     }
 
+    @ApiOperation(value = "下载")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "fileName", value = "文件名称", required = true, dataType = "String", paramType = "query"),
             @ApiImplicitParam(name = "minFileName", value = "minio中对象名称", required = true, dataType = "String", paramType = "query"),
@@ -85,6 +87,7 @@ public class FileOperationController {
         }
     }
 
+    @ApiOperation(value = "删除")
     @ApiImplicitParam(name = "minFileName", value = "minio中对象名称", required = true, dataType = "String", paramType = "query")
     @GetMapping("/delete")
     public Response<Void> delete(@RequestParam("minFileName") String minFileName) {
@@ -103,6 +106,7 @@ public class FileOperationController {
         }
     }
 
+    @ApiOperation(value = "文档转化为PDF字节流")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "file", value = "文件", required = true, dataType = "MultipartFile", paramType = "query")
     })
@@ -138,6 +142,7 @@ public class FileOperationController {
         }
     }
 
+    @ApiOperation(value = "根据minio中对象名称转化为PDF字节流")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "minFileName", value = "minio中对象名称", required = true, dataType = "String", paramType = "query"),
             @ApiImplicitParam(name = "fileName", value = "文件名称", required = true, dataType = "String", paramType = "query")

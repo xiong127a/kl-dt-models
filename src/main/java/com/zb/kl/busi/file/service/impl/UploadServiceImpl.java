@@ -4,6 +4,8 @@ import com.google.common.collect.Maps;
 import com.zb.kl.busi.file.service.UploadService;
 import com.zb.kl.config.MinioComponent;
 import com.zb.kl.kldtcommons.common.exceptions.CommonException;
+import com.zb.kl.kldtcommons.common.exceptions.StatusCode;
+import com.zb.kl.kldtcommons.common.exceptions.StatusCodeException;
 import com.zb.kl.kldtcommons.entity.dto.MinIoUploadResDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.jodconverter.core.DocumentConverter;
@@ -60,6 +62,12 @@ public class UploadServiceImpl implements UploadService {
     @Override
     public byte[] download(String minFileName) throws IOException {
         try (InputStream inputStream = minioComponent.getObject(bucketName, minFileName)) {
+
+            if (null == inputStream) {
+                log.error("minio中文件[minFileName={}]不存在", minFileName);
+
+                throw StatusCodeException.error(StatusCode.E_NOT_FOUND, "minio中文件[minFileName=" + minFileName + "]不存在");
+            }
             return inputStreamToByteArray(inputStream);
         }
     }
@@ -73,8 +81,8 @@ public class UploadServiceImpl implements UploadService {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         byte[] dataChunk = new byte[4096];  // 分块大小（可调整）
         int bytesRead;
-        while ((bytesRead = inputStream.read(dataChunk,  0, dataChunk.length))  != -1) {
-            buffer.write(dataChunk,  0, bytesRead);  // 分块写入
+        while ((bytesRead = inputStream.read(dataChunk, 0, dataChunk.length)) != -1) {
+            buffer.write(dataChunk, 0, bytesRead);  // 分块写入
         }
         buffer.flush();
         return buffer.toByteArray();
