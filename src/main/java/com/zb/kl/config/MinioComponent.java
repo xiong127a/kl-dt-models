@@ -338,7 +338,7 @@ public class MinioComponent {
                 .build());
         inputStream.close();
         // 返回生成文件名、访问路径
-        return new MinIoUploadResDTO(minFileName, getObjectUrl(bucketName, minFileName, DEFAULT_EXPIRY));
+        return new MinIoUploadResDTO(minFileName, getObjectUrl(bucketName, minFileName, DEFAULT_EXPIRY),multipartFile.getContentType());
     }
 
     /**

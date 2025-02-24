@@ -110,6 +110,7 @@ minio:
   secure: false
   bucketName: digital-twin-icon
   backupBucketName: digital-twin-backup  # 备份后的数据包存储位置
+  multimediaBucketName: digital-twin-multimedia # 属性多媒体文件存储位置
 
 backup:
   root-dir: /opt/backup/
@@ -122,3 +123,11 @@ backup-restore-config:
     dbName: "dolphinscheduler_yjh"
   minio: # minio中需要备份的桶
     bucketName: digital-twin-icon,digital-twin-multimedia
+
+# 服务器部署时添加
+#jodconverter:
+#  local:
+#    enabled: true
+#    office-home: /opt/libreoffice6.4  # 指向实际安装路径
+#    max-tasks-per-process: 100        # 最大任务数
+#    port-numbers: 2002,2003           # 多端口防止阻塞
