@@ -2,6 +2,8 @@ package com.zb.kl.busi.model.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -18,6 +20,7 @@ import com.zb.kl.busi.model.service.IModelPropertyService;
 import com.zb.kl.busi.model.vo.ModelPropertyVo;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
+import com.zb.kl.busi.table.entity.TableModelInformation;
 import com.zb.kl.busi.table.service.ITableModelInformationService;
 import com.zb.kl.busi.table.vo.TableModelInformationVo;
 import com.zb.kl.client.BuilderTwinningClient;
@@ -31,6 +34,7 @@ import com.zb.kl.util.PageUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.N;
 import org.redisson.RedissonNode;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
@@ -68,6 +72,11 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
     private ITableModelInformationService tableModelInformationService;
     @Resource
     private IAspectModelTypeService aspectModelTypeService;
+    @Resource
+    private IModelInformationService modelInformationService;
+
+    @Value("${app.http.deleteDataTable}")
+    private String deleteDataTable;
 
     @Override
     public List<ModelProperty> listByModelId(String modelId) {
@@ -413,7 +422,7 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
                 List<String> dataSchemaIdList = new ArrayList<>();
-                List<String> dataTableIdList = new ArrayList<>();
+                List<String> propCodeList = new ArrayList<>();
                 HashSet<String> modelIdSet = new HashSet<>();
                 for (String id : idList) {
                     ModelProperty modelProperty = this.getById(id);
@@ -427,7 +436,7 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                             }
                         } else if (AspectType.DATA_TABLE.getName().equals(modelProperty.getAspectType())) {
                             if (StrUtil.isNotEmpty(modelProperty.getAspectId())) {
-                                dataTableIdList.add(modelProperty.getAspectId());
+                                propCodeList.add(modelProperty.getCode());
                             }
                         }
                     }
@@ -439,6 +448,23 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                     APIResponse<Object> schemaModelResponse = schemaModelInformationService.deleteSchemaModelInformation(String.join(",", dataSchemaIdList));
                     if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
                         return APIResponse.failure(1,"删除失败！关联的数据模型删除失败！");
+                    }
+                }
+                if(!propCodeList.isEmpty()){
+                    String propCodes = String.join(",", propCodeList);
+                    String twinId = modelIdSet.iterator().next();
+                    if(StrUtil.isNotEmpty(twinId)){
+                        ModelInformation modelInfo = modelInformationService.getById(twinId);
+                        if(modelInfo != null){
+                            String url = deleteDataTable+"?twinCode="+modelInfo.getCode()+"&propCodes="+propCodes;
+                            String res =  HttpUtil.get(url);
+                            if(StrUtil.isNotEmpty(res)){
+                                JSONObject jsonObject = JSON.parseObject(res);
+                                if(jsonObject.getIntValue("code") != 100000){
+                                    log.error("ModelPropertyServiceImpl.deleteModelProperty, deleteDataTable 删除异常:{}", jsonObject.toJSONString());
+                                }
+                            }
+                        }
                     }
                 }
                 boolean flag = this.removeByIds(idList);
