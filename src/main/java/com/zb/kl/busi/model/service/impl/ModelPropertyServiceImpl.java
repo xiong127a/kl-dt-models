@@ -434,10 +434,11 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                             if (StrUtil.isNotEmpty(modelProperty.getAspectId())) {
                                 dataSchemaIdList.add(modelProperty.getAspectId());
                             }
-                        } else if (AspectType.DATA_TABLE.getName().equals(modelProperty.getAspectType())) {
-                            if (StrUtil.isNotEmpty(modelProperty.getAspectId())) {
-                                propCodeList.add(modelProperty.getCode());
-                            }
+                        }
+                    }
+                    if (AspectType.DATA_TABLE.getName().equals(modelProperty.getAspectType())) {
+                        if (StrUtil.isNotEmpty(modelProperty.getAspectId())) {
+                            propCodeList.add(modelProperty.getCode());
                         }
                     }
                 }
