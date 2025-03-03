@@ -5,6 +5,7 @@ import com.zb.kl.busi.aspectmodel.entity.AspectModelService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceVo;
 
 import com.zb.kl.busi.aspectmodel.vo.ServiceDefinitionVo;
+import com.zb.kl.busi.model.entity.ModelService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
@@ -101,4 +102,10 @@ public interface IAspectModelServiceService extends IService<AspectModelService>
     List<ServiceDefinition> getServiceDefinition(List<AspectModelService> list);
 
 
+    /**
+     * 查询数字模型服务
+     * @param modelId 模型id
+     * @return 服务列表
+     */
+    List<AspectModelService> listByModelId(String modelId);
 }

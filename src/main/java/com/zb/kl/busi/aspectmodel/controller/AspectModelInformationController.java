@@ -3,6 +3,7 @@ package com.zb.kl.busi.aspectmodel.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
 import com.zb.kl.busi.aspectmodel.request.AspectModelInformationRequest;
@@ -69,6 +70,16 @@ public class AspectModelInformationController {
         log.info("AspectModelInformationController.getAspectModelInformationPageList:数字模型列表的分页查询列表响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
+
+//    @ApiOperation(value = "多模型合一列表（分页）", notes = "数字模型（通用模型、数据模型、数据表模型）列表的分页查询列表")
+//    @GetMapping(value = "/mergePageList")
+//    public APIResponse<IPage<Object>> mergePageList(AspectModelInformationVo aspectModelInformation) {
+//        log.info("AspectModelInformationController.mergePageList:数字模型列表的分页查询列表请求参数为:{}", JSON.toJSONString(aspectModelInformation));
+//        APIResponse<IPage<AspectModelInformation>> response = new APIResponse<>();
+//        response = aspectModelInformationService.getAspectModelInformationPageList(aspectModelInformation);
+//        log.info("AspectModelInformationController.mergePageList:数字模型列表的分页查询列表响应参数为:{}", JSON.toJSONString(response));
+//        return response;
+//    }
 
     @ApiOperation(value = "属性列表（分页）", notes = "数字模型列表的分页查询")
     @GetMapping(value = "/getAspectModelPropertyPageList")

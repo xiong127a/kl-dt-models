@@ -15,6 +15,7 @@ import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceParam;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelServiceInfoMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelServiceParamService;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceParamVo;
+import com.zb.kl.busi.model.entity.ModelServiceInfo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
@@ -212,6 +213,14 @@ public class AspectModelServiceParamServiceImpl extends ServiceImpl<AspectModelS
             log.error("AspectModelServiceInfoServiceImpl.deleteAspectModelServiceInfo,数字模型的服务实现表删除异常:", e);
         }
         return response;
+    }
+
+    @Override
+    public List<AspectModelServiceParam> listByServiceId(String serviceId) {
+        LambdaQueryWrapper<AspectModelServiceParam> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AspectModelServiceParam::getServiceId, serviceId);
+        wrapper.orderByAsc(AspectModelServiceParam::getCreateTime);
+        return this.list(wrapper);
     }
 
 

@@ -20,6 +20,7 @@ import com.zb.kl.busi.model.mapper.ModelSubscriptionMapper;
 import com.zb.kl.busi.model.service.IModelSubscriptionService;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.SubscriptionDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.OriginType;
@@ -402,6 +403,7 @@ public class ModelSubscriptionServiceImpl extends ModelCommonServiceImpl<ModelSu
             log.info("ModelSubscriptionServiceImpl.deleteModelSubscription,模型（孪生体模型）订阅删除的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             log.error("ModelSubscriptionServiceImpl.deleteModelSubscription,模型（孪生体模型）订阅删除异常:{}", e.getMessage());
+            throw new GlobalException(e.getMessage());
         }
         return response;
     }

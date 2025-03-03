@@ -21,6 +21,7 @@ import com.zb.kl.busi.aspectmodel.entity.AspectModelSubscription;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelSubscriptionVo;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelSubscriptionMapper;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelSubscriptionService;
+import com.zb.kl.busi.model.entity.ModelSubscription;
 import com.zb.kl.busi.twinArrange.enums.ExternalServiceState;
 import com.zb.kl.common.api.DtBuilderApi;
 import com.zb.kl.exception.GlobalException;
@@ -238,6 +239,13 @@ public class AspectModelSubscriptionServiceImpl extends ServiceImpl<AspectModelS
             log.error("AspectModelSubscriptionServiceImpl.deleteAspectModelSubscription,数字模型的事件订阅信息删除异常:", e);
         }
         return response;
+    }
+
+    @Override
+    public List<AspectModelSubscription> listByModelId(String modelId) {
+        LambdaQueryWrapper<AspectModelSubscription> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AspectModelSubscription::getAmiId, modelId);
+        return this.list(wrapper);
     }
 
 

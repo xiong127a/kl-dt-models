@@ -1,5 +1,6 @@
 package com.zb.kl.busi.model.service;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -101,6 +102,27 @@ public interface IModelInformationService extends IService<ModelInformation> {
      * @return 模型定义
      */
     TwinningDefinition definitionGen(String code);
+
+    /**
+     * 模型定义原始数据JSON
+     * @param code 模型code
+     * @return 原始模型定义（拼装）
+     */
+    JSONObject definitionGenOriginalByCode(String code);
+
+    /**
+     * 自定义的原始模型定义的解析方法
+     * @param modelContent 自定义的原始模型定义
+     * @return 模型
+     */
+    ModelInformation definitionGenOriginalResolve(String modelContent);
+
+    /**
+     * 模型定义原始数据JSON
+     * @param id 模型id
+     * @return 模型定义（拼装）
+     */
+    JSONObject definitionGenOriginal(String id);
 
     /**
      * 模型定义

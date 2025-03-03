@@ -1,7 +1,9 @@
 package com.zb.kl.busi.table.service;
 
+import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.model.entity.ModelInformation;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
+import com.zb.kl.busi.table.entity.TableModelInformation;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
@@ -76,6 +78,27 @@ public interface IBaseModelService<T> {
      * @return 是否成功
      */
     APIResponse<Object> release(String id);
+
+    /**
+     * 生成原始模型定义
+     * @param code 模型code
+     * @return 模型定义
+     */
+    JSONObject definitionGenOriginalByCode(String code);
+
+    /**
+     * 生成原始模型定义
+     * @param id 模型id
+     * @return 模型定义
+     */
+    JSONObject definitionGenOriginal(String id);
+
+    /**
+     * 自定义的原始模型定义的解析方法
+     * @param modelContent 自定义的原始模型定义
+     * @return 模型
+     */
+    TableModelInformation definitionGenOriginalResolve(String modelContent);
 
     /**
      * 模型定义

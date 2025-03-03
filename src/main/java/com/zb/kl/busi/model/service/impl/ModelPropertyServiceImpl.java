@@ -24,6 +24,7 @@ import com.zb.kl.busi.table.entity.TableModelInformation;
 import com.zb.kl.busi.table.service.ITableModelInformationService;
 import com.zb.kl.busi.table.vo.TableModelInformationVo;
 import com.zb.kl.client.BuilderTwinningClient;
+import com.zb.kl.client.RelationClient;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.*;
@@ -72,6 +73,8 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
     private ITableModelInformationService tableModelInformationService;
     @Resource
     private IAspectModelTypeService aspectModelTypeService;
+    @Resource
+    private RelationClient relationClient;
     @Resource
     private IModelInformationService modelInformationService;
 
@@ -422,6 +425,7 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
                 List<String> dataSchemaIdList = new ArrayList<>();
+                List<String> dataTableIdList = new ArrayList<>();
                 List<String> propCodeList = new ArrayList<>();
                 HashSet<String> modelIdSet = new HashSet<>();
                 for (String id : idList) {
@@ -429,16 +433,17 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                     modelIdSet.add(modelProperty.getModelId());
                     // 删除属性上绑定的私有数字模型（数据表模型、数据模型），公共模型不需要处理
                     if (modelProperty.isPersonal()) {
+                        relationClient.delete(ModelType.AspectModel, modelProperty.getAspectId());
                         if (AspectType.DATA_SCHEMA.getName().equals(modelProperty.getAspectType())) {
                             // 删除数据模型（DataSchema）
                             if (StrUtil.isNotEmpty(modelProperty.getAspectId())) {
                                 dataSchemaIdList.add(modelProperty.getAspectId());
                             }
-                        }
-                    }
-                    if (AspectType.DATA_TABLE.getName().equals(modelProperty.getAspectType())) {
-                        if (StrUtil.isNotEmpty(modelProperty.getAspectId())) {
-                            propCodeList.add(modelProperty.getCode());
+                        } else if (AspectType.DATA_TABLE.getName().equals(modelProperty.getAspectType())) {
+                            if (StrUtil.isNotEmpty(modelProperty.getAspectId())) {
+                                dataTableIdList.add(modelProperty.getAspectId());
+                                propCodeList.add(modelProperty.getCode());
+                            }
                         }
                     }
                 }
@@ -449,6 +454,12 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                     APIResponse<Object> schemaModelResponse = schemaModelInformationService.deleteSchemaModelInformation(String.join(",", dataSchemaIdList));
                     if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
                         return APIResponse.failure(1,"删除失败！关联的数据模型删除失败！");
+                    }
+                }
+                if (!dataTableIdList.isEmpty()) {
+                    APIResponse<Object> schemaModelResponse = tableModelInformationService.deleteTableModelInformation(String.join(",", dataTableIdList));
+                    if (!ResponseCode.SUCCESS.getCode().equals(schemaModelResponse.getCode())) {
+                        return APIResponse.failure(1,"删除失败！关联的数据表模型删除失败！");
                     }
                 }
                 if(!propCodeList.isEmpty()){
@@ -463,6 +474,7 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                                 JSONObject jsonObject = JSON.parseObject(res);
                                 if(jsonObject.getIntValue("code") != 100000){
                                     log.error("ModelPropertyServiceImpl.deleteModelProperty, deleteDataTable 删除异常:{}", jsonObject.toJSONString());
+                                    throw new GlobalException(String.format("孪生体[%s]属性[%s]对应的数据表删除失败！", modelInfo.getCode(), propCodes));
                                 }
                             }
                         }
@@ -476,6 +488,7 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             log.info("ModelPropertyServiceImpl.deleteModelProperty,模型属性（孪生体、数字模型等）删除的响应结果为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             log.error("ModelPropertyServiceImpl.deleteModelProperty,模型属性（孪生体、数字模型等）删除异常:{}", e.getMessage());
+            throw new GlobalException(e.getMessage());
         }
         return response;
     }

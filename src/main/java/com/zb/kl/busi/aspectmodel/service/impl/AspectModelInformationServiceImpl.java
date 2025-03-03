@@ -6,6 +6,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -15,6 +16,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
+import com.norinrd.interfaces.api.CommonInterface;
 import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.busi.aspectmodel.entity.*;
 import com.zb.kl.busi.aspectmodel.mapper.AspectModelInformationMapper;
@@ -26,12 +28,14 @@ import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinPropertyService;
 import com.zb.kl.busi.digitaltwin.vo.ServerLinkInfoVo;
-import com.zb.kl.busi.model.entity.ModelProperty;
+import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.service.IModelPropertyService;
 import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.*;
 import com.zb.kl.common.api.DtBuilderApi;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.rule.RuleText;
+import com.zb.kl.kldtcommons.rule.RuleTextObject;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.DataType;
 import com.zb.kl.kldtmetadata.types.ModelType;
@@ -85,6 +89,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
     private IDigitalTwinPropertyService twinPropertyService;
     @Resource
     private IModelPropertyService modelPropertyService;
+    @Resource
+    private IAspectModelTypeService aspectModelTypeService;
 
     @Resource
     private IDigitalTwinManageMenuService twinManageMenuService;
@@ -97,6 +103,8 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
 
     @Resource
     private IAspectModelServiceService aspectModelServiceService;
+    @Resource
+    private CommonInterface commonInterface;
 
     @Resource
     Constants constants;
@@ -1250,6 +1258,143 @@ public class AspectModelInformationServiceImpl extends ServiceImpl<AspectModelIn
         }
 
         return APIResponse.success(new DigitalSystemDefinition());
+    }
+
+    public JSONObject definitionGenOriginalByCode(String code) {
+        LambdaQueryWrapper<AspectModelInformation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AspectModelInformation::getCode, code);
+        AspectModelInformation m = this.getOne(wrapper);
+        return m == null ? null : definitionGenOriginal(m.getId());
+    }
+
+    public JSONObject definitionGenOriginal(String id) {
+        // ---孪生体模型发布---
+        log.info("AspectModelInformationServiceImpl.definitionOriginal:数字模型定义:id:{}", id);
+        JSONObject modelObj = new JSONObject();
+        // 孪生体模型基础信息
+        AspectModelInformation modelInformation = this.getById(id);
+        if (modelInformation == null) {
+            return null;
+        }
+        // 模型基础信息
+        modelObj.put("base", modelInformation);
+
+        // 孪生体模型属性、孪生体模型属性绑定
+        List<AspectModelProperty> propertyList = propertyService.listByModelId(modelInformation.getId());
+        modelObj.put("properties", propertyList);
+
+        // 孪生体模型服务、孪生体模型服务实现
+        List<AspectModelService> modelServiceList = serviceService.listByModelId(modelInformation.getId());
+        JSONArray serviceArr = new JSONArray();
+        for (AspectModelService modelService : modelServiceList) {
+            // 服务
+            JSONObject serviceObj = new JSONObject();
+            serviceObj.put("base", modelService);
+            // 参数
+            List<AspectModelServiceParam> modelServiceInfoList = serviceParamService.listByServiceId(modelService.getId());
+            serviceObj.put("params", modelServiceInfoList);
+            serviceArr.add(serviceObj);
+        }
+        modelObj.put("services", serviceArr);
+
+        // 孪生体模型订阅
+        List<AspectModelSubscription> modelSubscriptionList = subscriptionService.listByModelId(modelInformation.getId());
+        modelObj.put("subscriptions", modelSubscriptionList);
+
+        return modelObj;
+    }
+
+    /**
+     * 自定义的原始模型定义的解析方法
+     * @param modelContent 自定义的原始模型定义
+     * @return 模型
+     */
+    public AspectModelInformation definitionGenOriginalResolve(String modelContent) {
+        // ---解析自定义的原始模型定义---
+        log.info("AspectModelInformationServiceImpl.definitionGenOriginalResolve:数字模型内容::modelContent::{}", modelContent);
+        JSONObject customDefinitionObj = JSON.parseObject(modelContent);
+        JSONObject baseObj = customDefinitionObj.getJSONObject("base");
+        AspectModelInformation tempModelInformation = baseObj.toJavaObject(AspectModelInformation.class);
+        JSONObject originalDefObj = this.definitionGenOriginalByCode(tempModelInformation.getCode());
+        if (originalDefObj == null) {
+            // 若当前模型存在分类，则保存并关联分类
+            JSONObject categoryObj = customDefinitionObj.getJSONObject("category");
+            AspectModelType tempAspectModelType = categoryObj.toJavaObject(AspectModelType.class);
+            LambdaQueryWrapper<AspectModelType> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(AspectModelType::getName, tempAspectModelType.getName());
+            wrapper.eq(AspectModelType::getAspectModelType, tempAspectModelType.getAspectModelType());
+            List<AspectModelType> aspectModelTypeList = aspectModelTypeService.list(wrapper);
+            AspectModelType realAspectModelType = null;
+            if (!aspectModelTypeList.isEmpty()) {
+                realAspectModelType = aspectModelTypeList.get(0);
+            } else {
+                tempAspectModelType.setCreateTime(LocalDateTime.now());
+                tempAspectModelType.setUpdateTime(LocalDateTime.now());
+                tempAspectModelType.setCreateUserId(commonInterface.getUserId());
+                tempAspectModelType.setUpdateUserId(commonInterface.getUserId());
+                aspectModelTypeService.save(tempAspectModelType);
+            }
+            // 保存模型主体
+            String tempModelId = IdUtil.simpleUUID();
+            tempModelInformation.setCreateTime(LocalDateTime.now());
+            tempModelInformation.setUpdateTime(LocalDateTime.now());
+            tempModelInformation.setId(tempModelId);
+            tempModelInformation.setCreateUserId(commonInterface.getUserId());
+            tempModelInformation.setUpdateUserId(commonInterface.getUserId());
+            tempModelInformation.setModelTypeId(realAspectModelType != null ? realAspectModelType.getId() : tempAspectModelType.getId());
+            this.save(tempModelInformation);
+            // 保存模型属性
+            JSONArray propertiesArr = customDefinitionObj.getJSONArray("properties");
+            List<AspectModelProperty> tempModelProperty = propertiesArr.toJavaList(AspectModelProperty.class);
+            tempModelProperty.forEach(e -> {
+                e.setAmiId(tempModelId);
+                e.setCreateTime(LocalDateTime.now());
+                e.setUpdateTime(LocalDateTime.now());
+                e.setCreateUserId(commonInterface.getUserId());
+                e.setUpdateUserId(commonInterface.getUserId());
+                propertyService.save(e);
+            });
+            // 保存模型服务
+            JSONArray servicesArr = customDefinitionObj.getJSONArray("services");
+            for (int i = 0; i < servicesArr.size(); i++) {
+                JSONObject eleObj = servicesArr.getJSONObject(i);
+                // 服务
+                JSONObject serviceObj = eleObj.getJSONObject("base");
+                AspectModelService tempModelService = serviceObj.toJavaObject(AspectModelService.class);
+                String tempServiceId = IdUtil.simpleUUID();
+                tempModelService.setId(tempServiceId);
+                tempModelService.setAmiId(tempModelId);
+                tempModelService.setCreateUserId(commonInterface.getUserId());
+                tempModelService.setUpdateUserId(commonInterface.getUserId());
+                serviceService.save(tempModelService);
+                // 参数
+                JSONArray serviceParamsArr = eleObj.getJSONArray("params");
+                List<AspectModelServiceParam> tempModelServiceParamList = serviceParamsArr.toJavaList(AspectModelServiceParam.class);
+                tempModelServiceParamList.forEach(e -> {
+                    e.setId(IdUtil.simpleUUID());
+                    e.setCreateTime(LocalDateTime.now());
+                    e.setUpdateTime(LocalDateTime.now());
+                    e.setServiceId(tempServiceId);
+                    e.setCreateUserId(commonInterface.getUserId());
+                    e.setUpdateUserId(commonInterface.getUserId());
+                    serviceParamService.save(e);
+                });
+            }
+            // 保存模型订阅
+            JSONArray subscriptionsArr = customDefinitionObj.getJSONArray("subscriptions");
+            List<AspectModelSubscription> tempModelSubscription = subscriptionsArr.toJavaList(AspectModelSubscription.class);
+            tempModelSubscription.forEach(e -> {
+                e.setId(IdUtil.simpleUUID());
+                e.setCreateTime(LocalDateTime.now());
+                e.setUpdateTime(LocalDateTime.now());
+                e.setAmiId(tempModelId);
+                e.setCreateUserId(commonInterface.getUserId());
+                e.setUpdateUserId(commonInterface.getUserId());
+                subscriptionService.save(e);
+            });
+
+        }
+        return tempModelInformation;
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelSubscription;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelSubscriptionVo;
+import com.zb.kl.busi.model.entity.ModelSubscription;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletRequest;
@@ -60,5 +61,11 @@ public interface IAspectModelSubscriptionService extends IService<AspectModelSub
      */
     APIResponse deleteAspectModelSubscription(String ids);
 
-    
+
+    /**
+     * 查询模型的订阅列表
+     * @param modelId 模型id
+     * @return 订阅列表
+     */
+    List<AspectModelSubscription> listByModelId(String modelId);
 }

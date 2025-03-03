@@ -470,6 +470,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
             log.info("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             log.error("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除异常:",e);
+            throw new GlobalException(e.getMessage());
         }
         return response;
     }

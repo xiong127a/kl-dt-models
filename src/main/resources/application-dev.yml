@@ -124,6 +124,11 @@ backup-restore-config:
   minio: # minio中需要备份的桶
     bucketName: digital-twin-icon,digital-twin-multimedia
 
+import-export:
+  root-dir: d:/tmp/8e026d35a9d64fbf91d1e48e8514649f/
+  temp-package-dir: d:/tmp/
+#  root-dir: /tmp/8e026d35a9d64fbf91d1e48e8514649f
+
 # 服务器部署时添加
 #jodconverter:
 #  local:

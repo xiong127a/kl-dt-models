@@ -412,6 +412,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             log.info("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             log.error("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除异常:{}", e.getMessage());
+            throw new GlobalException(e.getMessage());
         }
         return response;
     }

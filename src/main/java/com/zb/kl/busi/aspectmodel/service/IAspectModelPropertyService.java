@@ -53,4 +53,11 @@ public interface IAspectModelPropertyService extends IService<AspectModelPropert
      * @return 是否删除
      */
     boolean deleteByModelId(String modelId);
+
+    /**
+     * 查询数字模型属性
+     * @param modelId 模型id
+     * @return 属性列表
+     */
+    List<AspectModelProperty> listByModelId(String modelId);
 }

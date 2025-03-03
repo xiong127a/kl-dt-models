@@ -143,6 +143,10 @@ app:
     builder-init-twin-service-by-twin-code-url: ${twin.builder-server-prefix}/digitalTwinService/initTwinServiceByTwinCode
     builder-backup-url: ${twin.builder-server-prefix}/br/backup
     builder-restore-url: ${twin.builder-server-prefix}/br/restore
+    builder-relation-detail-refers-url: ${twin.builder-server-prefix}/relation/refers/%s/%s               #模型的引用区详情
+    builder-relation-detail-beRefers-url: ${twin.builder-server-prefix}/relation/beRefers/%s/%s           #模型的被引用区详情
+    builder-relation-delete-url: ${twin.builder-server-prefix}/relation/delete                      #关系删除
+    builder-relation-delete-by-code-url: ${twin.builder-server-prefix}/relation/deleteByCode        #关系删除
     # dolphin
     list-digital-thread-instance-page: ${twin.dolphin-server-prefix}/digitalThreadInstance/listDigitalThreadInstancePage
     list-task-instance-page: ${twin.dolphin-server-prefix}/taskInstance/listTaskInstancePage

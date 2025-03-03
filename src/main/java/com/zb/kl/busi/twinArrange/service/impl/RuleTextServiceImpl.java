@@ -3,6 +3,7 @@ package com.zb.kl.busi.twinArrange.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zb.kl.busi.model.entity.ModelServiceInfo;
 import com.zb.kl.busi.twinArrange.mapper.RuleTextMapper;
 import com.zb.kl.busi.twinArrange.service.RuleTextService;
 import com.zb.kl.common.APIResponse;
@@ -12,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
 * @description 针对表【rule_text(规则文本信息)】的数据库操作Service实现
@@ -54,6 +56,13 @@ public class RuleTextServiceImpl extends ServiceImpl<RuleTextMapper, RuleText> i
         saveBatch(ruleTextDto.getRuleTextResults());
 
         return APIResponse.success(true);
+    }
+
+    public List<RuleText> listByServiceId(String serviceId) {
+        LambdaQueryWrapper<RuleText> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(RuleText::getServiceId, serviceId);
+        wrapper.orderByAsc(RuleText::getCreateTime);
+        return this.list(wrapper);
     }
 
 }

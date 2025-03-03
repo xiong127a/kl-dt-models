@@ -1,5 +1,6 @@
 package com.zb.kl.busi.aspectmodel.service;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelProperty;
@@ -133,6 +134,26 @@ public interface IAspectModelInformationService extends IService<AspectModelInfo
      */
     APIResponse getDigitalSystemModel(String digitalSystemCode);
 
+    /**
+     * 生成原始模型定义
+     * @param code 模型code
+     * @return 原始模型定义
+     */
+    JSONObject definitionGenOriginalByCode(String code);
+
+    /**
+     * 生成原始模型定义
+     * @param id 模型id
+     * @return 原始模型定义
+     */
+    JSONObject definitionGenOriginal(String id);
+
+    /**
+     * 自定义的原始模型定义的解析方法
+     * @param modelContent 自定义的原始模型定义
+     * @return 模型
+     */
+    AspectModelInformation definitionGenOriginalResolve(String modelContent);
 
     /**
      * 数字模型定义生成

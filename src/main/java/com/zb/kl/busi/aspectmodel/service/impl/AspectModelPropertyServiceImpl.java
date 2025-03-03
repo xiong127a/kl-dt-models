@@ -196,5 +196,12 @@ public class AspectModelPropertyServiceImpl extends ServiceImpl<AspectModelPrope
         }
         return false;
     }
-  
+
+    @Override
+    public List<AspectModelProperty> listByModelId(String modelId) {
+        LambdaQueryWrapper<AspectModelProperty> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AspectModelProperty::getAmiId, modelId);
+        return this.list(wrapper);
+    }
+
 }

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.aspectmodel.entity.AspectModelServiceParam;
 import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceParamVo;
 
+import com.zb.kl.busi.model.entity.ModelServiceInfo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 
@@ -71,5 +72,11 @@ public interface IAspectModelServiceParamService extends IService<AspectModelSer
      */
     APIResponse deleteAspectModelServiceInfo(String ids);
 
-    
+
+    /**
+     * 查询服务参数列表
+     * @param serviceId 服务id
+     * @return 参数列表
+     */
+    List<AspectModelServiceParam> listByServiceId(String serviceId);
 }

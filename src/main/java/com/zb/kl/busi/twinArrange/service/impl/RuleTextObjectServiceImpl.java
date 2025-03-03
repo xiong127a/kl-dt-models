@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.busi.twinArrange.mapper.RuleTextObjectMapper;
 import com.zb.kl.busi.twinArrange.service.RuleTextObjectService;
+import com.zb.kl.kldtcommons.rule.RuleText;
 import com.zb.kl.kldtcommons.rule.RuleTextObject;
 import org.springframework.stereotype.Service;
 
@@ -46,6 +47,13 @@ public class RuleTextObjectServiceImpl extends ServiceImpl<RuleTextObjectMapper,
         } catch (Exception e) {
             log.error("saveRuleObjects异常,e={}", e);
         }
+    }
+
+    public List<RuleTextObject> listByServiceId(String serviceId) {
+        LambdaQueryWrapper<RuleTextObject> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(RuleTextObject::getServiceId, serviceId);
+        wrapper.orderByAsc(RuleTextObject::getCreateTime);
+        return this.list(wrapper);
     }
 
 }

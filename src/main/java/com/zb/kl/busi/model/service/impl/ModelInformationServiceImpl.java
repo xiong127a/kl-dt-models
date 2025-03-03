@@ -5,6 +5,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -14,11 +15,22 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.norinrd.interfaces.api.CommonInterface;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelInformation;
+import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
+import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
 import com.zb.kl.busi.digital_thread.service.IExecutorService;
 import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.mapper.ModelInformationMapper;
 import com.zb.kl.busi.model.service.*;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
+import com.zb.kl.busi.schema.entity.SchemaModelInformation;
+import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
+import com.zb.kl.busi.table.entity.TableModelInformation;
+import com.zb.kl.busi.table.service.ITableModelInformationService;
+import com.zb.kl.busi.twinArrange.service.RuleTextObjectService;
+import com.zb.kl.busi.twinArrange.service.RuleTextService;
 import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.APIResponse;
@@ -27,6 +39,8 @@ import com.zb.kl.config.MinioComponent;
 import com.zb.kl.config.MinioConfig;
 import com.zb.kl.enumerate.TwinningStatus;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.rule.RuleText;
+import com.zb.kl.kldtcommons.rule.RuleTextObject;
 import com.zb.kl.kldtcommons.utils.SnowflakeIdWorker;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.*;
@@ -77,18 +91,33 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     @Resource
     private IModelRelationService relationService;
     @Resource
+    private IModelRelationPropertyService relationPropertyService;
+    @Resource
     private IModelEventService eventService;
     @Resource
     private IModelEventFieldService eventParamService;
     @Resource
     private IModelSubscriptionService subscriptionService;
     @Resource
+    private RuleTextService ruleTextService;
+    @Resource
+    private RuleTextObjectService ruleTextObjectService;
+    @Resource
     private IExecutorService executorService;
     @Resource
     private IModelTagService tagService;
-
+    @Resource
+    private IAspectModelTypeService aspectModelTypeService;
     @Resource
     private IModelPropertySettingService propertySettingService;
+    @Resource
+    private CommonInterface commonInterface;
+    @Resource
+    private IAspectModelInformationService aspectModelInformationService;
+    @Resource
+    private ISchemaModelInformationService schemaModelInformationService;
+    @Resource
+    private ITableModelInformationService tableModelInformationService;
 
     private final SnowflakeIdWorker sfw = new SnowflakeIdWorker(0, 1);
 
@@ -474,6 +503,289 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         }
         ModelInformation modelInformation = list.get(0);
         return definition(modelInformation.getId());
+    }
+
+    public JSONObject definitionGenOriginalByCode(String code) {
+        LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelInformation::getCode, code);
+        ModelInformation m = this.getOne(wrapper);
+        return m == null ? null : definitionGenOriginal(m.getId());
+    }
+
+    public JSONObject definitionGenOriginal(String id) {
+        // ---孪生体模型发布---
+        log.info("ModelInformationServiceImpl.definitionGenOriginal:孪生体模型原始定义:id:{}", id);
+        JSONObject modelObj = new JSONObject();
+        // 孪生体模型基础信息
+        ModelInformation modelInformation = this.getById(id);
+        if (modelInformation == null) {
+            return null;
+        }
+        // 把导出的孪生体模型的父id变更为父code（导入时使用）
+        if (StrUtil.isNotEmpty(modelInformation.getParentId())) {
+            ModelInformation parentModelInformation = this.getById(modelInformation.getParentId());
+            modelInformation.setParentId(parentModelInformation.getCode());
+        }
+        // 模型基础信息
+        modelObj.put("base", modelInformation);
+
+        // 孪生体模型属性、孪生体模型属性绑定
+        List<ModelProperty> propertyList = propertyService.listByModelId(modelInformation.getId());
+        propertyList.forEach(e -> {
+            /* 把分类id换成对应的name，数字模型id换成对应的code（在解析的时候需要替换成新的分类id或数字模型id） */
+            if (StrUtil.isNotEmpty(e.getCategoryId())) {
+                AspectModelType aspectModelType = aspectModelTypeService.getById(e.getCategoryId());
+                e.setCategoryId(aspectModelType.getName());
+            }
+            if (StrUtil.isNotEmpty(e.getAspectId())) {
+                if (AspectType.DATA_SCHEMA.getName().equals(e.getAspectType())) {
+                    SchemaModelInformation modelInfo = schemaModelInformationService.getById(e.getAspectId());
+                    e.setAspectId(modelInfo.getCode());
+                } else if (AspectType.DATA_TABLE.getName().equals(e.getAspectType())) {
+                    TableModelInformation modelInfo = tableModelInformationService.getById(e.getAspectId());
+                    e.setAspectId(modelInfo.getCode());
+                } else {
+                    AspectModelInformation modelInfo = aspectModelInformationService.getById(e.getAspectId());
+                    e.setAspectId(modelInfo.getCode());
+                }
+            }
+        });
+        modelObj.put("properties", propertyList);
+
+        // 孪生体模型服务、孪生体模型服务实现
+        List<ModelService> modelServiceList = serviceService.listByModelId(modelInformation.getId());
+        JSONArray serviceArr = new JSONArray();
+        for (ModelService modelService : modelServiceList) {
+            // 服务
+            JSONObject serviceObj = new JSONObject();
+            serviceObj.put("base", modelService);
+            // 参数
+            List<ModelServiceInfo> modelServiceInfoList = serviceInfoService.listByServiceId(modelService.getId());
+            serviceObj.put("params", modelServiceInfoList);
+            // 规则文本
+            List<RuleText> ruleTextList = ruleTextService.listByServiceId(modelService.getId());
+            serviceObj.put("ruleText", ruleTextList);
+            // 规则文本对象
+            List<RuleTextObject> ruleTextObjectList = ruleTextObjectService.listByServiceId(modelService.getId());
+            serviceObj.put("ruleTextObject", ruleTextObjectList);
+            serviceArr.add(serviceObj);
+        }
+        modelObj.put("services", serviceArr);
+
+        // 孪生体模型关系
+        List<ModelRelation> relationList = relationService.listByModelId(modelInformation.getId());
+        JSONArray relationArr = new JSONArray();
+        for (ModelRelation modelRelation : relationList) {
+            // 关系
+            JSONObject relationObj = new JSONObject();
+            relationObj.put("base", modelRelation);
+            // 关系属性
+            List<ModelRelationProperty> modelRelationPropertyList = relationPropertyService.listByRelationId(modelRelation.getId(), true);
+            relationObj.put("properties", modelRelationPropertyList);
+            relationArr.add(relationObj);
+        }
+        modelObj.put("relations", relationArr);
+
+        // 孪生体模型事件
+        List<ModelEvent> modelEventList = eventService.listByModelId(modelInformation.getId());
+        JSONArray eventArr = new JSONArray();
+        for (ModelEvent modelEvent : modelEventList) {
+            JSONObject eventObj = new JSONObject();
+            eventObj.put("base", modelEvent);
+            // 事件字段
+            List<ModelEventField> eventParamList = eventParamService.listByEventId(modelEvent.getId());
+            eventObj.put("fields", eventParamList);
+            eventArr.add(eventObj);
+        }
+        modelObj.put("events", eventArr);
+
+        // 孪生体模型订阅
+        List<ModelSubscription> modelSubscriptionList = subscriptionService.listByModelId(modelInformation.getId());
+        modelObj.put("subscriptions", modelSubscriptionList);
+
+        return modelObj;
+    }
+
+    private ModelBaseEntity privatization(ModelBaseEntity modelBaseEntity) {
+        if (StrUtil.isNotEmpty(modelBaseEntity.getCreatorId())) {
+            modelBaseEntity.setCreatorId(commonInterface.getUserId());
+        }
+        if (StrUtil.isNotEmpty(modelBaseEntity.getUpdaterId())) {
+            modelBaseEntity.setUpdaterId(commonInterface.getUserId());
+        }
+        if (modelBaseEntity.getCreateTime() != null) {
+            modelBaseEntity.setCreateTime(LocalDateTime.now());
+        }
+        if (modelBaseEntity.getUpdateTime() != null) {
+            modelBaseEntity.setUpdateTime(LocalDateTime.now());
+        }
+        return modelBaseEntity;
+    }
+
+    /**
+     * 自定义的原始模型定义的解析方法
+     * @param modelContent 自定义的原始模型定义
+     * @return 模型
+     */
+    public ModelInformation definitionGenOriginalResolve(String modelContent) {
+        // ---解析自定义的原始模型定义---
+        log.info("ModelInformationServiceImpl.definitionGenOriginalResolve:孪生体模型内容::modelContent::{}", modelContent);
+        JSONObject customDefinitionObj = JSON.parseObject(modelContent);
+        JSONObject baseObj = customDefinitionObj.getJSONObject("base");
+        ModelInformation tempModelInformation = baseObj.toJavaObject(ModelInformation.class);
+        JSONObject originalDefObj = this.definitionGenOriginalByCode(tempModelInformation.getCode());
+        if (originalDefObj == null) {
+            // 保存模型主体
+//            String tempModelId = IdUtil.simpleUUID();
+            tempModelInformation.setCreateTime(LocalDateTime.now());
+            tempModelInformation.setUpdateTime(LocalDateTime.now());
+//            tempModelInformation.setId(tempModelId);
+            // 孪生体父id（此处parentId属性内存的是父code）替换成新添加的(父孪生体模型导入时会添加)或已有的父孪生体模型id
+            if (StrUtil.isNotEmpty(tempModelInformation.getParentId())) {
+                LambdaQueryWrapper<ModelInformation> modelWrapper = new LambdaQueryWrapper<>();
+                modelWrapper.eq(ModelInformation::getCode, tempModelInformation.getParentId());
+                List<ModelInformation> parentModelList = this.list(modelWrapper);
+                if (!parentModelList.isEmpty()) {
+                    tempModelInformation.setParentId(parentModelList.get(0).getId());
+                }
+            }
+            this.save(tempModelInformation);
+            // 保存模型属性
+            JSONArray propertiesArr = customDefinitionObj.getJSONArray("properties");
+            List<ModelProperty> tempModelProperty = propertiesArr.toJavaList(ModelProperty.class);
+            tempModelProperty.forEach(e -> {
+                ModelProperty modelProperty = (ModelProperty) privatization(e);
+//                modelProperty.setModelId(tempModelId);
+
+                /* 把分类id（categoryId）属性里面存的分类name替换成新添加的(数字模型导入时会添加)或已有的分类id */
+                if (StrUtil.isNotEmpty(modelProperty.getCategoryId())) {
+                    LambdaQueryWrapper<AspectModelType> wrapper = new LambdaQueryWrapper<>();
+                    wrapper.eq(AspectModelType::getName, modelProperty.getCategoryId());
+                    wrapper.eq(AspectModelType::getAspectModelType, modelProperty.getModelType());
+                    List<AspectModelType> aspectModelTypeList = aspectModelTypeService.list(wrapper);
+                    AspectModelType realAspectModelType = null;
+                    if (!aspectModelTypeList.isEmpty()) {
+                        realAspectModelType = aspectModelTypeList.get(0);
+                        modelProperty.setCategoryId(realAspectModelType.getId());
+                    }
+                }
+                /* 把数字模型id（aspectId）属性里面存的code替换成新添加的或已有的数字模型id */
+                if (StrUtil.isNotEmpty(modelProperty.getAspectId())) {
+                    if (AspectType.DATA_SCHEMA.getName().equals(modelProperty.getAspectType())) {
+                        LambdaQueryWrapper<SchemaModelInformation> wrapper = new LambdaQueryWrapper<>();
+                        wrapper.eq(SchemaModelInformation::getCode, modelProperty.getAspectId());
+                        List<SchemaModelInformation> list = schemaModelInformationService.list(wrapper);
+                        if (!list.isEmpty()) {
+                            modelProperty.setAspectId(list.get(0).getId());
+                        }
+                    } else if (AspectType.DATA_TABLE.getName().equals(modelProperty.getAspectType())) {
+                        LambdaQueryWrapper<TableModelInformation> wrapper = new LambdaQueryWrapper<>();
+                        wrapper.eq(TableModelInformation::getCode, modelProperty.getAspectId());
+                        List<TableModelInformation> list = tableModelInformationService.list(wrapper);
+                        if (!list.isEmpty()) {
+                            modelProperty.setAspectId(list.get(0).getId());
+                        }
+                    } else {
+                        LambdaQueryWrapper<AspectModelInformation> wrapper = new LambdaQueryWrapper<>();
+                        wrapper.eq(AspectModelInformation::getCode, modelProperty.getAspectId());
+                        List<AspectModelInformation> list = aspectModelInformationService.list(wrapper);
+                        if (!list.isEmpty()) {
+                            modelProperty.setAspectId(list.get(0).getId());
+                        }
+                    }
+                }
+                propertyService.save(modelProperty);
+            });
+            // 保存模型服务
+            JSONArray servicesArr = customDefinitionObj.getJSONArray("services");
+            for (int i = 0; i < servicesArr.size(); i++) {
+                JSONObject eleObj = servicesArr.getJSONObject(i);
+                // 服务
+                JSONObject serviceObj = eleObj.getJSONObject("base");
+                ModelService tempModelService = serviceObj.toJavaObject(ModelService.class);
+//                String tempServiceId = IdUtil.simpleUUID();
+                ModelService modelService = (ModelService) privatization(tempModelService);
+//                modelService.setId(tempServiceId);
+//                modelService.setModelId(tempModelId);
+                serviceService.save(modelService);
+                // 参数
+                JSONArray serviceParamsArr = eleObj.getJSONArray("params");
+                List<ModelServiceInfo> tempModelServiceParamList = serviceParamsArr.toJavaList(ModelServiceInfo.class);
+                tempModelServiceParamList.forEach(e -> {
+//                    e.setId(IdUtil.simpleUUID());
+                    e.setCreatorId(commonInterface.getUserId());
+                    e.setUpdaterId(commonInterface.getUserId());
+                    e.setCreateTime(LocalDateTime.now());
+                    e.setUpdateTime(LocalDateTime.now());
+//                    e.setServiceId(tempServiceId);
+                    serviceInfoService.save(e);
+                });
+                // 规则
+                JSONArray ruleTextArr = eleObj.getJSONArray("ruleText");
+                List<RuleText> tempRuleTextList = ruleTextArr.toJavaList(RuleText.class);
+                tempRuleTextList.forEach(e -> {
+                    Date currDate = new Date();
+                    e.setCreateTime(currDate);
+                    e.setUpdateTime(currDate);
+//                    e.setServiceId(tempServiceId);
+                    ruleTextService.save(e);
+                });
+                JSONArray ruleTextObjectArr = eleObj.getJSONArray("ruleTextObject");
+                List<RuleTextObject> tempRuleTextObjectList = ruleTextObjectArr.toJavaList(RuleTextObject.class);
+                tempRuleTextObjectList.forEach(e -> {
+                    Date currDate = new Date();
+                    e.setCreateTime(currDate);
+                    e.setUpdateTime(currDate);
+//                    e.setServiceId(tempServiceId);
+                    ruleTextObjectService.save(e);
+                });
+            }
+            // 保存模型订阅
+            JSONArray subscriptionsArr = customDefinitionObj.getJSONArray("subscriptions");
+            List<ModelSubscription> tempModelSubscriptionList = subscriptionsArr.toJavaList(ModelSubscription.class);
+            tempModelSubscriptionList.forEach(e -> {
+                ModelSubscription tempModelSubscription = (ModelSubscription) privatization(e);
+//                tempModelSubscription.setModelId(tempModelId);
+                subscriptionService.save(tempModelSubscription);
+            });
+            // 保存模型事件
+            JSONArray eventsArr = customDefinitionObj.getJSONArray("events");
+            for (int i = 0; i < eventsArr.size(); i++) {
+                JSONObject eleObj = eventsArr.getJSONObject(i);
+                JSONObject eventObj = eleObj.getJSONObject("base");
+                ModelEvent tempModelEvent = eventObj.toJavaObject(ModelEvent.class);
+                eventService.save((ModelEvent) privatization(tempModelEvent));
+                JSONArray fieldsArr = eleObj.getJSONArray("fields");
+                List<ModelEventField> tempModelEventFieldList = fieldsArr.toJavaList(ModelEventField.class);
+                tempModelEventFieldList.forEach(e -> {
+                    e.setCreatorId(commonInterface.getUserId());
+                    e.setUpdaterId(commonInterface.getUserId());
+                    e.setCreateTime(LocalDateTime.now());
+                    e.setUpdateTime(LocalDateTime.now());
+                    eventParamService.save(e);
+                });
+            }
+            // 保存模型关系
+            JSONArray relationsArr = customDefinitionObj.getJSONArray("relations");
+            if (relationsArr != null) {
+                for (int i = 0; i < relationsArr.size(); i++) {
+                    JSONObject eleObj = relationsArr.getJSONObject(i);
+                    JSONObject relationObj = eleObj.getJSONObject("base");
+                    ModelRelation tempModelRelation = relationObj.toJavaObject(ModelRelation.class);
+                    relationService.save(tempModelRelation);
+                    JSONArray relationPropertyArr = eleObj.getJSONArray("properties");
+                    List<ModelRelationProperty> tempModelRelationPropertyList = relationPropertyArr.toJavaList(ModelRelationProperty.class);
+                    tempModelRelationPropertyList.forEach(e -> {
+                        e.setCreatorId(commonInterface.getUserId());
+                        e.setUpdaterId(commonInterface.getUserId());
+                        e.setCreateTime(LocalDateTime.now());
+                        e.setUpdateTime(LocalDateTime.now());
+                        relationPropertyService.save(e);
+                    });
+                }
+            }
+        }
+        return tempModelInformation;
     }
 
     public TwinningDefinition definition(String id) {

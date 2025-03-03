@@ -373,6 +373,13 @@ public class AspectModelServiceServiceImpl extends ServiceImpl<AspectModelServic
                 .map(service -> buildServiceDefinition(service, serviceInfoMap)).collect(Collectors.toList());
     }
 
+    @Override
+    public List<AspectModelService> listByModelId(String modelId) {
+        LambdaQueryWrapper<AspectModelService> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AspectModelService::getAmiId, modelId);
+        return this.list(wrapper);
+    }
+
     private ServiceDefinition buildServiceDefinition(AspectModelService service, Map<String, List<AspectModelServiceParam>> serviceInfoMap) {
         ServiceDefinition definition = BeanUtil.copyProperties(service, ServiceDefinition.class);
         //definition.setCode(null);

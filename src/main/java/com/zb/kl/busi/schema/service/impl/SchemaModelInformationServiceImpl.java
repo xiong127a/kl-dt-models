@@ -7,6 +7,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -21,7 +22,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
+import com.zb.kl.busi.aspectmodel.entity.*;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.busi.schema.entity.SchemaModelInformation;
@@ -202,6 +203,96 @@ public class SchemaModelInformationServiceImpl extends ServiceImpl<SchemaModelIn
         APIResponse<Object> releaseResp = aspectsClient.release(modelJson);
         log.info("SchemaModelInformationServiceImpl.release:数据模型(DataSchema)发布结果:{}", JSON.toJSONString(releaseResp));
         return releaseResp;
+    }
+
+    public JSONObject definitionGenOriginalByCode(String code) {
+        LambdaQueryWrapper<SchemaModelInformation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(SchemaModelInformation::getCode, code);
+        SchemaModelInformation m = this.getOne(wrapper);
+        return m == null ? null : definitionGenOriginal(m.getId());
+    }
+
+    public JSONObject definitionGenOriginal(String id) {
+        // ---孪生体模型发布---
+        log.info("SchemaModelInformationServiceImpl.definitionOriginal:数据模型定义:id:{}", id);
+        JSONObject modelObj = new JSONObject();
+        // 孪生体模型基础信息
+        SchemaModelInformation modelInformation = this.getById(id);
+        if (modelInformation == null) {
+            return null;
+        }
+        // 模型基础信息
+        modelObj.put("base", modelInformation);
+
+        // 孪生体模型属性、孪生体模型属性绑定
+        List<SchemaModelProperty> propertyList = propertyService.listByModelId(modelInformation.getId());
+        modelObj.put("properties", propertyList);
+        // 分类
+        if (StrUtil.isNotEmpty(modelInformation.getCategoryId())) {
+            AspectModelType aspectModelType = aspectModelTypeService.getById(modelInformation.getCategoryId());
+            modelObj.put("category", aspectModelType);
+        }
+        return modelObj;
+    }
+
+    /**
+     * 自定义的原始模型定义的解析方法
+     * @param modelContent 自定义的原始模型定义
+     * @return 模型
+     */
+    public SchemaModelInformation definitionGenOriginalResolve(String modelContent) {
+        // ---解析自定义的原始模型定义---
+        log.info("SchemaModelInformationServiceImpl.definitionGenOriginalResolve:数据模型内容::modelContent::{}", modelContent);
+        JSONObject customDefinitionObj = JSON.parseObject(modelContent);
+        JSONObject baseObj = customDefinitionObj.getJSONObject("base");
+        SchemaModelInformation tempModelInformation = baseObj.toJavaObject(SchemaModelInformation.class);
+        JSONObject originalDefObj = this.definitionGenOriginalByCode(tempModelInformation.getCode());
+        if (originalDefObj == null) {
+            // 若当前模型存在分类，则保存并关联分类
+            JSONObject categoryObj = customDefinitionObj.getJSONObject("category");
+            AspectModelType realAspectModelType = null;
+            AspectModelType tempAspectModelType = null;
+            if (categoryObj != null) {
+                tempAspectModelType = categoryObj.toJavaObject(AspectModelType.class);
+                LambdaQueryWrapper<AspectModelType> wrapper = new LambdaQueryWrapper<>();
+                wrapper.eq(AspectModelType::getName, tempAspectModelType.getName());
+                wrapper.eq(AspectModelType::getAspectModelType, tempAspectModelType.getAspectModelType());
+                List<AspectModelType> aspectModelTypeList = aspectModelTypeService.list(wrapper);
+                if (!aspectModelTypeList.isEmpty()) {
+                    realAspectModelType = aspectModelTypeList.get(0);
+                } else {
+                    tempAspectModelType.setCreateTime(LocalDateTime.now());
+                    tempAspectModelType.setUpdateTime(LocalDateTime.now());
+                    tempAspectModelType.setCreateUserId(commonInterface.getUserId());
+                    tempAspectModelType.setUpdateUserId(commonInterface.getUserId());
+                    aspectModelTypeService.save(tempAspectModelType);
+                }
+            }
+
+            // 保存模型主体
+            String tempModelId = IdUtil.simpleUUID();
+            tempModelInformation.setCreateTime(LocalDateTime.now());
+            tempModelInformation.setUpdateTime(LocalDateTime.now());
+            tempModelInformation.setId(tempModelId);
+            tempModelInformation.setCreatorId(commonInterface.getUserId());
+            tempModelInformation.setUpdaterId(commonInterface.getUserId());
+            if (categoryObj != null) {
+                tempModelInformation.setCategoryId(realAspectModelType != null ? realAspectModelType.getId() : tempAspectModelType.getId());
+            }
+            this.save(tempModelInformation);
+            // 保存模型属性
+            JSONArray propertiesArr = customDefinitionObj.getJSONArray("properties");
+            List<SchemaModelProperty> tempModelProperty = propertiesArr.toJavaList(SchemaModelProperty.class);
+            tempModelProperty.forEach(e -> {
+                e.setModelId(tempModelId);
+                e.setCreateTime(LocalDateTime.now());
+                e.setUpdateTime(LocalDateTime.now());
+                e.setCreatorId(commonInterface.getUserId());
+                e.setUpdaterId(commonInterface.getUserId());
+                propertyService.save(e);
+            });
+        }
+        return tempModelInformation;
     }
 
     @Override
