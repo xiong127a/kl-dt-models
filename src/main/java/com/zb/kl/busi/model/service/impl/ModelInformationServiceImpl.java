@@ -521,17 +521,21 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         if (modelInformation == null) {
             return null;
         }
+        String modelInformationStr = JSON.toJSONString(modelInformation);
+        ModelInformation tempModelInformation = JSON.parseObject(modelInformationStr, ModelInformation.class);
         // 把导出的孪生体模型的父id变更为父code（导入时使用）
-        if (StrUtil.isNotEmpty(modelInformation.getParentId())) {
-            ModelInformation parentModelInformation = this.getById(modelInformation.getParentId());
-            modelInformation.setParentId(parentModelInformation.getCode());
+        if (StrUtil.isNotEmpty(tempModelInformation.getParentId())) {
+            ModelInformation parentModelInformation = this.getById(tempModelInformation.getParentId());
+            tempModelInformation.setParentId(parentModelInformation.getCode());
         }
         // 模型基础信息
-        modelObj.put("base", modelInformation);
+        modelObj.put("base", tempModelInformation);
 
         // 孪生体模型属性、孪生体模型属性绑定
         List<ModelProperty> propertyList = propertyService.listByModelId(modelInformation.getId());
-        propertyList.forEach(e -> {
+        String propertyListStr = JSON.toJSONString(propertyList);
+        List<ModelProperty> tempPropertyList = JSON.parseArray(propertyListStr, ModelProperty.class);
+        tempPropertyList.forEach(e -> {
             /* 把分类id换成对应的name，数字模型id换成对应的code（在解析的时候需要替换成新的分类id或数字模型id） */
             if (StrUtil.isNotEmpty(e.getCategoryId())) {
                 AspectModelType aspectModelType = aspectModelTypeService.getById(e.getCategoryId());
@@ -550,7 +554,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 }
             }
         });
-        modelObj.put("properties", propertyList);
+        modelObj.put("properties", tempPropertyList);
 
         // 孪生体模型服务、孪生体模型服务实现
         List<ModelService> modelServiceList = serviceService.listByModelId(modelInformation.getId());
@@ -661,7 +665,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 if (StrUtil.isNotEmpty(modelProperty.getCategoryId())) {
                     LambdaQueryWrapper<AspectModelType> wrapper = new LambdaQueryWrapper<>();
                     wrapper.eq(AspectModelType::getName, modelProperty.getCategoryId());
-                    wrapper.eq(AspectModelType::getAspectModelType, modelProperty.getModelType());
+                    wrapper.eq(AspectModelType::getAspectModelType, modelProperty.getAspectType());
                     List<AspectModelType> aspectModelTypeList = aspectModelTypeService.list(wrapper);
                     AspectModelType realAspectModelType = null;
                     if (!aspectModelTypeList.isEmpty()) {
@@ -1147,5 +1151,14 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         }
         referencesDefinition.setReferences(list);
         return referencesDefinition;
+    }
+
+
+    public APIResponse<Object> testGetById(String id){
+        ModelInformation setting = this.getById(id);
+        setting.setParentId("1111111111111111");
+        ModelInformation setting2 = this.getById(id);
+        setting.setParentId("22222");
+        return APIResponse.success(setting2);
     }
 }
