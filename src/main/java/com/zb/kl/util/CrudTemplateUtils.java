@@ -13,14 +13,14 @@ public class CrudTemplateUtils {
         GeneratorBuilder builder = GeneratorBuilder.builder()
                 .driverName(TemplateConfig.DRIVERNAME)
                 .url("jdbc:mysql://192.168.5.163:3306/kl_dt_models?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8")
-                .username("root")
+                .username("kunlun")
                 .password("Jd2019")
                 .author("qianyue")
 //                .outPutPath(TemplateConfig.OUTPUTPATH)
                 .outPutPath("D:\\sources2\\kl-dt-models")
 //                .classComment("自定义模型的事件订阅信息")
-                .packages("com.zb.kl.busi.model")
-                .tablename("model_information")
+                .packages("com.zb.kl.busi.llm")
+                .tablename("llm_model_service_param")
                 .schema("kl_dt_models")
                 .build();
 
