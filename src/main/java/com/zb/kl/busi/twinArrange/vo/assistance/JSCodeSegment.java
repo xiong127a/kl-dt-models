@@ -15,4 +15,6 @@ public class JSCodeSegment {
     private String name;
 
     private String segment;
+
+    private String description;
 }
