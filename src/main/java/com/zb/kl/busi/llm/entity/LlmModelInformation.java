@@ -79,7 +79,7 @@ public class LlmModelInformation implements Serializable {
 
     @ApiModelProperty("LLM类型（TEXT、CHAT）")
     @TableField("llm_type")
-    private LLMType llmType = LLMType.NOTHING;
+    private String llmType;
 
     /**
      * 分类id
