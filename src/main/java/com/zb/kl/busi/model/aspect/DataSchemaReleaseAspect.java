@@ -1,5 +1,6 @@
 package com.zb.kl.busi.model.aspect;
 
+import com.zb.kl.busi.schema.controller.SchemaModelInformationController;
 import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
 import com.zb.kl.common.APIResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -61,5 +62,10 @@ public class DataSchemaReleaseAspect extends BaseReleaseAspect {
     @Override
     protected String getType() {
         return "数据模型";
+    }
+
+    @Override
+    protected Class<?> getMainControllerClass() {
+        return SchemaModelInformationController.class;
     }
 }

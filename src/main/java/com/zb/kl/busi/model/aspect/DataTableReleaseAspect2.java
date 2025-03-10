@@ -1,5 +1,6 @@
 package com.zb.kl.busi.model.aspect;
 
+import com.zb.kl.busi.table.controller.TableModelInformationController;
 import com.zb.kl.busi.table.service.ITableModelInformationService;
 import com.zb.kl.common.APIResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -58,5 +59,10 @@ public class DataTableReleaseAspect2 extends BaseReleaseAspect {
     @Override
     protected String getType() {
         return "数据表模型";
+    }
+
+    @Override
+    protected Class<?> getMainControllerClass() {
+        return TableModelInformationController.class;
     }
 }

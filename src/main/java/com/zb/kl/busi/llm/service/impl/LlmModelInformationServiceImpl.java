@@ -266,7 +266,7 @@ public class LlmModelInformationServiceImpl extends ServiceImpl<LlmModelInformat
                     if (StrUtil.isNotEmpty(modelId)) {
                         LlmModelInformation modelInformation = this.getById(modelId);
                         if (modelInformation == null) {
-                            throw new GlobalException("当前模型id[" + modelId + "]不存在对应的数据表模型！请检查！");
+                            throw new GlobalException("当前模型id[" + modelId + "]不存在对应的LLM模型！请检查！");
                         }
                         // 删除模型属性
                         propertyService.deleteByModelId(modelId);

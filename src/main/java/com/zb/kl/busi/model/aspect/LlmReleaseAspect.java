@@ -1,5 +1,6 @@
 package com.zb.kl.busi.model.aspect;
 
+import com.zb.kl.busi.llm.controller.LlmModelInformationController;
 import com.zb.kl.busi.llm.service.ILlmModelInformationService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtmetadata.types.AspectType;
@@ -62,5 +63,10 @@ public class LlmReleaseAspect extends BaseReleaseAspect {
     @Override
     protected String getType() {
         return AspectType.LLM.getName();
+    }
+
+    @Override
+    protected Class<?> getMainControllerClass() {
+        return LlmModelInformationController.class;
     }
 }
