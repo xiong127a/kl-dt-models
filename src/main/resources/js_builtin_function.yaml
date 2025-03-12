@@ -1,0 +1,679 @@
+version: 1.6.1
+segments:
+
+  # EncryptionUtils
+  - category: EncryptionUtils
+    segments:
+    - name: encryptString
+      segment: |
+        // encryptString(value: STRING):STRING
+        var result = encryptString(value);
+      sample: |
+        说明：
+        使用 encryptString 函数来加密字符串。
+        
+        语法：
+        var 加密后的变量 = encryptString("要加密的字符串");
+        
+        示例：
+        查看字符串“测试”加密后的值。
+        var result = encryptString("测试");
+        Logger.info(result);
+        输出：4hTAt2Wj7WKlOuGr7OtDWQ==
+    - name: encryptStringWithSalt
+      segment: |
+        // encryptStringWithSalt(slat: STRING, value: STRING):STRING
+        var result = encryptStringWithSalt(slat, value);
+      sample: |
+        说明：
+        使用 encryptStringWithSalt 函数来加密字符串。
+
+        语法：
+        var result = encryptStringWithSalt(salt, value);
+        
+        参数：
+        salt: 盐值（长度大于等于10）
+        value: 要加密在字符串
+
+        示例：
+        盐值是“0123456789”，查看字符串“测试”加密后的值。
+        var result = encryptStringWithSalt("0123456789", "测试");
+        Logger.info(result);
+        输出：2GmW2uRDEepfw+XkBETxnw==
+    - name: decryptStringWithSalt
+      segment: |
+        // decryptStringWithSalt(salt: STRING, value: STRING):STRING
+        var result = decryptStringWithSalt(salt, value);
+      sample: |
+        说明：
+        使用 decryptStringWithSalt 函数来解密已经加密的字符串。
+
+        语法：
+        var result = decryptStringWithSalt(salt, value);
+        
+        参数：
+        salt: 盐值（长度大于等于10）
+        value: 加密后的字符串
+
+        示例：
+        盐值是“0123456789”，查看字符串“2GmW2uRDEepfw+XkBETxnw==”解密后的值。
+        var result = decryptStringWithSalt("0123456789", "2GmW2uRDEepfw+XkBETxnw==");
+        Logger.info(result);
+        输出：测试
+    - name: base64EncodeString
+      segment: |
+        // base64EncodeString(value: STRING):STRING
+        var result = base64EncodeString(value);
+      sample: |
+        说明：
+        使用 base64EncodeString 函数来进行Base64编码方式加密字符串。
+
+        语法：
+        var result = base64EncodeString(value);
+        
+        参数：
+        value: 待加密的字符串
+
+        示例：
+        var result = base64EncodeString("测试");
+        Logger.info(result);
+        输出：5rWL6K+V
+    - name: base64DecodeString
+      segment: |
+        // base64DecodeString(value: STRING):STRING
+        var result = base64DecodeString(value);
+      sample: |
+        说明：
+        使用 base64DecodeString 函数来进行Base64解码方式解密字符串。
+
+        语法：
+        var result = base64DecodeString(value);
+        
+        参数：
+        value: 待解密的Base64字符串
+
+        示例：
+        var result = base64DecodeString("5rWL6K+V");
+        Logger.info(result);
+        输出：测试
+    - name: base64EncodeBytes
+      segment: |
+        // base64EncodeBytes(value: JSON):STRING
+        var result = base64EncodeBytes(value);
+      sample: |
+        说明：--------------------------------------------------TODO
+        使用 base64EncodeBytes 函数来进行用Base64编码方式加密字节流。
+
+        语法：
+        var result = base64EncodeBytes(value);
+        
+        参数：
+        value: 待加密的字节流
+
+        示例：
+        var result = base64EncodeBytes("5rWL6K+V");
+        Logger.info(result);
+        输出：测试
+    - name: base64DecodeBytes
+      segment: |
+        // base64DecodeBytes(value: STRING):JSON
+        var result = base64DecodeBytes(value);
+      sample: |
+        说明：--------------------------------------------------TODO
+        使用 base64DecodeBytes 函数来进行用Base64解码方式解密字节流。
+
+        语法：
+        var result = base64DecodeBytes(value);
+        
+        参数：
+        value: 待解密的Base64字符串
+
+        示例：
+        var result = base64DecodeBytes("5rWL6K+V");
+        Logger.info(result);
+        输出：测试
+  # DateUtils
+  - category: DateUtils
+    segments:
+      - name: difference
+        segment: |
+          // difference(date1: DATETIME, date2: DATETIME):DOUBLE
+          var result = difference(date1, date2);
+        sample: |
+          说明：
+          计算两个日期之间的差（毫秒）。
+          
+          语法：
+          var result = difference(date1, date2);
+          
+          参数：
+          date1: 第一个日期，DATETIME类型（时间戳），例如：1696516200000。
+          date2: 第二个日期，DATETIME类型（时间戳），例如：1697516200000。
+          
+          返回值：
+          相差毫秒数。
+          
+          示例：
+          计算两个日期之间的差。
+          var result = difference("1696516200000", "1697516200000");
+          在这个例子中，result 的值是“-1000000000”。
+      - name: getOffset
+        segment: |
+          // getOffset(dateValue: DATETIME):INT
+          var result = getOffset(dateValue);
+        sample: |
+          说明：
+          获取当前默认时区与 UTC（协调世界时） 的偏移量（以毫秒为单位）。
+          
+          语法：
+          var result = getOffset(dateValue);
+          
+          参数：
+          dateValue: 需要计算的日期值，DATETIME类型（时间戳），例如：1696516200000。
+          
+          返回值：
+          偏移量（以毫秒为单位）。
+          
+          示例：
+          获取当前默认时区与 UTC（协调世界时） 的偏移量。
+          var result = getOffset("1696516200000");
+          在这个例子中 result 的值是 28800000 毫秒，说明当前指定日期时区与UTC相差8个小时。
+      - name: addMilliseconds
+        segment: |
+          // addMilliseconds(dateValue: DATETIME, amount: DOUBLE):STRING
+          var result = addMilliseconds(dateValue, amount);
+        sample: |
+          说明：
+          在日期值上添加（或减去）指定的毫秒数，并返回新的日期时间戳字符串。
+          
+          语法：
+          var result = addMilliseconds(dateValue, amount);
+          
+          参数：
+          dateValue: 需要计算的日期值，DATETIME类型（时间戳），例如：1696516200000。
+          amount: 添加量，DOUBLE类型。
+          
+          返回值：
+          新的日期字符串，按时间戳返回。
+          
+          示例：
+          “1696516200000”的ISO格式是“2023-10-05T22:30:00.000+08:00”，是星期四。
+          计算增加二十毫秒，获取新的日期。
+          var result = addMilliseconds("1696516200000", 20);
+          在这个例子中，result 的值是“1696516202020”。
+          “1696516202020”的ISO格式是“2023-10-05T22:30:02.020+08:00”，可以看出增加了二十毫秒。
+      - name: addSeconds
+        segment: |
+          // addSeconds(dateValue: DATETIME, amount: DOUBLE):STRING
+          var result = addSeconds(dateValue, amount);
+        sample: |
+          说明：
+          在日期值上添加（或减去）指定的秒数，并返回新的日期时间戳字符串。
+          
+          语法：
+          var result = addSeconds(dateValue, amount);
+          
+          参数：
+          dateValue: 需要计算的日期值，DATETIME类型（时间戳），例如：1696516200000。
+          amount: 添加量，DOUBLE类型。
+          
+          返回值：
+          新的日期字符串，按时间戳返回。
+          
+          示例：
+          “1696516200000”的ISO格式是“2023-10-05T22:30:00.000+08:00”，是星期四。
+          计算增加两秒，获取新的日期。
+          var result = addSeconds("1696516200000", 2);
+          在这个例子中，result 的值是“1696516202000”。
+          “1696516202000”的ISO格式是“2023-10-05T22:30:02.000+08:00”，可以看出增加了两秒。
+      - name: addMinutes
+        segment: |
+          // addMinutes(dateValue: DATETIME, amount: DOUBLE):STRING
+          var result = addMinutes(dateValue, amount);
+        sample: |
+          说明：
+          在日期值上添加（或减去）指定的分钟数，并返回新的日期时间戳字符串。
+          
+          语法：
+          var result = addMinutes(dateValue, amount);
+          
+          参数：
+          dateValue: 需要计算的日期值，DATETIME类型（时间戳），例如：1696516200000。
+          amount: 添加量，DOUBLE类型。
+          
+          返回值：
+          新的日期字符串，按时间戳返回。
+          
+          示例：
+          “1696516200000”的ISO格式是“2023-10-05T22:30:00.000+08:00”，是星期四。
+          计算增加两分钟，获取新的日期。
+          var result = addMinutes("1696516200000", 2);
+          在这个例子中，result 的值是“1696516320000”。
+          “1696516320000”的ISO格式是“2023-10-05T22:32:00.000+08:00”，可以看出增加了两分钟。
+      - name: addHours
+        segment: |
+          // addHours(dateValue: DATETIME, amount: DOUBLE):STRING
+          var result = addHours(dateValue, amount);
+        sample: |
+          说明：
+          在日期值上添加（或减去）指定的小时数，并返回新的日期时间戳字符串。
+          
+          语法：
+          var result = addHours(dateValue, amount);
+          
+          参数：
+          dateValue: 需要计算的日期值，DATETIME类型（时间戳），例如：1696516200000。
+          amount: 添加量，DOUBLE类型。
+          
+          返回值：
+          新的日期字符串，按时间戳返回。
+          
+          示例：
+          “1696516200000”的ISO格式是“2023-10-05T22:30:00.000+08:00”，是星期四。
+          计算增加两小时，获取新的日期。
+          var result = addHours("1696516200000", 2);
+          在这个例子中，result 的值是“1696523400000”。
+          “1696523400000”的ISO格式是“2023-10-06T00:30:00.000+08:00”，可以看出增加了两小时。
+      - name: addDays
+        segment: |
+          // addDays(dateValue: DATETIME, amount: DOUBLE):STRING
+          var result = addDays(dateValue, amount);
+        sample: |
+          说明：
+          在日期值上加上（或减去）指定的天数，并返回新的日期时间戳字符串。
+          
+          语法：
+          var result = addDays(dateValue, amount);
+          
+          参数：
+          dateValue: 需要计算的日期值，DATETIME类型（时间戳），例如：1696516200000。
+          amount: 添加量，DOUBLE类型。
+          
+          返回值：
+          新的日期字符串，按时间戳返回。
+          
+          示例：
+          “1696516200000”的ISO格式是“2023-10-05T22:30:00.000+08:00”，是星期四。
+          计算增加两天，获取新的日期。
+          var result = addDays("1696516200000", 2);
+          在这个例子中，result 的值是“1696689000000”。
+          “1696689000000”的ISO格式是“2023-10-07T22:30:00.000+08:00”，可以看出增加了两天。
+      - name: addMonths
+        segment: |
+          // addMonths(dateValue: DATETIME, amount: DOUBLE):STRING
+          var result = addMonths(dateValue, amount);
+        sample: |
+          说明：
+          在日期值上添加（或减去）指定的月数，并返回新的日期字符串。
+          
+          语法：
+          var result = addMonths(dateValue, amount);
+          
+          参数：
+          dateValue: 需要计算的日期值，DATETIME类型，例如：1696516200000。
+          amount: 添加量，DOUBLE类型。
+          
+          返回值：
+          新的日期字符串，按时间戳返回。
+          
+          示例：
+          “1696516200000”的ISO格式是“2023-10-05T22:30:00.000+08:00”，是星期四。
+          计算增加两个月，获取新的日期。
+          var result = addMonths("1696516200000", 2);
+          在这个例子中，result 的值是“1701786600000”。
+          “1701786600000”的ISO格式是“2023-12-05T22:30:00.000+08:00”，可以看出增加了两个月。
+      - name: addYears
+        segment: |
+          // addYears(dateValue: DATETIME, amount: DOUBLE):STRING
+          var result = addYears(dateValue, amount);
+        sample: |
+          说明：
+          在日期值上加上（或减去）指定的年数，并返回新的日期字符串。
+          
+          语法：
+          var result = addYears(dateValue, amount);
+          
+          参数：
+          dateValue: 需要计算的日期值，DATETIME类型，例如：1696516200000。
+          amount: 添加量，DOUBLE类型。
+          
+          返回值：
+          新的日期字符串，按时间戳返回。
+          
+          示例：
+          “1696516200000”的ISO格式是“2023-10-05T22:30:00.000+08:00”，是星期四。
+          计算增加两年，获取新的日期。
+          var result = addYears("1696516200000", 2);
+          在这个例子中，result 的值是“1759674600000”。
+          “1759674600000”的ISO格式是“2025-10-05T22:30:00.000+08:00”，可以看出增加了两年。
+      - name: dayOfWeek
+        segment: |
+          // dayOfWeek(dateValue: DATETIME):DOUBLE
+          var result = dayOfWeek(dateValue);
+        sample: |
+          说明：
+          获取给定日期是星期几（星期一= 1，星期日= 7）。
+          
+          语法：
+          var result = dayOfWeek(dateValue);
+          
+          参数：
+          dateValue: DATETIME类型数据，例如：1696516200000（DATETIME类型按时间戳输出）。
+          
+          返回值：
+          星期几（星期一=1，星期日=7），DOUBLE类型。
+          
+          示例：
+          “1696516200000”的ISO格式是“2023-10-05T22:30:00.000+08:00”，是星期四。
+          查看DATETIME类型数据“1696516200000”是星期几。
+          var result = dayOfWeek("1696516200000");
+          在这个例子中，result 的值是“4”，从结果中可以看出2023年10月5日是星期四。
+      - name: dayOfYear
+        segment: |
+          // dayOfYear(dateValue: DATETIME):DOUBLE
+          var result = dayOfYear(dateValue);
+        sample: |
+          说明：
+          获取给定日期在当年的第几天（0-366）。
+          
+          语法：
+          var result = dayOfYear(dateValue);
+          
+          参数：
+          dateValue: DATETIME类型数据，例如：1696516200000
+          
+          返回值：
+          当年的第几天（0-366），DOUBLE类型。
+          
+          示例：
+          “1696516200000”的ISO格式是“2023-10-05T22:30:00.000+08:00”。
+          查看DATETIME类型数据“1696516200000”是当年第几天。
+          var result = dayOfYear("1696516200000");
+          在这个例子中，result 的值是“278”，从结果中可以看出2023年10月5日是2023年的第278天。
+      - name: dateMin
+        segment: |
+          // dateMin(date1: DATETIME, date2: DATETIME):DOUBLE
+          var result = dateMin(date1, date2);
+        sample: |
+          说明：
+          计算两个日期的最小值，与 dateMax() 函数相反。
+          
+          语法：
+          var result = dateMin(date1, date2);
+          
+          参数：
+          date1: DATETIME类型数据，例如：1696516200000
+          date2: DATETIME类型数据，例如：1697516200000
+          
+          返回值：
+          返回两者中小的那一个日期，DOUBLE类型。
+          
+          示例：
+          比较DATETIME类型数据“1696516200000”和“1697516200000”，并返回两者中小的那一个。
+          var result = dateMin("1696516200000", "1697516200000");
+          在这个例子中，result 的值是“1696516200000”，result 将是两者中小的那一个DATETIME类型日期数据。
+      - name: dateMax
+        segment: |
+          // dateMax(date1: DATETIME, date2: DATETIME):DOUBLE
+          var result = dateMax(date1, date2);
+        sample: |
+          说明：
+          计算两个日期的最大值，与 dateMin() 函数相反。
+          
+          语法：
+          var result = dateMax(date1, date2);
+          
+          参数：
+          date1: DATETIME类型数据，例如：1696516200000
+          date2: DATETIME类型数据，例如：1697516200000
+          
+          返回值：
+          返回两者中大的那一个日期，DOUBLE类型。
+          
+          示例：
+          比较DATETIME类型数据“1696516200000”和“1697516200000”，并返回两者中大的那一个。
+          var result = dateMax("1696516200000", "1697516200000");
+          在这个例子中，result 的值是“1697516200000”，result 将是两者中大的那一个DATETIME类型日期数据。
+      - name: format
+        segment: |
+          // format(dateValue: DATETIME, dateFormat: STRING):STRING
+          var result = format(dateValue, dateFormat);
+        sample: |
+          说明：
+          使用特定格式设置日期的格式并返回。
+          
+          语法：
+          var result = format(dateValue, dateFormat);
+          
+          参数：
+          dateValue: DATETIME类型数据，例如：1696516200000
+          dateFormat: 是一个字符串，表示日期时间的格式模式。这个模式定义了如何解析或格式化日期时间。例如：
+            "yyyy-MM-dd" 表示年份-月份-日期（如 2023-10-05）。
+            "dd/MM/yyyy HH:mm:ss" 表示日期/月份/年份 小时:分钟:秒（如 05/10/2023 14:30:00）。
+          
+          返回值：
+          返回一个指定格式的日期字符串。
+
+          示例：
+          假设 dateFormat 是 "yyyy-MM-dd"，dateValue 是 "1696516200000"，那么代码将解析这个DATETIME并生成一个日期字符串。
+          var result = format("1696516200000", "yyyy-MM-dd");
+          在这个例子中，result 的值是“2023-10-05”，result 是一个日期字符串，表示2023年10月5日。
+      - name: parseDate
+        segment: |
+          // parseDate(stringDate: STRING, dateFormat: STRING):DATETIME
+          var result = parseDate(stringDate, dateFormat);
+        sample: |
+          说明
+          使用特定格式解析日期，并生成一个 DateTime 对象。
+          
+          语法：
+          var result = parseDate(stringDate, dateFormat);
+          
+          参数：
+          stringDate: 是一个字符串，表示你要解析的日期时间值。这个字符串的格式应该与 format 中定义的格式模式相匹配。例如：
+            如果 dateFormat 是 "yyyy-MM-dd"，那么 stringDate 可能是 "2023-10-05"。
+            如果 dateFormat 是 "dd/MM/yyyy HH:mm:ss"，那么 stringDate 可能是 "05/10/2023 14:30:00"。
+          dateFormat: 是一个字符串，表示日期时间的格式模式。这个模式定义了如何解析或格式化日期时间。例如：
+            "yyyy-MM-dd" 表示年份-月份-日期（如 2023-10-05）。
+            "dd/MM/yyyy HH:mm:ss" 表示日期/月份/年份 小时:分钟:秒（如 05/10/2023 14:30:00）。
+          
+          返回值：
+          按照指定格式生成一个 DateTime 对象。
+          
+          示例：
+          假设 dateFormat 是 "yyyy-MM-dd"，stringDate 是 "2023-10-05"，那么代码将解析这个字符串并生成一个 DateTime 对象，表示 2023年10月5日。
+          var result = parseDate("2023-10-05", "yyyy-MM-dd");
+          在这个例子中，result 将是一个 DateTime 对象，表示2023年10月5日。
+          
+          注意事项：
+          dateFormat 和 stringDate 必须匹配，否则会抛出 IllegalArgumentException。
+      - name: formatISO
+        segment: |
+          // formatISO(dateValue: DATETIME):STRING
+          var result = formatISO(dateValue);
+        sample: |
+          说明：
+          使用ISO格式格式化日期。
+          
+          语法：
+          var result = formatISO(dateValue);
+          
+          参数：
+          dateValue: DATETIME类型数据，例如：1696516200000
+          
+          返回值：
+          使用ISO格式格式化后的日期。
+          
+          示例：
+          假设使用ISO格式把DATETIME类型数据“1696516200000”进行格式化。
+          var result = formatISO("1696516200000");
+          在这个例子中，result 的值是“2023-10-05T22:30:00.000+08:00”。
+      - name: parseDateISO
+        segment: |
+          // parseDateISO(stringDate: STRING):DATETIME
+          var result = parseDateISO(stringDate);
+        sample: |
+          说明：
+          使用ISO格式解析日期。
+          
+          语法：
+          var result = parseDateISO(stringDate);
+          
+          参数：
+          stringDate: stringDate 是一个字符串，表示一个符合 ISO 8601 标准的日期时间格式。
+          
+          stringDate 的示例：
+          以下是一些合法的 stringDate 值：
+          "2023-10-05T14:30:00Z"
+            表示 2023 年 10 月 5 日 14:30:00 UTC 时间。
+          "2023-10-05T14:30:00+02:00"
+            表示 2023 年 10 月 5 日 14:30:00，时区偏移为 +02:00。
+          "2023-10-05T14:30:00"
+            表示 2023 年 10 月 5 日 14:30:00，无时区信息。
+          "2023-10-05"
+            表示 2023 年 10 月 5 日，无时间信息。
+          "2023-10-05T14:30:00.123Z"
+            表示 2023 年 10 月 5 日 14:30:00.123 UTC 时间。
+          
+          返回值：
+          DATETIME对象，（DATETIME类型按时间戳输出）。
+          
+          ISO 8601 日期时间格式：
+          ISO 8601 是一种国际标准的日期和时间表示方法。常见的格式包括：
+            完整日期时间（带时区）：
+              "2023-10-05T14:30:00Z"（UTC 时间）
+              "2023-10-05T14:30:00+02:00"（带时区偏移）
+            完整日期时间（无时区）：
+              "2023-10-05T14:30:00"
+            仅日期：
+              "2023-10-05"
+            仅时间：
+              "14:30:00"
+            其他变体：
+              "2023-10-05T14:30:00.123"（带毫秒）
+              "20231005T143000Z"（紧凑格式）
+          
+          示例：
+          假设 stringDate 是 "2023-10-05T14:30:00Z"，代码将解析这个字符串并生成一个 DateTime 对象，表示 2023年10月5日 14:30:00 UTC 时间。
+          var result = parseDateISO("2023-10-05T14:30:00Z");
+          在这个例子中，result 的值是“1696516200000”。
+  # GeneralUtils
+  - category: GeneralUtils
+    segments:
+      - name: md5
+        segment: |
+          // md5(data: STRING):STRING
+          var result = md5(data);
+        sample: |
+          说明：
+          生成指定字符串的MD5值。
+          
+          语法：
+          var result = md5(data);
+          
+          参数：
+          data: 需要生成MD5的字符串。
+          
+          返回值：
+          MD5
+          
+          示例：
+          生成字符串“测试字符串”的MD5。
+          var result = md5("测试字符串");
+          在这个例子中，result 的值是“1f3ca051028d1d1e95a6f4e269d727ab”。
+      - name: uuid
+        segment: |
+          // uuid():STRING
+          var result = uuid();
+        sample: |
+          说明：
+          生成随机的UUID。
+          
+          语法：
+          var result = uuid();
+          
+          返回值：
+          UUID
+          
+          示例：
+          生成一个随机的UUID。
+          var result = uuid();
+          在这个例子中，result 的值是“dd7cbf86-d787-44df-ae50-79d297f1acff”。
+      - name: sleep
+        segment: |
+          // sleep():INT
+          var result = sleep(undefined);
+        sample: |
+          说明：
+          暂停指定的毫秒数。
+          
+          语法：
+          var result = sleep(ms);
+          
+          参数：
+          ms: 毫秒数，大于0、小于60000。
+          
+          返回值：
+          暂停的毫秒数。
+          
+          示例：
+          暂停3000毫秒。
+          var result = sleep("3000");
+          在这个例子中，result 的值是“3000”。
+      - name: getHostIPAddress
+        segment: |
+          var result = getHostIPAddress(name);
+        sample: |
+          说明：
+          获取绑定到特定主机名的IP地址。
+          
+          语法：
+          // getHostIPAddress(name: STRING):STRING
+          var result = getHostIPAddress(name);
+          
+          参数：
+          name: 主机名字，即hostname
+          
+          返回值：
+          主机名对应的IP地址。
+          
+          示例：
+          获取主机名为“ambari-1”的IP地址。
+          var result = getHostIPAddress("ambari-1");
+          在这个例子中，result 的值是“192.168.6.104”。
+      - name: formatNumber
+        segment: |
+          // formatNumber(value: DOUBLE, format: STRING):STRING
+          var result = formatNumber(value, format);
+        sample: |
+          说明：
+          使用 formatNumber 函数来格式化数字。
+          
+          语法：
+          var result = formatNumber(value, format);
+          
+          参数：
+          value: 被格式化的数字，DOUBLE类型。 
+          format: 模式字符串，数字按照这种格式来格式化。
+          
+          返回值：
+          依照模式字符串格式化后的数字。
+          
+          模式字符串：
+          #：可选的数字位，如果该位没有数字则不显示。
+          0：必须的数字位，如果该位没有数字则显示为0。
+          .：小数点分隔符。
+          ,：千位分隔符。
+          
+          例如：
+          #,##0.00：格式化数字为带有千位分隔符和两位小数的形式。
+          0.000：格式化数字为至少一位整数和三位小数的形式。
+          
+          示例：
+          用模式字符串“#,##0.00000”来格式化DOUBLE类型的数字“12345.6789”。
+          var result = formatNumber("12345.6789", "#,##0.00000");
+          在这个例子中，result 的值是“12,345.67890”。
+        
+    
+    
+    

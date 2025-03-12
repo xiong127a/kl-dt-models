@@ -9,7 +9,7 @@ segments:
       if () {
 
       }
-    description: |
+    sample: |
       说明：
       使用 if 语句来规定假如条件为 true 时被执行的JavaScript代码块。
       
@@ -31,7 +31,7 @@ segments:
       } else {
 
       }
-    description: |
+    sample: |
       说明：
       使用 else 语句来规定假如条件为 false 时被执行的JavaScript代码块。
       
@@ -58,7 +58,7 @@ segments:
       } catch(err) {
 
       }
-    description: |
+    sample: |
       说明：
       try 语句允许您定义一个代码块，以便在执行时检测错误。
       catch 语句允许你定义一个要执行的代码块，如果 try 代码块中发生错误时该代码将被执行。
@@ -111,7 +111,7 @@ segments:
   - name: debug
     segment: |
       logger.debug("");
-    description: |
+    sample: |
       说明：
       代码执行至插入位置时，向Script日志中输出Debug(调试)级别的调试日志。
       输出日志可在[资源管理]->[日志查询]模块中查询。
@@ -127,7 +127,7 @@ segments:
   - name: info
     segment: |
       logger.info("");
-    description: |
+    sample: |
       说明：
       代码执行至插入位置时，向Script日志中输出info(信息)级别的调试日志。
       输出日志可在[资源管理]->[日志查询]模块中查询。
@@ -143,7 +143,7 @@ segments:
   - name: warn
     segment: |
       logger.warn("");
-    description: |
+    sample: |
       说明：
       代码执行至插入位置时，向Script日志中输出warn(告警)级别的调试日志。
       输出日志可在[资源管理]->[日志查询]模块中查询。
@@ -159,7 +159,7 @@ segments:
   - name: error
     segment: |
       logger.error("");
-    description: |
+    sample: |
       说明：
       代码执行至插入位置时，向Script日志中输出error(错误)级别的调试日志。
       输出日志可在[资源管理]->[日志查询]模块中查询。
@@ -180,7 +180,7 @@ segments:
     segment: |
       var str = "";
       var len = str.length;
-    description: |
+    sample: |
       说明：
       length是字符串的一个属性，用于返回字符串的字符长度.
       
@@ -199,7 +199,7 @@ segments:
 
       // charAt(position:NUMBER):STRING
       var ch = str.charAt(0);
-    description: |
+    sample: |
       说明：
       charAt()方法返回字符串对象中指定索引处的字符。
       
@@ -222,7 +222,7 @@ segments:
 
       // charCodeAt(position:NUMBER):NUMBER
       var code = str.charCodeAt(0);
-    description: |
+    sample: |
       说明：
       charCodeAt() 方法返回返回一个整数，该整数表示String对象中指定索引处的字符的Unicode编码。
       
@@ -245,7 +245,7 @@ segments:
 
       // indexOf(target:STRING):NUMBER
       var pos = str.indexOf("");
-    description: |
+    sample: |
       说明：
       indexOf() 方法用于查找子字符串在当前字符串中第一次出现的位置。
       
@@ -269,7 +269,7 @@ segments:
 
       // lastIndexOf(target:STRING):NUMBER
       var pos = str.lastIndexOf("");
-    description: |
+    sample: |
       说明：
       lastIndexOf() 方法将从后向前(从右往左)搜索子字符串，并返回子字符串第一次出现的位置。
       由于是从后向前搜索，第一次出现的位置就是该子字符串在当前字符串中最后一次出现的位置。
@@ -299,7 +299,7 @@ segments:
 
       // substring(start:NUMBER, end:NUMBER):STRING
       var res = str.substring(0, 1);
-    description: |
+    sample: |
       说明：
       substring() 方法用于返回当前字符串中一个连续的片段。
       
@@ -326,7 +326,7 @@ segments:
 
       // substr(start:NUMBER, length:NUMBER):STRING
       var res = str.substr(0, 1);
-    description: |
+    sample: |
       说明：
       substr() 用于返回当前字符串中一个连续的片段。
       
@@ -354,7 +354,7 @@ segments:
 
       // slice(start:NUMBER, end:NUMBER):STRING
       var res = str.slice(0, 1);
-    description: |
+    sample: |
       说明：
       slice() 方法用于返回当前字符串中一个连续的片段。
       
@@ -383,7 +383,7 @@ segments:
 
       // trim():STRING
       var res = str.trim();
-    description: |
+    sample: |
       说明：
       trim() 方法用于删除字符串两端的空白符。
       
@@ -400,7 +400,7 @@ segments:
     segment: |
       var str = "";
       var res = str.toUpperCase();
-    description: |
+    sample: |
       说明：
       通过 toUpperCase() 将当前字符串中的所有字母转为大写，并返回转换后的字符串。
       该函数基于常规的Unicode大小写映射进行转换。
@@ -418,7 +418,7 @@ segments:
     segment: |
       var str = "";
       var res = str.toLowerCase();
-    description: |
+    sample: |
       说明：
       通过 toLowerCase() 将当前字符串的所有字母转为小写，并返回转换后的字符串。
       该函数基于常规的Unicode大小写映射进行转换。。
@@ -438,7 +438,7 @@ segments:
 
       // split(separator:STRING):ARRAY
       var arr = str.split("");
-    description: |
+    sample: |
       说明：
       可以通过 split() 方法使用指定分隔符分割字符串，并返回分割后的若干个子字符串组成的数组。
       
@@ -473,7 +473,7 @@ segments:
 
       // concat(string:STRING):STRING
       var str3 = str1.concat(str2);
-    description: |
+    sample: |
       说明：
       concat() 方法将当前字符串与指定字符串进行拼接，并返回拼接后的字符串。。
       
@@ -499,7 +499,7 @@ segments:
 
       // match(search:STRING):STRING
       var res = str.match(searchStr);
-    description: |
+    sample: |
       说明：
       match() 方法用于使用指定的正则表达式模式在当前字符串中进行匹配查找，并返回数组形式的查找结果。
       
@@ -524,7 +524,7 @@ segments:
 
       // replace(search:STRING, new:STRING):STRING
       var res = str.replace(searchStr, newStr);
-    description: |
+    sample: |
       说明：
       replace() 函数用于使用指定字符串替换当前字符串中匹配指定正则表达式模式的子字符串，并返回完成替换后的字符串。
       
@@ -553,7 +553,7 @@ segments:
 
       // search(target:STRING):NUMBER
       var pos = str.search("");
-    description: |
+    sample: |
       说明：
       search() 函数使用指定的正则表达式查找指定子字符串在当前字符串中第一次出现的位置下标，下标取值从0开始.
       
@@ -589,7 +589,7 @@ segments:
 
       // toString():STRING
       var str = num.toString();
-    description: |
+    sample: |
       说明：
       toString() 方法以字符串返回数值，所有数字方法可用于任意类型的数字(字面量、变量或表达式)
       
@@ -614,7 +614,7 @@ segments:
 
       // toFixed(length:NUMBER):NUMBER
       var res = num.toFixed(0);
-    description: |
+    sample: |
       说明：
       方法可把 Number 类型数据四舍五入为指定小数位数的数字。
       但是其四舍五入的规则与数学中的规则不同，使用的是银行家舍入规则：所谓银行家舍入法，其实质是一种四舍六入五取偶（又称四舍六入五留双）法.
@@ -644,7 +644,7 @@ segments:
     
       // toPrecision(length:NUMBER):STRING
       var str = num.toPrecision(0);
-    description: |
+    sample: |
       说明：
       toPrecision()函数返回一个字符串，该字符串以以指数记数法或定点记数法来表示当前数值。
       
@@ -679,7 +679,7 @@ segments:
 
       // Number(param:ANY):NUMBER
       var num = Number(param);
-    description: |
+    sample: |
       说明：
       用于结合new关键字构造一个表示数值的Number对象, 或者将其它数据类型转换为Number数据类型的原始数值。
       
@@ -721,7 +721,7 @@ segments:
 
       // parseInt(string:STRING, radix:NUMBER):NUMBER
       var num = parseInt(str, radix);
-    description: |
+    sample: |
       说明：
       parseInt() 函数可解析一个字符串，并返回一个整数。
       
@@ -750,7 +750,7 @@ segments:
 
       // parseFloat(string:STRING):NUMBER
       var num = parseFloat(str);
-    description: |
+    sample: |
       说明：
       parseInt() 函数可解析一个字符串，并返回一个浮点数。
       
@@ -785,7 +785,7 @@ segments:
 
       // toString():STRING
       var str = arr.toString();
-    description: |
+    sample: |
       说明：
       toString() 方法用于将当前对象以字符串(逗号分隔)的形式返回。
       
@@ -804,7 +804,7 @@ segments:
 
       // join(separator:STRING):STRING
       var str = arr.join(separator);
-    description: |
+    sample: |
       说明：
       join() 方法返回一个字符串，该字符串由当前数组的所有元素，并且元素之间以指定的分隔符连接起来所组成。
       
@@ -828,7 +828,7 @@ segments:
 
       // push(param:ANY):NUMBER
       var len = arr.push(str);
-    description: |
+    sample: |
       说明：
       push() 方法用于向当前数组的添加一个或多个元素，并返回新的数组长度。新的元素将会依次添加到数组的末尾。
       
@@ -852,7 +852,7 @@ segments:
     segment: |
       var arr = [];
       arr.pop();
-    description: |
+    sample: |
       说明：
       pop() 方法用于从当前数组中移除最后一个元素，并返回移除的元素。
       
@@ -870,7 +870,7 @@ segments:
     segment: |
       var arr = [];
       arr.shift();
-    description: |
+    sample: |
       说明：
       shift() 方法用于从当前数组中移除第一个元素, 同时将所有其他元素“位移”到更低的索引，并返回移除的元素。
       
@@ -890,7 +890,7 @@ segments:
 
       // unshift(param:ANY):NUMBER
       var len = arr.unshift(str);
-    description: |
+    sample: |
       说明：
       unshift() 方法用于向当前数组的开头位置插入一个或多个指定的元素，同时“反向位移”旧元素, 并返回插入后的数组长度。
       
@@ -915,7 +915,7 @@ segments:
 
       // splice(pos:NUMBER, len:NUMBER):ARRAY
       var arr2 = arr1.splice(0, 0, "", "");
-    description: |
+    sample: |
       说明：
       splice() 方法用于从当前数组中移除一部分连续的元素。
       如有必要，还可以在所移除元素的位置上插入一个或多个新的元素。
@@ -952,7 +952,7 @@ segments:
 
       // concat(array:ARRAY):ARRAY
       var arr3 = arr1.concat(arr2);
-    description: |
+    sample: |
       说明：
       concat() 方法用于将当前数组和任何其他项合并(拼接)成为一个新数组。
       
@@ -990,7 +990,7 @@ segments:
 
       // slice(start:NUMBER, end:NUMBER):ARRAY
       var arr2 = arr1.slice(0, 1);
-    description: |
+    sample: |
       说明：
       slice() 方法返回当前数组的一部分(连续的一段，以数组的形式返回)。
       
@@ -1021,7 +1021,7 @@ segments:
 
       // reverse():ARRAY
       var arr2 = arr1.reverse();
-    description: |
+    sample: |
       说明：
       reverse() 方法用于将当前数组的元素顺序全部反转，并返回元素顺序反转后的数组。
       
@@ -1046,7 +1046,7 @@ segments:
     segment: |
       var arr1 = [];
       var arr2 = arr1.filter(function(currentValue,index,arr){});
-    description: |
+    sample: |
       说明：
       filter() 方法用于创建一个新的数组，新数组中的元素是通过检查指定数组中符合条件的所有元素。
       
@@ -1071,7 +1071,7 @@ segments:
     segment: |
       var arr = [];
       arr.forEach(function(currentValue, index, arr){});
-    description: |
+    sample: |
       说明：
       forEach() 方法为每个数组元素调用一次函数（回调函数）。
       
@@ -1094,7 +1094,7 @@ segments:
     segment: |
       var arr1 = [];
       var arr2 = arr1.map(function(currentValue,index,arr){});
-    description: |
+    sample: |
       说明：
       map() 方法按照原始数组元素顺序依次处理元素, 并返回一个新数组，数组中的元素为原始数组元素调用函数处理后的值。
       
@@ -1122,7 +1122,7 @@ segments:
     segment: |
       var date = new Date();
       date.getFullYear();
-    description: |
+    sample: |
       说明：
       getFullYear() 方法用于使用当地时间返回当前Date对象中的年份值。也就是"年月日"中"年"的数值。
                     例如：2013年7月15日，就返回2013；公元前123年5月12日，就返回-123。
@@ -1140,7 +1140,7 @@ segments:
     segment: |
       var date = new Date();
       date.getMonth();
-    description: |
+    sample: |
       说明：
       getMonth() 方法用于使用当地时间返回当前Date对象中的月份值。也就是"年月日"中"月"的数值。
                  例如：2008年8月15日，就返回7；2013年1月30日，就返回0。
@@ -1159,7 +1159,7 @@ segments:
     segment: |
       var date = new Date();
       date.getDate();
-    description: |
+    sample: |
       说明：
       getDate() 方法用于使用当地时间返回当前Date对象中一个月第几天的值。也就是"年份-月份-日期"中"日期"的数值。
       例如：2013年7月15日，就返回15。
@@ -1178,7 +1178,7 @@ segments:
     segment: |
       var date = new Date();
       date.getDay();
-    description: |
+    sample: |
       说明：
       getDay() 方法用于使用当地时间返回当前Date对象中该天的星期值。
       例如：2013年7月15日(星期一)，就返回1；2013年7月21日(星期日)，就返回0。
@@ -1197,7 +1197,7 @@ segments:
     segment: |
       var date = new Date();
       date.getHours();
-    description: |
+    sample: |
       说明：
       getHours()函数用于使用当地时间返回当前Date对象中的小时值。也就是"年月日 时分秒"中"时"的数值。
       例如："2013年7月15日 18:12:59"，就返回18；"2014年7月7日 00:23:42"，就返回0。
@@ -1215,7 +1215,7 @@ segments:
     segment: |
       var date = new Date();
       date.getMinutes();
-    description: |
+    sample: |
       说明：
       getMinutes()函数用于使用当地时间返回当前Date对象中的分钟值。也就是"年月日 时分秒"中"分"的数值。
       
@@ -1232,7 +1232,7 @@ segments:
     segment: |
       var date = new Date();
       date.getSeconds();
-    description: |
+    sample: |
       说明：
       getSeconds() 方法用于使用当地时间返回当前Date对象中的秒值。也就是"年月日 时分秒"中"秒"的数值。
       例如：2022年4月13日 15:23:56，就返回56。
@@ -1250,7 +1250,7 @@ segments:
     segment: |
       var date = new Date();
       date.getTime();
-    description: |
+    sample: |
       说明：
       getTime() 方法用于使用当地时间返回当前Date对象中的时间值。
                 该时间值表示从1970年1月1日午夜开始，到当前Date对象时，所经过的毫秒数，以格林威治时间为准。
@@ -1272,7 +1272,7 @@ segments:
 
       // setFullYear(year:NUMBER, month:NUMBER, day:NUMBER)
       date.setFullYear(2019, 0, 1);
-    description: |
+    sample: |
       说明：
       setFullYear()函数用于基于当地时间设置当前Date对象的年份值。也就是"年月日"中"年"的数值。
       setFullYear()函数还可同时设置月份值和日期值。
@@ -1302,7 +1302,7 @@ segments:
 
       // setMonth(month:NUMBER (0-11))
       date.setMonth(0);
-    description: |
+    sample: |
       说明：
       setMonth() 方法用于基于当地时间设置当前Date对象中的月份值。也就是"年月日"中"月"的数值;
                  该函数还可同时设置日期值。
@@ -1331,7 +1331,7 @@ segments:
 
       // setDate(day:NUMBER (1-31))
       date.setDate(1);
-    description: |
+    sample: |
       说明：
       setDate()函数用于使用当地时间设置当前Date对象中一个月第几天的值。也就是"年份-月份-日期"中"日期"的数值。
       
@@ -1354,7 +1354,7 @@ segments:
 
       // setHours(hour:NUMBER (0-23))
       date.setHours(0);
-    description: |
+    sample: |
       说明：
       setHours() 方法用于基于当地时间设置当前Date对象中的小时值。也就是"年月日 时分秒"中"时"的数值。
                  该方法还可同时设置分钟值和秒值以及毫秒值。
@@ -1384,7 +1384,7 @@ segments:
 
       // setMinutes(min:NUMBER (0-59))
       date.setMinutes(0);
-    description: |
+    sample: |
       说明：
       setMinutes() 方法用于基于当地时间设置当前Date对象中的分钟值。也就是"年月日 时分秒"中"分"的数值。
                    该方法还可同时设置秒值和毫秒值。
@@ -1413,7 +1413,7 @@ segments:
 
       // setSeconds(sec:NUMBER (0-59))
       date.setSeconds(0);
-    description: |
+    sample: |
       说明：
       setSeconds() 方法用于基于当地时间设置当前Date对象中的秒值。也就是"年月日 时分秒"中"秒"的数值。
                    该方法还可同时设置毫秒值。
@@ -1444,7 +1444,7 @@ segments:
 
       // setTime(millisec:NUMBER)
       date.setTime(0);
-    description: |
+    sample: |
       说明：
       setTime() 方法用于设置当前Date对象中的日期和时间值。该方法通过指定时间距1970年1月1日午夜的毫秒数，来设置当前Date对象表示该时间。
       
@@ -1472,7 +1472,7 @@ segments:
 
       // ceil(num:NUMBER):NUMBER
       var num2 = Math.ceil(num1);
-    description: |
+    sample: |
       说明：
       Math.ceil()函数用于返回大于或等于指定数字的最小整数，一般称为向上取整。
       
@@ -1495,7 +1495,7 @@ segments:
 
       // floor(num:NUMBER):NUMBER
       var num2 = Math.floor(num1);
-    description: |
+    sample: |
       说明：
       Math.floor()函数用于返回小于或等于指定数字的最大整数，一般称为向下取整。
       
@@ -1518,7 +1518,7 @@ segments:
 
       // round(num:NUMBER):NUMBER
       var num2 = Math.round(num1);
-    description: |
+    sample: |
       说明：
       Math.round()函数用于返回将指定的数进行四舍五入后的整数。
       
@@ -1541,7 +1541,7 @@ segments:
     segment: |
       // random():NUMBER (0-1)
       var num = Math.random();
-    description: |
+    sample: |
       说明：
       Math.random()函数用于返回介于 0 到 1 之间的伪随机数(不包括 1)。
       
@@ -1558,7 +1558,7 @@ segments:
     segment: |
       // max(num1:NUMBER, num2:NUMBER, num3:NUMBER ...)
       var num = Math.max(0, 1);
-    description: |
+    sample: |
       说明：
       Math.max()函数用于返回一个或多个数中最大的数。
       
@@ -1582,7 +1582,7 @@ segments:
     segment: |
       // min(num1:NUMBER, num2:NUMBER, num3:NUMBER ...)
       var num = Math.min(0, 1);
-    description: |
+    sample: |
       说明：
       Math.min()函数用于返回一个或多个数中最小的数。
       
@@ -1610,7 +1610,7 @@ segments:
     segment: |
       // result: DATASET
       var dataset = Resources["DataSetUtils"].createDataSet();
-    description: |
+    sample: |
       说明：
       创建一个新的DataSet实例，返回的是一个不包含任何的表头(schema)和数据(data)的空DataSet.
       
@@ -1629,7 +1629,7 @@ segments:
           
           //logger.info(fieldcode);
       }
-    description: |
+    sample: |
       说明：
       遍历一个DataSet的列信息。
       
@@ -1656,7 +1656,7 @@ segments:
         //var value2 = row[yourfieldcode2];
         
       }
-    description: |
+    sample: |
       说明：
       遍历一个DataSet的所有数据。
       
@@ -1685,7 +1685,7 @@ segments:
       };
 
       yourdataset.addField(newfield);
-    description: |
+    sample: |
       说明：
       为当前的DataSet对象添加新列，如果同名列已存在，将会替换旧的列定义信息。
       
@@ -1714,7 +1714,7 @@ segments:
   - name: Remove Field Definition 
     segment: |
       yourdataset.removeField("YOURfieldcode");
-    description: |
+    sample: |
       说明：
       删除当前的DataSet对象指定的列，该列的数据也将同时被清理。
       
@@ -1739,7 +1739,7 @@ segments:
       };
 
       yourDataSet.addRow(yourObject);
-    description: |
+    sample: |
       说明：
       为DataSet新添加一行数据。
       
@@ -1767,7 +1767,7 @@ segments:
     segment: |
       var row = yourDataSet.getRow(rowIndex);
       //var value1 = row.yourfieldcode;
-    description: |
+    sample: |
       说明：
       获取当前的DataSet对象指定某一行的数据。
       
@@ -1788,7 +1788,7 @@ segments:
   - name: Remove Row
     segment: |
       yourDataSet.removeRow(rowIndex);
-    description: |
+    sample: |
       说明：
       删除当前的DataSet对象指定某一行的数据。
       
@@ -1808,7 +1808,7 @@ segments:
   - name: Remove All Row
     segment: |
       yourDataSet.removeAllRows();
-    description: |
+    sample: |
       说明：
       清空当前的DataSet对象的所有数据, 该操作不会对表头产生任何影响。
       
@@ -1823,7 +1823,7 @@ segments:
   - name: Get Row Count
     segment: |
       var rowCount = yourDataSet.rowCount();
-    description: |
+    sample: |
       说明：
       获取当前的DataSet对象数据的总行数。
       
@@ -1838,7 +1838,7 @@ segments:
   - name: Reverse
     segment: |
       yourDataSet.reverse();
-    description: |
+    sample: |
       说明：
       reverse()方法用于将当前DataSet的所有数据行顺序全部反转。
       例如，执行该操作后，数据表原来的第一行数据将被反转成为最后一行。
@@ -1858,7 +1858,7 @@ segments:
         ascending: true /* BOOLEAN, default is true */
       };
       yourDataSet.sort(sort);
-    description: |
+    sample: |
       说明：
       对当前的DataSet对象使用指定的列进行重排序。该操作不会删除数据表中的任何一行数据，只影响数据行的排列顺序
       
@@ -1889,7 +1889,7 @@ segments:
       };
 
       yourDataSet.filter(filter);
-    description: |
+    sample: |
       说明：
       按照过滤条件过滤当前的DataSet对象的所有数据行，只保留符合条件的行，不符合条件的行将被清理。
       该操作不会对表头产生任何影响, 并且过滤后剩余数据的排列顺序不变。
@@ -1922,7 +1922,7 @@ segments:
       };
 
       var deltetCount = yourDataSet.delete(filter);
-    description: |
+    sample: |
       说明：
       按照条件过滤当前的DataSet对象的所有数据行，符合条件的行将被删除，不符合条件的行将保留。
       该操作不会对表头产生任何影响, 并且过滤后剩余数据的排列顺序不变。
@@ -1949,7 +1949,7 @@ segments:
   - name: toJSON
     segment: |
       yourDataSet.toJSON();
-    description: |
+    sample: |
       说明：
       将当前的DataSet对象转换成JSON对象。
       
@@ -1969,7 +1969,7 @@ segments:
 
       // result: DATASET
       var dataset = Resources["DataSetUtils"].fromJSON(params);
-    description: |
+    sample: |
       说明：
       fromJSON()方法是toJSON()方法的逆操作，用于将toJSON()转化成的JSON对象，转换成为一个DataSet对象。
       
