@@ -43,10 +43,7 @@ import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.*;
-import com.zb.kl.kldtmetadata.types.AspectType;
-import com.zb.kl.kldtmetadata.types.ModelType;
-import com.zb.kl.kldtmetadata.types.OriginType;
-import com.zb.kl.kldtmetadata.types.ProcessType;
+import com.zb.kl.kldtmetadata.types.*;
 import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.excelOperate.ExcelOperateUtils;
@@ -528,6 +525,13 @@ public class LlmModelInformationServiceImpl extends ServiceImpl<LlmModelInformat
         definition.setCreateTime(modelInformation.getCreateTime());
         definition.setUpdateTime(modelInformation.getUpdateTime());
         definition.setCategory(AspectType.LLM.getName());
+        LLMType llmType;
+        try {
+            llmType = LLMType.valueOf(modelInformation.getLlmType());
+        } catch (Exception e) {
+            return null;
+        }
+        definition.setLlmType(llmType);
         // 模型属性
         List<PropertyDefinition> propertyDefinitionList = new ArrayList<>();
         List<LlmModelProperty> propertyList = propertyService.listByModelId(modelInformation.getId());
