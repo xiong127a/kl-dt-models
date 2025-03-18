@@ -1,0 +1,946 @@
+version: 1.6.1
+segments:
+
+  # EncryptionServices
+  - category: EncryptionServices
+    segments:
+      - name: encryptString
+        segment: |
+          // encryptString(value: STRING):STRING
+          var result = encryptString(value);
+        sample: |
+          说明：
+  # GeoPolygonServices
+  - category: GeoPolygonServices
+    segments:
+      - name: encryptString
+        segment: |
+          // encryptString(value: STRING):STRING
+          var result = encryptString(value);
+        sample: |
+          说明：
+  # GeoMultiLineStringServices
+  - category: GeoMultiLineStringServices
+    segments:
+      - name: encryptString
+        segment: |
+          // encryptString(value: STRING):STRING
+          var result = encryptString(value);
+        sample: |
+          说明：
+  # GeoLineStringServices
+  - category: GeoLineStringServices
+    segments:
+      - name: encryptString
+        segment: |
+          // encryptString(value: STRING):STRING
+          var result = encryptString(value);
+        sample: |
+          说明：
+  # DataSetUtils
+  - category: DataSetUtils
+    segments:
+      - name: encryptString
+        segment: |
+          // encryptString(value: STRING):STRING
+          var result = encryptString(value);
+        sample: |
+          说明：
+  # JalgServices
+  - category: JalgServices
+    segments:
+      - name: encryptString
+        segment: |
+          // encryptString(value: STRING):STRING
+          var result = encryptString(value);
+        sample: |
+          说明：
+  # ScriptValidate
+  - category: ScriptValidate
+    segments:
+      - name: encryptString
+        segment: |
+          // encryptString(value: STRING):STRING
+          var result = encryptString(value);
+        sample: |
+          说明：
+  # GeoMultiPolygonServices
+  - category: GeoMultiPolygonServices
+    segments:
+      - name: encryptString
+        segment: |
+          // encryptString(value: STRING):STRING
+          var result = encryptString(value);
+        sample: |
+          说明：
+  # HttpClient
+  - category: HttpClient
+    description: Http客户端服务
+    segments:
+      - name: getCookies
+        description: 获取远程缓存
+        segment: |
+          var params = {
+              url: undefined, /* STRING */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].getCookies(params);
+        sample: |
+          说明：
+          发出一个URL调用并获得返回的cookie。
+          
+          语法：
+          var params = {
+              url: undefined, /* STRING */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].getCookies(params);
+          
+          参数：
+          params 是一个包含以下属性的对象：
+            url (STRING): 目标 URL，用于指定要获取 cookies 的 HTTP 请求地址。
+            username (STRING, 可选): 用于 HTTP 认证的用户名。
+            password (STRING, 可选): 用于 HTTP 认证的密码。
+            headers (JSON, 可选): 自定义的 HTTP 请求头。
+            ignoreSSLErrors (BOOLEAN, 可选): 是否忽略 SSL 错误，默认为 false。
+            timeout (DOUBLE, 可选): 请求超时时间（秒），默认为 60 秒。
+            useNTLM (BOOLEAN, 可选): 是否使用 NTLM 认证，默认为 false。
+            workstation (STRING, 可选): NTLM 认证的工作站名称。
+            domain (STRING, 可选): NTLM 认证的域名。
+            useProxy (BOOLEAN, 可选): 是否使用代理服务器，默认为 false。
+            proxyHost (STRING, 可选): 代理服务器的主机名或 IP 地址。
+            proxyPort (INT, 可选): 代理服务器的端口号，默认为 8080。
+            proxyScheme (STRING, 可选): 代理服务器的协议（如 http 或 https），默认为 "http"。
+          
+          返回值：
+          result (STRING): 返回一个包含 cookies 的字符串。如果请求失败或没有 cookies，则返回 null 或空字符串。
+          
+          示例：
+          以下示例展示了如何使用 getCookies 方法获取指定 URL 的 cookies：
+          示例一、
+          var params = {
+              url: "http://192.168.6.86:8000/sso/getuser", // 目标 URL
+              headers: { 
+                  "Content-Type": "application/json",
+                  "satoken": "6a65dfa8-075a-4060-a0c2-2483b3b7a8a5"
+              }, // 自定义请求头
+          };
+          // 获取 cookies
+          var result = Resources["HttpClient"].getCookies(params);
+          // 输出结果
+          logger.info("Cookies: " + result);
+          在这个示例中，getCookies 方法将尝试从 http://192.168.6.86:8000/sso/getuser 获取 cookies。返回的 cookies 将存储在 result 变量中，并通过日志输出，此时 result 是空字符串。
+          示例二、
+          var params = {
+              url: "https://example.com/login", // 目标 URL
+              username: "user", // 用户名
+              password: "pass", // 密码
+              headers: { 
+                  "Content-Type": "application/json",
+                  "satoken": "6a65dfa8-075a-4060-a0c2-2483b3b7a8a5"
+              }, // 自定义请求头
+              ignoreSSLErrors: true, // 忽略 SSL 错误
+              timeout: 30, // 超时时间为 30 秒
+              useNTLM: true, // 使用 NTLM 认证
+              workstation: "WORKSTATION", // NTLM 工作站名称
+              domain: "DOMAIN", // NTLM 域名
+              useProxy: true, // 使用代理
+              proxyHost: "proxy.example.com", // 代理主机
+              proxyPort: 8080, // 代理端口
+              proxyScheme: "http" // 代理协议
+          };
+          // 获取 cookies
+          var result = Resources["HttpClient"].getCookies(params);
+          // 输出结果
+          logger.info("Cookies: " + result);
+          在这个示例中，getCookies 方法将尝试从 https://example.com/login 获取 cookies，并使用指定的认证和代理设置。返回的 cookies 将存储在 result 变量中，并通过日志输出。
+
+          注意事项：
+          如果 url 参数未提供，方法将返回 null 或抛出错误。
+          ignoreSSLErrors 设置为 true 时，将忽略 SSL 证书错误，适用于测试环境，但不建议在生产环境中使用。
+          timeout 参数应根据网络状况适当调整，以避免请求超时。
+      - name: delete
+        description: 通过DELETE请求操作数据
+        segment: |
+          var params = {
+              url: undefined, /* STRING */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              withCookies: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          Resources["HttpClient"].delete(params);
+        sample: |
+          说明：
+          在URL上调用HTTP删除请求。
+          
+          语法：
+          var params = {
+              url: undefined, /* STRING */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          Resources["HttpClient"].delete(params);
+          
+          参数：
+          params 是一个包含以下属性的对象：
+            url (STRING): 目标 URL，用于指定要获取 cookies 的 HTTP 请求地址。
+            username (STRING, 可选): 用于 HTTP 认证的用户名。
+            password (STRING, 可选): 用于 HTTP 认证的密码。
+            headers (JSON, 可选): 自定义的 HTTP 请求头。
+            ignoreSSLErrors (BOOLEAN, 可选): 是否忽略 SSL 错误，默认为 false。
+            timeout (DOUBLE, 可选): 请求超时时间（秒），默认为 60 秒。
+            useNTLM (BOOLEAN, 可选): 是否使用 NTLM 认证，默认为 false。
+            workstation (STRING, 可选): NTLM 认证的工作站名称。
+            domain (STRING, 可选): NTLM 认证的域名。
+            useProxy (BOOLEAN, 可选): 是否使用代理服务器，默认为 false。
+            proxyHost (STRING, 可选): 代理服务器的主机名或 IP 地址。
+            proxyPort (INT, 可选): 代理服务器的端口号，默认为 8080。
+            proxyScheme (STRING, 可选): 代理服务器的协议（如 http 或 https），默认为 "http"。
+          
+          返回值：
+          无
+          
+          示例：
+          以下示例展示了如何使用 delete 方法删除数据：
+          // 定义请求参数
+          var params = {
+              url: "https://api.example.com/resource/456", // 必填，目标资源地址
+              headers: {
+                "Authorization": "Bearer abcdef123456",    // 认证 Token
+                "X-Custom-Header": "delete-request"        // 自定义请求头
+              },
+              ignoreSSLErrors: true,                       // 忽略 SSL 错误（测试环境使用）
+              withCookies: true,                           // 携带已存储的 Cookies
+              timeout: 30,                                 // 超时设为 30 秒
+              useProxy: true,                              // 启用代理
+              proxyHost: "proxy.internal.com",             // 代理服务器地址
+              proxyPort: 8888                              // 代理端口
+          };
+          Resources["HttpClient"].delete(params);
+          在这个示例中，该delete方法将尝试从 https://api.example.com/resource/456 删除编号为456的数据。
+
+          注意事项：
+          如果 url 参数未提供，方法将返回 null 或抛出错误。
+          ignoreSSLErrors 设置为 true 时，将忽略 SSL 证书错误，适用于测试环境，但不建议在生产环境中使用。
+          timeout 参数应根据网络状况适当调整，以避免请求超时。
+      - name: getText
+        description: 通过GET请求获取文本内容
+        segment: |
+          var params = {
+              url: undefined, /* STRING */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              withCookies: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http", /* STRING */
+              appendHeader: true /* BOOLEAN */
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].getText(params);
+        sample: |
+          说明：
+          getText 方法用于向指定 URL 发送 HTTP GET 请求，并返回服务器响应的文本内容（如 HTML、JSON、XML 等）。
+          支持配置认证、请求头、代理、超时等参数，适用于从远程服务或网页获取文本数据的场景。该方法通过 HttpClient 资源对象调用。
+          
+          语法：
+          var params = {
+              url: undefined, /* STRING */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              withCookies: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http", /* STRING */
+              appendHeader: true /* BOOLEAN */
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].getText(params);
+          
+          参数：
+          params 是一个包含以下属性的对象：
+            url (STRING): 目标 URL，用于指定要获取 cookies 的 HTTP 请求地址。
+            username (STRING, 可选): 用于 HTTP 认证的用户名。
+            password (STRING, 可选): 用于 HTTP 认证的密码。
+            headers (JSON, 可选): 自定义的 HTTP 请求头。
+            ignoreSSLErrors (BOOLEAN, 可选): 是否忽略 SSL 错误，默认为 false。
+            timeout (DOUBLE, 可选): 请求超时时间（秒），默认为 60 秒。
+            useNTLM (BOOLEAN, 可选): 是否使用 NTLM 认证，默认为 false。
+            workstation (STRING, 可选): NTLM 认证的工作站名称。
+            domain (STRING, 可选): NTLM 认证的域名。
+            useProxy (BOOLEAN, 可选): 是否使用代理服务器，默认为 false。
+            proxyHost (STRING, 可选): 代理服务器的主机名或 IP 地址。
+            proxyPort (INT, 可选): 代理服务器的端口号，默认为 8080。
+            proxyScheme (STRING, 可选): 代理服务器的协议（如 http 或 https），默认为 "http"。
+            appendHeader (BOOLEAN，可选)：在响应中附加报头；可选：默认值为true
+          
+          返回值：
+          result (STRING)
+          返回服务器响应的文本内容。若请求失败，可能返回 null 或失败响应。
+          
+          示例：
+          以下示例展示了如何使用 getText 方法获取文本数据：
+          // 定义请求参数
+          var params = {
+              url: "https://api.example.com/sensors/data",  // 必填，目标地址
+              headers: {
+                  "Accept": "application/json",             // 要求返回 JSON 数据
+                  "Authorization": "Basic dXNlcjpwYXNz"     // Base64 编码的认证信息
+              },
+              ignoreSSLErrors: false,                       // 严格校验 SSL 证书
+              withCookies: true,                            // 携带已存储的 Cookies
+              timeout: 45,                                  // 超时设为 45 秒
+              useProxy: true,                               // 启用代理
+              proxyHost: "proxy.corp.com",                  // 代理服务器地址
+              proxyPort: 3128,                              // 代理端口
+              appendHeader: false                           // 禁用响应中自动追加默认请求头
+          };
+            
+          // 发送 GET 请求并获取响应文本
+          var result = Resources["HttpClient"].getText(params);
+          在这个示例中，该 getText 方法将尝试从 https://api.example.com/sensors/data 获取文本数据。
+
+          注意事项：
+          如果 url 参数未提供，方法将返回 null 或抛出错误。
+          ignoreSSLErrors 设置为 true 时，将忽略 SSL 证书错误，适用于测试环境，但不建议在生产环境中使用。
+          timeout 参数应根据网络状况适当调整，以避免请求超时。
+
+      - name: getJSON
+        description: 通过GET请求获取JSON内容
+        segment: |
+          var params = {
+              url: undefined, /* STRING */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              withCookies: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          // result:JSON
+          var result = Resources["HttpClient"].getJSON(params);
+        sample: |
+          说明：
+          getJSON 方法用于向指定 URL 发送 HTTP GET 请求，并将服务器响应的内容解析为 JSON 对象。
+          适用于需要从 RESTful API 或其他服务获取结构化数据的场景。
+          该方法通过 HttpClient 资源对象调用，支持认证、代理、超时等配置。
+          
+          语法：
+          var params = {
+              url: undefined, /* STRING */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              withCookies: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          // result:JSON
+          var result = Resources["HttpClient"].getJSON(params);
+          
+          参数：
+          params 是一个包含以下属性的对象：
+              url (STRING): 目标 URL，用于指定要获取 cookies 的 HTTP 请求地址。
+              username (STRING, 可选): 用于 HTTP 认证的用户名。
+              password (STRING, 可选): 用于 HTTP 认证的密码。
+              headers (JSON, 可选): 自定义的 HTTP 请求头。
+              ignoreSSLErrors (BOOLEAN, 可选): 是否忽略 SSL 错误，默认为 false。
+              timeout (DOUBLE, 可选): 请求超时时间（秒），默认为 60 秒。
+              useNTLM (BOOLEAN, 可选): 是否使用 NTLM 认证，默认为 false。
+              workstation (STRING, 可选): NTLM 认证的工作站名称。
+              domain (STRING, 可选): NTLM 认证的域名。
+              useProxy (BOOLEAN, 可选): 是否使用代理服务器，默认为 false。
+              proxyHost (STRING, 可选): 代理服务器的主机名或 IP 地址。
+              proxyPort (INT, 可选): 代理服务器的端口号，默认为 8080。
+              proxyScheme (STRING, 可选): 代理服务器的协议（如 http 或 https），默认为 "http"。
+          
+          返回值：
+          返回解析后的 JSON 对象。如果响应内容无法解析为 JSON 或请求失败（如网络错误、HTTP 状态码非 2xx），可能返回 null 或抛出错误（取决于平台实现）。
+          
+          示例：
+          以下示例展示了如何使用 getJSON 方法查询JSON数据：
+          ```
+          // 定义请求参数
+          var params = {
+              url: "http://192.168.**.**:8000/sso-api/sso/getuser", /* STRING */
+              headers: {
+                  "content-type": "application/json",
+                  "satoken": "7be7c636-bbc9-4890-b37d-d7322e0b67a4"
+              }
+          };
+          var result = Resources["HttpClient"].getJSON(params);
+          ```
+          在这个示例中，该 getJSON 方法将尝试查询当前用户登录信息。
+          其中 result 的值为：
+          ```
+          {
+              "msg": "ok",
+              "headers": {
+                  "satoken": "7be7c636-bbc9-4890-b37d-d7322e0b67a4",
+                  "content-type": "application/json"
+              },
+              "code": 200,
+              "data": {
+                  "orgName": "***",
+                  "nickName": "wei***",
+                  "sex": "0",
+                  "phonenumber": "",
+                  "userName": "wei***",
+                  "userId": 110429,
+                  "orgId": 100017,
+                  "tenantName": "昆仑***",
+                  "email": "",
+                  "status": "1"
+              }
+          }
+          ```
+          可以看出返回结果中有响应码（code）、消息（msg）、请求头（headers）、请求结果数据（data），在请求结果中加了 headers 。
+
+          注意事项：
+          如果 url 参数未提供，方法将返回 null 或抛出错误。
+          ignoreSSLErrors 设置为 true 时，将忽略 SSL 证书错误，适用于测试环境，但不建议在生产环境中使用。
+          timeout 参数应根据网络状况适当调整，以避免请求超时。
+      - name: postText
+        description: 通过POST请求保存文本内容
+        segment: |
+          var params = {
+              url: undefined, /* STRING */
+              content: undefined, /* STRING */
+              contentType: undefined, /* STRING */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              withCookies: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].postText(params);
+        sample: |
+          说明：
+          postText 方法用于向指定 URL 发送 HTTP POST 请求，并返回服务器响应的文本内容（如 HTML、JSON、纯文本等）。
+          适用于向服务端提交表单数据、JSON 或其他文本格式的场景。
+          该方法通过 HttpClient 资源对象调用，支持配置请求体、认证、代理等参数。
+          
+          语法：
+          var params = {
+              url: undefined, /* STRING */
+              content: undefined, /* STRING */
+              contentType: undefined, /* STRING */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              withCookies: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].postText(params);
+          
+          参数：
+          params 是一个包含以下属性的对象：
+              url (STRING，必填)：目标 URL，指定要发送 POST 请求的地址（例如 https://api.example.com/submit）。
+              content (STRING，必填)：请求体的文本内容（如 JSON.stringify({ "name": "Alice" }) 或 "key=value"）。
+              contentType (STRING，必填)：请求体的 MIME 类型，需与 content 格式匹配（例如 application/json、text/plain、application/x-www-form-urlencoded）。
+              username (STRING，可选)：HTTP 基础认证的用户名，需与 password 配合使用。
+              password (STRING，可选)：HTTP 基础认证的密码，需与 username 配合使用。
+              headers (JSON，可选)：自定义请求头，例如：
+                  { "X-Request-Id": "abc123", "Cache-Control": "no-cache" }
+              ignoreSSLErrors (BOOLEAN，可选)：是否忽略 SSL 证书错误（如自签名证书）。设为 true 时跳过验证，默认为 undefined（不忽略）。
+              注意：生产环境不建议启用此选项。
+              withCookies (BOOLEAN，可选)：是否携带当前会话的 Cookies。设为 true 时自动附加已存储的 Cookies（需通过 getCookies 预先获取）。
+              timeout (DOUBLE，可选)：请求超时时间（单位：秒），默认 60 秒。超时后请求自动终止。
+              useNTLM (BOOLEAN，可选)：是否启用 NTLM 认证（Windows 身份验证），默认为 undefined。需配合 username、password、domain 使用。
+              workstation (STRING，可选)：NTLM 认证的工作站名称，仅在 useNTLM: true 时有效。
+              domain (STRING，可选)：NTLM 认证的域名，仅在 useNTLM: true 时有效。
+              useProxy (BOOLEAN，可选)：是否通过代理服务器发送请求，需配合 proxyHost 和 proxyPort 使用。
+              proxyHost (STRING，可选)：代理服务器的主机名或 IP 地址（例如 proxy.example.com）。
+              proxyPort (INT，可选)：代理服务器的端口号，默认 8080。
+              proxyScheme (STRING，可选)：代理服务器的协议（http 或 https），默认 "http"。
+          
+          返回值：
+          返回服务器响应的文本内容，字符串类型。若请求失败（如网络错误、超时或 HTTP 状态码非 2xx），可能返回 null 或抛出错误（取决于平台实现）。
+          
+          示例：
+          以下示例展示了如何使用 postText 方法保存数据：
+          ```
+          // 定义请求参数
+          var params = {
+              url: "http://192.168.*.*:8000/**/aspectModelType/saveOrUpdateAspectModelType",
+              content: JSON.stringify({
+                  "name": "aaa22",
+                  "description": "",
+                  "orderNum": 0,
+                  "id": "",
+                  "aspectModelType": "LLM模型"
+              }),
+              contentType: "application/json",
+              headers: {
+                  "content-type": "application/json",
+                  "satoken": "7be7c636-bbc9-4890-b37d-d7322e0b67a4"
+              }
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].postText(params);
+          ```
+          在这个示例中，该 postText 方法将尝试保存分类信息。
+          其中 result 的值（字符串类型）为：
+          ```
+          {"code":0,"success":true,"failed":false,"msg":"新增成功!","data":"3983d737de7746adbd3cdf6c384824d5"}^satoken=7be7c636-bbc9-4890-b37d-d7322e0b67a4:content-type=application/json
+          ```
+          可以看出已经保存成功，返回结果中有响应码（code）、消息（msg）、请求结果数据（data），在请求结果中加了“^”及 headers 字符串。
+
+          注意事项：
+          如果 url 参数未提供，方法将返回 null 或抛出错误。
+          ignoreSSLErrors 设置为 true 时，将忽略 SSL 证书错误，适用于测试环境，但不建议在生产环境中使用。
+          timeout 参数应根据网络状况适当调整，以避免请求超时。
+          
+      - name: postJSON
+        description: 通过POST请求保存JSON内容
+        segment: |
+          var params = {
+              url: undefined, /* STRING */
+              content: undefined, /* JSON */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              withCookies: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          // result:JSON
+          var result = Resources["HttpClient"].postJSON(params);
+        sample: |
+          说明：
+          postJSON 方法用于向指定 URL 发送 HTTP POST 请求，并返回服务器响应的文本内容（如 HTML、JSON、纯文本等）。
+          适用于向服务端提交表单数据、JSON 格式的场景。
+          该方法通过 HttpClient 资源对象调用，支持配置请求体、认证、代理等参数。
+          
+          语法：
+          var params = {
+              url: undefined, /* STRING */
+              content: undefined, /* JSON */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              withCookies: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          // result:JSON
+          var result = Resources["HttpClient"].postJSON(params);
+          
+          参数：
+          params 是一个包含以下属性的对象：
+              url (STRING，必填)：目标 URL，指定要发送 POST 请求的地址（例如 https://api.example.com/submit）。
+              content (JSON，必填)：请求体的文本内容（如 { "name": "Alice" }）。
+              username (STRING，可选)：HTTP 基础认证的用户名，需与 password 配合使用。
+              password (STRING，可选)：HTTP 基础认证的密码，需与 username 配合使用。
+              headers (JSON，可选)：自定义请求头，例如：
+                  { "X-Request-Id": "abc123", "Cache-Control": "no-cache" }
+              ignoreSSLErrors (BOOLEAN，可选)：是否忽略 SSL 证书错误（如自签名证书）。设为 true 时跳过验证，默认为 undefined（不忽略）。
+              注意：生产环境不建议启用此选项。
+              withCookies (BOOLEAN，可选)：是否携带当前会话的 Cookies。设为 true 时自动附加已存储的 Cookies（需通过 getCookies 预先获取）。
+              timeout (DOUBLE，可选)：请求超时时间（单位：秒），默认 60 秒。超时后请求自动终止。
+              useNTLM (BOOLEAN，可选)：是否启用 NTLM 认证（Windows 身份验证），默认为 undefined。需配合 username、password、domain 使用。
+              workstation (STRING，可选)：NTLM 认证的工作站名称，仅在 useNTLM: true 时有效。
+              domain (STRING，可选)：NTLM 认证的域名，仅在 useNTLM: true 时有效。
+              useProxy (BOOLEAN，可选)：是否通过代理服务器发送请求，需配合 proxyHost 和 proxyPort 使用。
+              proxyHost (STRING，可选)：代理服务器的主机名或 IP 地址（例如 proxy.example.com）。
+              proxyPort (INT，可选)：代理服务器的端口号，默认 8080。
+              proxyScheme (STRING，可选)：代理服务器的协议（http 或 https），默认 "http"。
+          
+          返回值：
+          返回服务器响应的文本内容，JSON类型。若请求失败（如网络错误、超时或 HTTP 状态码非 2xx），可能返回 null 或抛出错误（取决于平台实现）。
+          
+          示例：
+          以下示例展示了如何使用 postJSON 方法保存数据：
+          ```
+          // 定义请求参数
+          var params = {
+              url: "http://192.168.*.*:8000/**/aspectModelType/saveOrUpdateAspectModelType",
+              content: {
+                  "name": "aaa33",
+                  "description": "",
+                  "orderNum": 0,
+                  "id": "",
+                  "aspectModelType": "LLM模型"
+              },
+              headers: {
+                  "content-type": "application/json",
+                  "satoken": "7be7c636-bbc9-4890-b37d-d7322e0b67a4"
+              }
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].postJSON(params);
+          ```
+          在这个示例中，该 postJSON 方法将尝试保存分类信息。
+          其中 result 的值（JSON类型）为：
+          ```
+          {
+              "msg": "新增成功!",
+              "headers": {
+                  "satoken": "7be7c636-bbc9-4890-b37d-d7322e0b67a4",
+                  "content-type": "application/json"
+              },
+              "code": 0,
+              "data": "c886fa27288a4ae9aff9747f833dd3bc",
+              "success": true,
+              "failed": false
+          }
+          ```
+          可以看出已经保存成功，返回结果中有响应码（code）、消息（msg）、请求结果数据（data），并在请求结果中加了请求头（headers）数据。
+
+          注意事项：
+          如果 url 参数未提供，方法将返回 null 或抛出错误。
+          ignoreSSLErrors 设置为 true 时，将忽略 SSL 证书错误，适用于测试环境，但不建议在生产环境中使用。
+          timeout 参数应根据网络状况适当调整，以避免请求超时。
+      - name: putJSON
+        description: 通过PUT请求保存JSON数据
+        segment: |
+          var params = {
+              url: undefined, /* STRING */
+              content: undefined, /* JSON */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              withCookies: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          // result:JSON
+          var result = Resources["HttpClient"].putJSON(params);
+        sample: |
+          说明：
+          putJSON 方法用于向指定 URL 发送 HTTP PUT 请求，并返回服务器响应的文本内容（JSON等）。
+          适用于向服务端提交表单数据、JSON 格式的场景。
+          该方法通过 HttpClient 资源对象调用，支持配置请求体、认证、代理等参数。
+          
+          语法：
+          var params = {
+              url: undefined, /* STRING */
+              content: undefined, /* JSON */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              withCookies: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          // result:JSON
+          var result = Resources["HttpClient"].putJSON(params);
+          
+          参数：
+          params 是一个包含以下属性的对象：
+              url (STRING，必填)：目标 URL，指定要发送 PUT 请求的地址（例如 https://api.example.com/submit）。
+              content (JSON，必填)：请求体的文本内容（如 { "name": "Alice" }）。
+              username (STRING，可选)：HTTP 基础认证的用户名，需与 password 配合使用。
+              password (STRING，可选)：HTTP 基础认证的密码，需与 username 配合使用。
+              headers (JSON，可选)：自定义请求头，例如：
+                  { "X-Request-Id": "abc123", "Cache-Control": "no-cache" }
+              ignoreSSLErrors (BOOLEAN，可选)：是否忽略 SSL 证书错误（如自签名证书）。设为 true 时跳过验证，默认为 undefined（不忽略）。
+              注意：生产环境不建议启用此选项。
+              withCookies (BOOLEAN，可选)：是否携带当前会话的 Cookies。设为 true 时自动附加已存储的 Cookies（需通过 getCookies 预先获取）。
+              timeout (DOUBLE，可选)：请求超时时间（单位：秒），默认 60 秒。超时后请求自动终止。
+              useNTLM (BOOLEAN，可选)：是否启用 NTLM 认证（Windows 身份验证），默认为 undefined。需配合 username、password、domain 使用。
+              workstation (STRING，可选)：NTLM 认证的工作站名称，仅在 useNTLM: true 时有效。
+              domain (STRING，可选)：NTLM 认证的域名，仅在 useNTLM: true 时有效。
+              useProxy (BOOLEAN，可选)：是否通过代理服务器发送请求，需配合 proxyHost 和 proxyPort 使用。
+              proxyHost (STRING，可选)：代理服务器的主机名或 IP 地址（例如 proxy.example.com）。
+              proxyPort (INT，可选)：代理服务器的端口号，默认 8080。
+              proxyScheme (STRING，可选)：代理服务器的协议（http 或 https），默认 "http"。
+          
+          返回值：
+          返回服务器响应的文本内容，JSON类型。若请求失败（如网络错误、超时或 HTTP 状态码非 2xx），可能返回 null 或抛出错误（取决于平台实现）。
+          
+          示例：
+          以下示例展示了如何使用 postJSON 方法保存数据：
+          ```
+          // 定义请求参数
+          var params = {
+              url: "http://192.168.*.*:8000/**/aspectModelType/saveOrUpdateAspectModelType",
+              content: {
+                  "name": "aaa33",
+                  "description": "",
+                  "orderNum": 0,
+                  "id": "",
+                  "aspectModelType": "LLM模型"
+              },
+              headers: {
+                  "content-type": "application/json",
+                  "satoken": "7be7c636-bbc9-4890-b37d-d7322e0b67a4"
+              }
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].putJSON(params);
+          ```
+          在这个示例中，该 putJSON 方法将尝试保存分类信息。
+          其中 result 的值（JSON类型）为：
+          ```
+          {
+              "msg": "新增成功!",
+              "headers": {
+                  "satoken": "7be7c636-bbc9-4890-b37d-d7322e0b67a4",
+                  "content-type": "application/json"
+              },
+              "code": 0,
+              "data": "c886fa27288a4ae9aff9747f833dd3bc",
+              "success": true,
+              "failed": false
+          }
+          ```
+          可以看出已经保存成功，返回结果中有响应码（code）、消息（msg）、请求结果数据（data），并在请求结果中加了请求头（headers）数据。
+
+          注意事项：
+          如果 url 参数未提供，方法将返回 null 或抛出错误。
+          ignoreSSLErrors 设置为 true 时，将忽略 SSL 证书错误，适用于测试环境，但不建议在生产环境中使用。
+          timeout 参数应根据网络状况适当调整，以避免请求超时。
+      - name: putText
+        description: 通过PUT请求保存文本数据
+        segment: |
+          var params = {
+              url: undefined, /* STRING */
+              content: undefined, /* STRING */
+              contentType: undefined, /* STRING */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              withCookies: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].putText(params);
+        sample: |
+          说明：
+          putText 方法用于向指定 URL 发送 HTTP PUT 请求，并返回服务器响应的文本内容（如 HTML、JSON、纯文本等）。
+          适用于向服务端提交表单数据、JSON 或其他文本格式的场景。
+          该方法通过 HttpClient 资源对象调用，支持配置请求体、认证、代理等参数。
+          
+          语法：
+          var params = {
+              url: undefined, /* STRING */
+              content: undefined, /* STRING */
+              contentType: undefined, /* STRING */
+              username: undefined, /* STRING */
+              password: undefined, /* STRING */
+              headers: undefined, /* JSON */
+              ignoreSSLErrors: undefined, /* BOOLEAN */
+              withCookies: undefined, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: undefined, /* BOOLEAN */
+              workstation: undefined, /* STRING */
+              domain: undefined, /* STRING */
+              useProxy: undefined, /* BOOLEAN */
+              proxyHost: undefined, /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].putText(params);
+          
+          参数：
+          params 是一个包含以下属性的对象：
+              url (STRING，必填)：目标 URL，指定要发送 POST 请求的地址（例如 https://api.example.com/submit）。
+              content (STRING，必填)：请求体的文本内容（如 JSON.stringify({ "name": "Alice" }) 或 "key=value"）。
+              contentType (STRING，必填)：请求体的 MIME 类型，需与 content 格式匹配（例如 application/json、text/plain、application/x-www-form-urlencoded）。
+              username (STRING，可选)：HTTP 基础认证的用户名，需与 password 配合使用。
+              password (STRING，可选)：HTTP 基础认证的密码，需与 username 配合使用。
+              headers (JSON，可选)：自定义请求头，例如：
+                  { "X-Request-Id": "abc123", "Cache-Control": "no-cache" }
+              ignoreSSLErrors (BOOLEAN，可选)：是否忽略 SSL 证书错误（如自签名证书）。设为 true 时跳过验证，默认为 undefined（不忽略）。
+              注意：生产环境不建议启用此选项。
+              withCookies (BOOLEAN，可选)：是否携带当前会话的 Cookies。设为 true 时自动附加已存储的 Cookies（需通过 getCookies 预先获取）。
+              timeout (DOUBLE，可选)：请求超时时间（单位：秒），默认 60 秒。超时后请求自动终止。
+              useNTLM (BOOLEAN，可选)：是否启用 NTLM 认证（Windows 身份验证），默认为 undefined。需配合 username、password、domain 使用。
+              workstation (STRING，可选)：NTLM 认证的工作站名称，仅在 useNTLM: true 时有效。
+              domain (STRING，可选)：NTLM 认证的域名，仅在 useNTLM: true 时有效。
+              useProxy (BOOLEAN，可选)：是否通过代理服务器发送请求，需配合 proxyHost 和 proxyPort 使用。
+              proxyHost (STRING，可选)：代理服务器的主机名或 IP 地址（例如 proxy.example.com）。
+              proxyPort (INT，可选)：代理服务器的端口号，默认 8080。
+              proxyScheme (STRING，可选)：代理服务器的协议（http 或 https），默认 "http"。
+          
+          返回值：
+          返回服务器响应的文本内容，字符串类型。若请求失败（如网络错误、超时或 HTTP 状态码非 2xx），可能返回 null 或抛出错误（取决于平台实现）。
+          
+          示例：
+          以下示例展示了如何使用 putText 方法保存数据：
+          ```
+          // 定义请求参数
+          var params = {
+              url: "http://192.168.*.*:8000/**/aspectModelType/saveOrUpdateAspectModelType",
+              content: JSON.stringify({
+                  "name": "aaa66",
+                  "description": "",
+                  "orderNum": 0,
+                  "id": "",
+                  "aspectModelType": "LLM模型"
+              }),
+              contentType: "application/json",
+              headers: {
+                  "content-type": "application/json",
+                  "satoken": "7be7c636-bbc9-4890-b37d-d7322e0b67a4"
+              }
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].putText(params);
+          ```
+          在这个示例中，该 putText 方法将尝试保存分类信息。
+          其中 result 的值（字符串类型）为：
+          ```
+          {"code":0,"success":true,"failed":false,"msg":"新增成功!","data":"3983d737de7746adbd3cdf6c384824d5"};satoken=7be7c636-bbc9-4890-b37d-d7322e0b67a4:content-type=application/json
+          ```
+          可以看出已经保存成功，返回结果中有响应码（code）、消息（msg）、请求结果数据（data），在请求结果中加了“;”及 headers 字符串。
+
+          注意事项：
+          如果 url 参数未提供，方法将返回 null 或抛出错误。
+          ignoreSSLErrors 设置为 true 时，将忽略 SSL 证书错误，适用于测试环境，但不建议在生产环境中使用。
+          timeout 参数应根据网络状况适当调整，以避免请求超时。
+  # DigitalTwinEntityService
+  - category: DigitalTwinEntityService
+    segments:
+      - name: encryptString
+        segment: |
+          // encryptString(value: STRING):STRING
+          var result = encryptString(value);
+        sample: |
+          说明：
+  # GeoPointServices
+  - category: GeoPointServices
+    segments:
+      - name: encryptString
+        segment: |
+          // encryptString(value: STRING):STRING
+          var result = encryptString(value);
+        sample: |
+          说明：
+  # GeometryServices
+  - category: GeometryServices
+    segments:
+      - name: encryptString
+        segment: |
+          // encryptString(value: STRING):STRING
+          var result = encryptString(value);
+        sample: |
+          说明：
