@@ -3,7 +3,6 @@ package com.zb.kl.busi.model.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
@@ -31,23 +30,16 @@ import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
-import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.*;
-import com.zb.kl.kldtmetadata.types.collections.KVCollectionList;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
@@ -825,8 +817,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 
     /**
      * 删除实体
-     * @param request
-     * @param relationCode
+     * @param entityId
      * @return
      */
     public APIResponse deleteEntity(String entityId) {
@@ -843,8 +834,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 
     /**
      * 添加实体别名
-     * @param request
-     * @param relationCode
+     * @param entityAlias
      * @return
      */
     public APIResponse saveEntityAlias(EntityAlias entityAlias) {
