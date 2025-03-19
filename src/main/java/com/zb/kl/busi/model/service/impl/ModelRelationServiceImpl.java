@@ -758,12 +758,9 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     /**
      * 更新实体
      * @param request
-     * @param relationCode
      * @return
      */
     public APIResponse updateOrganizationEntity(EntityAndRelationAddVo request) {
-        //2.通过网关创建实体
-        String url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/updateOrganizationEntity";
         Map<String, Object> requestMap = new HashMap<>();
         requestMap.put("abilityCode", request.getAbilityCode());
         requestMap.put("description", request.getDescription());
@@ -775,6 +772,16 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         requestMap.put("relationCode", request.getRelationCode());
         requestMap.put("relationName", request.getRelationName());
         requestMap.put("twinCode", request.getTwinCode());
+
+        //2.通过网关创建实体
+        String url;
+        if(StrUtil.isEmpty(request.getSettingInfo())){
+            url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/updateOrganizationEntity";
+        }else{
+            requestMap.put("settingInfo", request.getSettingInfo());
+            url = gatewayURL+"/gateway/"+request.getAbilityCode()+"/twin/"+request.getTwinCode()+"/entity/"+request.getEntityCode()+"/service/updateOrganizationEntity";
+        }
+
         String resultStr = HttpUtil.post(url, com.alibaba.fastjson2.JSON.toJSONString(requestMap));
         JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
         if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)){
@@ -785,8 +792,6 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     }
 
     public APIResponse addOrganizationEntity(EntityAndRelationAddVo request, String relationCode) {
-        //2.通过网关创建实体
-        String url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/addOrganizationEntity";
         Map<String, Object> requestMap = new HashMap<>();
         requestMap.put("entityName", request.getEntityName());
         requestMap.put("entityCode", request.getEntityCode());
@@ -799,6 +804,16 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         requestMap.put("twinName", request.getTwinName());
         requestMap.put("abilityCode", request.getAbilityCode());
         requestMap.put("entityType", "2");
+
+        //2.通过网关创建实体
+        String url;
+        if(StrUtil.isEmpty(request.getSettingInfo())){
+            url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/addOrganizationEntity";
+        }else{
+            requestMap.put("settingInfo", request.getSettingInfo());
+            url = gatewayURL+"/gateway/"+request.getAbilityCode()+"/twin/"+request.getTwinCode()+"/entity/"+request.getEntityCode()+"/service/addOrganizationEntity";
+        }
+
         String resultStr = HttpUtil.post(url, com.alibaba.fastjson2.JSON.toJSONString(requestMap));
         JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
         if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)){

@@ -65,4 +65,7 @@ public class EntityAndRelationAddVo implements Serializable {
     @ApiModelProperty(value = "关系名称,更新时传", example = "包含")
     private String relationName;
 
+    @ApiModelProperty(value = "LLM配置信息", example = "LLM配置信息")
+    private String settingInfo;
+
 }
