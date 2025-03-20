@@ -494,18 +494,34 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     @Override
     public List<TwinRelation> getOrganizationRelation(String twinCode, String twinRelationCode) {
         LambdaQueryWrapper<ModelRelation> qw = new LambdaQueryWrapper<>();
-        qw.eq(ModelRelation::getModelCode, twinCode).eq(ModelRelation::getRelationCode, twinRelationCode);
+
+        //qw.eq(ModelRelation::getModelCode, twinCode).eq(ModelRelation::getRelationCode, twinRelationCode);
+        //Modify by wangxy
+        qw.eq(ModelRelation::getModelCode, twinCode);
         List<ModelRelation> list = this.list(qw);
         if(list.isEmpty()){
             return null;
         }
+
+        TwinningDefinition targetTwinDef = twinningClient.detailByCode(twinRelationCode);
+        if (null == targetTwinDef || null == targetTwinDef.getEntityReferences()) {
+
+          return null;
+        }
+         
+        List<String> targetTwinLineages = targetTwinDef.getEntityReferences().getLineages();
         List<TwinRelation> result = new ArrayList<>();
         for(ModelRelation dtr : list){
-            TwinRelation tr = new TwinRelation();
-            tr.setId(dtr.getId());
-            tr.setCode(dtr.getCode());
-            tr.setName(dtr.getName());
-            result.add(tr);
+          if (!targetTwinLineages.contains(dtr.getRelationCode())) {
+
+            continue;
+          }
+
+          TwinRelation tr = new TwinRelation();
+          tr.setId(dtr.getId());
+          tr.setCode(dtr.getCode());
+          tr.setName(dtr.getName());
+          result.add(tr);
         }
         return result;
     }
