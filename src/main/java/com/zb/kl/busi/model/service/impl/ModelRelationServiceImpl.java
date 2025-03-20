@@ -85,6 +85,21 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     @Value("${app.http.gatewayURL}")
     private String gatewayURL;
 
+    @Value("${magic.entity-code}")
+    private String magicEntityCode;
+    @Value("${magic.twin-code}")
+    private String magicTwinCode;
+    @Value("${magic.ability-Code}")
+    private String magicAbilityCode;
+    @Value("${magic.organizationId}")
+    private String magicOrganizationId;
+    @Value("${magic.system-prompt}")
+    private String magicSystemPrompt;
+    @Value("${magic.user-prompt}")
+    private String magicUserPrompt;
+    @Value("${magic.vllm-datasource}")
+    private String magicVLLMDatasource;
+
     @Override
     public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
         APIResponse<List<ModelRelation>> response=new APIResponse<>();
@@ -599,6 +614,85 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         }
     }
 
+    public String getDataSet() {
+        return """
+                {
+                    "schema": [
+                        {
+                            "code": "systemPrompt",
+                            "dataType": "STRING",
+                            "name": "系统提示词",
+                            "description": "系统提示词",
+                            "ordinal": 0
+                        },
+                        {
+                            "code": "userPrompt",
+                            "dataType": "STRING",
+                            "name": "用户提示词",
+                            "description": "用户提示词",
+                            "ordinal": 1
+                        },
+                        {
+                            "code": "vllmDatasource",
+                            "dataType": "STRING",
+                            "name": "VLLM数据源",
+                            "description": "VLLM数据源",
+                            "ordinal": 2
+                        },
+                        {
+                            "code": "toolCodeArray",
+                            "dataType": "JSON",
+                            "name": "工具编码集合",
+                            "description": "工具编码集合",
+                            "ordinal": 3
+                        }
+                    ]
+                }
+                """;
+    }
+
+    public EntityAndRelationAddVo getEntityAndRelationAddVo(EntityAndRelationAddVo request) {
+        LambdaQueryWrapper<ModelInformation> qw = new LambdaQueryWrapper<>();
+        qw.eq(ModelInformation::getCode, magicTwinCode);
+        ModelInformation information = informationService.getOne(qw);
+        if(information == null){
+            throw new GlobalException("获取孪生体="+magicTwinCode+"信息失败");
+        }
+        request.setTwinId(information.getId());
+        request.setTwinCode(information.getCode());
+        request.setTwinName(information.getName());
+        request.setAbilityCode(magicAbilityCode);
+        request.setEntityCode(magicEntityCode+IdUtil.getSnowflakeNextIdStr());
+        request.setOrganizationId(magicOrganizationId);
+
+        if(StrUtil.isNotEmpty(request.getSettingInfo())){
+            JSONObject data0 = new JSONObject();
+            data0.put("systemPrompt", magicSystemPrompt);
+            data0.put("userPrompt", magicUserPrompt);
+            data0.put("vllmDatasource", magicVLLMDatasource);
+            JSONObject toolCodeArray = JSON.parseObject(request.getSettingInfo());
+            data0.put("toolCodeArray", toolCodeArray);
+            JSONArray data = new JSONArray();
+            data.add(data0);
+            JSONObject dataSet = JSON.parseObject(getDataSet());
+            dataSet.put("data", data);
+            request.setSettingInfo(dataSet.toJSONString());
+        }
+        return request;
+    }
+
+    @Override
+    public APIResponse addEntityAndRelationMagic(EntityAndRelationAddVo request) {
+        getEntityAndRelationAddVo(request);
+        return addEntityAndRelation(request);
+    }
+
+    @Override
+    public APIResponse updateEntityAndRelationMagic(EntityAndRelationAddVo request) {
+        getEntityAndRelationAddVo(request);
+        return updateEntityAndRelation(request);
+    }
+
     /**
      * 能力中心-实体管理-更新实体
      *
@@ -764,6 +858,12 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         requestMap.put("relationCode", request.getRelationCode());
         requestMap.put("relationName", request.getRelationName());
         requestMap.put("twinCode", request.getTwinCode());
+        if(StrUtil.isNotEmpty(request.getSettingInfo())){
+            requestMap.put("settingInfo", request.getSettingInfo());
+        }
+        if(StrUtil.isNotEmpty(request.getUserId())){
+            requestMap.put("userId", request.getUserId());
+        }
 
         //2.通过网关创建实体
         String url;
@@ -796,6 +896,12 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         requestMap.put("twinName", request.getTwinName());
         requestMap.put("abilityCode", request.getAbilityCode());
         requestMap.put("entityType", "2");
+        if(StrUtil.isNotEmpty(request.getSettingInfo())){
+            requestMap.put("settingInfo", request.getSettingInfo());
+        }
+        if(StrUtil.isNotEmpty(request.getUserId())){
+            requestMap.put("userId", request.getUserId());
+        }
 
         //2.通过网关创建实体
         String url;
