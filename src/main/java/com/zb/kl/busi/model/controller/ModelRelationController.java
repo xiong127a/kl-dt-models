@@ -127,6 +127,20 @@ public class ModelRelationController {
         return modelRelationService.updateEntityAndRelation(request);
     }
 
+    @ApiOperation(value = "Magic添加实体",notes = "Magic添加实体")
+    @PostMapping(value = "/addEntityAndRelationMagic")
+    public APIResponse addEntityAndRelationMagic(@RequestBody EntityAndRelationAddVo request){
+        log.info("ModelRelationController.addEntityAndRelationMagic请求参数为:{}", JSONObject.toJSONString(request));
+        return modelRelationService.addEntityAndRelationMagic(request);
+    }
+
+    @ApiOperation(value = "Magic更新实体",notes = "Magic更新实体")
+    @PostMapping(value = "/updateEntityAndRelationMagic")
+    public APIResponse updateEntityAndRelationMagic(@RequestBody EntityAndRelationAddVo request){
+        log.info("ModelRelationController.updateEntityAndRelationMagic请求参数为:{}", JSONObject.toJSONString(request));
+        return modelRelationService.updateEntityAndRelationMagic(request);
+    }
+
     @ApiOperation(value = "删除（ids）",notes = "关系（孪生体）的删除接口")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
