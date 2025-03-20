@@ -89,14 +89,18 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     private String magicEntityCode;
     @Value("${magic.twin-code}")
     private String magicTwinCode;
+    @Value("${magic.twin-id}")
+    private String magicTwinId;
+    @Value("${magic.twin-name}")
+    private String magicTwinName;
     @Value("${magic.ability-Code}")
     private String magicAbilityCode;
     @Value("${magic.organizationId}")
     private String magicOrganizationId;
     @Value("${magic.system-prompt}")
     private String magicSystemPrompt;
-    @Value("${magic.user-prompt}")
-    private String magicUserPrompt;
+    @Value("${magic.next-step-prompt}")
+    private String nextStepPrompt;
     @Value("${magic.vllm-datasource}")
     private String magicVLLMDatasource;
 
@@ -643,10 +647,10 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
                             "ordinal": 0
                         },
                         {
-                            "code": "userPrompt",
+                            "code": "nextStepPrompt",
                             "dataType": "STRING",
-                            "name": "用户提示词",
-                            "description": "用户提示词",
+                            "name": "下一步提示词",
+                            "description": "下一步提示词",
                             "ordinal": 1
                         },
                         {
@@ -669,15 +673,9 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     }
 
     public EntityAndRelationAddVo getEntityAndRelationAddVo(EntityAndRelationAddVo request) {
-        LambdaQueryWrapper<ModelInformation> qw = new LambdaQueryWrapper<>();
-        qw.eq(ModelInformation::getCode, magicTwinCode);
-        ModelInformation information = informationService.getOne(qw);
-        if(information == null){
-            throw new GlobalException("获取孪生体="+magicTwinCode+"信息失败");
-        }
-        request.setTwinId(information.getId());
-        request.setTwinCode(information.getCode());
-        request.setTwinName(information.getName());
+        request.setTwinId(magicTwinId);
+        request.setTwinCode(magicTwinCode);
+        request.setTwinName(magicTwinName);
         request.setAbilityCode(magicAbilityCode);
         request.setEntityCode(magicEntityCode+IdUtil.getSnowflakeNextIdStr());
         request.setOrganizationId(magicOrganizationId);
@@ -685,7 +683,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         if(StrUtil.isNotEmpty(request.getSettingInfo())){
             JSONObject data0 = new JSONObject();
             data0.put("systemPrompt", magicSystemPrompt);
-            data0.put("userPrompt", magicUserPrompt);
+            data0.put("nextStepPrompt", nextStepPrompt);
             data0.put("vllmDatasource", magicVLLMDatasource);
             JSONObject toolCodeArray = JSON.parseObject(request.getSettingInfo());
             data0.put("toolCodeArray", toolCodeArray);
