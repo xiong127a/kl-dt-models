@@ -69,5 +69,7 @@ public class EntityAndRelationAddVo implements Serializable {
     private String settingInfo;
     @ApiModelProperty(value = "用户id", example = "用户id")
     private String userId;
+    @ApiModelProperty(value = "用户名称", example = "用户名称")
+    private String userName;
 
 }

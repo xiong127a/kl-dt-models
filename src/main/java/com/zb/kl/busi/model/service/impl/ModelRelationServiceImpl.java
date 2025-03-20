@@ -864,6 +864,9 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         if(StrUtil.isNotEmpty(request.getUserId())){
             requestMap.put("userId", request.getUserId());
         }
+        if(StrUtil.isNotEmpty(request.getUserName())){
+            requestMap.put("userName", request.getUserName());
+        }
 
         //2.通过网关创建实体
         String url;
@@ -901,6 +904,9 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         }
         if(StrUtil.isNotEmpty(request.getUserId())){
             requestMap.put("userId", request.getUserId());
+        }
+        if(StrUtil.isNotEmpty(request.getUserName())){
+            requestMap.put("userName", request.getUserName());
         }
 
         //2.通过网关创建实体
