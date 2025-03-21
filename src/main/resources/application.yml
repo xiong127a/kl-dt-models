@@ -139,6 +139,8 @@ app:
     builder-data-table-detail-url: ${twin.builder-server-prefix}/dataTable/detail                         #数据表模型详情
     builder-data-table-detail-by-code-url: ${twin.builder-server-prefix}/dataTable/detailByCode           #数据表模型详情（BY code）
     builder-get-entities-by-codes-url: ${twin.builder-server-prefix}/digitalTwinEntity/getEntityNameByCode
+    builder-tools-list-url: ${twin.builder-server-prefix}/tools/list                                      #工具列表
+    builder-tools-detail-url: ${twin.builder-server-prefix}/tools/detail                                  #工具详情
     #通过孪生体code初始化孪生体服务
     builder-init-twin-service-by-twin-code-url: ${twin.builder-server-prefix}/digitalTwinService/initTwinServiceByTwinCode
     builder-backup-url: ${twin.builder-server-prefix}/br/backup
