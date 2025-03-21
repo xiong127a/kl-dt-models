@@ -220,6 +220,11 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                     APIResponse<List<ModelTag>> modelTagList = tagService.getModelTagList(tag);
                     vo.setTags(modelTagList.getData());
                     modelInformation = vo;
+                } else {
+                    TwinningDefinition detail = twinningClient.detail(id);
+                    if (detail != null) {
+                        modelInformation = toModelInformation(detail);
+                    }
                 }
             }
             response = APIResponse.success(modelInformation);
@@ -460,6 +465,27 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
 //                id = "c0771e783a83473c9d2bf1b627c9cc99";
 //            }
             List<Node> list = getTreeNode2(id);
+            for (Node node : list) {
+                if (ModelType.DigitalTwin.name().equals(node.getCode())) {
+                    JSONArray array = twinningClient.twinningTree(node.getCode(), 0, true);
+                    List<Node> tmpNodeList = new ArrayList<>();
+//                    for (Object o : array) {
+//                        JSONObject jsonObject = (JSONObject) o;
+//                        Node childNode = Node.builder()
+//                                .id(jsonObject.getString("id"))
+//                                .label(jsonObject.getString("name"))
+//                                .name(jsonObject.getString("name"))
+//                                .code(jsonObject.getString("code"))
+//                                .parentNodeId(jsonObject.getString("parentId"))
+//                                .orderNum(jsonObject.getInteger("ordinal")).build();
+//                        tmpNodeList.add(childNode);
+//                    }
+//
+                    toNode(tmpNodeList, array);
+                    tmpNodeList.addAll(node.getChildren());
+                    node.setChildren(tmpNodeList);
+                }
+            }
             response = APIResponse.success(list);
             log.info("ModelInformationServiceImpl.getTreeNode,孪生体管理的树形菜单加载的响应参数为:{}", JSON.toJSONString(response));
         }catch (Exception e){
@@ -467,6 +493,59 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             log.error("ModelInformationServiceImpl.getTreeNode,孪生体管理的树形菜单加载异常:", e);
         }
         return response;
+    }
+
+    public static void main(String[] args) {
+        String s = "[\n" +
+                "    {\n" +
+                "      \"originType\": \"Builtin\",\n" +
+                "      \"code\": \"通用智能体\",\n" +
+                "      \"children\": [\n" +
+                "        {\n" +
+                "          \"originType\": \"Builtin\",\n" +
+                "          \"code\": \"MagicAIAgent\",\n" +
+                "          \"name\": \"MagicAIAgent\",\n" +
+                "          \"description\": \"MagicAIAgent\",\n" +
+                "          \"label\": \"MagicAIAgent\",\n" +
+                "          \"id\": \"MagicAIAgent\",\n" +
+                "          \"parentId\": \"通用智能体\"\n" +
+                "        }\n" +
+                "      ],\n" +
+                "      \"name\": \"通用智能体\",\n" +
+                "      \"description\": \"通用智能体\",\n" +
+                "      \"label\": \"通用智能体\",\n" +
+                "      \"id\": \"通用智能体\",\n" +
+                "      \"parentId\": \"DigitalTwin\"\n" +
+                "    }\n" +
+                "  ]";
+        JSONArray array = JSON.parseArray(s);
+        List<Node> nodeList = new ArrayList<>();
+        new ModelInformationServiceImpl().toNode(nodeList, array);
+        System.out.println(JSON.toJSONString(nodeList, true));
+    }
+
+    private void toNode(List<Node> nodeList, JSONArray array) {
+        if (array == null || array.isEmpty()) {
+            return;
+        }
+        for (Object o : array) {
+            JSONObject jsonObject = (JSONObject) o;
+            Node childNode = Node.builder()
+                    .id(jsonObject.getString("id"))
+                    .label(jsonObject.getString("name"))
+                    .name(jsonObject.getString("name"))
+                    .code(jsonObject.getString("code"))
+                    .parentNodeId(jsonObject.getString("parentId"))
+                    .orderNum(-1).build();
+            JSONArray childrenArr = jsonObject.getJSONArray("children");
+            if (childrenArr != null) {
+                if (childNode.getChildren() == null) {
+                    childNode.setChildren(new ArrayList<>());
+                }
+                toNode(childNode.getChildren(), childrenArr);
+            }
+            nodeList.add(childNode);
+        }
     }
 
     @Override
@@ -1063,6 +1142,21 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             }
         }
         return setting;
+    }
+
+    public ModelInformation toModelInformation(TwinningDefinition twinningDefinition) {
+        ModelInformation modelInformation = new ModelInformation();
+        modelInformation.setId(twinningDefinition.getId());
+        modelInformation.setCode(twinningDefinition.getCode());
+        modelInformation.setName(twinningDefinition.getName());
+        modelInformation.setModelType(twinningDefinition.getModelType().name());
+        modelInformation.setOriginType(twinningDefinition.getOriginType().name());
+        modelInformation.setParentId(twinningDefinition.getParentId());
+        modelInformation.setUrl(twinningDefinition.getIconUrl());
+        modelInformation.setOrdinal(-1);
+        modelInformation.setCreateTime(twinningDefinition.getCreateTime());
+        modelInformation.setUpdateTime(twinningDefinition.getUpdateTime());
+        return modelInformation;
     }
 
     private EntityReferencesDefinition getEntityReferences(String modelId) {

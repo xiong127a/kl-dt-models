@@ -123,6 +123,7 @@ app:
     builder-twinning-version-url: ${twin.builder-server-prefix}/builderTwinningVersion/listByTid          #孪生体版本列表
     builder-twinning-detail-url: ${twin.builder-server-prefix}/twinning/getAndBuildModelById              #孪生体详情-构建后的
     builder-twinning-detail-by-code-url: ${twin.builder-server-prefix}/twinning/getAndBuildModelByCode    #孪生体详情-构建后的
+    builder-twinning-tree-url: ${twin.builder-server-prefix}/twinning/twinningTreeBy                      #孪生体树（By条件）
     builder-aspect-detail-url: ${twin.builder-server-prefix}/aspect/getAndBuildModelById                  #数字模型详情-构建后的
     builder-aspect-detail-by-code-url: ${twin.builder-server-prefix}/aspect/getAndBuildModelByCode        #根据code查询数字模型详情-构建后的
     builder-instance-twin-url: ${twin.builder-server-prefix}/instanceTwin/findPage                        #孪生体实体分页查询
