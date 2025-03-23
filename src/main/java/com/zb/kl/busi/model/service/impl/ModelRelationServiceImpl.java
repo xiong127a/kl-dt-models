@@ -731,11 +731,12 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             JSONObject jsonObject = (JSONObject) jsonArray.get(0);
 
             //2.重新构建孪生体
-            APIResponse<Object> respRelease = modelInformationService.release(request.getTwinId());
-            if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
-                throw new GlobalException(respRelease.getMsg());
+            if(!"AIAgent".equals(request.getTwinId())){
+                APIResponse<Object> respRelease = modelInformationService.release(request.getTwinId());
+                if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
+                    throw new GlobalException(respRelease.getMsg());
+                }
             }
-
             /**
              * 3.更新实体别名
              * {"alias":[{"id":"","alias":"dsa"},{"id":"","alias":"dsa2"}],"entityCode":"jjiuu","entityName":"12641","entityId":"d0be627e-3b61-4d34-b729-d343426fa053"}
