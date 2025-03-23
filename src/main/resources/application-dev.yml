@@ -91,7 +91,7 @@ app:
     token: 4a707fde9865025b85022c77d594b4e1
   http:
     #网关服务IP地址
-    gatewayURL: http://192.168.6.104:8081/kl-dt-gateway
+    gatewayURL: http://192.168.18.41:8081/kl-dt-gateway #http://192.168.6.104:8081/kl-dt-gateway
   # 各服务端口
   port:
     # 执行引擎服务
@@ -135,8 +135,11 @@ magic:
   twin-id: AIAgent
   twin-code: AIAgent
   twin-name: AIAgent
-  ability-Code: 16938880252000
-  organizationId: ENTITY_magicagentmanange
+  organizationModelId: a2c8d521d473471ba2aece630b8e9845
+  organizationModelCode: DT_organization
+  organizationModelName: 组织
+  ability-Code: 17060192942944
+  organizationId: dea12989-2611-479f-92e9-ce010c158d1f
   system-prompt: "You are ManusAIAgent, an all-capable AI assistant, aimed at solving any task presented by the user. You have various tools at your disposal that you can call upon to efficiently complete complex requests. Whether it's programming, information retrieval, file processing, or web browsing, you can handle it all."
   next-step-prompt: "You can interact with the computer using PythonExecute, save important content and information files through FileSaver, open browsers with BrowserUseTool, and retrieve information using GoogleSearch. 
   PythonExecute: Execute Python code to interact with the computer system, data processing, automation tasks, etc. 
@@ -146,7 +149,7 @@ magic:
   Terminate: End the current interaction when the task is complete or when you need additional information from the user. Use this tool to signal that you've finished addressing the user's request or need clarification before proceeding further. 
   Based on user needs, proactively select the most appropriate tool or combination of tools. For complex tasks, you can break down the problem and use different tools step by step to solve it. After using each tool, clearly explain the execution results and suggest the next steps. 
   Always maintain a helpful, informative tone throughout the interaction. If you encounter any limitations or need more details, clearly communicate this to the user before terminating."
-  vllm-datasource: 89
+  vllm-datasource: 1112
 
 
 
