@@ -741,10 +741,14 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             JSONObject jsonObject = (JSONObject) jsonArray.get(0);
 
             //2.重新构建孪生体
-            if(!"AIAgent".equals(request.getTwinId())){
-                APIResponse<Object> respRelease = modelInformationService.release(request.getTwinId());
-                if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
-                    throw new GlobalException(respRelease.getMsg());
+            APIResponse<TwinningDefinition> twinningDefinitionResp = modelInformationService.getModelInformationDefinitionDetailById(request.getTwinId());
+            if (ResponseCode.SUCCESS.getCode().equals(twinningDefinitionResp.getCode())) {
+                TwinningDefinition twinningDefinition = twinningDefinitionResp.getData();
+                if (OriginType.UserDef.equals(twinningDefinition.getOriginType())) {
+                    APIResponse<Object> respRelease = modelInformationService.release(request.getTwinId());
+                    if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
+                        throw new GlobalException(respRelease.getMsg());
+                    }
                 }
             }
             /**
