@@ -912,14 +912,11 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         definition.setCreateTime(modelInformation.getCreateTime());
         definition.setUpdateTime(modelInformation.getUpdateTime());
         String parentId = modelInformation.getParentId();
-        ModelInformation parentModel = this.getById(parentId);
-        String parentIdTemp;
-        if (ModelType.DigitalTwin.name().equals(parentModel.getCode())) {
-            parentIdTemp = parentModel.getCode();
-        } else {
-            parentIdTemp = parentId;
+        TwinningDefinition parentDefinition = twinningClient.detail(parentId);
+        if (parentDefinition == null) {
+            return null;
         }
-        definition.setParentId(parentIdTemp);
+        definition.setParentId(parentDefinition.getId());
         // 孪生体模型属性、孪生体模型属性绑定
         List<PropertyDefinition> propertyDefinitionList = new ArrayList<>();
         List<PropertyBindingDefinition> propertyBindingDefinitionList = new ArrayList<>();
