@@ -46,6 +46,7 @@ import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.*;
 import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
 import com.zb.kl.util.ImageUtil;
+import com.zb.kl.util.PageUtils;
 import com.zb.kl.util.tree.Node;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -146,7 +147,23 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         APIResponse<IPage<ModelInformationVo>> response = new APIResponse<>();
         try{
             log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的请求参数为:{}，{}，{}", search, current, size);
-            IPage<ModelInformation> page = null;
+            List<ModelInformationVo> listBuiltinVo = new ArrayList<>();
+            JSONArray treeArr = twinningClient.twinningTree(parentId, 0, false);
+            if (treeArr != null && !treeArr.isEmpty()) {
+                for (int i = 0; i < treeArr.size(); i++) {
+                    JSONObject object = treeArr.getJSONObject(i);
+                    String code = object.getString("code");
+                    TwinningDefinition detail = twinningClient.detail(code);
+                    if (detail != null) {
+                        if (StrUtil.isNotEmpty(search) && !detail.getName().contains(search) && !detail.getCode().contains(search) && !detail.getDescription().contains(search)) {
+                            continue;
+                        }
+                        ModelInformation modelInformation = toModelInformation(detail);
+                        ModelInformationVo modelInformationVo = JSON.parseObject(JSON.toJSONString(modelInformation), ModelInformationVo.class);
+                        listBuiltinVo.add(modelInformationVo);
+                    }
+                }
+            }
             LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
             if (StrUtil.isNotEmpty(search)) {
                 wrapper.and( w -> {
@@ -158,15 +175,20 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             wrapper.eq(ModelInformation::getParentId, parentId);
             wrapper.orderByAsc(ModelInformation::getOrdinal);
             wrapper.orderByDesc(ModelInformation::getCreateTime);
-            page = this.page(new Page<>(current, size), wrapper);
-            IPage<ModelInformationVo> page2 = page.convert(entity -> {
+            List<ModelInformation> list = this.list(wrapper);
+            List<ModelInformationVo> listVo = new ArrayList<>();
+            list.forEach(entity -> {
                 ModelInformationVo vo = JSON.parseObject(JSON.toJSONString(entity), ModelInformationVo.class);
                 ModelTag tag = new ModelTag();
                 tag.setModelId(vo.getId());
                 APIResponse<List<ModelTag>> modelTagList = tagService.getModelTagList(tag);
                 vo.setTags(modelTagList.getData());
-                return vo;
+                listVo.add(vo);
             });
+            if (!listBuiltinVo.isEmpty()) {
+                listVo.addAll(0, listBuiltinVo);
+            }
+            IPage<ModelInformationVo> page2 = PageUtils.pageList(listVo, current, size);
             response=APIResponse.success(page2);
             log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
@@ -1149,6 +1171,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         modelInformation.setId(twinningDefinition.getId());
         modelInformation.setCode(twinningDefinition.getCode());
         modelInformation.setName(twinningDefinition.getName());
+        modelInformation.setDescription(twinningDefinition.getDescription());
         modelInformation.setModelType(twinningDefinition.getModelType().name());
         modelInformation.setOriginType(twinningDefinition.getOriginType().name());
         modelInformation.setParentId(twinningDefinition.getParentId());
