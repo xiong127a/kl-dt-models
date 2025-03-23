@@ -104,6 +104,13 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     @Value("${magic.vllm-datasource}")
     private String magicVLLMDatasource;
 
+    @Value("${magic.organizationModelId}")
+    private String organizationModelId;
+    @Value("${magic.organizationModelCode}")
+    private String organizationModelCode;
+    @Value("${magic.organizationModelName}")
+    private String organizationModelName;
+
     @Override
     public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
         APIResponse<List<ModelRelation>> response=new APIResponse<>();
@@ -679,6 +686,9 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         request.setAbilityCode(magicAbilityCode);
         request.setEntityCode(magicEntityCode+IdUtil.getSnowflakeNextIdStr());
         request.setOrganizationId(magicOrganizationId);
+        request.setModelId(organizationModelId);
+        request.setModelCode(organizationModelCode);
+        request.setModelName(organizationModelName);
 
         if(StrUtil.isNotEmpty(request.getSettingInfo())){
             JSONObject data0 = new JSONObject();
