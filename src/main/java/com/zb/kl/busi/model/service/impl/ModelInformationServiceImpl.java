@@ -470,6 +470,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 .parentNodeId(e.getParentId())
                 .orderNum(e.getOrdinal())
                 .checked(true)
+                .originType(e.getOriginType())
                 .build()).toList();
         for (Node node : nodeList) {
             List<Node> tempNodeList = getTreeNode2(node.getId());
@@ -488,23 +489,13 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
 //            }
             List<Node> list = getTreeNode2(id);
             for (Node node : list) {
-                if (ModelType.DigitalTwin.name().equals(node.getCode())) {
+                if (OriginType.Builtin.name().equals(node.getOriginType()) || ModelType.DigitalTwin.name().equals(node.getCode())) {
+                    // 添加内置
                     JSONArray array = twinningClient.twinningTree(node.getCode(), 0, true);
                     List<Node> tmpNodeList = new ArrayList<>();
-//                    for (Object o : array) {
-//                        JSONObject jsonObject = (JSONObject) o;
-//                        Node childNode = Node.builder()
-//                                .id(jsonObject.getString("id"))
-//                                .label(jsonObject.getString("name"))
-//                                .name(jsonObject.getString("name"))
-//                                .code(jsonObject.getString("code"))
-//                                .parentNodeId(jsonObject.getString("parentId"))
-//                                .orderNum(jsonObject.getInteger("ordinal")).build();
-//                        tmpNodeList.add(childNode);
-//                    }
-//
                     toNode(tmpNodeList, array);
-                    tmpNodeList.addAll(node.getChildren());
+                    List<Node> children = new ArrayList<>(node.getChildren());
+                    tmpNodeList.addAll(children);
                     node.setChildren(tmpNodeList);
                 }
             }
@@ -558,13 +549,20 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                     .name(jsonObject.getString("name"))
                     .code(jsonObject.getString("code"))
                     .parentNodeId(jsonObject.getString("parentId"))
+                    .originType(jsonObject.getString("originType"))
                     .orderNum(-1).build();
             JSONArray childrenArr = jsonObject.getJSONArray("children");
+            if (childNode.getChildren() == null) {
+                childNode.setChildren(new ArrayList<>());
+            }
             if (childrenArr != null) {
-                if (childNode.getChildren() == null) {
-                    childNode.setChildren(new ArrayList<>());
-                }
                 toNode(childNode.getChildren(), childrenArr);
+            }
+            if (OriginType.Builtin.name().equals(childNode.getOriginType())) {
+                List<Node> treeNode2 = getTreeNode2(childNode.getId());
+                if (treeNode2 != null) {
+                    childNode.getChildren().addAll(treeNode2);
+                }
             }
             nodeList.add(childNode);
         }

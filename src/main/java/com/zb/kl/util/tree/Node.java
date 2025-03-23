@@ -52,6 +52,9 @@ public class Node {
     @ApiModelProperty("是否选中")
     private Boolean checked = false;
 
+    @ApiModelProperty("来源类型")
+    private String originType;
+
 
     /**
      * 该点的子树集合
