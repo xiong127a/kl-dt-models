@@ -91,7 +91,7 @@ app:
     token: 4a707fde9865025b85022c77d594b4e1
   http:
     #网关服务IP地址
-    gatewayURL: http://192.168.18.41:8081/kl-dt-gateway #http://192.168.6.104:8081/kl-dt-gateway
+    gatewayURL: http://192.168.6.104:8081/kl-dt-gateway
   # 各服务端口
   port:
     # 执行引擎服务
