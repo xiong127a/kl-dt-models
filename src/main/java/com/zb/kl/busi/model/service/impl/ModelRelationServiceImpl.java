@@ -684,7 +684,9 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         request.setTwinCode(magicTwinCode);
         request.setTwinName(magicTwinName);
         request.setAbilityCode(magicAbilityCode);
-        request.setEntityCode(magicEntityCode+IdUtil.getSnowflakeNextIdStr());
+        if(StrUtil.isEmpty(request.getEntityCode())){
+            request.setEntityCode(magicEntityCode+IdUtil.getSnowflakeNextIdStr());
+        }
         request.setOrganizationId(magicOrganizationId);
         request.setModelId(organizationModelId);
         request.setModelCode(organizationModelCode);
@@ -738,7 +740,14 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             JSONObject addOrgEntityResponseObj = (JSONObject) addOrgEntityResponse.getData();
             // [{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]
             JSONArray jsonArray = addOrgEntityResponseObj.getJSONArray("data");
-            JSONObject jsonObject = (JSONObject) jsonArray.get(0);
+            if(jsonArray != null && !jsonArray.isEmpty()){
+                JSONObject jsonObject = (JSONObject) jsonArray.get(0);
+                if(jsonObject.containsKey("status")){
+                    if(!jsonObject.getBoolean("status")){
+                        throw new GlobalException(jsonObject.getString("message"));
+                    }
+                }
+            }
 
             //2.重新构建孪生体
             APIResponse<TwinningDefinition> twinningDefinitionResp = modelInformationService.getModelInformationDefinitionDetailById(request.getTwinId());
