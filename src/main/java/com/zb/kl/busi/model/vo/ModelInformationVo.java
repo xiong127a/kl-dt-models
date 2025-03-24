@@ -39,4 +39,8 @@ public class ModelInformationVo extends ModelInformation implements Serializable
     @TableField(exist = false)
     @ApiModelProperty("图片Base64字符串")
     private List<ModelTag> tags;
+
+    @TableField(exist = false)
+    @ApiModelProperty("isConf")
+    private Boolean isConf;
 }

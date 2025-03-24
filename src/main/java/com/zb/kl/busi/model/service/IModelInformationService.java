@@ -66,7 +66,7 @@ public interface IModelInformationService extends IService<ModelInformation> {
      * @param id 主键id
      * @return 模型详情
      */
-    APIResponse<ModelInformation> getModelInformationDetailById(String id);
+    APIResponse<ModelInformationVo> getModelInformationDetailById(String id);
 
     /**
      * 新增或者更新

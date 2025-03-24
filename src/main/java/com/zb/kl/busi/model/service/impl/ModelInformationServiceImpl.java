@@ -189,7 +189,17 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 listVo.addAll(0, listBuiltinVo);
             }
             IPage<ModelInformationVo> page2 = PageUtils.pageList(listVo, current, size);
-            response=APIResponse.success(page2);
+            List<ModelInformationVo> records = page2.getRecords();
+            for (ModelInformationVo modelInformationVo : records) {
+                APIResponse<TwinningDefinition> defResp = this.getModelInformationDefinitionDetailById(modelInformationVo.getId());
+                if (ResponseCode.SUCCESS.getCode().equals(defResp.getCode())) {
+                    TwinningDefinition def = defResp.getData();
+                    if (def != null) {
+                        modelInformationVo.setIsConf(def.getLineages().startsWith("DigitalTwin->AIAgent"));
+                    }
+                }
+            }
+            response = APIResponse.success(page2);
             log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             log.error("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的异常:",e);
@@ -228,28 +238,36 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     }
 
     @Override
-    public APIResponse<ModelInformation> getModelInformationDetailById(String id) {
-        APIResponse<ModelInformation> response = new APIResponse<>();
+    public APIResponse<ModelInformationVo> getModelInformationDetailById(String id) {
+        APIResponse<ModelInformationVo> response = new APIResponse<>();
         try {
             log.info("ModelInformationServiceImpl.getModelInformationDetailById,模型（孪生体、数字模型）表的详情的请求参数id为:{}", id);
+            ModelInformationVo vo = new ModelInformationVo();
             ModelInformation modelInformation = new ModelInformation();
             if (StrUtil.isNotBlank(id)) {
                 modelInformation=this.getById(id);
                 if (modelInformation != null) {
-                    ModelInformationVo vo = JSON.parseObject(JSON.toJSONString(modelInformation), ModelInformationVo.class);
+                    vo = JSON.parseObject(JSON.toJSONString(modelInformation), ModelInformationVo.class);
                     ModelTag tag = new ModelTag();
                     tag.setModelId(vo.getId());
                     APIResponse<List<ModelTag>> modelTagList = tagService.getModelTagList(tag);
                     vo.setTags(modelTagList.getData());
-                    modelInformation = vo;
                 } else {
                     TwinningDefinition detail = twinningClient.detail(id);
                     if (detail != null) {
                         modelInformation = toModelInformation(detail);
+                        vo = JSON.parseObject(JSON.toJSONString(modelInformation), ModelInformationVo.class);
+                    }
+                }
+                APIResponse<TwinningDefinition> defResp = this.getModelInformationDefinitionDetailById(modelInformation.getId());
+                if (ResponseCode.SUCCESS.getCode().equals(defResp.getCode())) {
+                    TwinningDefinition def = defResp.getData();
+                    if (def != null) {
+                        vo.setIsConf(def.getLineages().startsWith("DigitalTwin->AIAgent"));
                     }
                 }
             }
-            response = APIResponse.success(modelInformation);
+            response = APIResponse.success(vo);
             log.info("ModelInformationServiceImpl.getModelInformationDetailById,模型（孪生体、数字模型）表的详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
             log.error("ModelInformationServiceImpl.getModelInformationDetailById,模型（孪生体、数字模型）表的详情的请求异常,异常信息为:{}", e.getMessage());
