@@ -32,7 +32,7 @@ import java.util.List;
  * @since 2024-08-26 11:15:32
  */
 @Slf4j
-@Api(value = "模型（孪生体、数字模型）",tags = "模型（孪生体、数字模型）")
+@Api(value = "[MODEL] 模型（孪生体、数字模型）",tags = "[MODEL] 模型（孪生体、数字模型）")
 @RestController
 @RequestMapping("/modelInformation")
 public class ModelInformationController {

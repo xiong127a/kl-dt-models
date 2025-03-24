@@ -27,7 +27,7 @@ import java.util.List;
  * @since 2024-09-18 11:15:13
  */
 @Slf4j
-@Api(value = "模型订阅（孪生体）",tags = "模型订阅（孪生体）")
+@Api(value = "[MODEL] 订阅（孪生体）",tags = "[MODEL] 订阅（孪生体）")
 @RestController
 @RequestMapping("/modelSubscription")
 public class ModelSubscriptionController {

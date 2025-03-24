@@ -28,7 +28,7 @@ import java.util.List;
  * @since 2024-12-27 16:07:47
  */
 @Slf4j
-@Api(value = "模型（数据表）",tags = "模型（数据表）")
+@Api(value = "[TABLE] 模型",tags = "[TABLE] 模型")
 @RestController
 @RequestMapping("/tableModelInformation")
 public class TableModelInformationController {

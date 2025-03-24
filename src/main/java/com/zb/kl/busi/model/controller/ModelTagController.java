@@ -31,7 +31,7 @@ import java.util.List;
  * @since 2024-11-26 17:29:33
  */
 @Slf4j
-@Api(value = "模型标签（孪生体）",tags = "模型标签（孪生体）")
+@Api(value = "[MODEL] 标签（孪生体）",tags = "[MODEL] 标签（孪生体）")
 @RestController
 @RequestMapping("/modelTag")
 public class ModelTagController {

@@ -35,7 +35,7 @@ import java.util.List;
  */
 @Slf4j
 //@ApiIgnore
-@Api(value = "模型属性（数据模型DataSchema）",tags = "模型属性（数据模型DataSchema）")
+@Api(value = "[SCHEMA] 属性",tags = "[SCHEMA] 属性")
 @RestController
 @RequestMapping("/schemaModelProperty")
 public class SchemaModelPropertyController {

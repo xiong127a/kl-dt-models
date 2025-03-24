@@ -33,7 +33,7 @@ import java.util.List;
  * @since 2024-08-27 17:43:20
  */
 @Slf4j
-@Api(value = "模型属性（孪生体、数字模型等）",tags = "模型属性（孪生体、数字模型等）")
+@Api(value = "[MODEL] 属性（孪生体、数字模型等）",tags = "[MODEL] 属性（孪生体、数字模型等）")
 @RestController
 @RequestMapping("/modelProperty")
 public class ModelPropertyController {

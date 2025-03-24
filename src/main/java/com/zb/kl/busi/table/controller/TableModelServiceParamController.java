@@ -25,7 +25,7 @@ import java.util.List;
  * @since 2024-12-27 16:10:07
  */
 @Slf4j
-@Api(value = "模型服务参数（数据表）",tags = "模型服务参数（数据表）")
+@Api(value = "[TABLE] 服务参数",tags = "[TABLE] 服务参数")
 @RestController
 @RequestMapping("/tableModelServiceParam")
 public class TableModelServiceParamController {

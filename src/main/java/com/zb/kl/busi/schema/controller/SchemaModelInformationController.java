@@ -31,7 +31,7 @@ import java.util.List;
  * @since 2024-09-13 14:22:05
  */
 @Slf4j
-@Api(value = "模型（DataSchema）",tags = "模型（DataSchema）")
+@Api(value = "[SCHEMA] 模型",tags = "[SCHEMA] 模型")
 @RestController
 @RequestMapping("/schemaModelInformation")
 public class SchemaModelInformationController {

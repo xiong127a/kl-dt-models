@@ -32,7 +32,7 @@ import java.util.List;
  * @since 2024-12-27 16:08:58
  */
 @Slf4j
-@Api(value = "模型属性（数据表）",tags = "模型属性（数据表）")
+@Api(value = "[TABLE] 属性",tags = "[TABLE] 属性")
 @RestController
 @RequestMapping("/tableModelProperty")
 public class TableModelPropertyController {

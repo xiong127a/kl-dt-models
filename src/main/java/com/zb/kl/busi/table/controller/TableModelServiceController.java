@@ -33,7 +33,7 @@ import java.util.List;
  * @since 2024-12-27 16:09:25
  */
 @Slf4j
-@Api(value = "模型服务（数据表）",tags = "模型服务（数据表）")
+@Api(value = "[TABLE] 服务",tags = "[TABLE] 服务")
 @RestController
 @RequestMapping("/tableModelService")
 public class TableModelServiceController {

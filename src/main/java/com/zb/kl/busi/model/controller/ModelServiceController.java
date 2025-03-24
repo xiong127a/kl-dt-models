@@ -35,7 +35,7 @@ import java.util.List;
  * @since 2024-08-29 14:26:31
  */
 @Slf4j
-@Api(value = "模型服务（孪生体、数字模型）",tags = "模型服务（孪生体、数字模型）")
+@Api(value = "[MODEL] 服务（孪生体、数字模型）",tags = "[MODEL] 服务（孪生体、数字模型）")
 @RestController
 @RequestMapping("/modelService")
 public class ModelServiceController {
