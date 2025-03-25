@@ -40,7 +40,7 @@ sa-token:
     # 是否是从单点登录1.0兼容而来，默认false
     compatible: false
     # 是否启用SSO单点登录模式，默认true
-    active: true
+    active: false
     #auth-url: http://192.168.1.176:8001/index.html
     auth-url: http://192.168.1.176/sso/index.html
     server-url: http://192.168.1.176:9009/sso-server/
@@ -91,7 +91,7 @@ app:
     token: 4a707fde9865025b85022c77d594b4e1
   http:
     #网关服务IP地址
-    gatewayURL: http://192.168.6.104:8081/kl-dt-gateway
+    gatewayURL: http://192.168.18.41:8081/kl-dt-gateway
   # 各服务端口
   port:
     # 执行引擎服务
@@ -132,9 +132,9 @@ import-export:
 
 magic:
   entity-code: ENTITY_MAGIC_
-  twin-id: AIAgent
-  twin-code: AIAgent
-  twin-name: AIAgent
+  twin-id: MagicAIAgent
+  twin-code: MagicAIAgent
+  twin-name: MagicAIAgent
   organizationModelId: a2c8d521d473471ba2aece630b8e9845
   organizationModelCode: DT_organization
   organizationModelName: 组织
