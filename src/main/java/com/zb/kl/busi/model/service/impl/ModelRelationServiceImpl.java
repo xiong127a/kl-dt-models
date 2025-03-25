@@ -611,8 +611,10 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             JSONObject addOrgEntityResponseObj = (JSONObject) addOrgEntityResponse.getData();
             // [{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]
             JSONArray jsonArray = addOrgEntityResponseObj.getJSONArray("data");
+            if(jsonArray == null){
+                return APIResponse.failure(-1, "添加实体失败，jsonArray is null");
+            }
             JSONObject jsonObject = (JSONObject) jsonArray.get(0);
-
             //添加成功后的实体id
             entityId = String.valueOf(jsonObject.get("message"));
 
@@ -915,8 +917,8 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             requestMap.put("settingInfo", request.getSettingInfo());
             url = gatewayURL+"/gateway/"+request.getAbilityCode()+"/twin/"+request.getTwinCode()+"/entity/"+request.getEntityCode()+"/service/updateOrganizationEntity";
         }
-
         String resultStr = HttpUtil.post(url, com.alibaba.fastjson2.JSON.toJSONString(requestMap));
+        log.info("updateOrganizationEntity resultStr = {}", resultStr);
         JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
         if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)){
             return APIResponse.success(gatewayResultJsonObj.get("data"));
@@ -958,6 +960,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         }
 
         String resultStr = HttpUtil.post(url, com.alibaba.fastjson2.JSON.toJSONString(requestMap));
+        log.info("addOrganizationEntity resultStr = {}", resultStr);
         JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
         if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)){
             return APIResponse.success(gatewayResultJsonObj.get("data"));
