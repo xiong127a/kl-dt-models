@@ -75,9 +75,9 @@ public class ModelInformationController {
             @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
     })
     @GetMapping(value = "/detailById")
-    public APIResponse<ModelInformation> detailById(String id){
+    public APIResponse<ModelInformationVo> detailById(String id){
         log.info("ModelInformationController.detailById:根据id查询模型（孪生体、数字模型）的详情的请求参数id为:{}", id);
-        APIResponse<ModelInformation> response=new APIResponse<>();
+        APIResponse<ModelInformationVo> response=new APIResponse<>();
         response=modelInformationService.getModelInformationDetailById(id);
         log.info("ModelInformationController.detailById:根据id查询模型（孪生体、数字模型）的详情的响应参数为:{}", JSONObject.toJSONString(response));
         return response;
