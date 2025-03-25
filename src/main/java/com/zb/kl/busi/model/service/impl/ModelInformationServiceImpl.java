@@ -119,6 +119,10 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private ISchemaModelInformationService schemaModelInformationService;
     @Resource
     private ITableModelInformationService tableModelInformationService;
+    @Resource
+    private ModelConfigurationServiceImpl configurationService;
+    @Resource
+    private IModelConfigurationItemService configurationItemService;
 
     private final SnowflakeIdWorker sfw = new SnowflakeIdWorker(0, 1);
 
@@ -1099,7 +1103,47 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             subscriptionDefinitionList.add(subscriptionDefinition);
         }
         definition.setSubscriptions(subscriptionDefinitionList);
+        // 孪生体配置
+        definition.setConfigurationTables(getConfigurationTableDefinitionList(modelInformation.getId()));
         return definition;
+    }
+
+    private List<ConfigurationTableDefinition> getConfigurationTableDefinitionList(String modelId) {
+        List<ConfigurationTableDefinition> configurationTableDefinitionList = new ArrayList<>();
+        List<ModelConfiguration> modelConfigurationTableList = configurationService.listByModelId(modelId);
+        for (ModelConfiguration modelConfigurationTable : modelConfigurationTableList) {
+            ConfigurationTableDefinition configurationTableDefinition = new ConfigurationTableDefinition();
+            configurationTableDefinition.setId(modelConfigurationTable.getId());
+            configurationTableDefinition.setName(modelConfigurationTable.getName());
+            configurationTableDefinition.setCode(modelConfigurationTable.getCode());
+            configurationTableDefinition.setDescription(modelConfigurationTable.getDescription());
+            configurationTableDefinition.setMultiRow(modelConfigurationTable.getMultiRow());
+            configurationTableDefinition.setOrder(0);
+            configurationTableDefinition.setHidden(false);
+            configurationTableDefinition.setCreateTime(modelConfigurationTable.getCreateTime());
+            configurationTableDefinition.setUpdateTime(modelConfigurationTable.getUpdateTime());
+            configurationTableDefinition.setSourceType(modelConfigurationTable.getSourceType());
+            configurationTableDefinition.setSourceCode(modelConfigurationTable.getSourceCode());
+            // item
+            List<FieldDefinition> itemDefinitionList = new ArrayList<>();
+            List<ModelConfigurationItem> modelConfigurationItemList = configurationItemService.listByFid(modelConfigurationTable.getId());
+            for (ModelConfigurationItem item : modelConfigurationItemList) {
+                FieldDefinition fieldDefinition = new FieldDefinition();
+                fieldDefinition.setId(item.getId());
+                fieldDefinition.setCode(item.getCode());
+                fieldDefinition.setName(item.getName());
+                fieldDefinition.setDescription(item.getDescription());
+                fieldDefinition.setDataType(item.getDataType());
+                fieldDefinition.setCreateTime(item.getCreateTime());
+                fieldDefinition.setUpdateTime(item.getUpdateTime());
+                fieldDefinition.setOrder(item.getOrdinal() == null ? 0 : item.getOrdinal());
+                fieldDefinition.setExtraInfos(JSON.parseObject(item.getExtraInfo(), Map.class));
+                itemDefinitionList.add(fieldDefinition);
+            }
+            configurationTableDefinition.setItems(itemDefinitionList);
+            configurationTableDefinitionList.add(configurationTableDefinition);
+        }
+        return configurationTableDefinitionList;
     }
 
     private PropertyBindingDefinition getPropertyBindingDefinition(ModelProperty modelProperty) {

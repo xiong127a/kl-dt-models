@@ -1,15 +1,9 @@
 package com.zb.kl.busi.model.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.model.entity.ModelConfiguration;
 import com.zb.kl.busi.model.vo.ModelConfigurationVo;
-import com.zb.kl.busi.model.vo.ModelPropertyVo;
-import org.springframework.web.multipart.MultipartFile;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;

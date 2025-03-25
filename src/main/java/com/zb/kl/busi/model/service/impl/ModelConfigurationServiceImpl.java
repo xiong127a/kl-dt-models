@@ -259,6 +259,11 @@ public class ModelConfigurationServiceImpl extends ModelCommonServiceImpl<ModelC
                 modelConfigurationVo.setUpdaterId(commonInterface.getUserId());
                 modelConfigurationVo.setCreateTime(LocalDateTime.now());
                 modelConfigurationVo.setUpdateTime(LocalDateTime.now());
+                modelConfigurationVo.setSourceType(OriginType.UserDef.name());
+                ModelInformation modelInformation = informationService.getById(modelConfigurationVo.getModelId());
+                if (modelInformation != null) {
+                    modelConfigurationVo.setSourceCode(modelInformation.getCode());
+                }
             }
             boolean flag = this.saveOrUpdate(modelConfigurationVo);
             if(flag){
