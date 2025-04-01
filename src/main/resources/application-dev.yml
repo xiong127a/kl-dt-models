@@ -50,6 +50,7 @@ sa-token:
     # 前端不同域 + 后端不同 Redis（server端的redis和业务接入的client端的redis不同）	需要打开此开关，使用Http请求获取会话
     # 若此处设置为false，下述两处redis的配置同单点登录server不是同一个的话，会报错！！！最常见的就是登陆成功，显示token无效
     isHttp: true
+    tenantcode: kl_stmp
   # 是否打印启动成功标志
   is-print: false
   #是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录) =-1
@@ -71,19 +72,6 @@ sa-token:
         max-wait: -1ms
         max-idle: 10
         min-idle: 0
-
-# 单点登录配置
-#sso:
-#  client:
-#    serverurl: http://192.168.1.174:8443/dc-sso-server
-#    servicecode: KLIL
-#    redirect: '--'
-#    mypublishurl:
-#    serverurl4-local:
-#    active: false #单点登录开关
-#    excludedpaths: ${excludedpaths},/user/login  #不需要单点登录拦截的接口地址 请不要删除
-#    logoutpath: /user/logout
-#    changepassword: /changepassword
 
 # app config
 app:
