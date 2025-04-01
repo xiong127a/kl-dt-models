@@ -43,6 +43,31 @@ public class ToolsController {
         return APIResponse.success(services);
     }
 
+    @ApiOperation(value = "列表（分页、含内置、自定义）", notes = "列表（分页、含内置、自定义）")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "toolCodes",value = "工具code集合",dataType = "String", required = false, example = "magicAgentTool_90e76c83-34ef-4360-881c-e9b338700268,magicAgentTool_4870e6b6-a759-48e5-9542-880c44389034"),
+            @ApiImplicitParam(paramType = "query",name = "userId",value = "用户id",dataType = "String",required = false,example = "110438"),
+            @ApiImplicitParam(paramType = "query",name = "current",value = "当前页",dataType = "Long",required = true,example = "1"),
+            @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")
+    })
+    @GetMapping(value = "/fullPage")
+    public APIResponse<Object> fullPage(@RequestParam(required = false) List<String> toolCodes,
+                                        @RequestParam(required = false) String userId,
+                                        @RequestParam(value = "current", defaultValue = "1") Long current,
+                                        @RequestParam(value = "current", defaultValue = "1") Long size) {
+        return APIResponse.success(toolsClient.fullPage(toolCodes, userId, current, size));
+    }
+
+    @ApiOperation(value = "列表（含内置、自定义）", notes = "列表（含内置、自定义）")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query",name = "toolCodes",value = "工具code集合",dataType = "String", required = false, example = "magicAgentTool_90e76c83-34ef-4360-881c-e9b338700268,magicAgentTool_4870e6b6-a759-48e5-9542-880c44389034"),
+            @ApiImplicitParam(paramType = "query",name = "userId",value = "用户id",dataType = "String",required = false,example = "110438")
+    })
+    @GetMapping(value = "/fullList")
+    public APIResponse<Object> fullList(@RequestParam(required = false) List<String> toolCodes, @RequestParam(required = false) String userId) {
+        return APIResponse.success(toolsClient.fullList(toolCodes, userId));
+    }
+
     @ApiOperation(value = "详情（内置）[待完善]", notes = "根据工具编码查询工具详情（内置）")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "code", value = "工具code", required = true, dataType = "String")
