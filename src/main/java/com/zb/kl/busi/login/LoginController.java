@@ -15,10 +15,10 @@ import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -53,8 +53,6 @@ public class LoginController {
 
     /**
      * 登录
-     * @param username 用户名
-     * @param password 密码
      */
     @ApiOperation(value = "登录", notes = "登录")
     @ApiImplicitParams({
@@ -62,7 +60,9 @@ public class LoginController {
             @ApiImplicitParam(paramType = "query", name = "password", value = "密码", dataType = "String", required = true)
     })
     @RequestMapping(value = "login", method = RequestMethod.POST)
-    public APIResponse<Object> login(String username, String password) throws Exception {
+    public APIResponse<Object> login(@RequestBody Map<String, String> requestBody) throws Exception {
+        String username = requestBody.get("username");
+        String password = requestBody.get("password");
         String p = SaBase64Util.encode(RSAUtil.encrypt(password,publicKey));
         long timestamp = System.currentTimeMillis();
         nonce = UUID.randomUUID().toString();
