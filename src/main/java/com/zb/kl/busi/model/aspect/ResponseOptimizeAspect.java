@@ -3,6 +3,7 @@ package com.zb.kl.busi.model.aspect;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.norinrd.interfaces.api.CommonInterface;
+import com.norinrd.interfaces.dto.UserDto;
 import com.zb.kl.busi.model.entity.ModelBaseEntity;
 import com.zb.kl.common.APIResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +16,8 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.List;
+
+import static org.apache.commons.lang3.SystemUtils.getUserName;
 
 /**
  * 将接口响应数据优化，添加或丰富用户信息 （IPage、List、Entity等）
@@ -61,13 +64,19 @@ public class ResponseOptimizeAspect {
         if (obj instanceof ModelBaseEntity entity) {
             String creatorId = entity.getCreatorId();
             if (StrUtil.isNotEmpty(creatorId)) {
-                String username = commonInterface.getRealTimeUsersById(creatorId).getUserName();
-                entity.setCreatorName(username);
+                UserDto realTimeUser = commonInterface.getRealTimeUsersById(creatorId);
+                if (realTimeUser != null) {
+                    String username = realTimeUser.getUserName();
+                    entity.setCreatorName(username);
+                }
             }
             String updaterId = entity.getUpdaterId();
             if (StrUtil.isNotEmpty(updaterId)) {
-                String username = commonInterface.getRealTimeUsersById(updaterId).getUserName();
-                entity.setUpdaterName(username);
+                UserDto realTimeUser = commonInterface.getRealTimeUsersById(updaterId);
+                if (realTimeUser != null) {
+                    String username = realTimeUser.getUserName();
+                    entity.setUpdaterName(username);
+                }
             }
         }
     }
