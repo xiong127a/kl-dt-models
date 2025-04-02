@@ -409,11 +409,11 @@ public class ModelSubscriptionServiceImpl extends ModelCommonServiceImpl<ModelSu
     }
 
     @Override
-    public boolean enable(String id, boolean isEnable) {
-        LambdaUpdateWrapper<ModelSubscription> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(ModelSubscription::getId, id);
-        wrapper.set(ModelSubscription::getEnable, isEnable);
-        return this.update(wrapper);
+    public String enable(String id, boolean isEnable) {
+        ModelSubscription modelSubscription = this.getById(id);
+        modelSubscription.setEnable(isEnable);
+        boolean res = this.saveOrUpdate(modelSubscription);
+        return res ? modelSubscription.getModelId() : null;
     }
 
     @Override
