@@ -123,9 +123,9 @@ public class ModelSubscriptionController {
     public APIResponse<Object> saveEnable(@RequestParam("id") String id, @RequestParam("enable") boolean enable){
         log.info("ModelSubscriptionController.saveEnable:模型（孪生体模型）订阅的启用或停用接口请求参数为:订阅id:{} 是否启用状态:{}", id, enable);
         APIResponse<Object> response = APIResponse.failure();
-        boolean status = modelSubscriptionService.enable(id, enable);
+        String modelId = modelSubscriptionService.enable(id, enable);
         log.info("ModelSubscriptionController.saveEnable:模型（孪生体模型）订阅的启用或停用接口响应结果为:{}", JSONObject.toJSONString(response));
-        return status ? APIResponse.success() : response;
+        return APIResponse.success(modelId);
     }
 
     @ApiOperation(value = "删除（ids）",notes = "模型（孪生体模型）订阅的删除接口")

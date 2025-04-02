@@ -87,9 +87,9 @@ public interface IModelSubscriptionService extends IModelCommonService<ModelSubs
      * 是否启用该订阅
      * @param id 订阅id
      * @param isEnable 是否启用   true:启用，false:停用
-     * @return 是否启用成功
+     * @return 当前模型的id
      */
-    boolean enable(String id, boolean isEnable);
+    String enable(String id, boolean isEnable);
 
     /**
      * 根据模型id查询该模型下的所有订阅
