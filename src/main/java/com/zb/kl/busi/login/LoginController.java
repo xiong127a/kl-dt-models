@@ -132,14 +132,14 @@ public class LoginController {
 
     /**
      * 登出
-     * @param token token
      */
     @ApiOperation(value = "登出", notes = "登出")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "token", value = "token", dataType = "String", required = true)
     })
     @RequestMapping(value = "logout", method = RequestMethod.POST)
-    public APIResponse<Object> logout(String token) {
+    public APIResponse<Object> logout(@RequestBody Map<String, String> requestBody) {
+        String token = requestBody.get("token");
         String params = requestParam(token);
         String logoutUrl = String.format(logout_Url, serverUrl) + params;
         log.info("logoutUrl地址：{}", logoutUrl);
