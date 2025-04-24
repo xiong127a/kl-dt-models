@@ -40,7 +40,7 @@ sa-token:
     # 是否是从单点登录1.0兼容而来，默认false
     compatible: false
     # 是否启用SSO单点登录模式，默认true
-    active: true
+    active: false
     #auth-url: http://192.168.1.176:8001/index.html
     auth-url: http://192.168.1.176/sso/index.html
     server-url: http://192.168.1.176:9009/sso-server/
@@ -72,18 +72,16 @@ sa-token:
         max-idle: 10
         min-idle: 0
 
-# 单点登录配置
-#sso:
-#  client:
-#    serverurl: http://192.168.1.174:8443/dc-sso-server
-#    servicecode: KLIL
-#    redirect: '--'
-#    mypublishurl:
-#    serverurl4-local:
-#    active: false #单点登录开关
-#    excludedpaths: ${excludedpaths},/user/login  #不需要单点登录拦截的接口地址 请不要删除
-#    logoutpath: /user/logout
-#    changepassword: /changepassword
+# License 相关配置
+license:
+  # 主题-需询问授权方
+  subject: xxx
+  # license 位置可自定义存放位置
+  licensePath: C:${file.separator}.lic${file.separator}config${file.separator}license.lic
+
+  publicCertsKeystore: C:${file.separator}.lic${file.separator}config${file.separator}publicCerts.keystore
+  #忽略权限路径地址
+  excludeUrls: [ "/v3/**" ]
 
 # app config
 app:
