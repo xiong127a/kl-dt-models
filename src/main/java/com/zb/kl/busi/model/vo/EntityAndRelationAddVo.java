@@ -72,4 +72,15 @@ public class EntityAndRelationAddVo implements Serializable {
     @ApiModelProperty(value = "用户名称", example = "用户名称")
     private String userName;
 
+    @ApiModelProperty(value = "客户端类型 1：Magic客户端  2：智平台", example = "1")
+    private Integer clientType;
+
+    @ApiModelProperty(value = "vllm数据源", example = "vllm数据源")
+    private String vllmDatasource;
+    @ApiModelProperty(value = "系统提示词", example = "系统提示词")
+    private String systemPrompt;
+    @ApiModelProperty(value = "下一步提示词", example = "下一步提示词")
+    private String nextStepPrompt;
+    @ApiModelProperty(value = "工具", example = "工具")
+    private String toolCodeArray;
 }

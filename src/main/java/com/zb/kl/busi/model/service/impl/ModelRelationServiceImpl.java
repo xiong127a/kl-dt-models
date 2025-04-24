@@ -604,11 +604,11 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
              * 3.添加实体
              * {"code":0,"msg":"请求成功！","data":{"schema":[{"code":"status","dataType":"BOOLEAN","ordinal":0},{"code":"message","dataType":"STRING","ordinal":0}],"data":[{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]}}
              */
-            APIResponse addOrgEntityResponse = addOrganizationEntity(request, relationCode);
-            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), addOrgEntityResponse.getCode())) {
-                throw new GlobalException(addOrgEntityResponse.getMsg());
+            APIResponse gEntityResponse = addOrganizationEntity(request, relationCode);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), gEntityResponse.getCode())) {
+                throw new GlobalException(gEntityResponse.getMsg());
             }
-            JSONObject addOrgEntityResponseObj = (JSONObject) addOrgEntityResponse.getData();
+            JSONObject addOrgEntityResponseObj = (JSONObject) gEntityResponse.getData();
             // [{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]
             JSONArray jsonArray = addOrgEntityResponseObj.getJSONArray("data");
             if(jsonArray == null){
@@ -693,20 +693,35 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         request.setModelId(organizationModelId);
         request.setModelCode(organizationModelCode);
         request.setModelName(organizationModelName);
+        request.setClientType(1);
 
-        if(StrUtil.isNotEmpty(request.getSettingInfo())){
-            JSONObject data0 = new JSONObject();
+        JSONObject data0 = new JSONObject();
+        if(StrUtil.isEmpty(request.getSystemPrompt())){
             data0.put("systemPrompt", magicSystemPrompt);
+        }else{
+            data0.put("systemPrompt", request.getSystemPrompt());
+        }
+        if(StrUtil.isEmpty(request.getNextStepPrompt())){
             data0.put("nextStepPrompt", nextStepPrompt);
+        }else{
+            data0.put("nextStepPrompt", request.getNextStepPrompt());
+        }
+        if(StrUtil.isEmpty(request.getVllmDatasource())){
             data0.put("vllmDatasource", magicVLLMDatasource);
+        }else{
+            data0.put("vllmDatasource", request.getVllmDatasource());
+        }
+        if(StrUtil.isNotEmpty(request.getSettingInfo())){
             JSONObject toolCodeArray = JSON.parseObject(request.getSettingInfo());
             data0.put("toolCodeArray", toolCodeArray);
-            JSONArray data = new JSONArray();
-            data.add(data0);
-            JSONObject dataSet = JSON.parseObject(getDataSet());
-            dataSet.put("data", data);
-            request.setSettingInfo(dataSet.toJSONString());
         }
+        JSONArray data = new JSONArray();
+        data.add(data0);
+        JSONObject dataSet = JSON.parseObject(getDataSet());
+        dataSet.put("data", data);
+        request.setSettingInfo(dataSet.toJSONString());
+
+
         return request;
     }
 
@@ -952,11 +967,13 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 
         //2.通过网关创建实体
         String url;
-        if(StrUtil.isEmpty(request.getSettingInfo())){
-            url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/addOrganizationEntity";
-        }else{
-            requestMap.put("settingInfo", request.getSettingInfo());
+        if((request.getClientType() != null && request.getClientType() == 1) || StrUtil.isNotEmpty(request.getSettingInfo())){
+            if(StrUtil.isNotEmpty(request.getSettingInfo())){
+                requestMap.put("settingInfo", request.getSettingInfo());
+            }
             url = gatewayURL+"/gateway/"+request.getAbilityCode()+"/twin/"+request.getTwinCode()+"/entity/"+request.getEntityCode()+"/service/addOrganizationEntity";
+        }else{
+            url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/addOrganizationEntity";
         }
 
         String resultStr = HttpUtil.post(url, com.alibaba.fastjson2.JSON.toJSONString(requestMap));
