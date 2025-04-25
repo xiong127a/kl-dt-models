@@ -598,14 +598,12 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             entityId = String.valueOf(jsonObject.get("message"));
 
             //4.添加实体别名
-            if (CollUtil.isNotEmpty(request.getAlias())){
-                EntityAlias entityAlias = new EntityAlias();
-                entityAlias.setEntityId(entityId);
-                entityAlias.setAlias(request.getAlias());
-                APIResponse saveEntityAliasResponse = this.saveEntityAlias(entityAlias);
-                if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveEntityAliasResponse.getCode())) {
-                    throw new GlobalException(saveEntityAliasResponse.getMsg());
-                }
+            EntityAlias entityAlias = new EntityAlias();
+            entityAlias.setEntityId(entityId);
+            entityAlias.setAlias(request.getAlias());
+            APIResponse saveEntityAliasResponse = this.saveEntityAlias(entityAlias);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveEntityAliasResponse.getCode())) {
+                throw new GlobalException(saveEntityAliasResponse.getMsg());
             }
             //返回实体id给前端，上传文件用
             Map resultMap = new HashMap<>();

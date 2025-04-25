@@ -11,7 +11,7 @@ import springfox.documentation.swagger2.annotations.EnableSwagger2;
 @MapperScan(basePackages = {"com.zb.kl.busi.**.mapper","com.zb.kl.**.mapper","com.zb.kl.exception","com.zb.kl.**.aspect"})
 //@EnableSsoClient
 @EnableInternalModel
-@SpringBootApplication(scanBasePackages = {"com.appleyk.core","com.orcadt.iot"})
+@SpringBootApplication(scanBasePackages = {"com.zb.kl.*","com.appleyk.core","com.orcadt.iot"})
 @EnableSwagger2
 //@EnableAspectJAutoProxy
 @EnableTransactionManagement
