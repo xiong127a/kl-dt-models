@@ -655,16 +655,14 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
              * 3.更新实体别名
              * {"alias":[{"id":"","alias":"dsa"},{"id":"","alias":"dsa2"}],"entityCode":"jjiuu","entityName":"12641","entityId":"d0be627e-3b61-4d34-b729-d343426fa053"}
              */
-            if (CollUtil.isNotEmpty(request.getAlias())){
-                EntityAlias entityAlias = new EntityAlias();
-                entityAlias.setEntityId(request.getEntityId());
-                entityAlias.setEntityCode(request.getEntityCode());
-                entityAlias.setEntityName(request.getEntityName());
-                entityAlias.setAlias(request.getAlias());
-                APIResponse saveEntityAliasResponse = this.saveEntityAlias(entityAlias);
-                if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveEntityAliasResponse.getCode())) {
-                    throw new GlobalException(saveEntityAliasResponse.getMsg());
-                }
+            EntityAlias entityAlias = new EntityAlias();
+            entityAlias.setEntityId(request.getEntityId());
+            entityAlias.setEntityCode(request.getEntityCode());
+            entityAlias.setEntityName(request.getEntityName());
+            entityAlias.setAlias(request.getAlias());
+            APIResponse saveEntityAliasResponse = this.saveEntityAlias(entityAlias);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveEntityAliasResponse.getCode())) {
+                throw new GlobalException(saveEntityAliasResponse.getMsg());
             }
         } catch (Exception e) {
             log.error("更新实体异常,e={}", e);
