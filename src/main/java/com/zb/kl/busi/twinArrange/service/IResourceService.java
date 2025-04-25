@@ -1,9 +1,11 @@
 package com.zb.kl.busi.twinArrange.service;
 
+import com.alibaba.fastjson2.JSONArray;
 import com.zb.kl.kldtmetadata.metadata.ResourceDefinition;
 import com.zb.kl.kldtmetadata.metadata.ScriptFunctionLibraryDefinition;
 
 import java.util.List;
+import java.util.Map;
 
 public interface IResourceService {
 
@@ -13,11 +15,14 @@ public interface IResourceService {
      */
     List<ScriptFunctionLibraryDefinition> functionList();
 
+    JSONArray getFunctionList();
     /**
      * 内置资源列表
      * @return 资源列表
      */
     List<ResourceDefinition> resourceList();
+
+    JSONArray  getResourceList();
 
     /**
      * 查询资源元数据

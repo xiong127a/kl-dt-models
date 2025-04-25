@@ -1,0 +1,5059 @@
+version: 1.6.1
+segments:
+
+  # GeoPolygonServices
+  - category: GeoPolygonServices
+    segments:
+    - name: area
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeoPolygonServices"].area({
+              polygon: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+      sample: |
+          说明：
+          area 方法用于计算给定多边形（POLYGON）的几何面积，返回结果为 DOUBLE 类型，表示多边形的面积（单位取决于坐标系的定义，通常是平方米或平方度）。
+          
+          语法：
+          Resources["GeoPolygonServices"].area({
+              polygon: "POLYGON((x1 y1, x2 y2, ..., xn yn, x1 y1))" /* STRING */
+          });
+          
+          参数：
+          polygon（字符串，必填）：
+            定义多边形的顶点坐标序列，格式为 POLYGON((x1 y1, x2 y2, ..., xn yn, x1 y1))。
+            坐标需按顺序列出，且首尾点必须相同以闭合多边形。
+            坐标点以空格分隔（如 20 10），多个坐标点间用逗号分隔。
+          
+          返回值：
+            DOUBLE：
+            返回多边形的面积值。若输入无效（如非闭合多边形），可能返回 NaN 或错误。 
+          
+          示例：
+            // 计算五边形的面积
+            var result = Resources["GeoPolygonServices"].area({
+                polygon: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))"
+              });
+           // result: 200.0 (假设单位是平方米)
+          
+          注意：实际面积单位取决于坐标系（如WGS84为平方度，UTM为平方米）。
+
+    - name: numInteriorRing
+      segment: |
+          // result:INT
+          var result = Resources["GeoPolygonServices"].numInteriorRing({
+          polygon: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+      sample: |
+          说明：
+          numInteriorRing 方法用于计算指定多边形（POLYGON）的内环数量。内环是指多边形内部的“空洞”部分，如果多边形是简单多边形（没有内环），则返回值为 0。
+          
+          语法：
+          Resources["GeoPolygonServices"].numInteriorRing({
+              polygon: "POLYGON((...))" /* STRING */
+          });
+          
+          参数：
+          polygon（字符串，必填）
+          表示一个有效的多边形几何对象，格式为 WKT（Well-Known Text）字符串，例如：
+          "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))"
+          如果多边形包含内环，格式应为：
+          "POLYGON((外环坐标), (内环1坐标), (内环2坐标), ...)"
+          
+          返回值：
+          INT（整数）
+          返回多边形内环的数量。如果多边形没有内环，则返回 0。
+          
+          示例：
+          // 示例1：简单多边形（无内环）
+          var result = Resources["GeoPolygonServices"].numInteriorRing({
+               polygon: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))"
+          });
+            // result = 0
+          
+            // 示例2：复杂多边形（带一个内环）
+            var result = Resources["GeoPolygonServices"].numInteriorRing({
+                 polygon: "POLYGON((0 0, 10 0, 10 10, 0 10, 0 0), (2 2, 8 2, 8 8, 2 8, 2 2))"
+             });
+            // result = 1
+
+    - name: centroid
+      segment: |
+          // decryptStringWithSalt(salt: STRING, value: STRING):STRING
+          var result = decryptStringWithSalt(salt, value);
+      sample: |
+          说明：
+          centroid 方法用于计算给定多边形（POLYGON）的几何中心点（质心）。质心是多边形所有顶点坐标的平均位置，通常用于表示多边形的中心位置。
+          
+          语法：
+          Resources["GeoPolygonServices"].centroid({
+              polygon: "POLYGON((x1 y1, x2 y2, ..., xn yn))" /* STRING */
+          });
+          
+          参数：
+          polygon（字符串，必填）：
+          指定一个有效的多边形几何图形，格式为 POLYGON((x1 y1, x2 y2, ..., xn yn))。多边形的顶点坐标需按顺序列出，且首尾点必须相同以闭合多边形。
+          
+          返回值：
+          返回一个表示质心的几何点对象，格式为 POINT(x y)。 
+          如果输入的多边形无效（如未闭合或格式错误），则可能返回错误或空值。
+          
+          
+          示例：
+          // 计算五边形的质心
+          var result = Resources["GeoPolygonServices"].centroid({
+              polygon: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))"
+          });
+          // 返回结果示例：POINT(30 10)
+          
+          注意：
+          实际返回值可能因多边形形状而异，确保输入的坐标顺序正确且多边形闭合。
+
+    - name: pointOnSurface
+      segment: |
+          // result:POINT
+          var result = Resources["GeoPolygonServices"].pointOnSurface({
+               polygon: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+      sample: |
+          说明：
+          pointOnSurface 方法用于计算给定多边形内部的一个点，该点保证位于多边形表面（内部或边界上）。通常用于地理空间分析，例如在多边形内标记位置或进行空间查询。
+          
+          语法：
+          Resources["GeoPolygonServices"].pointOnSurface({
+             polygon: "POLYGON((x1 y1, x2 y2, ..., xn yn))" /* STRING */
+          });
+          
+          参数：
+          polygon (字符串类型，必填)
+          表示输入的多边形，格式为 POLYGON((x1 y1, x2 y2, ..., xn yn))，其中 (x y) 是多边形的顶点坐标，且多边形必须闭合（首尾坐标相同）。
+          
+          返回值：
+          返回一个字符串，表示多边形内部的一个点，格式为 POINT(x y)。
+          
+          示例：
+          // 计算五边形内部的一个点
+          var result = Resources["GeoPolygonServices"].pointOnSurface({
+               polygon: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))"
+           });
+          
+          // 输出结果：POINT(30 10)（具体值可能因实现而异）
+          logger.info(result);
+
+    - name: exteriorRing
+      segment: |
+          // result:LINESTRING
+          var result = Resources["GeoPolygonServices"].exteriorRing({
+            polygon: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+          exteriorRing 方法用于提取多边形（POLYGON）的外边界，并返回一个线串（LINESTRING）。该方法适用于需要获取多边形轮廓线的场景，例如地理围栏处理、几何图形分析等。
+          
+          语法：
+          Resources["GeoPolygonServices"].exteriorRing({
+            polygon: "POLYGON((...))" /* STRING */
+          });
+          
+          参数：
+          polygon（字符串，必填）
+          输入的多边形几何数据，格式为 POLYGON 的 WKT（Well-Known Text）字符串。
+          示例："POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))"
+          
+          返回值：
+          LINESTRING（字符串）
+          返回多边形的外边界线串，格式为 WKT 字符串。如果输入无效，可能返回 null 或报错。
+          返回值示例：
+          // 输入多边形，返回外边界线串
+          var result = Resources["GeoPolygonServices"].exteriorRing({
+              polygon: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))"
+          });
+          
+          // 输出结果：LINESTRING(20 10, 30 0, 40 10, 30 20, 20 10)
+          logger.info(result);
+          
+          注意：
+          输入多边形必须闭合（首尾点相同），否则可能报错。
+          若多边形包含内环（空洞），此方法仅返回外环边界。
+  #GeoLineStringServices
+  - category: GeoLineStringServices
+    segments:
+    - name: length
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeoLineStringServices"].length({
+              linestring: "LINESTRING(0 0, 2 0)" /* STRING */
+          });
+
+      sample: |
+          说明：
+          length 方法用于计算线字符串（LineString）的地理长度，返回线字符串中所有线段的总长度（单位为米）。
+          
+          语法：
+          Resources["GeoLineStringServices"].length({
+              linestring: "LINESTRING(point1, point2, ...)" /* STRING */
+          });
+          
+          参数：
+          linestring（字符串，必填）：
+          表示线字符串的 WKT（Well-Known Text）格式字符串，例如 "LINESTRING(0 0, 2 0)"，其中 0 0 和 2 0 是经纬度坐标点。
+          
+          返回值：
+          返回一个 DOUBLE 类型的数值，表示线字符串的总长度（单位：米）。
+          
+          示例：
+          // 计算线字符串 "LINESTRING(0 0, 2 0)" 的长度
+          var result = Resources["GeoLineStringServices"].length({
+               linestring: "LINESTRING(0 0, 2 0)" // 输入线字符串
+           });
+          
+          // result 返回线字符串的长度（单位：米），例如 222638.98
+
+    - name: reverse
+      segment: |
+          // result:LINESTRING
+          var result = Resources["GeoLineStringServices"].reverse({
+              linestring: "LINESTRING(0 0, 2 0)" /* STRING */
+          });
+
+      sample: |
+          说明：
+          reverse 方法用于反转线字符串（LINESTRING）中点的顺序。例如，将 LINESTRING(0 0, 2 0) 反转为 LINESTRING(2 0, 0 0)。
+          
+          语法：
+          Resources["GeoLineStringServices"].reverse({
+              linestring: "LINESTRING(...)" /* STRING */
+          });
+          
+          参数：
+          参数名            类型                  说明  
+          linestring      STRING       输入的线字符串，格式为 LINESTRING(x1 y1, x2 y2, ...)。
+          
+          返回值：
+          返回反转后的线字符串，格式仍为 LINESTRING。
+          
+          示例：
+          var result = Resources["GeoLineStringServices"].reverse({
+              linestring: "LINESTRING(0 0, 2 0)"
+          });
+          // 返回结果：LINESTRING(2 0, 0 0)
+    - name: isRing
+      segment: |
+          // result:BOOLEAN
+          var result = Resources["GeoLineStringServices"].isRing({
+          	linestring: "LINESTRING(0 0, 2 0)" /* STRING */
+          });
+
+      sample: |
+          说明：
+          isRing 方法用于判断给定的线字符串（LineString）是否构成一个环（Ring）。环是指闭合的、不自交的线字符串，即首尾点坐标相同且无交叉的线性几何图形。
+          
+          语法：
+          Resources["GeoLineStringServices"].isRing({
+              linestring: "LINESTRING(...)" /* STRING */
+          });
+          
+          参数：
+          linestring（字符串，必填）：
+          需要检测的线字符串，格式为 LINESTRING(x1 y1, x2 y2, ..., xn yn)。
+          
+          返回值：
+          布尔值（BOOLEAN）：
+          true：输入的线字符串是环（闭合且不自交）。
+          false：输入的线字符串不是环（未闭合或自交）。
+          
+          示例：
+          // 检测闭合的线字符串（是环）
+          var result1 = Resources["GeoLineStringServices"].isRing({
+                linestring: "LINESTRING(0 0, 2 0, 2 2, 0 2, 0 0)"
+          });
+          // result1 = true
+          
+          // 检测未闭合的线字符串（不是环）
+          var result2 = Resources["GeoLineStringServices"].isRing({
+                    linestring: "LINESTRING(0 0, 2 0, 2 2)"
+          });
+          // result2 = false
+
+    - name: numPoints
+      segment: |
+          // result:INT
+          var result = Resources["GeoLineStringServices"].numPoints({
+                linestring: "LINESTRING(0 0, 2 0)" /* STRING */
+          }); 
+
+      sample: |
+          
+          说明：
+          numPoints 方法用于计算 GeoJSON LineString（线串）几何图形中的点的数量。传入一个线串的字符串表示，该方法会返回该线串中包含的点的总数。
+          
+          语法：
+          Resources["GeoLineStringServices"].numPoints({
+             linestring: "LINESTRING(x1 y1, x2 y2, ...)" /* STRING */
+          });
+          
+          参数：
+          linestring (STRING)
+           一个符合 WKT (Well-Known Text) 格式的 LineString 字符串，例如："LINESTRING(0 0, 2 0, 3 1)"。
+          
+          返回值：
+          INT
+          返回传入的 LineString 中点的数量。如果传入的字符串格式无效，可能会返回错误或 0。
+          
+          示例：
+          // 计算线串 "LINESTRING(0 0, 2 0)" 中的点数（返回 2）
+          var result = Resources["GeoLineStringServices"].numPoints({
+            linestring: "LINESTRING(0 0, 2 0)"
+          });
+          
+          // 计算线串 "LINESTRING(1 1, 3 5, 6 9)" 中的点数（返回 3）
+          var result2 = Resources["GeoLineStringServices"].numPoints({
+              linestring: "LINESTRING(1 1, 3 5, 6 9)"
+          });
+          返回一个 INT 类型的数值，表示线字符串中的点数。
+
+    - name: startPoint
+      segment: |
+          // result:POINT
+          var result = Resources["GeoLineStringServices"].startPoint({
+          	linestring: "LINESTRING(0 0, 2 0)" /* STRING */
+          });
+
+      sample: |
+          说明：
+          startPoint 方法用于从给定的线字符串（LINESTRING）几何数据中提取起始点（即第一个坐标点）。
+          
+          语法：
+          Resources["GeoLineStringServices"].startPoint({
+             linestring: "LINESTRING(x1 y1, x2 y2, ...)" /* STRING */
+           });
+          
+          参数：
+           linestring（字符串，必需）：
+           表示线字符串的几何数据，格式为 LINESTRING(x1 y1, x2 y2, ...)，其中 (x1 y1) 是起始点坐标。
+          
+          返回值：
+          返回线字符串的起始点，格式为 POINT(x1 y1)（字符串类型）。
+          
+          示例：
+           // 返回结果: "POINT(0 0)"
+           var result = Resources["GeoLineStringServices"].startPoint({
+                linestring: "LINESTRING(0 0, 2 0)"
+           });
+    - name: endPoint
+      segment: |
+          // result:POINT
+          var result = Resources["GeoLineStringServices"].endPoint({
+                linestring: "LINESTRING(0 0, 2 0)" /* STRING */
+          });
+
+      sample: |
+          说明：
+          endPoint 方法用于获取线字符串（LineString）几何图形的终点坐标。线字符串由一系列有序的点组成，该方法返回其最后一个点的坐标，格式为 POINT(x y)。
+          
+          语法：
+          Resources["GeoLineStringServices"].endPoint({
+              linestring: "LINESTRING(x1 y1, x2 y2, ..., xn yn)" /* STRING */
+          });
+          
+          参数：
+          参数名	      类型	  描述
+          linestring	STRING	输入的线字符串几何图形，格式为 LINESTRING(x1 y1, x2 y2, ..., xn yn)。
+          
+          返回值：
+          类型：STRING
+          格式：POINT(x y)
+          描述：返回线字符串的终点坐标。如果输入为空或无效，可能返回 null 或错误。
+          
+          示例：
+          // 输入线字符串 "LINESTRING(0 0, 2 0)"，终点是 (2, 0)
+            // 输入线字符串 "LINESTRING(0 0, 2 0)"，终点是 (2, 0)
+          var result = Resources["GeoLineStringServices"].endPoint({
+                linestring: "LINESTRING(0 0, 2 0)"
+          });
+          // result: "POINT(2 0)"
+
+    - name: equidistantProjLength
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeoLineStringServices"].equidistantProjLength({
+          	linestring: "LINESTRING(0 0, 2 0)" /* STRING */
+          });
+      sample: |
+          说明：
+          equidistantProjLength 方法是 GeoLineStringServices 资源中的一个函数，用于计算给定线字符串（LineString）在等距投影下的长度。该方法适用于地理空间计算，能够将线字符串的坐标投影到等距空间并返回其长度。
+          
+          语法：
+          Resources["GeoLineStringServices"].equidistantProjLength({
+              linestring: "LINESTRING(x1 y1, x2 y2, ...)" /* STRING */
+          });
+          
+          参数：
+          linestring（字符串类型，必填）：
+          表示线字符串的 WKT（Well-Known Text）格式的几何对象。线字符串由至少两个点组成，格式为 "LINESTRING(x1 y1, x2 y2, ...)"。
+          
+          返回值：
+          DOUBLE 类型：
+          返回线字符串在等距投影下的长度，单位为与输入坐标相同的长度单位（例如，若坐标单位为米，则返回值为米）。
+          
+          示例：
+          // 计算线字符串 "LINESTRING(0 0, 2 0)" 的等距投影长度
+          var result = Resources["GeoLineStringServices"].equidistantProjLength({
+                linestring: "LINESTRING(0 0, 2 0)"
+          });
+          
+          // 返回结果：2.0（假设单位为米）
+          此示例计算了一条从点 (0, 0) 到点 (2, 0) 的水平线段的长度，结果为 2.0。
+  - category: DataSetUtils
+    segments:
+    - name: clone
+      segment: |
+          // result:DATASET
+  
+            var ds = Resources["DataSetUtils"].createDataSet();
+            var names = {
+                  code: 'name' /* STRING */,
+                  name: '姓名' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 1 /* INTEGER */
+            };
+              
+            var id = {
+                  code: 'id' /* STRING */,
+                  name: 'id' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 0 /* INTEGER */
+            };
+              
+            var age = {
+                    code: 'age' /* STRING */,
+                    name: '年龄' /* STRING */,
+                    dataType: 'STRING' /* STRING */,
+                    ordinal: 2 /* INTEGER */
+            };
+              ds.addField(id);
+              ds.addField(names);
+              ds.addField(age);
+              
+            var obj1 = {
+                  id: "1",
+                  name: "张三",
+                  age: "22"
+            };
+              
+            var obj2 = {
+                id: "2",
+                name: "李四",
+                age: "23"
+            };
+            var obj3 = {
+                id: "3",
+                name: "王五",
+                age: "24"
+            };
+              ds.addRow(obj1);
+              ds.addRow(obj2);
+              ds.addRow(obj3);
+              // result:DATASET
+            var result = Resources["DataSetUtils"].clone({
+                  dataset: ds /* DATASET */
+            });
+              
+            logger.info(result);
+          
+
+      sample: |
+          说明：
+          clone 方法用于复制一个现有的数据集（DATASET），生成一个全新的、独立的数据集副本。原始数据集的修改不会影响副本，反之亦然。
+          
+          语法：    
+          var result = Resources["DataSetUtils"].clone({
+                  dataset: ds /* DATASET */
+            });
+          
+          参数：
+          dataset（必填）：要复制的原始数据集，类型为 DATASET。如果传入 null，则返回一个空数据集。
+          
+          返回值：
+          返回一个新的数据集（DATASET），是原始数据集的完整副本。
+          
+          示例：
+          // 假设 originalData 是一个已存在的数据集
+           var ds = Resources["DataSetUtils"].createDataSet();
+            var names = {
+                  code: 'name' /* STRING */,
+                  name: '姓名' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 1 /* INTEGER */
+            };
+          
+            var id = {
+                  code: 'id' /* STRING */,
+                  name: 'id' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 0 /* INTEGER */
+            };
+          
+            var age = {
+                    code: 'age' /* STRING */,
+                    name: '年龄' /* STRING */,
+                    dataType: 'STRING' /* STRING */,
+                    ordinal: 2 /* INTEGER */
+            };
+              ds.addField(id);
+              ds.addField(names);
+              ds.addField(age);
+          
+            var obj1 = {
+                  id: "1",
+                  name: "张三",
+                  age: "22"
+            };
+          
+            var obj2 = {
+                id: "2",
+                name: "李四",
+                age: "23"
+            };
+            var obj3 = {
+                id: "3",
+                name: "王五",
+                age: "24"
+            };
+              ds.addRow(obj1);
+              ds.addRow(obj2);
+              ds.addRow(obj3);
+              // result:DATASET
+            var result = Resources["DataSetUtils"].clone({
+                  dataset: ds /* DATASET */
+            });
+          
+            logger.info(result);
+
+    - name: setFilter
+      segment: |
+          // result:DATASET
+          
+          var ds = Resources["DataSetUtils"].createDataSet();
+          var names = {
+                code: 'name' /* STRING */,
+                name: '姓名' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 1 /* INTEGER */
+          };
+          
+          var id = {
+                code: 'id' /* STRING */,
+                name: 'id' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 0 /* INTEGER */
+          };
+          
+          var age = {
+                  code: 'age' /* STRING */,
+                  name: '年龄' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 2 /* INTEGER */
+          };
+            ds.addField(id);
+            ds.addField(names);
+            ds.addField(age);
+          
+          var obj1 = {
+                id: "1",
+                name: "张三",
+                age: "22"
+          };
+          
+          var obj2 = {
+              id: "2",
+              name: "李四",
+              age: "23"
+          };
+          var obj3 = {
+              id: "3",
+              name: "王五",
+              age: "24"
+          };
+            ds.addRow(obj1);
+            ds.addRow(obj2);
+            ds.addRow(obj3);
+  
+          var params = {
+              dataset: ds, /* DATASET */
+              fieldCode: "name", /* STRING */
+              matchValues: "xiaohong", /* STRING */
+              inclusive: true /* BOOLEAN */
+          };
+          // result:DATASET
+          var result = Resources["DataSetUtils"].setFilter(params);
+
+      sample: |  
+            说明：
+              setFilter 方法是 DataSetUtils 服务中的一个功能，用于对数据集(DATASET)进行过滤操作，返回符合指定条件的数据行。该方法可以根据指定字段的值进行筛选，支持精确匹配。
+           
+            语法：
+              Resources["DataSetUtils"].setFilter(params);
+           
+            参数：
+              参数是一个对象，包含以下属性：
+                dataset (DATASET): 要过滤的原始数据集
+                fieldCode (STRING): 用于过滤的字段代码（字段名）
+                matchValues (STRING): 要匹配的值，可以是单个值或多个值（用逗号分隔）
+                inclusive (BOOLEAN): 是否包含匹配的行，true 表示包含，false 表示排除
+           
+            返回值：
+              返回一个新的 DATASET 对象，包含过滤后的数据行。
+           
+            示例：
+              // 创建数据集
+                var ds = Resources["DataSetUtils"].createDataSet();
+                    
+                    // 添加字段
+                    ds.addField({
+                      code: 'productId',
+                      name: '产品ID',
+                      dataType: 'STRING',
+                      ordinal: 0
+                    });
+                  ds.addField({
+                      code: 'price',
+                      name: '价格',
+                      dataType: 'NUMBER',
+                      ordinal: 1
+                  });
+                    
+                    // 添加数据行
+                  ds.addRow({productId: "P1001", price: 199.99});
+                  ds.addRow({productId: "P1002", price: 299.99});
+                  ds.addRow({productId: "P1003", price: 159.99});
+                    
+                    // 设置过滤条件 - 只保留产品ID为P1001和P1003的记录
+                  var params = {
+                      dataset: ds,
+                      fieldCode: "productId",
+                      matchValues: "P1001,P1003",
+                      inclusive: true
+                  };
+                    
+                  var filteredData = Resources["DataSetUtils"].setFilter(params);
+                    
+                    // 结果数据集将只包含P1001和P1003两条记录
+      
+            注意：
+              在实际使用时，请确保数据集和字段已经正确定义，并且字段类型与要匹配的值类型一致。
+
+    - name: fromJSON
+      segment: |
+          // result:DATASET
+          var result = Resources["DataSetUtils"].fromJSON({
+
+              json:{
+                   "schema":[
+                      {
+                        "code":"id",
+                        "name":"id",
+                        "description":"逐渐id",
+                        "dataType":"String",
+                        "ordinal":"0",
+                        "extraInfos":{}  
+                      },
+                        {
+                        "code":"name",
+                        "name":"name",
+                        "description":"名称",
+                        "dataType":"String",
+                        "ordinal":"1",
+                        "extraInfos":{}  
+                      },
+                        {
+                        "code":"age",
+                        "name":"age",
+                        "description":"年龄",
+                        "dataType":"Int",
+                        "ordinal":"2",
+                        "extraInfos":{}  
+                      }            
+
+                   ],     
+
+                 "data":[
+                      {
+                  "id":"1",
+                  "name":"张三",
+                  "age":22
+              },{
+                  "id":"2",
+                  "name":"张三2",
+                  "age":23
+              }
+
+                 ]     
+
+              }
+
+            });
+
+
+      sample: |
+          说明：
+           fromJSON 方法是 DataSetUtils 资源中的一个功能，用于将 JSON 格式的数据转换为 ThingWorx 平台中的 DATASET 类型。它可以方便地将结构化 JSON 数据转换为平台可识别的数据集格式，包含 schema（数据结构定义）和 data（实际数据）两部分。
+          
+          语法：
+           Resources["DataSetUtils"].fromJSON({
+                json: {
+                  schema: [ /* 字段定义数组 */ ],
+                  data: [ /* 数据记录数组 */ ]
+                }
+            })
+          
+          参数：
+            json (Object): 包含 schema 和 data 的 JSON 对象
+              schema (Array): 定义数据集结构的数组，每个元素描述一个字段
+              code (String): 字段代码/标识符
+              name (String): 字段显示名称
+              description (String): 字段描述（可选）
+              dataType (String): 字段数据类型（如 String, Integer, Boolean 等）
+              ordinal (String/Number): 字段顺序
+              extraInfos (Object): 额外信息（可选）
+              data (Array): 包含实际数据的对象数组，每个对象的属性应与 schema 定义对应
+          
+          返回值：
+            返回一个 ThingWorx DATASET 对象，包含指定的数据结构和数据记录。
+          
+          示例：
+           // 创建一个包含产品信息的DATASET
+            var productDataset = Resources["DataSetUtils"].fromJSON({
+            json: {
+              "schema": [
+                {
+                  "code": "productId",
+                  "name": "Product ID",
+                  "description": "产品唯一标识",
+                  "dataType": "String",
+                  "ordinal": 0,
+                  "extraInfos": {}
+                },
+                {
+                  "code": "productName",
+                  "name": "Product Name",
+                  "description": "产品名称",
+                  "dataType": "String",
+                  "ordinal": 1,
+                  "extraInfos": {}
+                },
+                {
+                  "code": "price",
+                  "name": "Price",
+                  "description": "产品价格",
+                  "dataType": "Number",
+                  "ordinal": 2,
+                  "extraInfos": {}
+                },
+                {
+                  "code": "inStock",
+                  "name": "In Stock",
+                  "description": "库存状态",
+                  "dataType": "Boolean",
+                  "ordinal": 3,
+                  "extraInfos": {}
+                }
+              ],
+              "data": [
+                {
+                  "productId": "P1001",
+                  "productName": "智能手表",
+                  "price": 299.99,
+                  "inStock": true
+                },
+                {
+                  "productId": "P1002",
+                  "productName": "无线耳机",
+                  "price": 159.50,
+                  "inStock": false
+                },
+                {
+                  "productId": "P1003",
+                  "productName": "蓝牙音箱",
+                  "price": 89.99,
+                  "inStock": true
+                }
+              ]
+            }
+            });
+              
+              // 使用返回的dataset
+            logger.info("产品数量: " + productDataset.rows.length);
+            logger.info("第一个产品名称: " + productDataset.rows[0].productName);
+
+    - name: topN
+      segment: |
+            // result:DATASET 
+            var ds = Resources["DataSetUtils"].createDataSet();
+            var names = {
+                  code: 'name' /* STRING */,
+                  name: '姓名' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 1 /* INTEGER */
+            };
+            
+            var id = {
+                  code: 'id' /* STRING */,
+                  name: 'id' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 0 /* INTEGER */
+            };
+            
+            var age = {
+                    code: 'age' /* STRING */,
+                    name: '年龄' /* STRING */,
+                    dataType: 'STRING' /* STRING */,
+                    ordinal: 2 /* INTEGER */
+            };
+              ds.addField(id);
+              ds.addField(names);
+              ds.addField(age);
+            
+            var obj1 = {
+                  id: "1",
+                  name: "张三",
+                  age: "22"
+            };
+            
+            var obj2 = {
+                id: "2",
+                name: "李四",
+                age: "23"
+            };
+            var obj3 = {
+                id: "3",
+                name: "王五",
+                age: "24"
+            };
+              ds.addRow(obj1);
+              ds.addRow(obj2);
+              ds.addRow(obj3);
+            
+            var result = Resources["DataSetUtils"].topN({
+                  dataset: ds, /* DATASET */
+                  maxItems: 10 /* INT */
+            });
+
+      sample: |
+          说明：
+           topN 方法用于从数据集中返回前N条记录。该方法会保持原始数据集的字段结构和顺序，仅限制返回的行数。
+          
+          语法：
+            Resources["DataSetUtils"].topN({
+                dataset: dataset,  // 要处理的数据集
+                maxItems: n        // 要返回的最大记录数
+            });
+          
+          参数：
+            dataset (DATASET): 必需，要处理的数据集对象
+            maxItems (INT): 必需，要返回的最大记录数。如果数据集行数小于此值，则返回所有行
+          
+          返回值：
+           返回一个新的 DATASET 对象，包含原始数据集的前N条记录，保持原始字段结构和顺序。
+          
+          示例：
+           // 创建一个包含产品信息的数据集
+            var productsDS = Resources["DataSetUtils"].createDataSet();
+                
+                // 添加字段
+                productsDS.addField({
+                    code: 'productId',
+                    name: '产品ID',
+                    dataType: 'STRING',
+                    ordinal: 0
+                });
+                
+                productsDS.addField({
+                    code: 'productName',
+                    name: '产品名称',
+                    dataType: 'STRING',
+                    ordinal: 1
+                });
+                
+                productsDS.addField({
+                  code: 'price',
+                  name: '价格',
+                  dataType: 'NUMBER',
+                  ordinal: 2
+                });
+                
+                // 添加数据行
+              productsDS.addRow({productId: "P1001", productName: "笔记本电脑", price: 5999});
+              productsDS.addRow({productId: "P1002", productName: "智能手机", price: 3999});
+              productsDS.addRow({productId: "P1003", productName: "平板电脑", price: 2599});
+              productsDS.addRow({productId: "P1004", productName: "智能手表", price: 1299});
+              productsDS.addRow({productId: "P1005", productName: "无线耳机", price: 899});
+                
+                // 获取前3条产品记录
+                var top3Products = Resources["DataSetUtils"].topN({
+              dataset: productsDS,
+              maxItems: 3
+              });
+                
+                // top3Products 将包含前3条产品记录：
+                // 1. P1001 笔记本电脑 5999
+                // 2. P1002 智能手机 3999
+                // 3. P1003 平板电脑 2599
+          注意：
+            如果原始数据集行数少于请求的N值（如只有2条记录但请求top5），则返回所有可用记录。
+
+    - name: likeFilter
+      segment: |
+          // result:DATASET
+          
+          var ds = Resources["DataSetUtils"].createDataSet();
+          var names = {
+          code: 'name' /* STRING */,
+          name: '姓名' /* STRING */,
+          dataType: 'STRING' /* STRING */,
+          ordinal: 1 /* INTEGER */
+          };
+          
+          var id = {
+          code: 'id' /* STRING */,
+          name: 'id' /* STRING */,
+          dataType: 'STRING' /* STRING */,
+          ordinal: 0 /* INTEGER */
+          };
+          
+          var age = {
+          code: 'age' /* STRING */,
+          name: '年龄' /* STRING */,
+          dataType: 'STRING' /* STRING */,
+          ordinal: 2 /* INTEGER */
+          };
+          ds.addField(id);
+          ds.addField(names);
+          ds.addField(age);
+          
+          var obj1 = {
+          id: "1",
+          name: "张三",
+          age: "22"
+          };
+          
+          var obj2 = {
+          id: "2",
+          name: "李四",
+          age: "23"
+          };
+          var obj3 = {
+          id: "3",
+          name: "王五",
+          age: "24"
+          };
+          ds.addRow(obj1);
+          ds.addRow(obj2);
+          ds.addRow(obj3);
+          
+          var params = {
+              dataset: ds, /* DATASET */
+              fieldCode:"name", /* STRING */
+              pattern: "%张三%", /* STRING */
+              inclusive: true /* BOOLEAN */
+            };
+              // result:DATASET
+              var result = Resources["DataSetUtils"].likeFilter(params);
+          
+
+      sample: |
+          说明：
+            likeFilter方法用于在数据集中对指定字段进行模糊匹配筛选，支持通配符模式匹配。该方法不会修改原始数据集，而是返回包含筛选结果的新数据集。
+          
+          语法：
+             Resources["DataSetUtils"].likeFilter({
+                dataset: 数据集对象,         /* DATASET */
+                fieldCode: "字段代码",       /* STRING */
+                pattern: "匹配模式",         /* STRING */
+                inclusive: 包含标记           /* BOOLEAN */
+            });
+          
+          参数：
+               参数名	      类型	      说明
+              dataset	    DATASET	  要进行筛选的原始数据集
+              fieldCode	    STRING	  目标字段的代码（区分大小写）
+              pattern	    STRING	  匹配模式，使用%表示任意字符的占位符（如："张%"表示以张开头的值）
+              inclusive	    BOOLEAN	  true表示包含匹配项，false表示排除匹配项
+          
+          返回值：
+            返回新的DATASET对象，包含符合筛选条件的行记录。若没有匹配项则返回空数据集。
+          
+          示例：
+           // 创建产品数据集
+              var productsDS = Resources["DataSetUtils"].createDataSet();
+              productsDS.addField({code: 'ID', name: '编号', dataType: 'STRING', ordinal: 0});
+              productsDS.addField({code: 'Product', name: '产品名称', dataType: 'STRING', ordinal: 1});
+              productsDS.addField({code: 'Category', name: '分类', dataType: 'STRING', ordinal: 2});
+                
+                // 添加示例数据
+              productsDS.addRow({ID: "P1001", Product: "无线蓝牙耳机", Category: "电子产品"});
+              productsDS.addRow({ID: "P1002", Product: "运动防水手表", Category: "穿戴设备"});
+              productsDS.addRow({ID: "P1003", Product: "智能手表Pro", Category: "穿戴设备"});
+              productsDS.addRow({ID: "P1004", Product: "金属手表盒", Category: "配件"});
+                
+                // 执行模糊查询：筛选产品名称包含"手表"的记录
+                var filtered = Resources["DataSetUtils"].likeFilter({
+              dataset: productsDS,
+              fieldCode: "Product",
+              pattern: "%手表%",
+              inclusive: true
+              });
+                
+                /* 预期结果数据集包含：
+              - 运动防水手表（穿戴设备）
+              - 智能手表Pro（穿戴设备）
+              - 金属手表盒（配件）
+                */
+
+    - name: regexFilter
+      segment: |
+          // result:DATASET
+
+          var ds = Resources["DataSetUtils"].createDataSet();
+          var names = {
+                code: 'name' /* STRING */,
+                name: '姓名' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 1 /* INTEGER */
+          };
+
+          var id = {
+                code: 'id' /* STRING */,
+                name: 'id' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 0 /* INTEGER */
+          };
+
+          var age = {
+                  code: 'age' /* STRING */,
+                  name: '年龄' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 2 /* INTEGER */
+          };
+            ds.addField(id);
+            ds.addField(names);
+            ds.addField(age);
+
+          var obj1 = {
+                id: "1",
+                name: "张三",
+                age: "22"
+          };
+
+          var obj2 = {
+              id: "2",
+              name: "李四",
+              age: "23"
+          };
+          var obj3 = {
+              id: "3",
+              name: "王五",
+              age: "24"
+          };
+            ds.addRow(obj1);
+            ds.addRow(obj2);
+            ds.addRow(obj3);
+          
+          var params = {
+              dataset: ds, /* DATASET */
+              fieldCode: "name", /* STRING */
+              pattern: "张%", /* STRING */
+              inclusive: true /* BOOLEAN */
+            };
+              // result:DATASET
+              var result = Resources["DataSetUtils"].regexFilter(params);
+
+
+      sample: |
+          说明：
+            regexFilter方法用于对数据集进行正则表达式过滤，根据指定字段的模式匹配结果返回符合条件的数据子集。支持正向匹配（保留匹配项）或反向过滤（排除匹配项）。
+          
+          语法：
+            Resources["DataSetUtils"].regexFilter({
+                dataset: DATASET,
+                fieldCode: STRING,
+                pattern: STRING,
+                inclusive: BOOLEAN
+            })
+          
+          参数：
+            dataset（必填）：需要过滤的原始数据集，类型为DATASET
+            fieldCode（必填）：要执行过滤的字段编码，类型为STRING
+            pattern（必填）：用于匹配的正则表达式模式，类型为STRING
+            inclusive（必填）：包含标记，true返回匹配项/false排除匹配项，类型为BOOLEAN
+          
+          返回值：
+            DATASET类型，包含/排除符合正则表达式匹配条件的新数据集
+          
+          示例：
+           // 创建产品数据集
+              var productsDS = Resources["DataSetUtils"].createDataSet();
+              productsDS.addField({
+            code: 'id',
+            name: '产品ID',
+            dataType: 'STRING',
+            ordinal: 0
+            });
+              productsDS.addField({
+            code: 'category',
+            name: '产品类别',
+            dataType: 'STRING',
+            ordinal: 1
+            });
+              
+              // 添加示例数据
+            productsDS.addRow({id: "P1001", category: "电子设备"});
+            productsDS.addRow({id: "P2002", category: "家用电器"});
+            productsDS.addRow({id: "P3003", category: "数码配件"});
+            productsDS.addRow({id: "P4004", category: "办公设备"});
+              
+              // 执行正则过滤：匹配"电"开头的类别
+              var filtered = Resources["DataSetUtils"].regexFilter({
+            dataset: productsDS,
+            fieldCode: "category",
+            pattern: "^电",  // 匹配以"电"开头的字符串
+            inclusive: true
+            });
+              
+              /* 结果数据集包含：
+              P1001 电子设备
+              P2002 家用电器
+              P4004 办公设备（不包含"数码配件"）
+              */
+          
+
+    - name: betweenFilter
+      segment: |
+          
+          // result:DATASET
+          
+          var ds = Resources["DataSetUtils"].createDataSet();
+          var names = {
+                code: 'name' /* STRING */,
+                name: '姓名' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 1 /* INTEGER */
+          };
+          
+          var id = {
+                code: 'id' /* STRING */,
+                name: 'id' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 0 /* INTEGER */
+          };
+          
+          var age = {
+                  code: 'age' /* STRING */,
+                  name: '年龄' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 2 /* INTEGER */
+          };
+            ds.addField(id);
+            ds.addField(names);
+            ds.addField(age);
+          
+          var obj1 = {
+                id: "1",
+                name: "张三",
+                age: "22"
+          };
+          
+          var obj2 = {
+              id: "2",
+              name: "李四",
+              age: "23"
+          };
+          var obj3 = {
+              id: "3",
+              name: "王五",
+              age: "24"
+          };
+            ds.addRow(obj1);
+            ds.addRow(obj2);
+            ds.addRow(obj3);
+          var params = {
+              dataset: ds, /* DATASET */
+              fieldCode: "age", /* STRING */
+              minValue: "20", /* STRING */
+              maxValue: "24", /* STRING */
+              inclusive: true /* BOOLEAN */
+            };
+          // result:DATASET
+          var result = Resources["DataSetUtils"].betweenFilter(params);
+
+
+      sample: |
+          说明：
+            betweenFilter 方法用于筛选数据集中某字段的值在指定范围内的数据行，支持自定义是否包含
+          
+          语法：
+           Resources["DataSetUtils"].betweenFilter(params);
+          
+          参数：
+            dataset (DATASET): 必需，输入的数据集。
+            fieldCode (STRING): 必需，目标字段的编码（需与数据集中的字段一致）。
+            minValue (STRING): 必需，范围下限值（需与字段数据类型兼容）。
+            maxValue (STRING): 必需，范围上限值（需与字段数据类型兼容）。
+            inclusive (BOOLEAN): 可选，是否包含边界值，默认为 true。
+          
+          返回值：
+            返回新的 DATASET，仅包含符合范围条件的数据行。
+          
+          示例：
+            // 创建数据集并添加字段
+                var ds = Resources["DataSetUtils"].createDataSet();
+              ds.addField({ code: "product", name: "产品", dataType: "STRING", ordinal: 0 });
+              ds.addField({ code: "price", name: "价格", dataType: "NUMBER", ordinal: 1 });
+                
+                // 添加数据行
+              ds.addRow({ product: "笔记本", price: 299 });
+              ds.addRow({ product: "手机", price: 899 });
+              ds.addRow({ product: "耳机", price: 149 });
+              ds.addRow({ product: "平板", price: 450 });
+                
+                // 定义过滤条件：价格在 150 到 500 之间（包含边界）
+                var params = {
+              dataset: ds,
+              fieldCode: "price",
+              minValue: "150",
+              maxValue: "500",
+              inclusive: true
+              };
+                
+                // 执行过滤
+                var result = Resources["DataSetUtils"].betweenFilter(params);
+                
+                // 结果包含：笔记本（299）、平板（450）
+
+
+    - name: geFilter
+      segment: |
+          // result:DATASET
+          
+          var ds = Resources["DataSetUtils"].createDataSet();
+          var names = {
+          code: 'name' /* STRING */,
+          name: '姓名' /* STRING */,
+          dataType: 'STRING' /* STRING */,
+          ordinal: 1 /* INTEGER */
+          };
+          
+          var id = {
+          code: 'id' /* STRING */,
+          name: 'id' /* STRING */,
+          dataType: 'STRING' /* STRING */,
+          ordinal: 0 /* INTEGER */
+          };
+          
+          var age = {
+          code: 'age' /* STRING */,
+          name: '年龄' /* STRING */,
+          dataType: 'STRING' /* STRING */,
+          ordinal: 2 /* INTEGER */
+          };
+          ds.addField(id);
+          ds.addField(names);
+          ds.addField(age);
+          
+          var obj1 = {
+          id: "1",
+          name: "张三",
+          age: "22"
+          };
+          
+          var obj2 = {
+          id: "2",
+          name: "李四",
+          age: "23"
+          };
+          var obj3 = {
+          id: "3",
+          name: "王五",
+          age: "24"
+          };
+          ds.addRow(obj1);
+          ds.addRow(obj2);
+          ds.addRow(obj3);
+          var params = {
+              dataset: ds, /* DATASET */
+              fieldCode: "age", /* STRING */
+              value: "22" /* STRING */
+            };
+          // result:DATASET
+          var result = Resources["DataSetUtils"].geFilter(params);
+
+      sample: |
+          说明：
+            geFilter方法用于对数据集（DATASET）进行过滤，返回指定字段值‌大于或等于‌目标值的记录。
+            适用于数值型或可排序字段（如整数、日期），若字段为字符串类型，按字典序比较。
+  
+          语法：
+             var params = {
+                dataset: dataset,      // 待过滤的原始数据集
+                fieldCode: "fieldCode", // 目标字段代码（需可排序）
+                value: targetValue     // 比较的阈值（类型需与字段类型兼容）
+              };
+                var result = Resources["DataSetUtils"].geFilter(params);
+                
+
+          参数：
+           参数名	 类型	必填	 说明
+          dataset	DATASET	是	原始数据集，需包含目标字段
+          fieldCode	STRING	是	目标字段的代码（区分大小写）
+          value	    任意类型	是	比较的阈值，需与字段类型匹配
+          
+          返回值：
+           新数据集，仅包含符合条件的记录
+          
+          示例：
+           // 创建数据集（商品价格表）
+            var ds = Resources["DataSetUtils"].createDataSet();
+            
+            // 定义字段：id（STRING）、product（STRING）、price（INTEGER）
+            ds.addFields([
+            { code: "id", name: "ID", dataType: "STRING", ordinal: 0 },
+            { code: "product", name: "商品", dataType: "STRING", ordinal: 1 },
+            { code: "price", name: "价格", dataType: "INTEGER", ordinal: 2 }
+          ]);
+            
+            // 添加数据
+            ds.addRows([
+            { id: "P001", product: "键盘", price: 89 },
+            { id: "P002", product: "鼠标", price: 120 },
+            { id: "P003", product: "显示器", price: 999 },
+            { id: "P004", product: "耳机", price: 99 }
+          ]);
+            
+            // 过滤价格 >= 100的商品
+            var params = {
+          dataset: ds,           // 原始数据集
+          fieldCode: "price",    // 目标字段代码
+          value: 100             // 阈值（整数类型）
+          };
+            var result = Resources["DataSetUtils"].geFilter(params);
+            
+            // 预期结果包含：
+            // - 鼠标（120）
+            // - 显示器（999）
+
+
+    - name: gtFilter
+      segment: |
+          
+          // result:DATASET
+
+          var ds = Resources["DataSetUtils"].createDataSet();
+          var names = {
+                code: 'name' /* STRING */,
+                name: '姓名' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 1 /* INTEGER */
+          };
+
+          var id = {
+                code: 'id' /* STRING */,
+                name: 'id' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 0 /* INTEGER */
+          };
+
+          var age = {
+                  code: 'age' /* STRING */,
+                  name: '年龄' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 2 /* INTEGER */
+          };
+            ds.addField(id);
+            ds.addField(names);
+            ds.addField(age);
+
+          var obj1 = {
+                id: "1",
+                name: "张三",
+                age: "22"
+          };
+
+          var obj2 = {
+              id: "2",
+              name: "李四",
+              age: "23"
+          };
+          var obj3 = {
+              id: "3",
+              name: "王五",
+              age: "24"
+          };
+            ds.addRow(obj1);
+            ds.addRow(obj2);
+            ds.addRow(obj3);
+          
+          var params = {
+          	dataset: ds, /* DATASET */
+          	fieldCode: "age", /* STRING */
+          	value: "22" /* STRING */
+          };
+          // result:DATASET
+          var result = Resources["DataSetUtils"].gtFilter(params);
+
+      sample: |
+          说明：
+            gtFilter方法用于对数据集进行"大于"条件过滤，返回指定字段数值大于目标值的所有数据行。该方法适用于数值型数据的筛选场景，如筛选年龄、分数、价格等数值指标。
+          
+          语法：
+            Resources["DataSetUtils"].gtFilter({
+                dataset: dataset /* DATASET */,
+                fieldCode: "field" /* STRING */,
+                value: "100" /* STRING */
+            });
+  
+  
+          参数：
+           参数名	类型	        说明
+          dataset	DATASET	  要过滤的原始数据集对象
+          fieldCode	STRING    要过滤的字段编码（需确保该字段为数值型数据）
+          value	    STRING	  比较的数值阈值（字符串形式的数值，如"18"）
+          
+          返回值：
+            返回新的DATASET对象，包含所有满足指定字段值大于目标值的原始数据行，保留原始数据集的字段结构。
+          
+          示例：
+           // 创建学生成绩数据集
+              var scoreDS = Resources["DataSetUtils"].createDataSet();
+              
+              // 定义字段
+              var fields = [
+              {code: 'id', name: '学号', dataType: 'STRING', ordinal: 0},
+              {code: 'name', name: '姓名', dataType: 'STRING', ordinal: 1},
+              {code: 'score', name: '成绩', dataType: 'INTEGER', ordinal: 2}
+            ];
+              fields.forEach(field => scoreDS.addField(field));
+              
+              // 添加数据行
+              [
+                {id: "S001", name: "王小明", score: 78},
+                {id: "S002", name: "陈小红", score: 85},
+                {id: "S003", name: "李建国", score: 92},
+                {id: "S004", name: "张丽娜", score: 63}
+              ].forEach(row => scoreDS.addRow(row));
+              
+              // 执行过滤（筛选成绩大于80分的记录）
+              var params = {
+            dataset: scoreDS,
+            fieldCode: "score",
+            value: "80"
+            };
+              
+              var resultDS = Resources["DataSetUtils"].gtFilter(params);
+              
+              /* 预期结果数据集包含：
+              S002 陈小红 85
+              S003 李建国 92
+              */
+
+
+    - name: leFilter
+      segment: |
+          
+          // result:DATASET
+
+          var ds = Resources["DataSetUtils"].createDataSet();
+          var names = {
+                code: 'name' /* STRING */,
+                name: '姓名' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 1 /* INTEGER */
+          };
+
+          var id = {
+                code: 'id' /* STRING */,
+                name: 'id' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 0 /* INTEGER */
+          };
+
+          var age = {
+                  code: 'age' /* STRING */,
+                  name: '年龄' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 2 /* INTEGER */
+          };
+            ds.addField(id);
+            ds.addField(names);
+            ds.addField(age);
+
+          var obj1 = {
+                id: "1",
+                name: "张三",
+                age: "22"
+          };
+
+          var obj2 = {
+              id: "2",
+              name: "李四",
+              age: "23"
+          };
+          var obj3 = {
+              id: "3",
+              name: "王五",
+              age: "24"
+          };
+            ds.addRow(obj1);
+            ds.addRow(obj2);
+            ds.addRow(obj3);
+          
+          var params = {
+          	dataset: ds, /* DATASET */
+          	fieldCode: "age", /* STRING */
+          	value: "24" /* STRING */
+          };
+          // result:DATASET
+          var result = Resources["DataSetUtils"].leFilter(params);
+          
+
+      sample: |
+          说明：
+           leFilter方法用于对数据集进行条件筛选，返回指定字段值小于或等于给定值的所有记录。适用于数值型或可比较的字符串类型字段，注意字符串比较按字典序执行。
+          
+          语法：
+            Resources["DataSetUtils"].leFilter(params);
+
+          参数：
+            参数名称	    类型      	说明
+            dataset	  DATASET	    必需，要执行过滤操作的原始数据集
+            fieldCode STRING	必需，要筛选的字段代码（对应数据集字段定义中的code属性）
+            value	  STRING	必需，用于比较的阈值值，建议与目标字段数据类型保持一致
+          
+          返回值：
+            DATASET - 包含所有满足条件（指定字段值 ≤ 给定值）记录的新数据集
+          
+          示例：
+            // 创建商品库存数据集
+              var productDS = Resources["DataSetUtils"].createDataSet();
+              
+              // 定义字段
+              var fields = [
+              { code: 'sku', name: 'SKU', dataType: 'STRING', ordinal: 0 },
+              { code: 'name', name: '商品名称', dataType: 'STRING', ordinal: 1 },
+              { code: 'stock', name: '库存量', dataType: 'INTEGER', ordinal: 2 },
+              { code: 'price', name: '单价', dataType: 'DOUBLE', ordinal: 3 }
+            ];
+              
+              // 添加字段
+              fields.forEach(function(field) {
+              productDS.addField(field);
+            });
+              
+              // 添加样本数据
+              [
+                { sku: "P1001", name: "无线鼠标", stock: 45, price: 89.9 },
+                { sku: "P1002", name: "机械键盘", stock: 12, price: 299.0 },
+                { sku: "P1003", name: "游戏耳机", stock: 30, price: 159.0 },
+                { sku: "P1004", name: "4K摄像头", stock: 8, price: 450.0 }
+              ].forEach(function(row) {
+              productDS.addRow(row);
+            });
+              
+              // 执行过滤：筛选单价 ≤ 200的商品
+              var filterParams = {
+            dataset: productDS,
+            fieldCode: "price",
+            value: 200.0
+            };
+              
+              var filteredDS = Resources["DataSetUtils"].leFilter(filterParams);
+              
+              /* 结果数据集包含：
+              SKU       | 商品名称   | 库存量 | 单价
+              -------------------------------------------
+              P1001    | 无线鼠标   | 45    | 89.9
+              P1003    | 游戏耳机   | 30    | 159.0
+              */
+
+           注意：
+             数值比较时建议确保字段数据类型与value类型匹配（如INTEGER/Double类型字段对应数值型value）
+             字符串比较时注意大小写敏感问题，"Apple" 和 "apple" 会被视为不同值
+             当字段包含null值时，null记录不会出现在结果集中
+             时间类型字段比较需使用标准时间格式字符串（如"2024-03-15T08:00:00Z"）
+
+    - name: ltFilter
+      segment: |
+          
+          // result:DATASET
+
+          var ds = Resources["DataSetUtils"].createDataSet();
+          var names = {
+                code: 'name' /* STRING */,
+                name: '姓名' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 1 /* INTEGER */
+          };
+
+          var id = {
+                code: 'id' /* STRING */,
+                name: 'id' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 0 /* INTEGER */
+          };
+
+          var age = {
+                  code: 'age' /* STRING */,
+                  name: '年龄' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 2 /* INTEGER */
+          };
+            ds.addField(id);
+            ds.addField(names);
+            ds.addField(age);
+
+          var obj1 = {
+                id: "1",
+                name: "张三",
+                age: "22"
+          };
+
+          var obj2 = {
+              id: "2",
+              name: "李四",
+              age: "23"
+          };
+          var obj3 = {
+              id: "3",
+              name: "王五",
+              age: "24"
+          };
+            ds.addRow(obj1);
+            ds.addRow(obj2);
+            ds.addRow(obj3);
+          
+            var params = {
+              dataset: ds, /* DATASET */
+              fieldCode: "age", /* STRING */
+              value: "24" /* STRING */
+            };
+              
+              // result:DATASET
+              var result = Resources["DataSetUtils"].ltFilter(params);
+
+      sample: |
+          说明：
+           ltFilter 方法用于从数据集中筛选出‌指定字段值小于给定值‌的记录。适用于数值或可比较数据类型的字段过滤（如整数、小数、日期等）。
+          
+          语法：
+           Resources["DataSetUtils"].ltFilter(params);
+          
+          参数：
+            参数名	     类型	   必填	  说明
+            dataset	    DATASET 	是	待过滤的原始数据集。
+            fieldCode	STRING	    是	要筛选的字段代码（需确保字段存在）。
+            value	    STRING	    是	比较的阈值，类型需与字段数据类型兼容。
+           
+          返回值：
+            返回一个新的 DATASET，仅包含指定字段值‌小于‌给定值的行。若字段类型不兼容，可能返回空数据集。
+            
+          示例：
+          // 创建数据集并定义字段（假设存储商品价格）
+              var salesData = Resources["DataSetUtils"].createDataSet();
+              var fields = [
+              { code: "id", name: "商品ID", dataType: "STRING", ordinal: 0 },
+              { code: "name", name: "商品名", dataType: "STRING", ordinal: 1 },
+              { code: "price", name: "价格", dataType: "INTEGER", ordinal: 2 }
+            ];
+              fields.forEach(field => salesData.addField(field));
+              
+              // 添加示例数据
+              [
+                { id: "101", name: "无线耳机", price: 199 },
+                { id: "102", name: "智能手表", price: 299 },
+                { id: "103", name: "充电宝", price: 99 }
+              ].forEach(row => salesData.addRow(row));
+              
+              // 调用 ltFilter，筛选价格小于 200 的商品
+              var params = {
+            dataset: salesData,
+            fieldCode: "price",
+            value: "200" // 比较值需为字符串，但字段类型为 INTEGER 时会自动转换
+            };
+              
+              var filteredData = Resources["DataSetUtils"].ltFilter(params);
+              
+              // 结果数据集 filteredData 包含：
+              // - 无线耳机（price=199）
+              // - 充电宝（price=99）
+
+
+
+
+    - name: eqFilter
+      segment: |
+          
+          // result:DATASET
+
+          var ds = Resources["DataSetUtils"].createDataSet();
+          var names = {
+                code: 'name' /* STRING */,
+                name: '姓名' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 1 /* INTEGER */
+          };
+
+          var id = {
+                code: 'id' /* STRING */,
+                name: 'id' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 0 /* INTEGER */
+          };
+
+          var age = {
+                  code: 'age' /* STRING */,
+                  name: '年龄' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 2 /* INTEGER */
+          };
+            ds.addField(id);
+            ds.addField(names);
+            ds.addField(age);
+
+          var obj1 = {
+                id: "1",
+                name: "张三",
+                age: "22"
+          };
+
+          var obj2 = {
+              id: "2",
+              name: "李四",
+              age: "23"
+          };
+          var obj3 = {
+              id: "3",
+              name: "王五",
+              age: "24"
+          };
+            ds.addRow(obj1);
+            ds.addRow(obj2);
+            ds.addRow(obj3);
+          var params = {
+              dataset: ds, /* DATASET */
+          	fieldCode: "age", /* STRING */
+          	value: "24", /* STRING */
+          	isCaseSensitive: undefined /* BOOLEAN */
+          };
+          // result:DATASET
+          var result = Resources["DataSetUtils"].eqFilter(params);
+
+      sample: |
+          说明：
+            用于从数据集中筛选指定字段等于目标值的行，返回符合条件的新数据集。
+          
+          语法：
+            function eqFilter(params: Object): DATASET
+          
+          参数：
+            参数名	           类型	    必填	      说明
+            dataset 	      DATASET	是	   需要过滤的原始数据集
+            fieldCode	      STRING	是	   要筛选的字段代码（对应数据集字段定义中的code属性）
+            value	          STRING	是	   目标匹配值（根据字段实际类型进行相等比较）
+            isCaseSensitive	  BOOLEAN	否	   是否区分大小写（默认false。当字段类型为STRING时生效）
+          
+          返回值：
+            返回新的DATASET对象，包含所有满足条件的行
+            原始数据集不会被修改
+  
+          示例：
+          var params = {
+              dataset: ds,             // 原始数据集
+              fieldCode: "age",        // 筛选年龄字段
+              value: "24",             // 查找年龄等于24的记录
+              isCaseSensitive: false    // 不区分大小写
+          };
+            
+          var filteredDS = Resources["DataSetUtils"].eqFilter(params);
+
+
+    - name: neFilter
+      segment: |
+          
+          // result:DATASET
+
+          var ds = Resources["DataSetUtils"].createDataSet();
+          var names = {
+                code: 'name' /* STRING */,
+                name: '姓名' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 1 /* INTEGER */
+          };
+
+          var id = {
+                code: 'id' /* STRING */,
+                name: 'id' /* STRING */,
+                dataType: 'STRING' /* STRING */,
+                ordinal: 0 /* INTEGER */
+          };
+
+          var age = {
+                  code: 'age' /* STRING */,
+                  name: '年龄' /* STRING */,
+                  dataType: 'STRING' /* STRING */,
+                  ordinal: 2 /* INTEGER */
+          };
+            ds.addField(id);
+            ds.addField(names);
+            ds.addField(age);
+
+          var obj1 = {
+                id: "1",
+                name: "张三",
+                age: "22"
+          };
+
+          var obj2 = {
+              id: "2",
+              name: "李四",
+              age: "23"
+          };
+          var obj3 = {
+              id: "3",
+              name: "王五",
+              age: "24"
+          };
+            ds.addRow(obj1);
+            ds.addRow(obj2);
+            ds.addRow(obj3);
+          
+          var params = {
+            dataset: ds, /* DATASET */
+            fieldCode: "age", /* STRING */
+            value: "23" /* STRING */
+          };
+            
+            // result:DATASET
+            var result = Resources["DataSetUtils"].neFilter(params);
+          
+
+      sample: |
+          说明：
+            neFilter方法用于从数据集中筛选出指定字段不等于指定值的所有记录，返回新的数据集对象。该方法不会修改原始数据集，而是生成过滤后的副本。
+          
+          语法：
+            Resources["DataSetUtils"].neFilter(params)
+            
+          参数：
+            dataset (DATASET): 必填，需要进行过滤操作的源数据集
+            fieldCode (STRING): 必填，要过滤的字段代码（对应字段定义时的code属性）
+            value (任意类型): 必填，用于比较的过滤值，需要与字段数据类型匹配
+          
+          返回值：
+            DATASET - 包含所有指定字段不等于给定值的新数据集，保持原始字段结构和顺序
+          
+          示例：
+            // 创建产品数据集
+            var productDS = Resources["DataSetUtils"].createDataSet();
+            
+            // 定义字段
+            var fields = [
+            {code: 'prod_id', name: '产品ID', dataType: 'STRING', ordinal: 0},
+            {code: 'prod_name', name: '产品名称', dataType: 'STRING', ordinal: 1},
+            {code: 'status', name: '状态', dataType: 'STRING', ordinal: 2},
+            {code: 'price', name: '价格', dataType: 'NUMBER', ordinal: 3}
+          ];
+            
+            fields.forEach(function(field) {
+            productDS.addField(field);
+          });
+            
+            // 添加示例数据
+            [
+              {prod_id: "P1001", prod_name: "无线鼠标", status: "在售", price: 129.9},
+              {prod_id: "P1002", prod_name: "机械键盘", status: "已下架", price: 399},
+              {prod_id: "P1003", prod_name: "蓝牙耳机", status: "在售", price: 299},
+              {prod_id: "P1004", prod_name: "游戏手柄", status: "预售", price: 450}
+            ].forEach(function(row) {
+            productDS.addRow(row);
+          });
+            
+            // 过滤状态不等于"已下架"的产品
+            var filterParams = {
+          dataset: productDS,
+          fieldCode: "status",
+          value: "已下架"
+          };
+            
+            var activeProducts = Resources["DataSetUtils"].neFilter(filterParams);
+            
+            // 结果数据集将包含：
+            // P1001 无线鼠标（在售）
+            // P1003 蓝牙耳机（在售）
+            // P1004 游戏手柄（预售）
+
+
+
+#ScriptValidate
+  - category: ScriptValidate
+    segments:
+    - name: validate
+      segment: |
+          // result:DATASET
+          var result = Resources["ScriptValidate"].validate({
+          script: "var a=123" /* STRING */
+          });
+
+      sample: |
+          说明：
+          validate 方法用于验证脚本的语法是否正确。该方法会检查传入的脚本字符串是否符合 JavaScript 语法规范，并返回验证结果。
+          
+          语法：
+          Resources["ScriptValidate"].validate({
+              script: "脚本内容" /* STRING */
+          });
+          
+          参数：
+          script（字符串，必填）：需要验证的 JavaScript 脚本代码。
+          
+          返回值：
+          返回一个包含验证结果的对象（DATASET 或类似结构），通常包括以下信息：
+          
+          valid（布尔值）：脚本语法是否有效。
+          
+          errors（数组或字符串）：如果脚本无效，返回错误信息；否则为空。
+          
+          示例：
+          // 验证一个简单的脚本
+          var result = Resources["ScriptValidate"].validate({
+              script: "var a = 123; console.log(a);"
+          });
+          
+          // 输出验证结果
+          if (result.valid) {
+               console.log("脚本语法正确！");
+          } else {
+               console.log("脚本语法错误：" + result.errors);
+          }
+
+    - name: validateStrict
+      segment: |
+          // result:DATASET
+          var result = Resources["ScriptValidate"].validateStrict({
+          	script: "var a=123; console.log(a);" /* STRING */
+          });
+
+      sample: |
+          说明：
+            validateStrict 方法是 ScriptValidate 资源提供的一个函数，用于对脚本代码进行严格验证。该方法会检查脚本的语法、变量声明、作用域规则等是否符合严格模式（Strict Mode）的要求，确保代码的规范性和安全性。
+          
+          语法：
+           Resources["ScriptValidate"].validateStrict({
+              script: "脚本代码" /* STRING */
+           });  
+          参数：
+          script（字符串，必填）
+          需要验证的脚本代码。脚本内容需符合 JavaScript 语法，并支持严格模式的规则（如禁止未声明的变量、禁止重复参数等）。
+
+          返回值：
+          返回一个验证结果对象（DATASET 或特定结构），包含以下可能的字段：
+            .isValid（布尔值）：表示脚本是否通过严格验证。
+            .errors（数组或字符串）：如果验证失败，返回错误信息（如语法错误、严格模式违规等）。
+            .warnings（数组）：非致命性警告信息（如不推荐的写法）。  
+          
+          示例：
+            // 验证一段脚本代码
+            var result = Resources["ScriptValidate"].validateStrict({
+                script: "var a=123; console.log(a);" // 注意此处故意写了一个语法错误（多余括号）
+            });
+            // 输出验证结果
+            logger.info("脚本是否有效？ " + result.isValid);
+            if (!result.isValid) {
+                logger.error("错误信息：" + result.errors);
+            }
+  #JalgServices
+  - category: JalgServices
+    segments:
+    - name: relation
+      segment: |
+          // result:BOOLEAN
+          var result = Resources["JalgServices"].relation({
+          	region: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+          	destPt: "POINT (20.013388 30.715519)" /* STRING */
+          });
+
+      sample: |
+          说明：
+          relation方法用于判断一个点与多边形之间的空间关系，确定该点是否位于多边形内部、边界上或外部。
+          
+          语法：
+          Resources["JalgServices"].relation({
+              region: "POLYGON((x1 y1, x2 y2, ..., xn yn))",
+              destPt: "POINT(x y)"
+          });
+          
+          参数：
+          region (字符串)：表示多边形的WKT(Well-Known Text)格式字符串，多边形由一系列坐标点定义，首尾点必须相同以形成闭合区域
+          destPt (字符串)：表示要测试的点的WKT格式字符串
+          
+          返回值：
+          返回一个布尔值(BOOLEAN)：
+          true：表示点在多边形内部或边界上
+          false：表示点在多边形外部
+          
+          示例：
+          // 检查点(20.013388, 30.715519)是否在指定多边形内
+          var result = Resources["JalgServices"].relation({
+               region: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))",
+               destPt: "POINT(20.013388 30.715519)"
+          });
+          // result将包含true或false，表示点与多边形的关系
+    - name: radarBlindSpotInformation
+      segment: |
+          var params = {
+          radars: [{name:"雷达1",lon:10.2,lat:30.3,radius:100,sightDistanceRadius:1000}], /* JSON_ARRAY */
+          ldzbListByZbbhJsonArray: [{LDPTLX:"机载雷达",YJFW:80,FJFW:30,GC:1000,DKZDZYJL:120,MC:"雷达test"}], /* JSON_ARRAY */
+          joinedRadius: 123.655 /* STRING */
+          };
+          // result:DATASET
+          var result = Resources["JalgServices"].radarBlindSpotInformation(params);
+
+      sample: |
+          说明：
+           radarBlindSpotInformation 方法用于计算雷达盲区信息，根据输入的雷达参数和雷达设备特性，返回雷达的盲区数据集。
+          
+          语法：
+          Resources["JalgServices"].radarBlindSpotInformation(params);
+          
+          参数：
+          参数 params 是一个对象，包含以下属性：
+              .radars (JSON_ARRAY): 雷达信息数组，每个元素包含：
+              .name: 雷达名称 (字符串)
+              .lon: 经度 (数字)
+              .lat: 纬度 (数字)
+              .radius: 雷达半径 (数字)
+              .sightDistanceRadius: 视距半径 (数字)
+          ldzbListByZbbhJsonArray (JSON_ARRAY): 雷达装备列表数组，每个元素包含：              
+              .LDPTLX: 雷达平台类型 (字符串)
+              .YJFW: 仰角范围 (数字)
+              .FJFW: 方位角范围 (数字)
+              .GC: 高程 (数字)
+              .DKZDZYJL: 最大作用距离 (数字)
+              .MC: 名称 (字符串)
+              .joinedRadius (STRING): 联合半径值 (字符串形式的数字)
+          
+          返回值：
+           返回一个 DATASET 类型的数据集，包含计算后的雷达盲区信息。
+          
+          示例：
+          var params = {
+          radars: [{
+            name: "雷达1",
+            lon: 10.2,
+            lat: 30.3,
+            radius: 100,
+            sightDistanceRadius: 1000
+          }],
+          ldzbListByZbbhJsonArray: [{
+            LDPTLX: "机载雷达",
+            YJFW: 80,
+            FJFW: 30,
+            GC: 1000,
+            DKZDZYJL: 120,
+            MC: "雷达test"
+          }],
+          joinedRadius: "123.655"
+          };
+          
+          var result = Resources["JalgServices"].radarBlindSpotInformation(params);
+
+    - name: joinedLocationTime
+      segment: |
+          var params = {
+          	coords: [
+              {
+                  "X": 23.56,
+                  "Y": 32.6,
+                  "time": "1745215612698",
+                  "alt": 112.5
+              },
+              {
+                  "X": 24.56,
+                  "Y": 33.6,
+                  "time": "1745215612698",
+                  "alt": 122.5
+              }
+          ], /* JSON_ARRAY [Required] */
+          	bStartPt: {"x":23.56,"y":32.6}, /* JSON [Required] */
+          	bTimeStamp:1745215612698, /* LONG [Required] */
+          	bSpeed:320.5, /* DOUBLE [Required] */
+          	stepSize:300.22, /* DOUBLE [Required] */
+          	joinedRadius:500 /* DOUBLE [Required] */
+          };
+          // result:DATASET
+          var result = Resources["JalgServices"].joinedLocationTime(params);
+
+      sample: |
+          说明：
+           joinedLocationTime 方法用于根据给定的坐标点集合、起始点、时间戳、速度、步长和连接半径，计算并返回符合条件的位置时间数据集。该方法通常用于轨迹分析、路径匹配或时空数据关联等场景。
+          
+          语法：
+          var result = Resources["JalgServices"].joinedLocationTime(params);
+          
+          参数：
+          params (Object): 包含以下属性的配置对象：
+          
+              .coords (Array<Object>): 坐标点数组，每个坐标点包含以下属性：
+                .X (Number): 经度或横坐标值。
+                .Y (Number): 纬度或纵坐标值。
+                .time (String): 时间戳（字符串格式的毫秒时间戳）。
+                .alt (Number): 海拔高度（可选）。
+              .bStartPt (Object): 起始点坐标，包含以下属性：
+                .x (Number): 起始点的经度或横坐标值。
+                .y (Number): 起始点的纬度或纵坐标值。
+              .bTimeStamp (Long): 基准时间戳（毫秒时间戳）。
+              .bSpeed (Double): 基准速度（单位由业务决定，如米/秒）。
+              .stepSize (Double): 步长（单位由业务决定，如米）。
+              .joinedRadius (Double): 连接半径（单位由业务决定，如米），用于判断坐标点是否关联。
+          
+          返回值：
+          DATASET: 返回一个数据集，包含符合条件的关联位置时间数据。具体结构取决于方法实现，可能包括匹配的坐标点、时间、速度等信息。
+          
+          示例：
+            // 示例：模拟车辆轨迹匹配分析
+            var params = {
+            coords: [
+              // 一组GPS轨迹点（经度X、纬度Y、时间戳、海拔alt）
+              {"X": 116.404, "Y": 39.915, "time": "1711000000000", "alt": 50.2},
+              {"X": 116.405, "Y": 39.916, "time": "1711000005000", "alt": 51.1},
+              {"X": 116.407, "Y": 39.918, "time": "1711000010000", "alt": 52.3},
+              {"X": 116.410, "Y": 39.920, "time": "1711000015000", "alt": 53.0}
+            ],
+              // 起始点（假设从第一个点开始匹配）
+            bStartPt: {"x": 116.404, "y": 39.915},
+              // 基准时间戳（第一个点的时间）
+            bTimeStamp: 1711000000000,
+              // 假设车辆速度为 10米/秒（36公里/小时）
+            bSpeed: 10.0,
+              // 步长设为50米（模拟位置匹配间隔）
+            stepSize: 50.0,
+              // 连接半径设为100米（允许100米内的点关联）
+            joinedRadius: 100.0
+            };
+          
+              // 调用方法并获取结果
+              var result = Resources["JalgServices"].joinedLocationTime(params);
+          
+              // 输出结果（实际使用时需根据返回的数据集结构处理）
+              logger.info("匹配结果：" + JSON.stringify(result));
+  #GeoPointServices
+  - category: GeoPointServices
+    segments:
+    - name: Z
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeoPointServices"].Z({
+          	point: "POINT (20.013388 30.715519 5555)" /* STRING */
+          });
+      sample: |
+          说明：
+          Z方法用于从WKT(Well-Known Text)格式的地理点字符串中提取Z坐标值（高程值）。该方法可以解析包含三维坐标的点数据，并返回其高度信息。
+          
+          语法：
+          Resources["GeoPointServices"].Z({
+              point: "WKT_POINT_STRING"
+          });
+          
+          参数：
+          point (字符串类型)：符合WKT格式的三维点字符串，格式为"POINT (经度 纬度 高程)"。必须包含Z坐标值。
+          
+          返回值：
+          返回一个数字类型，表示输入点的高程值（Z坐标）。
+          如果输入的点字符串不包含Z坐标或格式不正确，将返回NaN。
+          
+          示例：
+          // 从三维地理点中提取海拔高度
+          var elevation = Resources["GeoPointServices"].Z({
+          point: "POINT (-118.243683 34.052235 105)"  // 洛杉矶市中心坐标及海拔
+          });
+          // 结果将返回105
+          logger.info("该位置的海拔高度为：" + elevation + "米");
+
+    - name: getPoint
+      segment: |
+          // result:DOUBLE
+            var result = Resources["GeoPointServices"].X({
+                 point: "POINT (20.013388 30.715519)" /* STRING */
+            });
+      sample: |
+          说明：
+          X 方法用于从给定的地理点（GeoPoint）字符串中提取经度（X 坐标）。该方法属于 GeoPointServices 资源，适用于处理 WKT（Well-Known Text）格式的地理点数据，如 POINT (x y)。
+          
+          语法： 
+          Resources["GeoPointServices"].X({
+              point: "POINT (x y)" /* STRING */
+          });
+          
+          参数：
+          point（字符串，必填）：
+          符合 WKT 格式的地理点字符串，例如 "POINT (经度 纬度)"。
+          
+          返回值：
+          返回数值（DOUBLE 类型），表示输入地理点的经度（X 坐标）。 
+          
+          示例：
+          // 示例：从地理点中提取经度
+          var longitude = Resources["GeoPointServices"].X({
+          point: "POINT (-118.243683 34.052235)" // 洛杉矶的坐标
+          });
+          
+           // 打印结果：-118.243683
+           logger.info("经度: " + longitude);
+          
+          注意：
+           输入字符串必须严格符合 POINT (x y) 格式，否则可能返回错误。
+           经度和纬度的单位是十进制度（如 34.052235 表示北纬 34.052235°）。
+    - name: X
+      segment: |
+          // result:DOUBLE
+            var result = Resources["GeoPointServices"].X({
+                 point: "POINT (20.013388 30.715519)" /* STRING */
+            });
+      sample: |
+          说明：
+          X 方法用于从给定的地理点（GeoPoint）字符串中提取经度（X 坐标）。该方法属于 GeoPointServices 资源，适用于处理 WKT（Well-Known Text）格式的地理点数据，如 POINT (x y)。
+          
+          语法： 
+          Resources["GeoPointServices"].X({
+              point: "POINT (x y)" /* STRING */
+          });
+          
+          参数：
+          point（字符串，必填）：
+          
+          返回值：
+          返回数值（DOUBLE 类型），表示输入地理点的经度（X 坐标）。
+          
+          示例：
+          // 示例：从地理点中提取经度
+          var longitude = Resources["GeoPointServices"].X({
+          point: "POINT (-118.243683 34.052235)" // 洛杉矶的坐标
+          });
+          
+           // 打印结果：-118.243683
+           logger.info("经度: " + longitude);
+          
+          注意：
+           输入字符串必须严格符合 POINT (x y) 格式，否则可能返回错误。
+
+    - name: Y
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeoPointServices"].Y({
+          	point: "POINT (20.013388 30.715519)" /* STRING */
+          });
+
+      sample: |
+          说明：
+           Y 方法用于从给定的地理坐标点（GeoPoint）字符串中提取 纬度（latitude） 值。该方法适用于解析 WKT（Well-Known Text）格式的地理坐标数据。
+          
+          语法：
+           Resources["GeoPointServices"].Y({ point: "POINT (longitude latitude)" });
+          
+          参数：
+           point（字符串，必填）：
+           符合 WKT 格式的地理坐标点字符串，例如 "POINT (经度 纬度)"。
+          
+          返回值：
+           DOUBLE 类型：返回给定坐标点的纬度值。 
+          
+          示例： 
+           // 示例：从坐标点中提取纬度  
+           var latitude = Resources["GeoPointServices"].Y({
+                point: "POINT (-73.935242 40.730610)" // 纽约市坐标
+           });
+          
+           // 返回结果：40.730610  
+
+    - name: distanceMeters
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeoPointServices"].distanceMeters({
+          	point: "POINT (20.013388 30.715519 5555)", /* STRING */
+          	other: "POINT (20.013388 30.715519 5555)" /* STRING */
+          });
+      sample: |
+          说明：
+           distanceMeters 方法用于计算两个地理坐标点之间的水平距离（以米为单位）。该方法基于 WGS84 坐标系，仅计算水平距离，不考虑高程差异。
+          
+          语法： 
+          Resources["GeoPointServices"].distanceMeters({
+              point: "POINT (经度 纬度 高程)",  // 第一个点的坐标（字符串格式）
+              other: "POINT (经度 纬度 高程)"   // 第二个点的坐标（字符串格式）
+          });
+          
+          参数：
+          point（STRING）：第一个地理坐标点，格式为 "POINT (经度 纬度 高程)"，其中经度和纬度使用十进制表示，高程可选。
+          other（STRING）：第二个地理坐标点，格式与 point 相同。
+          
+          返回值：
+          DOUBLE：两个点之间的水平距离（单位：米）。如果两个点坐标相同，则返回 0。 
+          
+          示例：
+          // 计算北京天安门和上海东方明珠之间的水平距离
+          var distance = Resources["GeoPointServices"].distanceMeters({
+            point: "POINT (116.3975 39.9087)",       // 北京天安门坐标
+            other: "POINT (121.4997 31.2397)"        // 上海东方明珠坐标
+          });
+          
+          // 返回结果约为 1068000 米（约1068公里）
+
+    - name: rhumbDistance
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeoPointServices"].rhumbDistance({
+          	point: "POINT (20.013388 30.715519 5555)", /* STRING */
+          	other: "POINT (20.013388 30.715519 5555)" /* STRING */
+          });
+      sample: |
+          说明：
+           rhumbDistance 方法用于计算两个地理坐标点之间的恒向线距离（rhumb line distance）。恒向线是指与所有经线保持相同角度的航线，也称为等角航线。该方法返回两点之间的恒定航向距离，单位为米。
+          
+          语法：
+          Resources["GeoPointServices"].rhumbDistance({
+              point: "POINT (经度 纬度 海拔)",
+              other: "POINT (经度 纬度 海拔)"
+          });
+          
+          参数：
+          point (STRING): 第一个地理坐标点，格式为"POINT (经度 纬度 海拔)"。海拔为可选参数。
+          other (STRING): 第二个地理坐标点，格式与point相同。
+          
+          返回值：
+          DOUBLE: 返回两点之间的恒向线距离，单位为米。如果两点相同，则返回0。
+          
+          示例：
+          // 计算北京天安门和上海外滩之间的恒向线距离
+          var distance = Resources["GeoPointServices"].rhumbDistance({
+              point: "POINT (116.397458 39.909604)",  // 北京天安门坐标
+              other: "POINT (121.490158 31.222965)"   // 上海外滩坐标
+          });
+          
+          // 结果约为1068000米（1068公里）
+          logger.info("北京天安门到上海外滩的恒向线距离为：" + distance + "米");
+          
+          注意：
+          实际距离可能会因地球椭球模型和计算方法的不同而略有差异。
+
+    - name: greatCircleDistance
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeoPointServices"].greatCircleDistance({
+                 point: "POINT (20.013388 30.715519 5555)", /* STRING */
+                 other: "POINT (20.013388 30.715519 5555)" /* STRING */
+          });
+
+      sample: |
+          说明：
+           greatCircleDistance 方法用于计算两个地理坐标点之间的大圆距离（即球面距离），适用于地球表面两点之间的最短路径计算。该方法基于经纬度坐标，并遵循 Haversine 公式。
+          
+          语法：
+           Resources["GeoPointServices"].greatCircleDistance({
+                point: "POINT (经度 纬度 [高程])", // 第一个点的WKT格式字符串
+                other: "POINT (经度 纬度 [高程])"  // 第二个点的WKT格式字符串
+            }); 
+          
+          参数：
+          point（字符串，必填）：第一个地理坐标点，格式为 WKT（Well-Known Text）字符串，例如 "POINT (经度 纬度)"。高程可选。
+          other（字符串，必填）：第二个地理坐标点，格式与 point 相同。
+          
+          返回值：
+           DOUBLE：返回两点之间的大圆距离，单位为米（m）。如果输入无效，可能返回 NaN 或报错。
+          
+          示例：
+          // 计算北京天安门(116.404, 39.915)和上海外滩(121.490, 31.222)之间的距离
+          var distance = Resources["GeoPointServices"].greatCircleDistance({
+              point: "POINT (116.404 39.915)",  
+              other: "POINT (121.490 31.222)"  
+          });
+          
+          // 结果约为 1068000 米（即1068公里）
+          
+          注意：
+          •经纬度顺序为 经度 纬度（WGS84标准），若颠倒可能导致错误。
+          •高程参数不影响计算结果（仅计算水平距离）。 
+          •确保输入坐标在有效范围内（经度[-180,180]，纬度[-90,90]）。
+    - name: initialBearing
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeoPointServices"].initialBearing({
+          	point: "POINT (20.013388 30.715519 5555)", /* STRING */
+          	other: "POINT (20.013388 30.715519 5555)" /* STRING */
+          });
+
+      sample: |
+          说明：
+          initialBearing 方法用于计算两个地理坐标点之间的初始方位角（也称为前方位角或正向方位角）。初始方位角是从第一个点出发指向第二个点的方向，以正北为0度，顺时针方向增加的角度值（0-360度）。
+          
+          
+          语法：
+          Resources["GeoPointServices"].initialBearing({
+              point: String,    // 第一个地理坐标点，WKT格式字符串
+              other: String     // 第二个地理坐标点，WKT格式字符串
+          });
+          
+          参数：
+          point：字符串类型，表示第一个地理坐标点，格式为"POINT (经度 纬度 [高程])"的WKT(Well-Known Text)格式字符串，高程为可选
+          other：字符串类型，表示第二个地理坐标点，格式与point相同
+          
+          返回值：
+          返回DOUBLE类型数值，表示从point到other的初始方位角，单位为度(°)，范围在0-360之间
+          
+          示例：
+          // 计算从北京天安门到上海外滩的初始方位角
+          var bearing = Resources["GeoPointServices"].initialBearing({
+               point: "POINT (116.397458 39.909604)",  // 北京天安门坐标
+               other: "POINT (121.490317 31.242261)"   // 上海外滩坐标
+          });
+          
+          // 结果约为123.5度（东南方向）
+          
+          注意：
+          当两个点相同时（如您的示例），返回值为0，因为两个点之间没有方向差异。在实际应用中，通常需要确保两个点是不同的地理位置。
+
+    - name: finalBearing
+      segment: |
+          // result:DOUBLE
+           var result = Resources["GeoPointServices"].finalBearing({
+               point: "POINT (20.013388 30.715519 5555)", /* STRING */
+               other: "POINT (20.013388 30.715519 5555)" /* STRING */
+           });
+        
+
+      sample: |
+          说明：
+          finalBearing 方法用于计算从一个地理点（起点）到另一个地理点（终点）的最终方位角（Final Bearing）。最终方位角是指从终点出发，指向起点的方位角，范围在 0° 到 360° 之间，以正北为基准（0°）。
+          
+          语法：
+          Resources["GeoPointServices"].finalBearing({
+              point: "POINT (lon lat [elevation])", // 起点坐标（字符串格式）
+              other: "POINT (lon lat [elevation])"  // 终点坐标（字符串格式）
+          });
+          
+          参数：
+          point（字符串）：起点的地理坐标，格式为 "POINT (经度 纬度 [高程])"，高程为可选。
+          other（字符串）：终点的地理坐标，格式与 point 相同。
+          
+          返回值：
+          返回一个 DOUBLE 类型的数值，表示从终点到起点的最终方位角（单位：度）。
+          
+          示例：
+          // 计算从北京到上海的最终方位角
+          var result = Resources["GeoPointServices"].finalBearing({
+              point: "POINT (116.4074 39.9042)",      // 北京坐标
+              other: "POINT (121.4737 31.2304)"       // 上海坐标
+          });
+          
+          // result 可能返回类似 287.5（具体值取决于坐标）
+          
+          注意：
+          实际返回值取决于输入的两点坐标，示例中的数值仅为示意。
+
+    - name: rhumbBearing
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeoPointServices"].rhumbBearing({
+                point: "POINT (20.013388 30.715519 5555)", /* STRING */
+                other: "POINT (20.013388 30.715519 5555)" /* STRING */
+          });
+
+      sample: |
+          说明：
+          rhumbBearing 方法用于计算两个地理坐标点之间的恒向线方位角（Rhumb Line Bearing），即从一个点沿恒定航向到达另一个点的方向角，单位为度（0°~360°），正北方向为0°，顺时针方向增加。
+          
+          语法：
+          Resources["GeoPointServices"].rhumbBearing({
+              point: "POINT (lon1 lat1 [elevation1])", /* STRING，起点坐标，格式为WKT（Well-Known Text）*/
+              other: "POINT (lon2 lat2 [elevation2])"  /* STRING，终点坐标，格式为WKT */
+          });
+          
+          参数：
+          point（字符串）：起点坐标，格式为 POINT (经度 纬度 [高程])，高程为可选。
+          other（字符串）：终点坐标，格式与 point 相同。
+          
+          返回值：
+          返回 DOUBLE 类型，表示恒向线方位角（单位：度）。
+          如果两点重合（如示例），返回 NaN（非数字）。
+          
+          示例：
+          // 计算从纽约到伦敦的恒向线方位角
+          var bearing = Resources["GeoPointServices"].rhumbBearing({
+              point: "POINT (-74.0060 40.7128)",  // 纽约坐标
+              other: "POINT (-0.1278 51.5074)"    // 伦敦坐标
+          });
+          // 结果示例：78.54（表示东偏北约78.54°方向）
+          
+          注意：
+          1.坐标格式必须为WKT，经纬度顺序为 经度 纬度（lon lat）。
+          2.高程值可省略，不影响方位角计算。
+          3.若两点重合或无效坐标，返回 NaN。
+  #StringSimilarityServices
+  - category: StringSimilarityServices
+    segments:
+    - name: cosineSimilarity
+      segment: |
+          // result:DOUBLE
+          var result = Resources["StringSimilarityServices"].cosineSimilarity({
+          	left: "888", /* STRING */
+          	right: "888666" /* STRING */
+          });
+      sample: |
+          说明：
+           cosineSimilarity 方法用于计算两个字符串之间的余弦相似度，衡量它们的文本相似程度。余弦相似度的取值范围为 [0,1]，值越接近 1 表示两个字符串越相似，值越接近 0 表示差异越大。
+          
+          
+          语法：
+          Resources["StringSimilarityServices"].cosineSimilarity({
+               left: "string1", /* STRING */
+               right: "string2" /* STRING */
+          });
+          
+          参数：
+           left（字符串）：待比较的第一个字符串。
+           right（字符串）：待比较的第二个字符串。
+          
+          返回值：
+          DOUBLE 类型，返回两个字符串的余弦相似度，范围在 0 到 1 之间。
+          
+          示例：
+          // 计算 "apple" 和 "apples" 的相似度
+          var similarity = Resources["StringSimilarityServices"].cosineSimilarity({
+             left: "apple",
+             right: "apples"
+          });
+          
+          // 输出结果（可能接近 0.9，具体取决于算法实现）
+          logger.info("Cosine similarity: " + similarity);
+
+    - name: levenshteinSimilarity
+      segment: |
+          // result:DOUBLE
+          var result = Resources["StringSimilarityServices"].levenshteinSimilarity({
+          	left: "998", /* STRING */
+          	right: "98" /* STRING */
+          });
+
+      sample: |
+          说明：
+           levenshteinSimilarity 方法用于计算两个字符串之间的 Levenshtein 相似度。Levenshtein 相似度是基于编辑距离（即从一个字符串转换到另一个字符串所需的最少单字符编辑操作次数）的相似性度量，值范围在 0 到 1 之间，1 表示完全相同，0 表示完全不同。
+          
+          语法：
+           Resources["StringSimilarityServices"].levenshteinSimilarity({
+              left: "string1", /* STRING */
+              right: "string2" /* STRING */
+           });
+          
+          参数：
+           left (STRING)：要比较的第一个字符串。
+           right (STRING)：要比较的第二个字符串。
+          
+          返回值：
+           DOUBLE：返回 0 到 1 之间的相似度值，值越大表示相似度越高。
+          
+          示例：
+           // 计算 "apple" 和 "aple" 的相似度
+           var similarity = Resources["StringSimilarityServices"].levenshteinSimilarity({
+               left: "apple",
+               right: "aple"
+           });
+          
+           // 输出结果：0.8（因为 "apple" 删除一个 'p' 即可变成 "aple"，编辑距离为 1，相似度为 1 - (1 / max(5,4)) = 0.8）
+
+    - name: levenshteinSimilarityArray
+      segment: |
+          // result:DATASET
+          var result = Resources["StringSimilarityServices"].levenshteinSimilarityArray({
+          	left: "88", /* STRING */
+          	arrayRight: ["88","988","6888","66"] /* STRING_ARRAY */
+          });
+      sample: |
+          说明：
+          levenshteinSimilarityArray 方法用于计算一个字符串与一组字符串之间的 Levenshtein 相似度。Levenshtein 相似度是基于编辑距离（即需要多少次插入、删除或替换操作才能使两个字符串相同）的度量，结果范围在 0 到 1 之间，1 表示完全相同，0 表示完全不同。
+          
+          语法：
+          Resources["StringSimilarityServices"].levenshteinSimilarityArray({
+             left: "STRING",               // 要比较的单个字符串
+             arrayRight: STRING_ARRAY      // 要比较的字符串数组
+          });
+          
+          参数：
+          left (String): 需要比较的源字符串。
+          arrayRight (String[]): 目标字符串数组，用于与 left 进行相似度计算。
+          
+          返回值：
+          返回一个数组，包含 left 字符串与 arrayRight 中每个字符串的 Levenshtein 相似度值（0 到 1 之间的浮点数）。
+          
+          示例：
+          // 计算 "apple" 与 ["apples", "banana", "aple", "orange"] 的相似度
+          var similarityResult = Resources["StringSimilarityServices"].levenshteinSimilarityArray({
+          left: "apple",
+          arrayRight: ["apples", "banana", "aple", "orange"]
+          });
+          
+          // 返回结果可能类似：[0.8333, 0.0, 0.8, 0.2]
+          // 解释：
+          // - "apple" vs "apples"（少一个字符 's'）相似度较高（~0.8333）
+          // - "apple" vs "banana"（完全不同）相似度为 0
+          // - "apple" vs "aple"（少一个 'p'）相似度为 0.8
+          // - "apple" vs "orange"（完全不同）相似度较低（~0.2）
+
+    - name: jaccardSimilarity
+      segment: |
+          // result:DOUBLE
+          var result = Resources["StringSimilarityServices"].jaccardSimilarity({
+          	left: "apple", /* STRING */
+          	right: "apples" /* STRING */
+          });
+
+      sample: |
+          说明：
+          jaccardSimilarity 方法用于计算两个字符串之间的 Jaccard 相似度。Jaccard 相似度是通过比较两个字符串的字符集合的交集与并集的比例来衡量的，取值范围为 [0, 1]，值越大表示相似度越高。
+          
+          语法：
+          Resources["StringSimilarityServices"].jaccardSimilarity({
+             left: "string1", /* STRING */
+             right: "string2" /* STRING */
+          });
+          
+          参数：
+          left (STRING)：要比较的第一个字符串。
+          right (STRING)：要比较的第二个字符串。
+          
+          返回值：
+          DOUBLE 类型，范围 [0, 1]，表示两个字符串的 Jaccard 相似度。
+          
+          示例：    
+
+    - name: jaccardSimilarityArray
+      segment: |
+          // result:DATASET
+          var result = Resources["StringSimilarityServices"].jaccardSimilarityArray({
+          	left: "apple", /* STRING */
+          	arrayRight: ["apple","orage","egg"] /* STRING_ARRAY */
+          });
+
+      sample: |
+          说明：
+          jaccardSimilarityArray 方法用于计算一个字符串与一个字符串数组之间的 Jaccard 相似度。Jaccard 相似度是通过比较两个集合的交集与并集的比例来衡量的，适用于衡量字符串的相似性。
+          
+          语法：
+          Resources["StringSimilarityServices"].jaccardSimilarityArray({
+               left: "string1",          // 要比较的字符串
+               arrayRight: ["string2", "string3", ...]  // 要比较的字符串数组
+          });
+          
+          参数：
+          left (String): 需要比较的单个字符串。
+          arrayRight (String Array): 包含多个字符串的数组，方法会计算 left 与数组中每个字符串的相似度。
+          
+          返回值：
+          返回一个数组，包含 left 字符串与 arrayRight 中每个字符串的 Jaccard 相似度值（范围 0 到 1，1 表示完全相同，0 表示完全不同）。
+          
+          示例：      
+          // 计算 "hello" 与 ["hello", "hell", "world"] 的相似度
+           var similarityResult = Resources["StringSimilarityServices"].jaccardSimilarityArray({
+                 left: "hello",
+                 arrayRight: ["hello", "hell", "world"]
+           });
+          
+           // 返回结果可能为 [1, 0.75, 0]（具体值取决于具体实现）
+
+    - name: cosineSimilarityArray
+      segment: |
+          // result:DATASET
+          var result = Resources["StringSimilarityServices"].cosineSimilarityArray({
+          	left: "a", /* STRING */
+          	arrayRight: ["a","b","ab"] /* STRING_ARRAY */
+          });
+
+      sample: |
+          说明：
+          cosineSimilarityArray 方法用于计算一个字符串（left）与一个字符串数组（arrayRight）中每个字符串的余弦相似度。余弦相似度是一种衡量两个字符串在向量空间中的相似程度的方法，取值范围为 [0, 1]，值越接近 1 表示相似度越高。
+          
+          语法：
+          var result = Resources["StringSimilarityServices"].cosineSimilarityArray({
+               left: "字符串",
+               arrayRight: ["字符串1", "字符串2", ...]
+          });
+          
+          参数：
+          left（字符串，必填）：要比较的基准字符串。
+          arrayRight（字符串数组，必填）：待比较的字符串数组。
+          
+          返回值：
+          返回一个浮点数数组，表示 left 字符串与 arrayRight 中每个字符串的余弦相似度，顺序与输入数组一致。
+          
+          示例：
+          // 计算 "apple" 与 ["app", "ape", "banana"] 的相似度  
+           var similarityScores = Resources["StringSimilarityServices"].cosineSimilarityArray({
+               left: "apple",
+               arrayRight: ["app", "ape", "banana"]
+           });
+          
+           // 输出结果可能为 [0.866, 0.632, 0.0]
+           logger.info(similarityScores);
+           该示例返回 [0.866, 0.632, 0.0]，表示：  
+             "apple" 和 "app" 相似度较高（0.866）；
+             "apple" 和 "ape" 相似度中等（0.632）；
+             "apple" 和 "banana" 无相似性（0.0）。
+
+  #EncryptionServices
+  - category: EncryptionServices
+    segments:
+    - name: encrypt
+      segment: |
+        // result:STRING
+        var result = Resources["EncryptionServices"].encrypt({
+            data: "123456" /* STRING */
+        });
+
+      sample: |
+        说明：
+        encrypt 方法是用于对数据进行加密的函数，通常用于保护敏感信息（如密码、密钥等）。它使用特定的加密算法（如AES、RSA等）将原始数据转换为密文，确保数据在传输或存储时的安全性。
+        
+        语法：
+        Resources["EncryptionServices"].encrypt({
+             data: "待加密的字符串" /* STRING */,
+             algorithm: "加密算法（可选）" /* STRING */,
+             key: "加密密钥（可选）" /* STRING */
+        });
+        
+        参数：
+         data（必填）：需要加密的原始字符串。
+         algorithm（可选）：指定加密算法（如 "AES"、"RSA" 等），若不提供则使用默认算法。
+         key（可选）：加密密钥，若不提供则使用系统默认密钥。
+        
+        返回值：
+         返回加密后的密文字符串（Base64 编码格式）。
+        
+        示例：
+         // 使用默认算法和密钥加密数据
+         var encryptedData = Resources["EncryptionServices"].encrypt({
+             data: "admin@123" // 待加密的密码
+         });
+        
+         // 使用AES算法和自定义密钥加密
+         var encryptedWithKey = Resources["EncryptionServices"].encrypt({
+             data: "sensitiveData2024",
+             algorithm: "AES",
+             key: "mySecretKey123!"
+         });
+        
+         // 输出加密结果
+         logger.info("默认加密结果：" + encryptedData);
+         logger.info("AES加密结果：" + encryptedWithKey);
+        
+        注意：
+         1.若未指定 algorithm 和 key，系统会使用默认配置。
+         2.密钥需妥善保管，丢失后可能无法解密数据。
+         3.不同平台/版本的加密实现可能不同，需确保解密时使用兼容的算法和密钥。
+
+    - name: generateKey
+      segment: |
+              // key:STRING
+              var key = Resources["EncryptionServices"].generateKey({
+                  size: 128 /* INT */
+              });
+
+      sample: |
+        说明：
+         generateKey 方法用于生成指定长度的加密密钥，适用于对称加密算法（如 AES）。生成的密钥是 Base64 编码的字符串，可直接用于加密或解密操作。
+        
+        语法：
+         Resources["EncryptionServices"].generateKey({
+              size: keySize // 整数，指定密钥的位长度（如 128、192、256）
+         });
+        
+        参数：
+        size（整数，必填）：
+        指定密钥的位长度，常见值为 128、192 或 256（对应 AES 加密标准）。
+        
+        返回值：
+        返回一个 Base64 编码的字符串，表示生成的随机密钥。
+        如果输入无效（如非法的 size 值），则返回 null 或抛出错误。
+        
+        示例：
+         var key = Resources["EncryptionServices"].generateKey({
+             size: 256 // 生成 256 位密钥
+         });
+        
+         // 打印生成的密钥（Base64 格式）
+         logger.info("Generated AES-256 Key: " + key);
+        
+         输出示例：
+          Generated AES-256 Key: "aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789+AbCdEfG="
+        
+         注意：
+         实际输出的密钥是随机的，每次运行结果不同。
+
+    - name: decryptWithCustomKey
+      segment: |
+                    // result:STRING
+                    var result = Resources["EncryptionServices"].decryptWithCustomKey({
+                    	key: "w3wBu1QIVDAew13AuotA6Q==", /* STRING */
+                    	encryptedData: "L4j7sP2Xq1tR9gHkZ0yNfA==" /* STRING */
+                    });
+
+      sample: |
+        说明：
+         decryptWithCustomKey 方法是用于解密通过对称加密算法（如 AES）加密的数据。该方法需要提供一个密钥（key）和待解密的密文（encryptedData），并返回解密后的原始字符串。
+        
+        语法：
+        Resources["EncryptionServices"].decryptWithCustomKey({
+             key: "密钥（Base64 编码）",
+             encryptedData: "待解密的密文（Base64 编码）"
+         });
+        
+         参数：
+         参数名              类型	                说明
+         key	           STRING      	用于解密的密钥，必须为 Base64 编码格式
+         encryptedData	   STRING	    待解密的密文数据，必须为 Base64 编码格式
+        
+        返回值：
+        类型    	说明
+        STRING	 解密后的原始字符串
+        
+        示例：
+        // 使用 Base64 密钥解密数据
+        var result = Resources["EncryptionServices"].decryptWithCustomKey({
+        key: "bXlTZWNyZXRLZXlBMTIzNDU2Nzg=", // 密钥（示例：mySecretKeyA12345678）
+        encryptedData: "SGVsbG8gV29ybGQhIQ==" // 待解密密文（示例：加密前的原文是 "Hello World!!"）
+        });
+        
+        // 输出解密结果
+        logger.info("解密结果: " + result); // 预期输出: "Hello World!!"           
+        
+        注意：
+        1.密钥和密文必须使用相同的加密算法（如 AES-128 或 AES-256）。
+        2.密钥需妥善保管，避免泄露。
+
+    - name: encryptWithCustomKey
+      segment: |
+              // result:STRING
+              var result = Resources["EncryptionServices"].encryptWithCustomKey({
+              key: "w3wBu1QIVDAew13AuotA6Q==", /* STRING */
+              data: "L4j7sP2Xq1tR9gHkZ0yNfA==" /* STRING */
+              });
+
+      sample: |
+        说明：
+        encryptWithCustomKey 方法是用于对数据进行加密的函数，使用指定的密钥对输入数据进行加密，返回加密后的结果。该方法通常用于保护敏感信息，确保数据在传输或存储时的安全性。
+        
+        语法：
+        Resources["EncryptionServices"].encryptWithCustomKey({
+             key: "密钥（Base64编码）",  // STRING，加密密钥，需Base64编码
+             data: "待加密数据（Base64编码）"  // STRING，需加密的数据，需Base64编码
+         });
+        
+        参数：
+         key（字符串，Base64编码）：
+         用于加密数据的密钥，必须是Base64编码格式的字符串。密钥长度需符合加密算法的要求（如AES-128要求16字节密钥）。
+         data（字符串，Base64编码）：
+         待加密的数据，必须是Base64编码格式的字符串。
+        
+        返回值：
+        STRING（Base64编码）：
+        返回加密后的数据，以Base64编码的字符串形式呈现。
+        
+        示例：
+        // 使用AES-128密钥加密数据
+         var encryptedData = Resources["EncryptionServices"].encryptWithCustomKey({
+         key: "dGhpcyBpcyBhIHNlY3JldCBrZXkh",  // Base64编码的密钥（原文："this is a secret key!"）
+         data: "SGVsbG8sIFdvcmxkIQ=="  // Base64编码的待加密数据（原文："Hello, World!"）
+         });
+        
+           // 输出加密结果（Base64编码）
+         logger.info("加密结果: " + encryptedData);
+        
+        输出示例：
+        加密结果: "U2FsdGVkX1+3jyJ5X6Zz7v7kL8T9Wc1Fw2qN3B0mY="
+        
+         注意：
+         1.密钥和数据必须经过Base64编码再传入方法。
+         2.确保密钥符合加密算法的要求（如AES-128需16字节密钥，AES-256需32字节密钥）。
+         3.加密后的数据仍需妥善存储或传输，避免泄露密钥。
+
+    - name: encryptPropertyValue
+      segment: |
+                    // result:STRING
+                    var result = Resources["EncryptionServices"].encryptPropertyValue({
+                    	data: "123456" /* STRING */
+                    });
+
+      sample: |
+        说明：
+        encryptPropertyValue 方法是用于加密字符串数据的工具，通常用于保护敏感信息（如密码、密钥等）。加密后的数据可以安全地存储或传输，避免明文泄露。
+        
+        语法：
+        Resources["EncryptionServices"].encryptPropertyValue({
+             data: "待加密的字符串" /* STRING */
+         });
+        
+        参数：
+        data（字符串，必填）：需要加密的明文数据。
+        
+        返回值：
+        返回加密后的字符串（密文）。
+        
+        示例：
+        // 加密用户密码
+         var encryptedPassword = Resources["EncryptionServices"].encryptPropertyValue({
+         data: "mySecurePassword123" /* 明文密码 */
+         });
+        
+         // 打印加密结果（用于调试或存储）
+         logger.info("加密后的密码: " + encryptedPassword);
+         运行后，encryptedPassword 将包含类似 "a1b2c3d4e5f6..." 的加密字符串，具体格式取决于加密算法。
+
+  # GeoMultiLineStringServices
+  - category: GeoMultiLineStringServices
+    segments:
+    - name: length
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeoMultiLineStringServices"].length({
+          	multiLineString: "MULTILINESTRING((0 0, 2 0),(1 1,2 2))" /* STRING */
+          });
+      sample: |
+        说明：
+        length 方法用于计算 GeoMultiLineString（多线段几何图形） 的总长度。该方法基于给定的 MULTILINESTRING 格式的几何数据，返回所有线段长度的总和，单位为几何坐标系的单位（如米、度等）。
+        
+        语法：
+        Resources["GeoMultiLineStringServices"].length({
+             multiLineString: "MULTILINESTRING((x1 y1, x2 y2, ...), (x3 y3, x4 y4, ...))" /* STRING */
+         });
+        
+        参数：
+         参数名	              类型	         说明
+         multiLineString	STRING	符合MULTILINESTRING格式的几何数据，支持多个线段组合。
+        
+        
+        返回值：
+        DOUBLE：返回所有线段的总长度。
+        
+        示例：
+        var result = Resources["GeoMultiLineStringServices"].length({
+             multiLineString: "MULTILINESTRING((10 20, 30 40), (50 60, 70 80))"
+         });
+        // 返回值示例：84.8528137423857（假设单位为度或米）
+        说明：
+        第一个线段从 (10, 20) 到 (30, 40)。
+        第二个线段从 (50, 60) 到 (70, 80)。
+        返回值是两个线段长度的总和。
+
+    - name: equidistantProjLength
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeoMultiLineStringServices"].equidistantProjLength({
+          	multiLineString: "MULTILINESTRING((0 0, 2 0),(1 1,2 2))" /* STRING */
+          });
+
+      sample: |
+          说明：
+          equidistantProjLength 方法用于计算多线几何对象（MultiLineString）在等距投影下的总长度。该方法适用于地理空间分析，例如计算多条线段的累计长度。
+          
+          语法：
+          Resources["GeoMultiLineStringServices"].equidistantProjLength({
+               multiLineString: "MULTILINESTRING((x1 y1, x2 y2, ...), (x3 y3, x4 y4, ...))"
+           });
+          
+          参数：
+          multiLineString（字符串，必填）：符合WKT（Well-Known Text）格式的多线几何对象，例如 "MULTILINESTRING((x1 y1, x2 y2), (x3 y3, x4 y4))"。
+          
+          返回值：
+          返回一个数值（DOUBLE），表示多线几何对象在等距投影下的总长度（单位取决于坐标系的单位，通常是米或度）。
+          
+          示例：
+           // 计算两条线段的等距投影总长度
+           var result = Resources["GeoMultiLineStringServices"].equidistantProjLength({
+           multiLineString: "MULTILINESTRING((10 20, 30 40), (50 60, 70 80))"
+           });
+          
+           // 输出结果（假设单位为米）
+           logger.info("等距投影总长度: " + result + " 米");
+
+
+    - name: extractLine
+      segment: |
+          var params = {
+          	multiLineString: "MULTILINESTRING((0 0, 2 0),(1 1,2 2))", /* STRING */
+          	startPoint: "POINT(2 0)", /* STRING */
+          	endPoint: "POINT(1 1)" /* STRING */
+          };
+          // result:GEOMETRY
+          var result = Resources["GeoMultiLineStringServices"].extractLine(params);
+
+      sample: |
+          说明：
+          extractLine 方法用于从多线字符串(MULTILINESTRING)中提取连接起点和终点的线段。该方法会分析多线字符串中的所有线段，找到连接指定起点和终点的路径，并返回该路径的几何图形。
+          
+          语法：
+          Resources["GeoMultiLineStringServices"].extractLine(params);
+          
+          参数：
+          参数为一个对象，包含以下属性：
+           .multiLineString (String): WKT格式的多线字符串
+           .startPoint (String): WKT格式的起点坐标
+           .endPoint (String): WKT格式的终点坐标
+          
+          返回值：
+           返回一个几何图形对象，表示从起点到终点的路径。如果找不到连接路径，则返回null。
+          
+          示例：
+           var params = {
+               multiLineString: "MULTILINESTRING((10 20, 30 40),(50 60, 70 80, 90 100),(100 100, 120 120))",
+               startPoint: "POINT(70 80)",
+               endPoint: "POINT(120 120)"
+           };
+          
+           var result = Resources["GeoMultiLineStringServices"].extractLine(params);
+           // 结果将返回连接(70 80)到(120 120)的线段
+           // 可能是"LINESTRING(70 80, 90 100, 100 100, 120 120)"或其他连接路径
+
+    - name: isClose
+      segment: |
+          // result:BOOLEAN
+           var result = Resources["GeoMultiLineStringServices"].isClose({
+               multiLineString: "MULTILINESTRING((0 0, 2 0),(1 1,2 2))" /* STRING */
+           });
+
+      sample: |
+          说明：
+          isClose 方法用于判断一个 MultiLineString（多线段几何图形） 是否闭合。闭合意味着所有线段的起点和终点是相同的，形成一个封闭的图形。
+          
+          语法：
+          var result = Resources["GeoMultiLineStringServices"].isClose({
+               multiLineString: "MULTILINESTRING((...))" /* STRING */
+           });
+          
+          参数：
+          multiLineString（字符串类型，必填）
+          输入一个 WKT（Well-Known Text） 格式的 MULTILINESTRING 几何图形字符串。
+          
+          返回值：
+          BOOLEAN 
+          ◦  true：如果输入的 MultiLineString 是闭合的（所有线段的起点和终点重合）。
+          ◦  false：如果输入的 MultiLineString 不是闭合的。
+          
+          示例：
+          // 检查一个闭合的矩形（起点和终点相同）
+          var result = Resources["GeoMultiLineStringServices"].isClose({
+              multiLineString: "MULTILINESTRING((0 0, 0 5, 5 5, 5 0, 0 0))"
+          });
+          // result = true
+          
+          // 检查一个未闭合的线段（起点和终点不同）
+          var result = Resources["GeoMultiLineStringServices"].isClose({
+              multiLineString: "MULTILINESTRING((1 1, 2 2, 3 3))"
+          });
+          // result = false
+
+  #HttpClient
+  - category: HttpClient
+    segments:
+    - name: delete
+      segment: |
+          var params = {
+              url: "http://192.168.1.90:8000/kl-dt-models/dataType/dataTypeList", /* STRING */
+              username: "hhw", /* STRING */
+              password: "1", /* STRING */
+              headers: {
+                "content-type":"application/json"
+              }, /* JSON */
+              ignoreSSLErrors: false, /* BOOLEAN */
+              withCookies: false, /* BOOLEAN */
+              timeout: 60, /* DOUBLE */
+              useNTLM: false, /* BOOLEAN */
+              workstation: "", /* STRING */
+              domain: "", /* STRING */
+              useProxy: true, /* BOOLEAN */
+              proxyHost: "", /* STRING */
+              proxyPort: 8080, /* INT */
+              proxyScheme: "http" /* STRING */
+          };
+          Resources["HttpClient"].delete(params);
+
+      sample: |
+          说明：
+          HttpClient.delete() 方法用于向指定的URL发送HTTP DELETE请求。该方法可以配置各种请求参数，包括身份验证、代理设置、超时等。
+          
+          语法：
+          Resources["HttpClient"].delete(params);
+          
+           参数：
+          
+           参数名	      类型	      说明
+           params	JSON对象	    包含请求配置的对象，具体属性如下：
+           params对象属性：
+           属性名	             类型	            说明	                                   必填
+           url	            字符串	        请求的目标URL      	                        是
+           username	        字符串	        基本认证的用户名	                            否
+           password	        字符串	        基本认证的密码	                                否
+           headers	        JSON对象	        请求头信息	                                否
+           ignoreSSLErrors	布尔值	        是否忽略SSL证书错误，默认为false	                否
+           withCookies	    布尔值	        是否在请求中包含cookies，默认为false          	否
+           timeout	        数字  	        请求超时时间(秒)，默认为60	                    否
+           useNTLM	        布尔值	        是否使用NTLM认证，默认为false               	否
+           workstation	    字符串	        NTLM认证的工作站	                            否
+           domain	        字符串	        NTLM认证的域	                                否
+           useProxy	        布尔值	        是否使用代理，默认为false	                    否
+           proxyHost	        字符串	        代理服务器地址	                                否
+           proxyPort	        数字	            代理服务器端口	                                否
+           proxyScheme	    字符串	        代理协议(http/https)，默认为"http"	            否
+          
+          
+          返回值：
+           返回一个包含响应信息的JSON对象，通常包括：
+            statusCode: HTTP状态码
+            response: 响应内容
+            headers: 响应头信息
+          
+          示例：
+          var deleteParams = {
+              url: "https://jsonplaceholder.typicode.com/posts/1", // 要删除的资源URL
+              headers: {
+                  "content-type": "application/json",
+                  "Authorization": "Bearer your_access_token_here"
+              },
+              timeout: 30, // 30秒超时
+              useProxy: true,
+              proxyHost: "proxy.example.com",
+              proxyPort: 3128
+          };
+          
+          var result = Resources["HttpClient"].delete(deleteParams);
+          
+          // 处理响应结果
+          if (result.statusCode === 200) {
+              logger.info("删除成功: " + JSON.stringify(result));
+          } else {
+              logger.error("删除失败，状态码: " + result.statusCode);
+          }
+          
+          注意：
+           实际使用时，请将示例中的URL、认证令牌和代理设置替换为您实际的值。
+
+    - name: getText
+      segment: |
+          var params = {
+          	url: "http://192.168.1.90:8000/kl-dt-models/modelService/detailById?id=cb6178d906cf4e4ebe02733caf99c225", /* STRING */
+          	username: "hhw", /* STRING */
+          	password: "1", /* STRING */
+          	headers: {}, /* JSON */
+          	ignoreSSLErrors: false, /* BOOLEAN */
+          	withCookies: false, /* BOOLEAN */
+          	timeout: 60, /* DOUBLE */
+          	useNTLM: false, /* BOOLEAN */
+          	workstation: "", /* STRING */
+          	domain: "", /* STRING */
+          	useProxy: true, /* BOOLEAN */
+          	proxyHost: "", /* STRING */
+          	proxyPort: 8080, /* INT */
+          	proxyScheme: "http", /* STRING */
+          	appendHeader: true /* BOOLEAN */
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].getText(params);
+
+      sample: |
+          说明：
+          getText 方法用于通过 HTTP GET 请求获取指定 URL 的文本内容。支持设置认证、代理、超时等参数，适用于各种 HTTP 请求场景。
+          
+          语法：
+          var result = Resources["HttpClient"].getText(params);
+          
+          参数：
+          params (JSON): 包含请求配置的对象，属性如下：
+           url (STRING): 请求的目标 URL（必填）。
+           username (STRING): 基本认证的用户名（可选）。
+           password (STRING): 基本认证的密码（可选）。
+           headers (JSON): 自定义请求头（可选，默认为空对象）。
+           ignoreSSLErrors (BOOLEAN): 是否忽略 SSL 证书错误（可选，默认为 false）。
+           withCookies (BOOLEAN): 是否启用 Cookie 处理（可选，默认为 false）。
+           timeout (DOUBLE): 请求超时时间（秒，可选，默认为 60）。
+           useNTLM (BOOLEAN): 是否启用 NTLM 认证（可选，默认为 false）。
+           workstation (STRING): NTLM 认证的工作站名（可选）。
+           domain (STRING): NTLM 认证的域（可选）。
+           useProxy (BOOLEAN): 是否使用代理（可选，默认为 false）。
+           proxyHost (STRING): 代理服务器地址（可选）。
+           proxyPort (INT): 代理服务器端口（可选）。
+           proxyScheme (STRING): 代理协议（"http" 或 "https"，可选，默认为 "http"）。
+           appendHeader (BOOLEAN): 是否自动追加默认请求头（可选，默认为 true）。
+          
+          返回值：
+          result (STRING): 请求返回的文本内容。若请求失败，可能返回错误信息或抛出异常。
+          
+          示例：
+           var params = {
+               url: "https://jsonplaceholder.typicode.com/posts/1", // 测试 API
+               headers: {
+                 "Accept": "application/json" // 设置请求头
+               },
+               timeout: 30, // 超时设置为 30 秒
+               useProxy: false // 不使用代理
+          };
+           var result = Resources["HttpClient"].getText(params);
+           logger.info(result); // 输出返回的 JSON 数据
+
+    - name: postJSON
+      segment: |
+          var params = {
+          	url: "http://192.168.1.90:8000/kl-dt-models/modelService/detailById?id=94b9b71d18084c78964303924b4bb1ae", /* STRING */
+          	content: {}, /* JSON */
+          	username: "hhw", /* STRING */
+          	password: "1", /* STRING */
+          	headers: {}, /* JSON */
+          	ignoreSSLErrors: false, /* BOOLEAN */
+          	withCookies: false, /* BOOLEAN */
+          	timeout: 60, /* DOUBLE */
+          	useNTLM: false, /* BOOLEAN */
+          	workstation: "", /* STRING */
+          	domain: "", /* STRING */
+          	useProxy: true, /* BOOLEAN */
+          	proxyHost: "", /* STRING */
+          	proxyPort: 8080, /* INT */
+          	proxyScheme: "http" /* STRING */
+          };
+          // result:JSON
+          var result = Resources["HttpClient"].postJSON(params);
+
+      sample: |
+          说明：
+          postJSON 方法是用于向指定URL发送HTTP POST请求并接收JSON格式响应的功能。它支持多种HTTP请求配置，包括身份验证、代理设置、超时控制等。
+          
+          语法：
+          var result = Resources["HttpClient"].postJSON(params);
+          
+          参数：
+            参数名	      类型	      说明
+           params	JSON对象	    包含请求配置的对象，具体属性如下：
+           params对象属性：
+           属性名	             类型	            说明	                                   必填
+           url	            字符串	        请求的目标URL      	                        是
+           content           JSON对象	    	要发送的JSON内容，为空则发送空对象                否
+           username	        字符串	        基本认证的用户名	                            否
+           password	        字符串	        基本认证的密码	                                否
+           headers	        JSON对象	        请求头信息	                                否
+           ignoreSSLErrors	布尔值	        是否忽略SSL证书错误，默认为false	                否
+           withCookies	    布尔值	        是否在请求中包含cookies，默认为false          	否
+           timeout	        数字  	        请求超时时间(秒)，默认为60	                    否
+           useNTLM	        布尔值	        是否使用NTLM认证，默认为false               	否
+           workstation	    字符串	        NTLM认证的工作站	                            否
+           domain	        字符串	        NTLM认证的域	                                否
+           useProxy	        布尔值	        是否使用代理，默认为false	                    否
+           proxyHost	        字符串	        代理服务器地址	                                否
+           proxyPort	        数字	            代理服务器端口	                                否
+           proxyScheme	    字符串	        代理协议(http/https)，默认为"http"	            否
+          
+          
+          
+          返回值：
+          返回一个JSON对象，包含服务器响应的内容。
+          
+          示例：
+          // 向API发送POST请求创建新用户
+          var params = {
+           url: "https://api.example.com/users",
+           content: {
+             name: "John Doe",
+             email: "john.doe@example.com",
+             role: "developer"
+           },
+           headers: {
+             "Content-Type": "application/json",
+             "X-API-Key": "your-api-key-here"
+           },
+           timeout: 30,
+           useProxy: true,
+           proxyHost: "proxy.example.com",
+           proxyPort: 3128
+           };
+          
+             try {
+             var response = Resources["HttpClient"].postJSON(params);
+           logger.info("用户创建成功: " + JSON.stringify(response));
+           } catch (error) {
+               logger.error("请求失败: " + error);
+           }
+
+    - name: getCookies
+      segment: |
+          var params = {
+          	url: "http://192.168.1.90:8000/kl-dt-models/resource/resourceList", /* STRING */
+          	username: "hhw", /* STRING */
+          	password: "1", /* STRING */
+          	headers: {}, /* JSON */
+          	ignoreSSLErrors: false, /* BOOLEAN */
+          	timeout: 60, /* DOUBLE */
+          	useNTLM: false, /* BOOLEAN */
+          	workstation: "", /* STRING */
+          	domain: "", /* STRING */
+          	useProxy: "", /* BOOLEAN */
+          	proxyHost: "", /* STRING */
+          	proxyPort: 8080, /* INT */
+          	proxyScheme: "http" /* STRING */
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].getCookies(params);
+
+      sample: |
+          说明：
+          getCookies 方法用于从指定的 HTTP 服务器获取 cookies。该方法通过发送 HTTP 请求到目标 URL，并返回服务器响应中的 cookies 信息。通常用于需要会话保持或身份验证的场景。
+          
+          语法：
+          var result = Resources["HttpClient"].getCookies(params);
+          
+          参数：
+             参数名	      类型	      说明
+           params	JSON对象	    包含请求配置的对象，具体属性如下：
+           params对象属性：
+           属性名	             类型	            说明	                                   必填
+           url	            字符串	        请求的目标URL      	                        是
+           username	        字符串	        基本认证的用户名	                            否
+           password	        字符串	        基本认证的密码	                                否
+           headers	        JSON对象	        请求头信息	                                否
+           ignoreSSLErrors	布尔值	        是否忽略SSL证书错误，默认为false	                否
+           withCookies	    布尔值	        是否在请求中包含cookies，默认为false          	否
+           timeout	        数字  	        请求超时时间(秒)，默认为60	                    否
+           useNTLM	        布尔值	        是否使用NTLM认证，默认为false               	否
+           workstation	    字符串	        NTLM认证的工作站	                            否
+           domain	        字符串	        NTLM认证的域	                                否
+           useProxy	        布尔值	        是否使用代理，默认为false	                    否
+           proxyHost	        字符串	        代理服务器地址	                                否
+           proxyPort	        数字	            代理服务器端口	                                否
+           proxyScheme	    字符串	        代理协议(http/https)，默认为"http"	            否
+          
+          返回值：
+          STRING：返回服务器响应中的 cookies 信息，格式为字符串（如 "cookie1=value1; cookie2=value2"）。
+          如果请求失败或未返回 cookies，则返回 null 或抛出异常。
+          
+          示例：
+          var params = {
+           url: "https://api.github.com", // 目标 URL
+           headers: {
+             "User-Agent": "MyApp" // GitHub API 要求提供 User-Agent
+           },
+           timeout: 30, // 超时设置为 30 秒
+           ignoreSSLErrors: false // 不忽略 SSL 错误
+          };
+          
+           // 调用方法获取 cookies
+           var result = Resources["HttpClient"].getCookies(params);
+          
+           // 打印结果
+          logger.info("Cookies: " + result);
+          注意：
+           如果目标 URL 需要登录认证，需填写 username 和 password。
+           使用代理时，确保 proxyHost 和 proxyPort 正确配置。
+           如果服务器返回的 cookies 为空，检查请求是否成功或是否需要额外参数（如请求头）。
+
+    - name: postText
+      segment: |
+          var params = {
+          	url: "http://192.168.1.90:8000/kl-dt-models/resource/resourceList", /* STRING */
+          	content: "", /* STRING */
+          	contentType: "application/json", /* STRING */
+          	username: "hhw", /* STRING */
+          	password: "1", /* STRING */
+          	headers: {}, /* JSON */
+          	ignoreSSLErrors: false, /* BOOLEAN */
+          	withCookies: false, /* BOOLEAN */
+          	timeout: 60, /* DOUBLE */
+          	useNTLM: false, /* BOOLEAN */
+          	workstation: "", /* STRING */
+          	domain: "", /* STRING */
+          	useProxy: true, /* BOOLEAN */
+          	proxyHost: "", /* STRING */
+          	proxyPort: 8080, /* INT */
+          	proxyScheme: "http" /* STRING */
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].postText(params);
+
+      sample: |
+          说明：
+          postText 方法是 HttpClient 服务提供的功能，用于向指定的 URL 发送 HTTP POST 请求并返回响应文本。该方法支持多种 HTTP 功能，包括基本认证、代理设置、自定义头信息等。
+          
+          语法：
+          var result = Resources["HttpClient"].postText(params);
+          
+          参数：
+           参数名	             类型	      说明
+           params对象属性：
+           属性名	             类型	            说明	                                   必填
+           url	            字符串	        请求的目标URL      	                        是
+           content           JSON对象	    	要发送的JSON内容，为空则发送空对象                否
+           contentType       字符串	        请求的内容类型，默认为"application/json"	    否 
+           username	        字符串	        基本认证的用户名	                            否
+           password	        字符串	        基本认证的密码	                                否
+           headers	        JSON对象	        请求头信息	                                否
+           ignoreSSLErrors	布尔值	        是否忽略SSL证书错误，默认为false	                否
+           withCookies	    布尔值	        是否在请求中包含cookies，默认为false          	否
+           timeout	        数字  	        请求超时时间(秒)，默认为60	                    否
+           useNTLM	        布尔值	        是否使用NTLM认证，默认为false               	否
+           workstation	    字符串	        NTLM认证的工作站	                            否
+           domain	        字符串	        NTLM认证的域	                                否
+           useProxy	        布尔值	        是否使用代理，默认为false	                    否
+           proxyHost	        字符串	        代理服务器地址	                                否
+           proxyPort	        数字	            代理服务器端口	                                否
+           proxyScheme	    字符串	        代理协议(http/https)，默认为"http"	            否
+          
+          返回值：
+          返回服务器响应的文本内容(STRING)。如果请求失败，可能会抛出异常。
+          
+          示例：
+          // 示例：向JSONPlaceholder API发送POST请求创建新的帖子
+           var params = {
+           url: "https://jsonplaceholder.typicode.com/posts",
+           content: JSON.stringify({
+             title: "foo",
+             body: "bar",
+             userId: 1
+           }),
+           contentType: "application/json",
+           headers: {
+             "Custom-Header": "Value123"
+           },
+           timeout: 30,
+           useProxy: false
+           };
+          
+           try {
+             var result = Resources["HttpClient"].postText(params);
+           logger.info("请求成功，响应: " + result);
+           } catch (error) {
+               logger.error("请求失败: " + error);
+           }
+
+    - name: putJSON
+      segment: |
+          var params = {
+          	url: "http://192.168.1.90:8000/kl-dt-models/resource/resourceList", /* STRING */
+          	content: "", /* STRING */
+          	username: "hhw", /* STRING */
+          	password: "1", /* STRING */
+          	headers: {}, /* JSON */
+          	ignoreSSLErrors: false, /* BOOLEAN */
+          	withCookies: false, /* BOOLEAN */
+          	timeout: 60, /* DOUBLE */
+          	useNTLM: false, /* BOOLEAN */
+          	workstation: "", /* STRING */
+          	domain: "", /* STRING */
+          	useProxy: true, /* BOOLEAN */
+          	proxyHost: "", /* STRING */
+          	proxyPort: 8080, /* INT */
+          	proxyScheme: "http" /* STRING */
+          };
+          // result:JSON
+          var result = Resources["HttpClient"].putJSON(params);
+      sample: |
+          说明：
+          putJSON 是 HttpClient 资源提供的一个方法，用于向指定的 URL 发送 HTTP PUT 请求，并以 JSON 格式传递数据。
+          
+          语法：
+          var result = Resources["HttpClient"].putJSON(params);
+          
+          参数：
+           参数名	             类型	      说明
+           params对象属性：
+           属性名	             类型	            说明	                                   必填
+           url	            字符串	        请求的目标URL      	                        是
+           content           JSON对象	    	要发送的JSON内容，为空则发送空对象                否
+           username	        字符串	        基本认证的用户名	                            否
+           password	        字符串	        基本认证的密码	                                否
+           headers	        JSON对象	        请求头信息	                                否
+           ignoreSSLErrors	布尔值	        是否忽略SSL证书错误，默认为false	                否
+           withCookies	    布尔值	        是否在请求中包含cookies，默认为false          	否
+           timeout	        数字  	        请求超时时间(秒)，默认为60	                    否
+           useNTLM	        布尔值	        是否使用NTLM认证，默认为false               	否
+           workstation	    字符串	        NTLM认证的工作站	                            否
+           domain	        字符串	        NTLM认证的域	                                否
+           useProxy	        布尔值	        是否使用代理，默认为false	                    否
+           proxyHost	        字符串	        代理服务器地址	                                否
+           proxyPort	        数字	            代理服务器端口	                                否
+           proxyScheme	    字符串	        代理协议(http/https)，默认为"http"	            否
+          
+          返回值：
+          返回一个 JSON 对象，包含服务器响应的内容。
+          
+          示例：   
+          var params = {
+             url: "http://192.168.1.90:8000/kl-dt-models/resource/resourceList",
+             content: "",
+             username: "hhw",
+             password: "1",
+             headers: {},
+             ignoreSSLErrors: false,
+             withCookies: false,
+             timeout: 60,
+             useNTLM: false,
+             workstation: "",
+             domain: "",
+             useProxy: true,
+             proxyHost: "",
+             proxyPort: 8080,
+             proxyScheme: "http"
+          };
+          
+          var result = Resources["HttpClient"].putJSON(params);
+
+    - name: putText
+      segment: |
+          var params = {
+          	url: "http://192.168.1.90:8000/kl-dt-models/resource/resourceList", /* STRING */
+          	content: "", /* STRING */
+          	contentType: "application/json", /* STRING */
+          	username: "hhw", /* STRING */
+          	password: "1", /* STRING */
+          	headers: {}, /* JSON */
+          	ignoreSSLErrors: false, /* BOOLEAN */
+          	withCookies: false, /* BOOLEAN */
+          	timeout: 60, /* DOUBLE */
+          	useNTLM: false, /* BOOLEAN */
+          	workstation: "", /* STRING */
+          	domain: "", /* STRING */
+          	useProxy: true, /* BOOLEAN */
+          	proxyHost: "", /* STRING */
+          	proxyPort: 8080, /* INT */
+          	proxyScheme: "http" /* STRING */
+          };
+          // result:STRING
+          var result = Resources["HttpClient"].putText(params);
+
+      sample: |
+          说明：
+          putText 方法是 HttpClient 模块提供的功能，用于向指定的 URL 发送 HTTP PUT 请求并传输文本内容。该方法支持多种 HTTP 功能，包括身份验证、代理设置、自定义头部等。
+          
+          语法：
+          var result = Resources["HttpClient"].putText(params);
+          
+          参数：
+             参数名	             类型	      说明
+           params对象属性：
+           属性名	             类型	            说明	                                   必填
+           url	            字符串	        请求的目标URL      	                        是
+           content           JSON对象	    	要发送的JSON内容，为空则发送空对象                否
+           contentType       字符串	        请求的内容类型，默认为"application/json"	    否 
+           username	        字符串	        基本认证的用户名	                            否
+           password	        字符串	        基本认证的密码	                                否
+           headers	        JSON对象	        请求头信息	                                否
+           ignoreSSLErrors	布尔值	        是否忽略SSL证书错误，默认为false	                否
+           withCookies	    布尔值	        是否在请求中包含cookies，默认为false          	否
+           timeout	        数字  	        请求超时时间(秒)，默认为60	                    否
+           useNTLM	        布尔值	        是否使用NTLM认证，默认为false               	否
+           workstation	    字符串	        NTLM认证的工作站	                            否
+           domain	        字符串	        NTLM认证的域	                                否
+           useProxy	        布尔值	        是否使用代理，默认为false	                    否
+           proxyHost	        字符串	        代理服务器地址	                                否
+           proxyPort	        数字	            代理服务器端口	                                否
+           proxyScheme	    字符串	        代理协议(http/https)，默认为"http"	            否
+          
+          返回值：
+          返回服务器响应的字符串内容。如果请求失败，可能会返回错误信息或抛出异常。
+          
+          示例：
+          // 更新用户信息的示例
+          var params = {
+           url: "https://api.example.com/users/123",
+           content: JSON.stringify({
+             name: "John Doe",
+             email: "john.doe@example.com",
+             status: "active"
+           }),
+           contentType: "application/json",
+           username: "apiUser",
+           password: "securePassword123",
+           headers: {
+             "X-Requested-With": "XMLHttpRequest",
+             "Accept": "application/json"
+           },
+           timeout: 30,
+           useProxy: true,
+           proxyHost: "proxy.example.com",
+           proxyPort: 3128
+           };
+          
+             try {
+             var result = Resources["HttpClient"].putText(params);
+           logger.info("更新成功: " + result);
+           } catch (error) {
+               logger.error("更新失败: " + error);
+           }
+
+
+    - name: getJSON
+      segment: |
+          var params = {
+             url: "http://192.168.1.90:8000/kl-dt-models/resource/resourceList", /* STRING */
+             username: "hhw", /* STRING */
+             password: "1", /* STRING */
+             headers: {}, /* JSON */
+             ignoreSSLErrors: false, /* BOOLEAN */
+             withCookies: false, /* BOOLEAN */
+             timeout: 60, /* DOUBLE */
+             useNTLM: false, /* BOOLEAN */
+             workstation: "", /* STRING */
+             domain: "", /* STRING */
+             useProxy: true, /* BOOLEAN */
+             proxyHost: "", /* STRING */
+             proxyPort: 8080, /* INT */
+             proxyScheme: "http" /* STRING */
+           };
+          // result:JSON
+          var result = Resources["HttpClient"].getJSON(params);
+
+      sample: |
+          说明：
+          getJSON 方法用于通过 HTTP GET 请求从指定的 URL 获取 JSON 格式的数据。该方法支持多种配置选项，包括身份验证、代理设置、超时控制等。
+          
+          语法：
+          var result = Resources["HttpClient"].getJSON(params);
+          
+          参数：
+           params对象属性：
+           属性名	             类型	            说明	                                   必填
+           url	            字符串	        请求的目标URL      	                        是
+           username	        字符串	        基本认证的用户名	                            否
+           password	        字符串	        基本认证的密码	                                否
+           headers	        JSON对象	        请求头信息	                                否
+           ignoreSSLErrors	布尔值	        是否忽略SSL证书错误，默认为false	                否
+           withCookies	    布尔值	        是否在请求中包含cookies，默认为false          	否
+           timeout	        数字  	        请求超时时间(秒)，默认为60	                    否
+           useNTLM	        布尔值	        是否使用NTLM认证，默认为false               	否
+           workstation	    字符串	        NTLM认证的工作站	                            否
+           domain	        字符串	        NTLM认证的域	                                否
+           useProxy	        布尔值	        是否使用代理，默认为false	                    否
+           proxyHost	        字符串	        代理服务器地址	                                否
+           proxyPort	        数字	            代理服务器端口	                                否
+           proxyScheme	    字符串	        代理协议(http/https)，默认为"http"	            否
+          
+          返回值：
+          返回一个包含服务器响应的 JSON 对象。如果请求失败，可能会抛出异常或返回错误信息。
+          
+          示例：
+          // 获取天气信息的示例
+           var params = {
+           url: "https://api.openweathermap.org/data/2.5/weather?q=London&appid=your_api_key",
+           headers: {
+             "Accept": "application/json",
+             "Content-Type": "application/json"
+           },
+           ignoreSSLErrors: true,
+           timeout: 30,
+           useProxy: false
+           };
+          
+             try {
+             var result = Resources["HttpClient"].getJSON(params);
+           logger.info("获取天气数据成功: " + JSON.stringify(result));
+           } catch (error) {
+               logger.error("获取天气数据失败: " + error);
+           }
+  #DigitalTwinEntityService
+  - category: DigitalTwinEntityService
+    segments:
+    - name: count
+      segment: |
+          var params = {
+          	abilityCode: "17323808592608", /* STRING [Required] */
+          	organizationCode: "ENTITY_test", /* STRING */
+          	twinCode: "DT_QueryParameter", /* STRING [Required] */
+          	filter: "", /* STRING */   
+          	recursive: false /* BOOLEAN */
+          };
+          // result:INT
+          var result = Resources["DigitalTwinEntityService"].count(params);
+
+      sample: |
+          说明：
+          count() 方法用于统计数字孪生实体中符合特定条件的实体数量。该方法通过指定能力代码、组织代码和孪生代码等参数，可以精确查询并返回匹配的实体数量。
+          
+          语法：
+          var result = Resources["DigitalTwinEntityService"].count(params);
+          
+          参数：
+          参数名	           类型	  是否必填	    描述
+          abilityCode	      STRING	是	    能力代码，标识要查询的数字孪生能力
+          organizationCode  STRING	否	    组织代码，限定查询的组织范围
+          twinCode	      STRING	是	    孪生代码，指定要查询的数字孪生类型
+          filter	          STRING	否	    过滤条件，用于筛选特定实体
+          recursive	      BOOLEAN	否	    是否递归查询，默认为 false
+          
+          返回值：
+          返回一个整数(INT)，表示匹配查询条件的数字孪生实体数量。
+          
+          示例：
+          // 统计温度传感器类型的数字孪生数量
+          var params = {
+           abilityCode: "SENSOR_TEMP_001",  // 温度传感器能力代码
+           organizationCode: "FACTORY_A",   // 工厂A的组织代码
+           twinCode: "TEMPERATURE_SENSOR", // 温度传感器孪生类型
+           filter: "status='active'",      // 只统计状态为active的传感器
+           recursive: true                  // 递归查询所有子组织
+           };
+          
+           var sensorCount = Resources["DigitalTwinEntityService"].count(params);
+           logger.info("当前活跃的温度传感器数量: " + sensorCount);
+
+    - name: filter
+      segment: |
+          var params = {
+          	abilityCode: "17323808592608", /* STRING [Required] */
+          	organizationCode: "", /* STRING */
+          	twinCode: "DT_QueryParameter", /* STRING [Required] */
+          	selectPropCodes: "", /* STRING_ARRAY */
+          	filter: "", /* STRING */
+          	sortCondition: [{"code":"createTime","ascending":false}], /* JSON_ARRAY */
+          	maxResultCount: 10000, /* INT [Required] */
+          	notLimitCount: false, /* BOOLEAN */
+          	fillExtraInfo: false, /* BOOLEAN */
+          	recursive: false /* BOOLEAN */
+          };
+          // result:DATASET
+          var result = Resources["DigitalTwinEntityService"].filter(params);
+      sample: |
+          说明：
+          filter 方法用于从数字孪生平台中查询符合条件的实体数据，支持筛选、排序、分页等操作。
+          
+          语法：
+          Resources["DigitalTwinEntityService"].filter(params)
+          
+          参数：
+           参数名         	类型	          必填	    说明
+           abilityCode	    STRING	       是	要查询的能力编码
+           organizationCode	STRING	       否	组织编码，为空时查询所有组织
+           twinCode	        STRING	       是	数字孪生实体类型编码
+           selectPropCodes	STRING_ARRAY   否	要查询的属性编码数组，为空时返回所有属性
+           filter	        STRING         否	过滤条件表达式
+           sortCondition	    JSON_ARRAY	   否	排序条件数组，每个元素包含code(属性编码)和ascending(是否升序)
+           maxResultCount	INT            是	最大返回结果数量
+           notLimitCount	    BOOLEAN	       否	是否不限制返回数量(慎用)
+           fillExtraInfo	    BOOLEAN	       否	是否填充额外信息
+           recursive	        BOOLEAN	       否	是否递归查询
+          
+          返回值：
+          返回一个DATASET类型的结果集，包含查询到的数字孪生实体数据。
+          
+          示例：
+          // 查询温度传感器设备，按创建时间降序排列，只返回前100条记录
+          var params = {
+           abilityCode: "DEVICE_MANAGE",  // 设备管理能力编码
+           organizationCode: "PLANT_001", // 工厂001的组织编码
+           twinCode: "TEMPERATURE_SENSOR", // 温度传感器类型编码
+           selectPropCodes: ["deviceId", "location", "currentTemp", "status"], // 只查询这些属性
+           filter: "status == 'ACTIVE' && currentTemp > 30", // 只查询活跃且温度大于30度的设备
+           sortCondition: [{"code":"currentTemp","ascending":false}], // 按当前温度降序排列
+           maxResultCount: 100, // 最多返回100条
+           notLimitCount: false,
+           fillExtraInfo: true, // 填充额外信息
+           recursive: false
+           };
+          
+             var result = Resources["DigitalTwinEntityService"].filter(params);
+          
+             // 处理查询结果
+             if (result && result.length > 0) {
+             for (var i = 0; i < result.length; i++) {
+           logger.info("设备ID: " + result[i].deviceId + 
+                              ", 位置: " + result[i].location + 
+                              ", 当前温度: " + result[i].currentTemp);
+               }
+           } else {
+               logger.warn("没有查询到符合条件的温度传感器设备");
+           }
+
+
+    - name: addOrganizationEntity
+      segment: |
+          var params = {
+          	entityName: "资源2", /* STRING */
+          	entityCode: "ENTITY_resource2", /* STRING */
+          	twinCode: "DT_QueryParameter", /* STRING */
+          	twinName: "查询参数", /* STRING */
+          	organizationId: "72f230ef-d2d5-46d3-aead-bbf9d0ed4d7a", /* STRING */
+          	description: "资源2", /* STRING */
+          	abilityCode: "17323808592608", /* STRING */
+          	entityType: 2, /* INT */
+          	relationCode: "REF_BH_DT_QueryParameter", /* STRING */
+          	relationName: "包含", /* STRING */
+          	primaryEntityCode: "", /* STRING */
+          	secondaryEntityCode: "" /* STRING */
+          };
+          // result:DATASET
+          var result = Resources["DigitalTwinEntityService"].addOrganizationEntity(params);
+
+      sample: |
+          说明：
+          addOrganizationEntity 方法用于在数字孪生平台中为指定组织添加一个新的实体及其关联关系。该方法可以创建实体定义并同时建立与其他实体的关联。
+          
+          语法：
+          var result = Resources["DigitalTwinEntityService"].addOrganizationEntity(params);
+          
+          参数：
+           参数名	                类型	      描述	                        必填
+           entityName	        STRING	实体名称	                        是
+           entityCode	        STRING	实体编码，需唯一                	是
+           twinCode	            STRING	数字孪生模型编码                	是
+           twinName	            STRING	数字孪生模型名称	                是
+           organizationId	    STRING	组织ID，UUID格式	                是
+           description	        STRING	实体描述	                        否
+           abilityCode	        STRING	能力编码	                        否
+           entityType	        INT	    实体类型(1-主实体, 2-子实体)	    是
+           relationCode	        STRING	关联关系编码	                    是
+           relationName	        STRING	关联关系名称	                    是
+           primaryEntityCode 	STRING	主实体编码(当entityType=2时需要)	否
+           secondaryEntityCode	STRING	从实体编码(当entityType=2时需要)	否
+          
+          
+           返回值：
+           返回一个DATASET类型的结果，包含操作状态和创建的实体信息。通常包含以下字段：
+           success: BOOLEAN (操作是否成功)
+           message: STRING (操作结果消息)
+           data: OBJECT (创建的实体数据)
+          
+          示例：
+          // 创建一个温度传感器实体并关联到设备主实体
+          var params = {
+           entityName: "温度传感器1",
+           entityCode: "ENTITY_temp_sensor_001",
+           twinCode: "DT_TemperatureSensor",
+           twinName: "温度传感器",
+           organizationId: "a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8",
+           description: "车间A的温度传感器",
+           abilityCode: "TEMP_SENSOR_001",
+           entityType: 2, // 子实体
+           relationCode: "REF_BH_DT_Device",
+           relationName: "属于",
+           primaryEntityCode: "ENTITY_device_001", // 主设备实体编码
+           secondaryEntityCode: "ENTITY_temp_sensor_001" // 当前传感器实体编码
+           };
+          
+             var result = Resources["DigitalTwinEntityService"].addOrganizationEntity(params);
+          
+             // 检查结果
+             if (result.success) {
+           logger.info("实体创建成功: " + JSON.stringify(result.data));
+           } else {
+               logger.error("实体创建失败: " + result.message);
+           }
+          
+          注意：
+           实际使用时需要替换 organizationId、entityCode 等参数值为您系统中真实存在的值。
+
+    - name: updateOrganizationEntity
+      segment: |
+          var params = {
+           entityId: "598b12d9-4481-4894-8393-5bc24417b2b5", /* STRING */
+           entityName: "资源26", /* STRING */
+           entityCode: "ENTITY_resource26", /* STRING */
+           organizationId: "72f230ef-d2d5-46d3-aead-bbf9d0ed4d7a", /* STRING */
+           description: "资源26", /* STRING */
+           relationCode: "REF_BH_DT_QueryParameter", /* STRING */
+           relationName: "包含" /* STRING */
+          };
+          // result:DATASET
+          var result = Resources["DigitalTwinEntityService"].updateOrganizationEntity(params);
+
+      sample: |
+          说明：
+          updateOrganizationEntity 方法用于更新组织中的数字孪生实体信息。该方法通过 DigitalTwinEntityService 资源调用，可以修改实体的名称、代码、描述等属性，或者更新实体与组织的关系。
+          
+          语法：
+          var result = Resources["DigitalTwinEntityService"].updateOrganizationEntity(params);
+          
+          参数：
+           参数名	类型	必填	说明
+           entityId	STRING	是	要更新的实体唯一标识符
+           entityName	STRING	否	实体的新名称
+           entityCode	STRING	否	实体的新代码
+           organizationId	STRING	是	实体所属的组织ID
+           description	STRING	否	实体的新描述
+           relationCode	STRING	否	实体与组织关系类型代码
+           relationName	STRING	否	实体与组织关系类型名称
+          
+           返回值：
+            返回一个 DATASET 类型的结果，包含操作的状态和相关信息。
+          
+           示例：
+               // 更新一个温度传感器的实体信息
+               var updateParams = {
+                     entityId: "c8a3f1e2-45b6-4d89-b2e7-1c9f3d5a7b0e",
+                     entityName: "车间温度传感器",
+                     entityCode: "ENTITY_temp_sensor_1",
+                     organizationId: "82e5b1c3-f456-489a-bcde-f123456789ab",
+                     description: "装配车间东墙温度传感器，型号DS18B20",
+                     relationCode: "REF_PHYSICAL_LOCATION",
+                     relationName: "物理位置"
+               };
+          
+               // 执行更新操作
+               var updateResult = Resources["DigitalTwinEntityService"].updateOrganizationEntity(updateParams);
+          
+               // 检查更新结果
+               if (updateResult && updateResult.Status === "Success") {
+               logger.info("实体更新成功");
+             } else {
+             logger.warn("实体更新失败: " + (updateResult.Message || "未知错误"));
+             }
+          
+            注意：
+             在实际使用时，请确保所有ID参数都是系统中存在的有效值，否则操作可能会失败。
+
+    - name: entityFind
+      segment: |
+          var params = {
+           abilityId: "17323808592608", /* STRING */
+           param: "资源2", /* STRING */
+           twinCode: "DT_QueryParameter", /* STRING */
+           organizationId: "72f230ef-d2d5-46d3-aead-bbf9d0ed4d7a" /* STRING */
+          };
+           // result:DATASET
+           var result = Resources["DigitalTwinEntityService"].entityFind(params);
+
+      sample: |
+          说明：
+          entityFind 方法是 DigitalTwinEntityService 服务提供的功能，用于查询数字孪生实体数据。该方法可以根据指定的查询参数在数字孪生平台中查找匹配的实体信息。
+          
+          语法：
+           var result = Resources["DigitalTwinEntityService"].entityFind(params);
+          
+          参数：
+           params 是一个包含以下属性的对象：
+             abilityId (字符串): 数字孪生能力ID，标识要查询的特定能力
+             param (字符串): 查询参数，指定要查询的具体内容
+             twinCode (字符串): 数字孪生编码，标识查询参数的类型
+             organizationId (字符串): 组织ID，标识查询所属的组织
+          
+          返回值：
+            返回一个 DATASET 类型的结果集，包含匹配查询条件的数字孪生实体数据。如果未找到匹配项，则返回空数据集。
+          
+          示例：
+            // 查询温度传感器的数字孪生实体
+               var queryParams = {
+                     abilityId: "12345678901234",         // 温度监控能力ID
+                     param: "TemperatureSensor",          // 查询温度传感器实体
+                     twinCode: "DT_SensorQuery",          // 传感器查询编码
+                     organizationId: "a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8"  // 组织ID
+               };
+          
+                 // 执行查询
+                 var sensorData = Resources["DigitalTwinEntityService"].entityFind(queryParams);
+          
+                 // 处理查询结果
+                 if (sensorData && sensorData.getRowCount() > 0) {
+                 logger.info("找到 " + sensorData.getRowCount() + " 个温度传感器");
+                 for (var i = 0; i < sensorData.getRowCount(); i++) {
+                 var row = sensorData.getRow(i);
+               logger.info("传感器ID: " + row.sensorId + ", 当前位置: " + row.location);
+                   }
+               } else {
+                   logger.warn("未找到匹配的温度传感器");
+               }
+
+    - name: getRelCodeByRelNameAndEntityCodes
+      segment: |
+          var params = {
+          	relationName: "包含", /* STRING */
+          	entityCode: "ENTITY_resource", /* STRING */
+          	relationEntityCode: "ENTITY_resource" /* STRING */
+          };
+          // result:DATASET
+          var result = Resources["DigitalTwinEntityService"].getRelCodeByRelNameAndEntityCodes(params);
+
+      sample: |
+          说明：
+          该方法用于根据关系名称和实体代码获取关系代码。当您知道两个实体之间的某种关系名称，但需要获取该关系的具体代码时，可以使用此方法。
+          
+          语法：
+          Resources["DigitalTwinEntityService"].getRelCodeByRelNameAndEntityCodes(params);
+          
+          参数：
+          params (Object): 包含查询参数的对象，具有以下属性：
+             relationName (String): 必填，要查询的关系名称
+             entityCode (String): 必填，源实体代码
+             relationEntityCode (String): 必填，目标实体代码
+          
+          返回值：
+           返回一个数据集(DATASET)，包含匹配的关系代码信息。如果没有找到匹配的关系，则返回空数据集。
+          
+          示例：
+           // 查询"设备"和"传感器"之间的"安装"关系代码
+           var params = {
+             relationName: "安装",
+             entityCode: "ENTITY_device",
+             relationEntityCode: "ENTITY_sensor"
+             };
+          
+               var result = Resources["DigitalTwinEntityService"].getRelCodeByRelNameAndEntityCodes(params);
+          
+               // 处理返回结果
+               if (result && result.rows && result.rows.length > 0) {
+               var relCode = result.rows[0].relCode; // 获取关系代码
+             logger.info("找到关系代码: " + relCode);
+             } else {
+               logger.warn("未找到匹配的关系代码");
+             }
+          
+          注意：
+           使用时请确保传入的实体代码和关系名称在您的数字孪生系统中存在，否则可能返回空结果。
+
+    - name: getEntityByTwinCode
+      segment: |
+          // result:DATASET
+          var result = Resources["DigitalTwinEntityService"].getEntityByTwinCode({
+          	abilityCode: "17323808592608", /* STRING */
+          	twinCode: "DT_QueryParameter" /* STRING */
+          });
+
+      sample: |
+          说明：
+          getEntityByTwinCode 方法是 DigitalTwinEntityService 资源提供的一个功能，用于通过数字孪生编码(twinCode)和功能编码(abilityCode)查询获取对应的数字孪生实体信息。
+          
+          语法：
+          Resources["DigitalTwinEntityService"].getEntityByTwinCode({
+               abilityCode: "功能编码",  // STRING类型
+               twinCode: "数字孪生编码"  // STRING类型
+           });
+          
+          参数：
+           abilityCode (字符串)：必需，功能编码，标识要查询的特定功能
+           twinCode (字符串)：必需，数字孪生编码，标识要查询的数字孪生实体
+          
+          返回值：
+           返回一个包含查询结果的 DATASET 对象，包含匹配的数字孪生实体信息。如果未找到匹配项，则返回空数据集。
+          
+          示例：
+          // 查询生产线设备的数字孪生信息
+           var productionLine = Resources["DigitalTwinEntityService"].getEntityByTwinCode({
+             abilityCode: "PROD_LINE_001",  // 生产线功能编码
+             twinCode: "DT_ProductionLine"  // 生产线数字孪生编码
+             });
+          
+               // 使用查询结果
+               if (productionLine && productionLine.rows.length > 0) {
+               var lineStatus = productionLine.rows[0].Status;
+             logger.info("生产线状态: " + lineStatus);
+             } else {
+                 logger.warn("未找到匹配的生产线数字孪生信息");
+             }
+          注意：
+           实际使用时，请替换为您系统中真实存在的 abilityCode 和 twinCode 值。
+
+    - name: pageFilter
+      segment: |
+          var params = {
+          	abilityCode: "17323808592608", /* STRING [Required] */
+          	organizationCode: "ENTITY_test", /* STRING */
+          	twinCode: "DT_resource_add", /* STRING [Required] */
+          	selectPropCodes: ["PROP_zhangsan666"], /* STRING_ARRAY */
+          	filter: "", /* STRING */
+          	sortField: "", /* STRING */
+          	recursive: false, /* BOOLEAN */
+          	pageNum: 1, /* LONG [Required] */
+          	pageSize: 20 /* LONG [Required] */
+          };
+          // result:JSON
+          var result = Resources["DigitalTwinEntityService"].pageFilter(params);
+
+      sample: |
+          说明：
+          pageFilter 方法用于分页查询数字孪生实体数据，支持按条件过滤、属性选择、排序等功能。该方法适用于需要从大量数字孪生数据中检索特定信息的场景。
+          
+          语法：
+          Resources["DigitalTwinEntityService"].pageFilter(params);
+          
+          参数：
+           参数名	              类型	        必填	       描述
+           abilityCode	     STRING	         是	   能力编码，标识要查询的数字孪生能力
+           organizationCode	 STRING	         否    组织编码，指定查询的组织范围
+           twinCode	         STRING          是	   数字孪生编码，标识要查询的数字孪生类型
+           selectPropCodes	 STRING_ARRAY	 否	   要查询的属性编码数组，为空则返回所有属性
+           filter	         STRING	         否	   过滤条件表达式，用于筛选数据
+           sortField	         STRING	         否	   排序字段，指定按哪个属性排序
+           recursive	         BOOLEAN	     否	   是否递归查询，默认为 false
+           pageNum	         LONG	         是	   页码，从1开始
+           pageSize	         LONG	         是	   每页记录数
+          
+          返回值：
+          返回一个包含分页信息的JSON对象，结构如下：
+          
+          示例：
+          // 查询温度传感器的温度读数，只返回温度值和时间戳，按时间降序排列
+           var params = {
+               abilityCode: "SENSOR_TEMP_001",
+               organizationCode: "PLANT_A",
+               twinCode: "DT_TEMPERATURE_SENSOR",
+               selectPropCodes: ["temp_value", "timestamp"],
+               filter: "temp_value > 30",
+               sortField: "timestamp DESC",
+               recursive: false,
+               pageNum: 1,
+               pageSize: 10
+           };
+          
+             var result = Resources["DigitalTwinEntityService"].pageFilter(params);
+          
+             // 输出结果示例
+           logger.info("Total records: " + result.total);
+           logger.info("First record temp: " + result.data[0].temp_value);
+
+    - name: updateEntityAlias
+      segment: |
+          // result:STRING_ARRAY
+          var result = Resources["DigitalTwinEntityService"].updateEntityAlias({
+          	entityCode: "ENTITY_resource26", /* STRING [Required] */
+          	aliases: ["资源666"] /* STRING_ARRAY [Required] */
+          });
+
+      sample: |
+          说明：
+          updateEntityAlias 方法是 DigitalTwinEntityService 资源提供的一个功能，用于更新数字孪生实体的别名。该方法可以为指定的实体添加或替换别名列表，便于通过不同的名称引用同一个实体。
+          
+          语法：
+            Resources["DigitalTwinEntityService"].updateEntityAlias({
+                 entityCode: "实体编码",
+                 aliases: ["别名1", "别名2", ...]
+             });
+          
+          参数：
+           entityCode (字符串，必需)：要更新别名的实体编码，格式通常为 "ENTITY_xxx"
+           aliases (字符串数组，必需)：要为实体设置的新别名列表，将完全替换原有的别名
+          
+          返回值：
+           返回一个字符串数组，包含更新后的实体所有别名
+          
+          示例：
+          // 更新设备实体"ENTITY_device001"的别名为"一号生产线"和"主装配机"
+           var updateResult = Resources["DigitalTwinEntityService"].updateEntityAlias({
+                 entityCode: "ENTITY_device001",
+                 aliases: ["一号生产线", "主装配机"]
+           });
+          
+             // 打印更新结果
+           logger.info("别名更新成功，当前别名: " + updateResult.join(", "));
+           注意：
+            调用此方法会完全替换实体原有的别名列表，如果需要保留原有别名，应先获取当前别名再添加新别名。
+
+    - name: organizationLinks
+      segment: |
+          // result:JSON
+          var result = Resources["DigitalTwinEntityService"].organizationLinks({
+          	entityCode: "ENTITY_resource26" /* STRING [Required] */
+          });
+
+      sample: |
+          说明：
+           organizationLinks 方法用于查询数字孪生实体与组织之间的关联关系。该方法通过 DigitalTwinEntityService 资源调用，可以获取指定实体在组织架构中的关联信息。
+          
+          语法：
+            Resources["DigitalTwinEntityService"].organizationLinks({
+                 entityCode: "实体编码" /* STRING [Required] */
+             });
+          
+          参数：
+           entityCode (字符串，必需)：要查询的数字孪生实体编码。这个编码通常是系统中某个具体资源的唯一标识符。
+          
+          返回值：
+            该方法返回一个 JSON 格式的结果，包含指定实体与组织之间的关联信息。返回的数据结构通常包括：
+            组织ID、组织编码、组织名称、子节点
+          
+          示例：            
+           {"array":[{"id":"72f230ef-d2d5-46d3-aead-bbf9d0ed4d7a","code":"ENTITY_test","name":"测试","childNode":null}]}
+           注意：
+            实际返回的字段和结构可能因系统配置和实体类型而有所不同。建议在使用前先测试查询并检查返回的数据结构。
+  #GeoMultiPolygonServices
+  - category: GeoMultiPolygonServices
+    segments:
+    - name: area
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeoMultiPolygonServices"].area({
+          	multiPolygon: "MULTIPOLYGON(((40 10, 30 0, 40 10, 30 20, 40 10),(30 10, 30 0, 40 10, 30 20, 30 10)))" /* STRING */
+          });
+
+      sample: |
+          说明：
+          area 方法用于计算一个 MULTIPOLYGON 几何图形的总面积，结果以 DOUBLE 类型返回。适用于地理空间计算，如土地面积测量、区域规划等场景。
+          
+          语法：
+            Resources["GeoMultiPolygonServices"].area({
+                 multiPolygon: "MULTIPOLYGON(((...)))" /* STRING */
+             });
+          
+          参数：
+           multiPolygon（STRING）：符合 WKT（Well-Known Text）格式的 MULTIPOLYGON 字符串，定义要计算面积的几何图形。
+          
+          返回值：
+           DOUBLE：返回 MULTIPOLYGON 的总面积（单位取决于坐标系的定义，通常是平方米或平方度）。
+          
+          示例：      
+          // 计算一个矩形（顶点坐标：经度纬度）的面积
+           var result = Resources["GeoMultiPolygonServices"].area({
+                  multiPolygon: "MULTIPOLYGON(((0 0, 0 5, 5 5, 5 0, 0 0)))"
+           });
+           // result: 25.0 （假设单位为平方度）
+
+    - name: centroid
+      segment: |
+          // result:POINT
+           var result = Resources["GeoMultiPolygonServices"].centroid({
+                 multiPolygon: "MULTIPOLYGON(((40 10, 30 0, 40 10, 30 20, 40 10),(30 10, 30 0, 40 10, 30 20, 30 10)))" /* STRING */
+           });
+
+      sample: |
+          说明：
+          centroid 方法用于计算一个 MULTIPOLYGON（多多边形）几何图形的质心（几何中心点）。质心是多边形所有顶点的平均位置，通常用于表示多边形的中心位置。
+          
+          语法：
+           Resources["GeoMultiPolygonServices"].centroid({
+               multiPolygon: "MULTIPOLYGON(...)" /* STRING */
+           });
+          
+          参数：
+           multiPolygon（字符串，必需）：一个符合 WKT（Well-Known Text）格式的 MULTIPOLYGON 字符串，表示一个或多个多边形。
+          
+          返回值：
+           返回一个 POINT 类型的几何对象，表示输入多边形的质心坐标，格式为 POINT(x y)。
+          
+          示例：
+          // 计算一个矩形的质心
+           var result = Resources["GeoMultiPolygonServices"].centroid({
+                 multiPolygon: "MULTIPOLYGON(((0 0, 0 5, 5 5, 5 0, 0 0)))"
+           });
+          
+           // 返回结果：POINT(2.5 2.5)
+          
+           注意：
+            输入的 MULTIPOLYGON 必须是有效的 WKT 格式，否则可能返回错误或无效结果。
+
+    - name: pointOnSurface
+      segment: |
+          // result:POINT
+          var result = Resources["GeoMultiPolygonServices"].pointOnSurface({
+          	multiPolygon: "MULTIPOLYGON(((40 10, 30 0, 40 10, 30 20, 40 10),(30 10, 30 0, 40 10, 30 20, 30 10)))" /* STRING */
+          });
+
+      sample: |
+          说明：
+          pointOnSurface 方法用于计算并返回给定多边形或多边形集合内部的一个保证在表面上的点。这个点可以用于标注或空间分析等场景，确保点位于几何图形内部而不是边界上。
+          
+          语法：
+           Resources["GeoMultiPolygonServices"].pointOnSurface({
+               multiPolygon: "WKT格式的多边形或多边形集合字符串"
+           });
+          
+          参数：
+           multiPolygon (String): 必须是有效的WKT(Well-Known Text)格式的多边形(POLYGON)或多边形集合(MULTIPOLYGON)字符串
+          
+          返回值：
+          返回一个POINT类型的WKT字符串，格式为"POINT(x y)"，其中x和y是点的坐标。
+          
+          示例：
+            // 计算一个四边形内部的一个点
+             var result = Resources["GeoMultiPolygonServices"].pointOnSurface({
+                     multiPolygon: "POLYGON((0 0, 10 0, 10 10, 0 10, 0 0))"
+             });
+          
+             // 输出类似: "POINT(5 5)"
+             logger.info(result);
+
+  #GeometryServices
+  - category: GeometryServices
+    segments:
+    - name: boundary
+      segment: |
+          // result:GEOMETRY
+          var result = Resources["GeometryServices"].boundary({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+          boundary 方法用于计算几何图形的边界。输入一个几何图形（如点、线、面等），返回其边界（如点的空边界、线的端点、面的环线等）。
+          
+          语法：
+            Resources["GeometryServices"].boundary({
+                geom: "几何图形WKT字符串" /* STRING */
+            });
+          
+          参数：
+           geom（STRING）：几何图形的WKT（Well-Known Text）表示，例如 "POINT(30 10)"、"LINESTRING(0 0, 10 10)" 或 "POLYGON((0 0, 10 0, 10 10, 0 10, 0 0))"。
+          
+          返回值：
+           返回输入几何图形的边界，格式为WKT字符串。如果输入图形无边界（如点或空几何图形），则返回空值。
+          
+          示例：
+          // 计算一个多边形的边界（返回其环线）
+            var result = Resources["GeometryServices"].boundary({
+                  geom: "POLYGON((0 0, 5 0, 5 5, 0 5, 0 0))" /* STRING */
+            });
+            // result: "LINESTRING(0 0, 5 0, 5 5, 0 5, 0 0)"
+
+    - name: asText
+      segment: |
+          // result:STRING
+            var result = Resources["GeometryServices"].asText({
+                 geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+           });
+
+      sample: |
+          说明：
+          asText方法用于将几何对象转换为WKT(Well-Known Text)格式的字符串表示。这是几何数据交换的常用格式，便于存储和传输几何数据。
+          
+          语法：
+           Resources["GeometryServices"].asText({
+                geom: geometryObject
+            });
+          
+          参数：
+           geom (Geometry对象): 需要转换为WKT字符串的几何对象，可以是点、线、多边形等几何类型
+          
+          返回值：
+           STRING: 返回几何对象的WKT格式字符串表示
+          
+          示例：
+           // 将点几何转换为WKT字符串
+            var pointText = Resources["GeometryServices"].asText({
+                  geom: "POINT(10 20)"
+            });
+            // 返回结果: "POINT(10 20)"
+              
+              // 将线几何转换为WKT字符串
+              var lineText = Resources["GeometryServices"].asText({
+                    geom: "LINESTRING(10 10, 20 20, 30 40)"
+            });
+            // 返回结果: "LINESTRING(10 10, 20 20, 30 40)"
+              
+              // 将多边形几何转换为WKT字符串
+              var polygonText = Resources["GeometryServices"].asText({
+                    geom: "POLYGON((0 0, 0 10, 10 10, 10 0, 0 0))"
+            });
+            // 返回结果: "POLYGON((0 0, 0 10, 10 10, 10 0, 0 0))"
+
+    - name: intersection
+      segment: |
+          // result:GEOMETRY
+            var result = Resources["GeometryServices"].intersection({
+                  geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+                  other: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          }); 
+
+      sample: |
+          说明：
+           intersection 方法用于计算两个几何图形（Geometry）的交集部分。该方法属于 GeometryServices 资源，可以处理各种几何图形类型（如点、线、多边形等）的空间关系计算。
+          
+          语法：
+           Resources["GeometryServices"].intersection({
+                geom: "几何图形WKT字符串",
+                other: "另一个几何图形WKT字符串"
+            });
+          
+          参数：
+            geom (String): 第一个几何图形，使用WKT(Well-Known Text)格式表示
+            other (String): 第二个几何图形，使用WKT格式表示
+          
+          返回值：
+           返回一个GEOMETRY对象，表示两个输入几何图形的交集部分。如果几何图形不相交，则返回空的几何集合。
+          
+          示例：
+           // 计算两个相交矩形的交集（一个L形区域）
+              var intersectionResult = Resources["GeometryServices"].intersection({
+                    geom: "POLYGON((0 0, 0 10, 10 10, 10 0, 0 0))",
+                    other: "POLYGON((5 5, 5 15, 15 15, 15 5, 5 5))"
+               });
+              
+              // 结果将是一个L形的多边形，表示两个正方形的重叠区域
+              // 返回的WKT可能类似于："POLYGON((5 5, 5 10, 10 10, 10 5, 5 5))"
+
+    - name: dimension
+      segment: |
+          // result:INT
+          var result = Resources["GeometryServices"].dimension({
+          	geom: "POINT (20.013388 30.715519)" /* STRING */
+          });
+
+      sample: |
+          说明：
+           dimension 方法用于获取几何对象的维度。几何对象的维度可以是：0（点）、1（线）、2（面）或 -1（空几何对象）。
+          
+          语法：
+             Resources["GeometryServices"].dimension({
+                  geom: geometryString
+              });
+          
+          参数：
+            geom (STRING类型)：表示几何对象的WKT(Well-Known Text)格式字符串，例如："POINT (x y)"、"LINESTRING (x1 y1, x2 y2)"等
+          
+          返回值：
+            返回一个INT类型的数值，表示几何对象的维度：
+              -1：空几何对象
+              0：点对象
+              1：线对象
+              2：面对象
+          
+          示例：
+           // 获取线段的维度
+              var lineDimension = Resources["GeometryServices"].dimension({
+                    geom: "LINESTRING (10 20, 30 40, 50 60)"
+              });
+              // 结果：1
+              
+              // 获取多边形的维度
+              var polygonDimension = Resources["GeometryServices"].dimension({
+                     geom: "POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0))"
+               });
+              // 结果：2
+              
+              // 获取点的维度
+              var pointDimension = Resources["GeometryServices"].dimension({
+                    geom: "POINT (15.5 28.3)"
+               });
+              // 结果：0
+          
+           注意：
+             WKT字符串中的坐标对之间用空格分隔，多个点之间用逗号分隔。多边形需要首尾闭合。
+
+    - name: intersects
+      segment: |
+          // result:BOOLEAN
+          var result = Resources["GeometryServices"].intersects({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+          	other: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+          intersects方法用于判断两个几何图形是否相交。该方法属于GeometryServices资源，可以检查点、线、多边形等几何图形之间是否存在空间交集。
+          
+          语法：
+           Resources["GeometryServices"].intersects({
+                geom: geometryString1,
+                other: geometryString2
+            });
+          
+          参数：
+            geom (STRING): 第一个几何图形的WKT(Well-Known Text)格式字符串
+            other (STRING): 第二个几何图形的WKT格式字符串
+          
+          返回值：
+            BOOLEAN: 如果两个几何图形相交则返回true，否则返回false
+          
+          示例：      
+          // 检查一个点是否在一个矩形内
+                var pointInRectangle = Resources["GeometryServices"].intersects({
+                      geom: "POINT(15 15)",
+                      other: "POLYGON((10 10, 20 10, 20 20, 10 20, 10 10))"
+                });
+                
+                // 检查两条线段是否相交
+                var linesIntersect = Resources["GeometryServices"].intersects({
+                      geom: "LINESTRING(0 0, 10 10)",
+                      other: "LINESTRING(0 10, 10 0)"
+                });
+                
+                // 检查两个多边形是否重叠
+                var polygonsOverlap = Resources["GeometryServices"].intersects({
+                      geom: "POLYGON((0 0, 5 0, 5 5, 0 5, 0 0))",
+                      other: "POLYGON((4 4, 9 4, 9 9, 4 9, 4 4))"
+                 });
+
+    - name: equals
+      segment: |
+          // result:BOOLEAN
+          var result = Resources["GeometryServices"].equals({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+          	other: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+            equals 方法用于比较两个几何图形（WKT 格式字符串）是否完全相同，包括顶点顺序和坐标值。如果两个图形完全一致，则返回 true，否则返回 false。
+          
+          语法：
+           Resources["GeometryServices"].equals({
+              geom: "WKT几何图形字符串",
+              other: "WKT几何图形字符串"
+           });
+          
+          参数：
+            geom (STRING): 第一个几何图形的 WKT（Well-Known Text）格式字符串。
+            other (STRING): 第二个几何图形的 WKT 格式字符串，用于与 geom 比较。
+          
+          返回值：
+           BOOLEAN: 如果两个几何图形完全相同，返回 true；否则返回 false。
+          
+          示例：     
+           // 比较两个矩形是否相同  
+              var isEqual = Resources["GeometryServices"].equals({
+                  geom: "POLYGON((0 0, 10 0, 10 5, 0 5, 0 0))",
+                  other: "POLYGON((0 0, 10 0, 10 5, 0 5, 0 0))"
+              });
+              // 返回 true，因为两个多边形完全一致
+              
+              // 比较一个矩形和一个三角形
+              var isEqual = Resources["GeometryServices"].equals({
+                  geom: "POLYGON((0 0, 10 0, 10 5, 0 5, 0 0))",
+                  other: "POLYGON((0 0, 10 0, 5 10, 0 0))"
+             });
+              // 返回 false，因为图形不同
+
+    - name: isEmpty
+      segment: |
+          // result:BOOLEAN
+          var result = Resources["GeometryServices"].isEmpty({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+          isEmpty方法用于检查给定的几何图形是否为空（即不包含任何点、线或面）。如果几何图形为空，则返回true，否则返回false。
+          
+          语法：
+           Resources["GeometryServices"].isEmpty({
+                geom: geometryString /* STRING */
+            });
+          
+          参数：
+           geom（字符串类型）：表示几何图形的WKT（Well-Known Text）格式字符串，例如点（POINT）、线（LINESTRING）、多边形（POLYGON）等。
+          
+          返回值：
+           布尔值（BOOLEAN）：如果几何图形为空，返回true；否则返回false。
+          
+          示例：      
+            // 检查一个点是否为空（实际不为空，返回false）
+            var result = Resources["GeometryServices"].isEmpty({
+                  geom: "POINT(10 20)" /* STRING */
+            });
+              
+              // 检查一个空的线串是否为空（返回true）
+              var result = Resources["GeometryServices"].isEmpty({
+                    geom: "LINESTRING EMPTY" /* STRING */
+              });
+
+    - name: contains
+      segment: |
+          // result:BOOLEAN
+          var result = Resources["GeometryServices"].contains({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+          	other: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+           contains 方法用于判断一个几何图形是否完全包含另一个几何图形。如果第一个几何图形（geom）完全包含第二个几何图形（other），则返回 true，否则返回 false。
+          
+          语法：
+          Resources["GeometryServices"].contains({
+              geom: "几何图形1的WKT格式字符串",
+              other: "几何图形2的WKT格式字符串"
+          });
+          
+          参数：
+           geom（STRING）：第一个几何图形的WKT（Well-Known Text）格式字符串。
+           other（STRING）：第二个几何图形的WKT格式字符串。
+          
+          返回值：
+            BOOLEAN：如果 geom 完全包含 other，则返回 true，否则返回 false。
+          
+          示例：
+            // 判断多边形POLYGON((0 0, 5 0, 5 5, 0 5, 0 0))是否包含点POINT(2 2)
+              var result = Resources["GeometryServices"].contains({
+                    geom: "POLYGON((0 0, 5 0, 5 5, 0 5, 0 0))",
+                    other: "POINT(2 2)"
+              });
+              
+              // result 返回 true，因为点 (2, 2) 在多边形内部
+
+    - name: distance
+      segment: |
+          // result:DOUBLE
+          var result = Resources["GeometryServices"].distance({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+          	other: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+           distance 方法用于计算两个几何图形之间的最短距离。支持的几何类型包括点（POINT）、线（LINESTRING）、多边形（POLYGON）等。如果两个几何图形相交或重叠，则返回 0。
+          
+          语法：
+           Resources["GeometryServices"].distance({
+                geom: "几何图形1的WKT格式字符串",
+                other: "几何图形2的WKT格式字符串"
+            });
+          
+          参数：
+            geom（STRING）：第一个几何图形的 Well-Known Text (WKT) 格式字符串。
+            other（STRING）：第二个几何图形的 Well-Known Text (WKT) 格式字符串。
+          
+          返回值：
+            DOUBLE 类型，返回两个几何图形之间的最短距离。单位与输入的坐标单位一致（如米、度等）。
+          
+          示例：  
+          // 计算两个点之间的距离
+            var result = Resources["GeometryServices"].distance({
+                  geom: "POINT(10 20)",
+                  other: "POINT(30 40)"
+            });
+            // result: 28.284271247461902 (假设单位为米)
+
+    - name: disjoint
+      segment: |
+          // result:BOOLEAN
+          var result = Resources["GeometryServices"].disjoint({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+          	other: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+          disjoint 方法用于判断两个几何图形是否不相交（即两者没有任何公共点）。如果两个几何图形完全分离，则返回 true；如果它们有重叠或接触，则返回 false。
+          
+          语法：
+          Resources["GeometryServices"].disjoint({
+              geom: "几何图形1的WKT格式字符串",
+              other: "几何图形2的WKT格式字符串"
+          });
+          
+          参数：
+            geom（字符串）：第一个几何图形，使用WKT（Well-Known Text）格式表示，例如 "POLYGON((x1 y1, x2 y2, ...))"。
+            other（字符串）：第二个几何图形，同样使用WKT格式表示。
+          
+          返回值：
+            返回一个布尔值（BOOLEAN）：
+              true：两个几何图形不相交。
+              false：两个几何图形有重叠或接触。
+          
+          示例：     
+            // 判断两个多边形是否不相交  
+              var result = Resources["GeometryServices"].disjoint({
+                  geom: "POLYGON((0 0, 5 0, 5 5, 0 5, 0 0))",
+                  other: "POLYGON((6 6, 10 6, 10 10, 6 10, 6 6))"
+            });
+              
+            // 返回 true，因为两个多边形完全分离
+
+    - name: union
+      segment: |
+          // result:GEOMETRY
+          var result = Resources["GeometryServices"].union({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+          	other: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+           union 方法用于计算两个几何图形的并集，返回合并后的几何图形。支持多边形（POLYGON）、线（LINESTRING）、点（POINT）等几何类型的并集操作。
+          
+          语法：
+           Resources["GeometryServices"].union({
+                geom: "几何图形1的WKT格式字符串",
+                other: "几何图形2的WKT格式字符串"
+            });
+          
+          参数：
+           geom（字符串，必填）：第一个几何图形，使用WKT（Well-Known Text）格式表示，例如 "POLYGON((x1 y1, x2 y2, ..., xn yn))"。
+           other（字符串，必填）：第二个几何图形，同样使用WKT格式表示。
+          
+          返回值：
+           返回合并后的几何图形的WKT格式字符串。如果输入无效或几何图形不相交，则返回其中一个几何图形或空值。
+          
+          示例：     
+             // 计算两个矩形的并集  
+              var result = Resources["GeometryServices"].union({
+                    geom: "POLYGON((0 0, 5 0, 5 5, 0 5, 0 0))",
+                    other: "POLYGON((3 3, 8 3, 8 8, 3 8, 3 3))"
+              });
+            
+              // result: "POLYGON ((0 0, 0 5, 3 5, 3 8, 8 8, 8 3, 5 3, 5 0, 0 0))"
+
+    - name: difference
+      segment: |
+          // result:GEOMETRY
+          var result = Resources["GeometryServices"].difference({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+          	other: "POLYGON((20 20, 30 0, 40 10, 30 20, 20 20))" /* STRING */
+          });
+
+      sample: |
+          说明：
+          difference() 方法用于计算两个几何图形之间的差异部分，返回第一个几何图形中不包含在第二个几何图形中的部分。该方法基于空间几何运算，常用于地理信息系统(GIS)和空间数据处理。
+          
+          语法：
+           Resources["GeometryServices"].difference({
+                geom: "几何图形1的WKT字符串",
+                other: "几何图形2的WKT字符串"
+            });
+          
+          参数：
+            geom (String): 第一个几何图形，使用WKT(Well-Known Text)格式表示
+            other (String): 第二个几何图形，使用WKT格式表示
+          
+          返回值：
+           返回一个表示差异几何图形的WKT字符串。如果两个几何图形完全相同，则返回空几何图形。
+          
+          示例：       
+             // 计算两个矩形之间的差异部分
+              var result = Resources["GeometryServices"].difference({
+                  geom: "POLYGON((0 0, 10 0, 10 10, 0 10, 0 0))",
+                  other: "POLYGON((5 5, 15 5, 15 15, 5 15, 5 5))"
+              });
+              
+              // 结果将是一个多边形，表示第一个矩形减去与第二个矩形重叠的部分
+              // 可能返回："POLYGON ((0 0, 10 0, 10 5, 5 5, 5 10, 0 10, 0 0))"
+
+    - name: isSimple
+      segment: |
+          // result:BOOLEAN
+          var result = Resources["GeometryServices"].isSimple({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+            isSimple 方法用于检查几何图形是否是“简单”的。简单几何图形是指没有自相交或重复点的几何图形（如点、直线、简单多边形等）。如果几何图形是简单的，则返回 true；否则返回 false。
+          
+          语法：
+           Resources["GeometryServices"].isSimple({
+                geom: geometryString /* STRING */
+           });
+          
+          参数：
+           geom（字符串类型）：输入一个符合 WKT（Well-Known Text）格式的几何图形字符串，例如点（POINT）、线（LINESTRING）、多边形（POLYGON）等。
+          
+          返回值：
+           BOOLEAN：
+              true：几何图形是简单的（无自相交或重复点）。
+              false：几何图形不是简单的（存在自相交或重复点）。
+          
+          示例：        
+           // 检查 LINESTRING(0 0, 10 10, 5 5, 15 15) 是否简单（存在自相交）
+              var result = Resources["GeometryServices"].isSimple({
+                  geom: "LINESTRING(0 0, 10 10, 5 5, 15 15)"
+              });
+              // result 返回 false，因为线段在 (5 5) 处自相交
+           
+
+    - name: within
+      segment: |
+          // result:BOOLEAN
+            var result = Resources["GeometryServices"].within({
+                geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+                other: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+          within方法用于判断一个几何图形是否完全包含在另一个几何图形内部。该方法基于几何计算，可以判断点、线、多边形等几何图形之间的包含关系。
+          
+          语法：
+           Resources["GeometryServices"].within({
+                geom: geometryString1,  // 第一个几何图形的WKT字符串
+                other: geometryString2   // 第二个几何图形的WKT字符串
+            });
+          
+          参数：
+            geom (STRING): 第一个几何图形的WKT(Well-Known Text)格式字符串
+            other (STRING): 第二个几何图形的WKT格式字符串
+          
+          返回值：
+           BOOLEAN: 如果geom完全包含在other内部(边界不算内部)，返回true；否则返回false
+          
+          示例：     
+              // 检查点(15,15)是否在矩形POLYGON((10 10, 10 20, 20 20, 20 10, 10 10))内
+              var result = Resources["GeometryServices"].within({
+                    geom: "POINT(15 15)",
+                    other: "POLYGON((10 10, 10 20, 20 20, 20 10, 10 10))"
+               });
+              
+              // 结果将返回true，因为点(15,15)确实在矩形内部
+
+    - name: getSRID
+      segment: |
+          // result:INT
+          var result = Resources["GeometryServices"].getSRID({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+           getSRID 方法用于获取给定几何图形的空间参考系统标识符(SRID)。SRID 是一个唯一标识空间参考系统的整数值，它定义了坐标系统、投影和其他空间属性。
+          
+          语法：
+            Resources["GeometryServices"].getSRID({
+                geom: geometryString /* STRING */
+            });
+          
+          参数：
+           geom (字符串类型): 一个符合WKT(Well-Known Text)格式的几何图形字符串
+          
+          返回值：
+            返回一个整数(INT)，表示几何图形的空间参考系统标识符(SRID)。如果几何图形没有定义SRID或解析失败，可能返回null或默认值。
+          
+          示例：        
+            // 获取一个点几何图形的SRID
+                var srid = Resources["GeometryServices"].getSRID({
+                     geom: "POINT(116.404 39.915)" /* 北京的经纬度 */
+                });
+                
+                // 结果可能是类似于4326的值(WGS84坐标系的SRID)
+                // logger.info(srid);
+
+    - name: envelope
+      segment: |
+          // result:GEOMETRY
+          var result = Resources["GeometryServices"].envelope({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+          envelope 方法用于计算给定几何图形的最小外接矩形（MBR，Minimum Bounding Rectangle）。该矩形是与坐标轴对齐的，能够完全包含输入几何图形的最小矩形。
+          
+          语法：
+           Resources["GeometryServices"].envelope({
+                geom: geometryString /* STRING */
+            });
+          
+          参数：
+           geom（字符串类型，必填）：输入几何图形的WKT（Well-Known Text）格式字符串，例如点（POINT）、线（LINESTRING）、多边形（POLYGON）等。
+          
+          返回值：
+            返回一个表示最小外接矩形的多边形（POLYGON）的WKT格式字符串。如果输入为空或无效，则可能返回null或错误。
+          
+          示例：       
+           // 计算一个线字符串的最小外接矩形
+              var result = Resources["GeometryServices"].envelope({
+                    geom: "LINESTRING(10 15, 20 30, 30 10, 40 20)" /* STRING */
+              });
+              
+              // 结果将返回包含该线字符串的最小矩形，例如：
+              // "POLYGON((10 10, 40 10, 40 30, 10 30, 10 10))"
+
+    - name: touches
+      segment: |
+          // result:BOOLEAN
+            var result = Resources["GeometryServices"].touches({
+                geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+                other: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+            });
+
+      sample: |
+          说明：
+           touches 方法用于判断两个几何图形是否“接触”（即是否有至少一个公共点，但内部不相交）。该方法基于几何计算，适用于多边形、线、点等几何图形。
+          
+          语法：
+           Resources["GeometryServices"].touches({
+                geom: "几何图形1的WKT格式字符串",
+                other: "几何图形2的WKT格式字符串"
+            });
+          
+          参数：
+              geom（字符串）：第一个几何图形，使用WKT（Well-Known Text）格式表示，如 "POLYGON((...))" 或 "LINESTRING(...)"。
+              other（字符串）：第二个几何图形，同样使用WKT格式表示。
+            
+          返回值：
+            返回一个布尔值（true/false）：
+              true：两个几何图形接触（有公共边界或点，但内部无重叠）。
+              false：两个几何图形不接触。
+          
+          示例：      
+            // 检查两个多边形是否接触（共享边界但不重叠）
+              var result = Resources["GeometryServices"].touches({
+                  geom: "POLYGON((0 0, 0 5, 5 5, 5 0, 0 0))",
+                  other: "POLYGON((5 0, 5 5, 10 5, 10 0, 5 0))"
+            });
+              
+            // result 返回 true，因为两个多边形共享一条边（从 (5 0) 到 (5 5)） 
+         
+          注意：
+          示例中的两个多边形在右侧和左侧完全对齐，因此 touches 返回 true。如果几何图形完全分离或完全重叠，则返回 false。
+
+    - name: crosses
+      segment: |
+          // result:BOOLEAN
+              var result = Resources["GeometryServices"].crosses({
+                    geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+                    other: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+              });
+
+      sample: |
+          说明：
+            crosses方法用于判断两个几何图形是否相互交叉。如果两个几何图形有部分内部点相交，但不是全部内部点相交，并且它们的交点维度小于至少一个几何图形的最大维度，则返回true。对于相同的多边形或完全包含的多边形会返回false。
+          
+          语法：
+           Resources["GeometryServices"].crosses({
+                geom: String,    // 第一个几何图形的WKT格式字符串
+                other: String    // 第二个几何图形的WKT格式字符串
+            });
+          
+          参数：
+            geom：第一个几何图形，使用WKT(Well-Known Text)格式字符串表示
+            other：第二个几何图形，使用WKT格式字符串表示
+          
+          返回值：
+           Boolean类型：如果两个几何图形相互交叉则返回true，否则返回false
+          
+          示例：      
+            // 检查一条线是否穿过一个多边形
+            var result = Resources["GeometryServices"].crosses({
+                  geom: "LINESTRING(15 5, 25 15)",  // 一条从(15,5)到(25,15)的线段
+                  other: "POLYGON((10 10, 20 0, 30 10, 20 20, 10 10))"  // 一个钻石形状的多边形
+             });
+            
+             // 结果：true，因为线段穿过多边形内部
+
+    - name: overlaps
+      segment: |
+          // result:BOOLEAN
+            var result = Resources["GeometryServices"].overlaps({
+                geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+                other: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+           overlaps方法用于判断两个几何图形是否相互重叠。当两个几何图形有部分区域重合但不完全包含彼此时，返回true；如果完全不相交或一个完全包含另一个，则返回false。
+          
+          语法：
+           Resources["GeometryServices"].overlaps({
+                geom: "几何图形WKT字符串",
+                other: "另一个几何图形WKT字符串"
+            });
+          
+          参数：
+            geom (STRING): 第一个几何图形的WKT(Well-Known Text)格式字符串
+            other (STRING): 第二个几何图形的WKT格式字符串
+          
+          返回值：
+            BOOLEAN: 如果两个几何图形重叠则返回true，否则返回false
+          
+          示例：   
+            // 检查两个矩形是否重叠
+                var result = Resources["GeometryServices"].overlaps({
+                      geom: "POLYGON((0 0, 0 10, 10 10, 10 0, 0 0))",
+                      other: "POLYGON((5 5, 5 15, 15 15, 15 5, 5 5))"
+                });
+              
+              // 结果: true - 因为两个矩形在(5,5)-(10,10)区域有重叠
+                  
+
+    - name: relate
+      segment: |
+          // result:STRING
+          var result = Resources["GeometryServices"].relate({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+          	other: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+            relate 方法用于计算两个几何图形之间的空间关系，返回一个表示两者拓扑关系的DE-9IM (Dimensionally Extended 9-Intersection Model) 字符串。该方法可以判断几何图形之间是否相交、包含、重叠等空间关系。
+          
+          语法：
+            Resources["GeometryServices"].relate({
+                geom: String,      // 第一个几何图形的WKT(Well-Known Text)表示
+                other: String      // 第二个几何图形的WKT表示
+            });
+          参数：
+             geom (String): 第一个几何图形的WKT格式字符串
+             other (String): 第二个几何图形的WKT格式字符串
+          
+          返回值：
+            返回一个9字符的字符串，表示DE-9IM模型的空间关系矩阵。格式为"IIBIBIBBB"，其中：
+              I: 内部关系
+              B: 边界关系
+              E: 外部关系
+              0/1/2: 维度值
+          
+          示例：      
+            // 比较两个相交的多边形
+              var result = Resources["GeometryServices"].relate({
+                  geom: "POLYGON((0 0, 10 0, 10 10, 0 10, 0 0))",
+                  other: "POLYGON((5 5, 15 5, 15 15, 5 15, 5 5))"
+              });
+              
+              // 结果可能是 "212101212" 表示两个多边形相交
+
+    - name: convexHull
+      segment: |
+          // result:GEOMETRY
+          var result = Resources["GeometryServices"].convexHull({
+          	geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+          });
+
+      sample: |
+          说明：
+             convexHull 方法用于计算给定几何图形的凸包（Convex Hull）。凸包是指包含输入几何图形的最小凸多边形，即没有任何凹陷部分的多边形。该方法适用于点、线、多边形等几何图形，并返回其凸包结果。
+          
+          语法：
+            Resources["GeometryServices"].convexHull({
+                geom: "WKT格式的几何图形"  // STRING
+            });
+          
+          参数：
+            geom（STRING）：输入几何图形，使用 WKT（Well-Known Text）格式表示，例如：
+              点："POINT(10 20)"
+              线："LINESTRING(10 20, 30 40)"
+              多边形："POLYGON((0 0, 0 10, 10 10, 10 0, 0 0))"
+          
+          返回值：
+            返回一个 WKT 格式的几何图形（STRING），表示输入几何图形的凸包。如果输入是单个点，则返回该点；如果是共线点，则返回一条线；否则返回一个凸多边形。
+          
+          示例：     
+            // 计算多个点的凸包（结果应为包含所有点的最小凸多边形）
+              var result = Resources["GeometryServices"].convexHull({
+                   geom: "MULTIPOINT((0 0), (1 2), (2 4), (3 1), (4 3))"
+              });
+              
+              // 返回结果可能为：POLYGON((0 0, 3 1, 4 3, 2 4, 0 0))
+          
+             该示例计算了多个离散点的凸包，返回一个包含所有点的凸多边形。
+
+    - name: symDifference
+      segment: |
+        // result:GEOMETRY
+          var result = Resources["GeometryServices"].symDifference({
+              geom: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))", /* STRING */
+              other: "POLYGON((20 10, 30 0, 40 10, 30 20, 20 10))" /* STRING */
+           });
+
+      sample: |
+          说明：
+            symDifference 方法用于计算两个几何图形的对称差集（Symmetric Difference），即返回两个几何图形不相交的部分。对称差集是两个几何图形的并集减去它们的交集。
+        
+          语法：
+            Resources["GeometryServices"].symDifference({
+                geom: "几何图形WKT字符串",
+                other: "另一个几何图形WKT字符串"
+            });
+
+          参数：
+            geom（STRING）：第一个几何图形，使用 WKT（Well-Known Text）格式表示，例如 "POLYGON((...))" 或 "LINESTRING(...)"。
+            other（STRING）：第二个几何图形，同样使用 WKT 格式表示。
+        
+          返回值：
+            返回一个新的几何图形（WKT 格式），表示两个输入几何图形的对称差集。如果两个图形完全相同，则返回空几何（GEOMETRYCOLLECTION EMPTY）。
+        
+          示例：    
+           // 计算两个多边形的对称差集（两个部分重叠的矩形）
+            var result = Resources["GeometryServices"].symDifference({
+                geom: "POLYGON((0 0, 0 5, 5 5, 5 0, 0 0))",
+                other: "POLYGON((3 0, 3 5, 8 5, 8 0, 3 0))"
+            });
+            
+            // 返回结果：两个矩形不相交的部分（两个L形组合）
+           // result: "MULTIPOLYGON(((0 0, 0 5, 5 5, 5 3, 3 3, 3 0, 0 0)), ((5 3, 5 0, 3 0, 3 3, 5 3)))"
+        
+          注意：
+           如果两个几何图形完全一致，则对称差集为空。
+           支持的点、线、多边形等几何类型需符合 WKT 标准。

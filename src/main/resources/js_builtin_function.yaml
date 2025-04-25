@@ -673,7 +673,411 @@ segments:
           用模式字符串“#,##0.00000”来格式化DOUBLE类型的数字“12345.6789”。
           var result = formatNumber("12345.6789", "#,##0.00000");
           在这个例子中，result 的值是“12,345.67890”。
+
+  # QueryParameter
+  - category: QueryParameter
+    segments:
+    - name: createQueryParamListWithAND
+      segment: |
+        // createQueryParamListWithAND():QueryParamList
+        var result = Resources["QueryParamUtils"].createQueryParamListWithAND();
+
+      sample: |
+          说明：
+          该方法及后续属于Query Parameter类别的辅助代码，主要目的都是为了辅助构建查询参数。
+          构建的查询参数对象可用于内置物服务QueryMultiPropertyHistory() 和 QueryPropertyHistory()作为【query】参数。
+          
+          该方法用于新建一个复合查询条件列表对象(QueryParamList)，该列表对象允许使用addQueryParam()方法(见后续)，添加一个或多个的单值条件(QueryParam)或复合条件列表；
+          这个复合查询列表中的所有查询条件都将以【and (并且)】 运算符连接。
+          
+          语法：
+          Resources["QueryParamUtils"].createQueryParamListWithAND()
+          
+          参数：
+          无。
+          
+          返回值：
+          返回一个复合查询条件列表对象(QueryParamList), 对象中所包含的所有查询条件都是以【and (并且) 】运算符连接。
+          
+          实例：
+          //下面的例子创建了一个 ( gender = "male" and age <= 18 )的复合查询条件
+          //查询符合 (男性并且年龄不大于18岁) 条件的记录
+          var queryParamList = Resources["QueryParamUtils"].createQueryParamListWithAND();
+          
+          var equalQueryParam = createEqualQueryParam("gender", "male"); //创建单值条件(见后续), gender = "male"
+          queryParamList.addQueryParam(equalQueryParam); //将单值条件 equalQueryParam 添加至当前复合条件列表集合中
+          
+          var leQueryParam = createLessEqualQueryParam("age", 18); //创建单值条件(见后续), age <= 18
+          queryParamList.addQueryParam(leQueryParam); //将单值条件 leQueryParam 添加至当前复合条件列表集合中
+
+    - name: createQueryParamListWithOR
+      segment: |
+        // createEqualQueryParam(field: STRING, value: STRING):JSON
+        var age = createEqualQueryParam("age","22");
+        // createQueryParamListWithOR():JSON
+        var result = createQueryParamListWithOR(age);
+
+      sample: |
+            说明：
+            该方法及后续属于Query Parameter类别的辅助代码，主要目的都是为了辅助构建查询参数。
+            构建的查询参数对象可用于内置物服务QueryMultiPropertyHistory() 和 QueryPropertyHistory()作为【query】参数。
+            
+            该方法用于新建一个复合查询条件列表对象(QueryParamList)，该列表对象允许使用addQueryParam()方法(见后续)，添加一个或多个的单值条件(QueryParam)或复合条件列表；
+            这个复合查询列表中的所有查询条件都将以【or (或者)】 运算符连接。
+            
+            语法：
+            Resources["QueryParamUtils"].createQueryParamListWithOR()
+            
+            参数：
+            无。
+            
+            返回值：
+            返回一个复合查询条件列表对象(QueryParamList), 对象中所包含的所有查询条件都是以【[or (或者)】 运算符连接。
+            
+            实例：
+            //下面的例子创建了一个 ( gender = "male" or age <= 18 )的复合查询条件
+            //查询符合 (男性或者年龄不大于18岁) 条件的记录
+            var queryParamList = Resources["QueryParamUtils"].createQueryParamListWithOR();
+            
+            var equalQueryParam = createEqualQueryParam("gender", "male"); //创建单值条件(见后续), gender = "male"
+            queryParamList.addQueryParam(equalQueryParam); //将单值条件 equalQueryParam 添加至当前复合条件列表集合中
+            
+            var leQueryParam = createLessEqualQueryParam("age", 18); //创建单值条件(见后续), age <= 18
+            queryParamList.addQueryParam(leQueryParam); //将单值条件 leQueryParam 添加至当前复合条件列表集合中
+
+    - name: createEmptyQueryParam
+      segment: |
+        // createEmptyQueryParam():JSON
+        var result = createEmptyQueryParam(undefined);
+
+      sample: |
+          说明：
+          该方法用于创建一个不包含任何条件查询参数对象，该对象主要用于仅对查询结果进行排序的场景。
+          也就是说，可以使用该方法创建的【无条件】参数对象，并调用该对象的addSorter()方法（见后续介绍）添加结果排序参数，
+          即可完成仅需对查询结果进行排序的场景需求。
+          
+          语法：
+          Resources["QueryParamUtils"].createEmptyQueryParam()
+          
+          参数：
+          无
+          
+          返回值：
+          返回不包含任何条件查询参数对象(QueryParam)，请注意返回的是一个单值条件对象，不能够再调用addQueryParam()方法；
+          
+          实例：
+          // 创建一个不包含任何条件，只对结果进行排序的例子
+          var queryParam = Resources["QueryParamUtils"].createEmptyQueryParam(); //创建一个不包含任何条件查询参数对象
+          queryParamORqueryParamList.addSorter("age", false); //添加按照 age 列降序排列条件
+
+    - name: createEqualQueryParam
+      segment: |
+        var subQueryParam = createEqualQueryParam("gender", "male");
+
+      sample: |
+          说明：
+          该方法用于向复合条件列表对象追加新的查询条件(追加的查询条件可以是单值条件，也可以是复合条件列表)。
+          该方法仅允许复合条件列表对象(QueryParamList)调用，单值条件对象(QueryParam)调用此方法时将出现错误。
+          
+          语法：
+          queryParamList.addQueryParam(subQueryParam)
+          
+          参数：
+          subQueryParam  待追加的新查询条件对象，以是单值条件，也可以是复合条件列表对象。
+                         追加查询条件是有序的，默认添加至当前复合条件列表的末尾。
+          
+          返回值：
+          无
+          
+          实例：
+          var queryParamList = Resources["QueryParamUtils"].createQueryParamListWithAND();
+          queryParamList.addQueryParam(subQueryParam);
+
+    - name: createSortCollection
+      segment: |
+          // createSortCollection():JSON
+          var result = createSortCollection();
         
-    
-    
-    
+
+      sample: |
+          说明：
+          该方法用于创建一个结果排序对象，该对象可用于内置物服务QueryMultiPropertyHistory() 和 QueryPropertyHistory()作为【sort】参数。
+          
+          语法：
+          Resources["QueryParamUtils"].createSortCollection()
+          
+          参数：
+          无
+          
+          返回值：
+          返回一个结果排序对象(SortCollection)，该对象可用于内置物服务QueryMultiPropertyHistory() 和 QueryPropertyHistory()作为【sort】参数。
+          
+          实例：
+          var sortCollection = Resources["QueryParamUtils"].createSortCollection();
+
+    - name: createGenericSorter
+      segment: |
+        // createGenericSorter(field: STRING, isAscending: BOOLEAN):JSON
+        var result = createGenericSorter(field, isAscending);
+
+      sample: |
+          说明：
+          该方法用于创建一个结果排序对象，该对象可用于内置物服务QueryMultiPropertyHistory() 和 QueryPropertyHistory()作为【sort】参数。
+          
+          语法：
+          Resources["QueryParamUtils"].createGenericSorter(field, isAscending)
+          
+          参数：
+          field       必要字段，String类型，用于指定排序的列（filed）的名称。
+          isAscending 必要字段，Boolean类型，用于指定排序的顺序。
+                      true 表示升序排序，false 表示降序排序。
+          
+          返回值：
+          返回一个结果排序对象(SortCollection)，该对象可用于内置物服务QueryMultiPropertyHistory() 和 QueryPropertyHistory()作为【sort】参数。
+          
+          实例：
+          var sortCollection = Resources["QueryParamUtils"].createGenericSorter("age", true);
+
+    - name: createNotEqualQueryParam
+      segment: |
+        var notEqualQueryParam = createNotEqualQueryParam(field, value);
+
+      sample: |
+          说明：
+          该函数用于创建一个表示【不等于】的单值查询条件对象(QueryParam)。
+          
+          语法：
+          createNotEqualQueryParam(field, value);
+          
+          参数：
+          field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+          value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的对比值。
+          
+          返回值：
+          该函数返回一个表示【不等于】的单值查询条件对象(QueryParam)。
+          
+          实例：
+          var neEqualQueryParam = createNotEqualQueryParam("age", 18); // age != 18
+          var neEqualQueryParam = createNotEqualQueryParam("name", "sinba"); // name != "sinba"
+
+    - name: createGreaterThenQueryParam
+      segment: |
+        var gtEqualQueryParam = createGreaterThenQueryParam(field, value);
+
+      sample: |
+          说明：
+          该函数用于创建一个表示【大于】的单值查询条件对象(QueryParam)。
+          
+          语法：
+          createGreaterThenQueryParam(field, value);
+          
+          参数：
+          field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+          value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的对比值。
+          
+          返回值：
+          该函数返回一个表示【大于】的单值查询条件对象(QueryParam)。
+          
+          实例：
+          var gtEqualQueryParam = createGreaterThenQueryParam("age", 18); // age > 18
+
+    - name: createLessThenQueryParam
+      segment: |
+        var ltQueryParam = createLessThenQueryParam(field, value);
+      sample: |
+          说明：
+          该函数用于创建一个表示【小于】的单值查询条件对象(QueryParam)。
+          
+          语法：
+          createLessThenQueryParam(field, value);
+          
+          参数：
+          field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+          value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的对比值。
+          
+          返回值：
+          该函数返回一个表示【小于】的单值查询条件对象(QueryParam)。
+          
+          实例：
+          var ltQueryParam = createLessThenQueryParam("age", 18); // age < 18
+
+    - name: createGreaterEqualQueryParam
+      segment: |
+        var geQueryParam = createGreaterEqualQueryParam(field, value);
+
+      sample: |
+          说明：
+          该函数用于创建一个表示【大于或者等于】的单值查询条件对象(QueryParam)。
+          
+          语法：
+          createGreaterEqualQueryParam(field, value);
+          
+          参数：
+          field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+          value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的对比值。
+          
+          返回值：
+          该函数返回一个表示【大于或者等于】的单值查询条件对象(QueryParam)。
+          
+          实例：
+          var geQueryParam = createGreaterEqualQueryParam("age", 18); // age >= 18
+
+    - name: createLessEqualQueryParam
+      segment: |
+        var leQueryParam = createLessEqualQueryParam(field, value);
+
+      sample: |
+        说明：
+        该函数用于创建一个表示【小于或者等于】的单值查询条件对象(QueryParam)。
+        
+        语法：
+        createLessEqualQueryParam(field, value);
+        
+        参数：
+        field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+        value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的对比值。
+        
+        返回值：
+        该函数返回一个表示【小于或者等于】的单值查询条件对象(QueryParam)。
+        
+        实例：
+        var leQueryParam = createLessEqualQueryParam("age", 18); // age <= 18
+
+    - name: createBetweenQueryParam
+      segment: |
+        var betweenQueryParam = createBetweenQueryParam(field, minValue, maxValue);
+
+      sample: |
+          说明：
+          该函数用于创建一个表示【介于两个值限定范围之间】的单值查询条件对象(QueryParam)。
+          
+          语法：
+          createBetweenQueryParam(field, minValue, maxValue);
+          
+          参数：
+          field        必要字段，String类型，用于指定查询条件的列（filed）的名称。
+          minValue     可选字段，任意数据类型(应和指定的列数据类型一致)，用于指定区间条件的最小值（包含）。
+          maxValue     可选字段，任意数据类型(应和指定的列数据类型一致)，用于指定区间条件的最大值（包含）。
+          
+          返回值：
+          该函数返回一个表示【介于两个值限定范围之间】的单值查询条件对象(QueryParam), 
+          即返回指定列的值在[minValue, maxValue]之间的所有行。
+          
+          实例：
+          var betweenQueryParam = createBetweenQueryParam("age", 6, 18); // 6 <= age <= 18
+
+    - name: createNotBetweenQueryParam
+      segment: |
+        var notBetweenQueryParam = createNotBetweenQueryParam(field, minValue, maxValue);
+
+      sample: |
+          说明：
+          该函数用于创建一个表示【不介于两个值限定范围之间】的单值查询条件对象(QueryParam)。
+          
+          语法：
+          createNotBetweenQueryParam(field, minValue, maxValue);
+          
+          参数：
+          field        必要字段，String类型，用于指定查询条件的列（filed）的名称。
+          minValue     可选字段，任意数据类型(应和指定的列数据类型一致)，用于指定区间条件的最小值（不包含）。
+          maxValue     可选字段，任意数据类型(应和指定的列数据类型一致)，用于指定区间条件的最大值（不包含）。
+          
+          返回值：
+          该函数返回一个表示【不介于两个值限定范围之间】的单值查询条件对象(QueryParam), 
+          即返回指定列的值不在[minValue, maxValue]范围内的所有行。
+          
+          实例：
+          var notBetweenQueryParam = createNotBetweenQueryParam("age", 6, 18); // age < 6 或者 age > 18
+
+    - name: createInQueryParam
+      segment: |
+        var inQueryParam = createInQueryParam(field, valueAry);
+      sample: |
+          说明：
+          该函数用于创建一个表示【值在指定集合中】的单值查询条件对象(QueryParam)。
+          
+          语法：
+          createInQueryParam(field, valueAry);
+          
+          参数：
+          field        必要字段，String类型，用于指定查询条件的列（filed）的名称。
+          valueAry     必选字段，Array类型，数组中的元素可以是任意数据类型(应和指定的列数据类型一致)，用于指定值的集合。
+          
+          返回值：
+          该函数返回一个表示【值在指定集合中】的单值查询条件对象(QueryParam), 
+          即返回指定列的值在指定集合内的所有行。
+          
+          实例：
+          var inQueryParam = createInQueryParam("age", [20, 40, 60]); // age = 20 或者 age = 40 或者 age = 60
+
+    - name: createNotInQueryParam
+      segment: |
+        var notInQueryParam = createNotInQueryParam(field, valueAry);
+
+      sample: |
+          说明：
+          该函数用于创建一个表示【值不在指定集合中】的单值查询条件对象(QueryParam)。
+          
+          语法：
+          createInQueryParam(field, valueAry);
+          
+          参数：
+          field        必要字段，String类型，用于指定查询条件的列（filed）的名称。
+          valueAry     必选字段，Array类型，数组中的元素可以是任意数据类型(应和指定的列数据类型一致)，用于指定值的集合。
+          
+          返回值：
+          该函数返回一个表示【值不在指定集合中】的单值查询条件对象(QueryParam), 
+          即返回指定列的值不在指定集合内的所有行。
+          
+          实例：
+          var notInQueryParam = createNotInQueryParam("age", [20, 40, 60]); // age != 20 并且 age != 40 并且 age != 60
+
+    - name: createLikeQueryParam
+      segment: |
+        var likeQueryParam = createLikeQueryParam(field, value);
+
+      sample: |
+          说明：
+          该函数用于创建一个表示【值类似于】的单值查询条件对象(QueryParam)。
+          例如，查询某个字段中包含指定字符的数据，这时就需要使用like条件来匹配数据。
+          
+          语法：
+          createInQueryParam(field, value);
+          
+          参数：
+          field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+          value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的字符串或匹配模式。
+                    该值接受类sql的like语句参数, 对比时大小写敏感。
+          
+          返回值：
+          该函数返回一个表示【值类似于】的单值查询条件对象(QueryParam), 
+          即返回指定列的值匹配指定模式的所有行。
+          
+          实例：
+          var likeQueryParam = createLikeQueryParam("name", "Li%"); //以Li为前缀
+          var likeQueryParam = createLikeQueryParam("name", "%sun%"); //包含 sun 字符
+
+    - name: createNotLikeQueryParam
+      segment: |
+        var notLikeQueryParam = createNotLikeQueryParam(field, value);
+
+      sample: |
+          说明：
+          该函数用于创建一个表示【值不类似于】的单值查询条件对象(QueryParam)。
+          例如，查询某个字段中不包含指定字符的数据，这时就需要使用like条件来匹配数据。
+          
+          语法：
+          createNotLikeQueryParam(field, value);
+          
+          参数：
+          field     必要字段，String类型，用于指定查询条件的列（filed）的名称。
+          value     必要字段，任意数据类型(应和指定的列数据类型一致)，用于指定查询条件的字符串或匹配模式。
+                    该值接受类sql的like语句参数, 对比时大小写敏感。
+          
+          返回值：
+          该函数返回一个表示【不值类似于】的单值查询条件对象(QueryParam), 
+          即返回指定列的值不能匹配指定模式的所有行。
+          
+          实例：
+          var notLikeQueryParam = createNotLikeQueryParam("name", "Li%"); // 不以Li为前缀
+          var notLikeQueryParam = createNotLikeQueryParam("name", "%sun%"); // 不包含 sun 字符

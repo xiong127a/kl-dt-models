@@ -9,12 +9,11 @@ import com.zb.kl.busi.aspectmodel.request.AspectModelServersRequest;
 import com.zb.kl.busi.aspectmodel.vo.DigitalTwinAspectModelServiceVo;
 import com.zb.kl.busi.aspectmodel.vo.ServerInfoVo;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtskeleton.functions.EncryptionUtilsLibrary;
 import org.springframework.util.CollectionUtils;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class Test2 {
@@ -67,14 +66,24 @@ public class Test2 {
         List<ServerInfoVo> list = getServerList(serverInfoVoList, request);
         if (!CollectionUtils.isEmpty(list)) {
             List<ServerInfoVo> pageList = list.stream().skip((pageNum - 1) * pageSize).limit(pageSize).collect(Collectors.toList());
-            System.out.println("&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&:");
+           /* System.out.println("&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&:");
             System.out.println(JSON.toJSONString(pageList));
 
 
             System.out.println("****************************");
             PageInfo<ServerInfoVo> pageList1 = PageUtils.getPageList(list, pageNum, pageSize);
 
-            System.out.println(JSON.toJSONString(pageList1));
+            System.out.println(JSON.toJSONString(pageList1));*/
+        }
+
+        long l = DateUtil.dateToTimestamp(new Date());
+        System.out.println(l);
+
+        try{
+            String encode = EncryptionUtilsLibrary.encode("zhangsan", StandardCharsets.UTF_8);
+            System.out.println(encode);
+        }catch (Exception e){
+            e.printStackTrace();
         }
 
 ////
