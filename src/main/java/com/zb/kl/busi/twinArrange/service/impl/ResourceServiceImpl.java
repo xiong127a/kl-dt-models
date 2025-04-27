@@ -81,7 +81,7 @@ public class ResourceServiceImpl implements IResourceService {
             json.getJSONArray("functions").forEach(v -> {
                 JSONObject jb = (JSONObject) v;
                 String description = sampleMap.get(jb.getString("code"));  //将最新的注释塞入函数的描述里面
-                jb.put("comments", description);
+                jb.put("sample", description);
             });
 
 
@@ -119,7 +119,7 @@ public class ResourceServiceImpl implements IResourceService {
             json.getJSONArray("services").forEach(v -> {
                 JSONObject jb = (JSONObject) v;
                 String description = sampleMap.get(jb.getString("code"));  //将最新的注释塞入函数的描述里面
-                jb.put("comments", description);
+                jb.put("sample", description);
 
             });
 
