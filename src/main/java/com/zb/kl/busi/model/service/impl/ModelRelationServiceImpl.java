@@ -824,8 +824,6 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 
     /**
      * 删除实体
-     * @param request
-     * @param relationCode
      * @return
      */
     public APIResponse deleteEntity(String entityId) {
@@ -842,8 +840,6 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 
     /**
      * 添加实体别名
-     * @param request
-     * @param relationCode
      * @return
      */
     public APIResponse saveEntityAlias(EntityAlias entityAlias) {
