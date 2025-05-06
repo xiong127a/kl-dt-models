@@ -1,8 +1,6 @@
 package com.zb.kl.busi.llm.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -13,6 +11,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -24,46 +23,31 @@ import com.zb.kl.busi.llm.entity.LlmModelInformation;
 import com.zb.kl.busi.llm.entity.LlmModelProperty;
 import com.zb.kl.busi.llm.entity.LlmModelService;
 import com.zb.kl.busi.llm.entity.LlmModelServiceParam;
+import com.zb.kl.busi.llm.mapper.LlmModelInformationMapper;
+import com.zb.kl.busi.llm.service.ILlmModelInformationService;
 import com.zb.kl.busi.llm.service.ILlmModelPropertyService;
 import com.zb.kl.busi.llm.service.ILlmModelServiceParamService;
 import com.zb.kl.busi.llm.service.ILlmModelServiceService;
 import com.zb.kl.busi.llm.vo.LlmModelInformationVo;
-import com.zb.kl.busi.llm.mapper.LlmModelInformationMapper;
-import com.zb.kl.busi.llm.service.ILlmModelInformationService;
-import com.zb.kl.busi.model.entity.ModelCommonEntity;
-import com.zb.kl.busi.table.entity.TableModelInformation;
-import com.zb.kl.busi.table.entity.TableModelProperty;
-import com.zb.kl.busi.table.entity.TableModelService;
-import com.zb.kl.busi.table.entity.TableModelServiceParam;
-import com.zb.kl.busi.table.service.ITableModelPropertyService;
-import com.zb.kl.busi.table.service.ITableModelServiceParamService;
-import com.zb.kl.busi.table.service.ITableModelServiceService;
-import com.zb.kl.busi.table.vo.TableModelInformationVo;
 import com.zb.kl.client.BuilderAspectsClient;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constent;
+import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.*;
 import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
-import com.zb.util.excelOperate.ExcelOperateUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.xxl.sso.core.util.UserInfoUtil;
-import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.Constent;
-import com.zb.kl.common.PageInfo;
 
 /**
  * <p>
@@ -94,42 +78,42 @@ public class LlmModelInformationServiceImpl extends ServiceImpl<LlmModelInformat
     private BuilderAspectsClient aspectsClient;
 
     @Override
-    public APIResponse<List<LlmModelInformation>> getList(LlmModelInformation llmModelInformation){
-        APIResponse<List<LlmModelInformation>> response=new APIResponse<>();
-        try{
-            log.info("LlmModelInformationServiceImpl.getList,列表接口请求参数为:{}",JSONObject.toJSONString(llmModelInformation));
-            List<LlmModelInformation> list=new ArrayList<>();
-            if(ObjectUtil.isNotEmpty(llmModelInformation)){
+    public APIResponse<List<LlmModelInformation>> getList(LlmModelInformation llmModelInformation) {
+        APIResponse<List<LlmModelInformation>> response = new APIResponse<>();
+        try {
+            log.info("LlmModelInformationServiceImpl.getList,列表接口请求参数为:{}", JSONObject.toJSONString(llmModelInformation));
+            List<LlmModelInformation> list = new ArrayList<>();
+            if (ObjectUtil.isNotEmpty(llmModelInformation)) {
                 Map<String, Object> map = objectMapper.convertValue(llmModelInformation, new TypeReference<Map<String, Object>>() {
                 });
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
-                response=APIResponse.success(list);
+                response = APIResponse.success(list);
             }
-            log.info("LlmModelInformationServiceImpl.getList,列表接口响应结果为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
-            log.error("LlmModelInformationServiceImpl.getList,列表接口异常:",e);
+            log.info("LlmModelInformationServiceImpl.getList,列表接口响应结果为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            log.error("LlmModelInformationServiceImpl.getList,列表接口异常:", e);
             throw new GlobalException("列表查询失败！");
         }
         return response;
     }
 
     @Override
-    public APIResponse<PageInfo<LlmModelInformation>> getPage(LlmModelInformationVo llmModelInformation){
-        APIResponse<PageInfo<LlmModelInformation>> response=new APIResponse<>();
-        try{
-            log.info("LlmModelInformationServiceImpl.getPage,列表（分页）接口请求参数为:{}",JSONObject.toJSONString(llmModelInformation));
-            if(ObjectUtil.isNotEmpty(llmModelInformation)){
-                QueryWrapper<LlmModelInformation> qw=new QueryWrapper<>();
+    public APIResponse<PageInfo<LlmModelInformation>> getPage(LlmModelInformationVo llmModelInformation) {
+        APIResponse<PageInfo<LlmModelInformation>> response = new APIResponse<>();
+        try {
+            log.info("LlmModelInformationServiceImpl.getPage,列表（分页）接口请求参数为:{}", JSONObject.toJSONString(llmModelInformation));
+            if (ObjectUtil.isNotEmpty(llmModelInformation)) {
+                QueryWrapper<LlmModelInformation> qw = new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(llmModelInformation, new TypeReference<Map<String, Object>>() {
                 });
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
-                String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
-                size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
+                current = StrUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
+                String size = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_SIZE_KEY);
+                size = StrUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
                 Long pageNo = Long.parseLong(current); //开始页
                 Long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
 //                for(Map.Entry<String,Object> mp:columnMap.entrySet()){
 //                    String key = mp.getKey();
 //                    Object value= mp.getValue();
@@ -138,16 +122,16 @@ public class LlmModelInformationServiceImpl extends ServiceImpl<LlmModelInformat
 //                    }
 //                }
                 String search = null;
-                for(Map.Entry<String,Object> mp:columnMap.entrySet()){
+                for (Map.Entry<String, Object> mp : columnMap.entrySet()) {
                     String key = mp.getKey();
-                    Object value= mp.getValue();
-                    if(ObjectUtil.isNotEmpty(value)){
+                    Object value = mp.getValue();
+                    if (ObjectUtil.isNotEmpty(value)) {
                         if ("name".equals(key) || "code".equals(key)) {
                             if ("name".equals(key)) {
                                 search = String.valueOf(value);
                             }
                         } else {
-                            qw.eq(key,value);
+                            qw.eq(key, value);
                         }
                     }
                 }
@@ -164,10 +148,10 @@ public class LlmModelInformationServiceImpl extends ServiceImpl<LlmModelInformat
                 IPage<LlmModelInformation> page = new Page<>(pageNo, pageSize);
                 IPage<LlmModelInformation> pageInfo = this.page(page, qw);
                 PageInfo<LlmModelInformation> result = PageInfo.page(pageInfo);
-                response=APIResponse.success(result);
+                response = APIResponse.success(result);
             }
             log.info("LlmModelInformationServiceImpl.getPage,列表（分页）接口响应结果为:{}", JSONObject.toJSONString(response));
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("LlmModelInformationServiceImpl.getPage,列表（分页）接口异常:{}", e.getMessage());
             throw new GlobalException("列表（分页）查询失败！");
         }
@@ -203,19 +187,19 @@ public class LlmModelInformationServiceImpl extends ServiceImpl<LlmModelInformat
     }
 
     @Override
-    public APIResponse<Object> saveOrUpdate2(LlmModelInformationVo modelInformationVo){
+    public APIResponse<Object> saveOrUpdate2(LlmModelInformationVo modelInformationVo) {
         APIResponse<Object> response = APIResponse.failure();
-        try{
-            log.info("LlmModelInformationServiceImpl.saveOrUpdate2, 模型（LLM）保存或更新接口的请求参数为:{}",JSONObject.toJSONString(modelInformationVo));
+        try {
+            log.info("LlmModelInformationServiceImpl.saveOrUpdate2, 模型（LLM）保存或更新接口的请求参数为:{}", JSONObject.toJSONString(modelInformationVo));
             APIResponse<Object> checkResponse = checkModelInformation(modelInformationVo);
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
                 return checkResponse;
             }
             // 模型属性保存
-            if(StrUtil.isNotBlank(modelInformationVo.getId())){
+            if (StrUtil.isNotBlank(modelInformationVo.getId())) {
                 modelInformationVo.setUpdaterId(commonInterface.getUserId());
                 modelInformationVo.setUpdateTime(LocalDateTime.now());
-            }else {
+            } else {
                 modelInformationVo.setId(IdUtil.simpleUUID());
                 modelInformationVo.setDeleted(false);
                 modelInformationVo.setCreatorId(commonInterface.getUserId());
@@ -226,8 +210,8 @@ public class LlmModelInformationServiceImpl extends ServiceImpl<LlmModelInformat
                 modelInformationVo.setAspectType(AspectType.LLM.getName());
             }
             boolean flag = this.saveOrUpdate(modelInformationVo);
-            if(flag){
-                response = APIResponse.success(0,"成功!", modelInformationVo.getId());
+            if (flag) {
+                response = APIResponse.success(0, "成功!", modelInformationVo.getId());
                 if (CollectionUtil.isNotEmpty(modelInformationVo.getPropertyList())) {
                     for (LlmModelProperty property : modelInformationVo.getPropertyList()) {
                         property.setModelId(modelInformationVo.getId());
@@ -240,11 +224,11 @@ public class LlmModelInformationServiceImpl extends ServiceImpl<LlmModelInformat
                         throw new GlobalException("数据表模型(DataTable)属性列表保存失败！");
                     }
                 }
-            }else {
-                response=APIResponse.failure(1,"失败!");
+            } else {
+                response = APIResponse.failure(1, "失败!");
             }
-            log.info("LlmModelInformationServiceImpl.saveOrUpdate2, 模型（LLM）保存或更新接口的响应结果为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
+            log.info("LlmModelInformationServiceImpl.saveOrUpdate2, 模型（LLM）保存或更新接口的响应结果为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
             log.error("LlmModelInformationServiceImpl.saveOrUpdate2, 模型（LLM）保存或更新接口的异常:{}", e.getMessage());
             throw new GlobalException("模型（LLM）保存或更新失败！");
         }
@@ -253,10 +237,10 @@ public class LlmModelInformationServiceImpl extends ServiceImpl<LlmModelInformat
 
     @Override
     public APIResponse<Object> deleteByIds(String ids) {
-        APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
-        try{
-            log.info("LlmModelInformationServiceImpl.deleteByIds, 模型（LLM）删除请求参数为:{}",ids);
-            if(StrUtil.isNotBlank(ids)){
+        APIResponse<Object> response = APIResponse.failure(1, "删除失败!");
+        try {
+            log.info("LlmModelInformationServiceImpl.deleteByIds, 模型（LLM）删除请求参数为:{}", ids);
+            if (StrUtil.isNotBlank(ids)) {
                 List<String> idList = StrUtil.split(ids, ",");
                 // 需要删除属性、服务，且需调用构建服务删除孪生体
                 for (String modelId : idList) {
@@ -281,12 +265,12 @@ public class LlmModelInformationServiceImpl extends ServiceImpl<LlmModelInformat
                 }
                 // 删除模型基本信息
                 boolean flag = this.removeByIds(idList);
-                if(flag){
-                    response = APIResponse.success(0,"删除成功!", idList);
+                if (flag) {
+                    response = APIResponse.success(0, "删除成功!", idList);
                 }
             }
-            log.info("LlmModelInformationServiceImpl.deleteByIds, 模型（LLM）删除响应结果为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
+            log.info("LlmModelInformationServiceImpl.deleteByIds, 模型（LLM）删除响应结果为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
             log.error("LlmModelInformationServiceImpl.deleteByIds, 模型（LLM）删除异常:{}", e.getMessage());
             throw new GlobalException(" 模型（LLM）删除失败！");
         }
@@ -303,7 +287,7 @@ public class LlmModelInformationServiceImpl extends ServiceImpl<LlmModelInformat
             LambdaQueryWrapper<LlmModelInformation> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(LlmModelInformation::getCode, modelInformationVo.getCode());
             List<LlmModelInformation> list = this.list(wrapper);
-            if (!list.isEmpty()){
+            if (!list.isEmpty()) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code:" + modelInformationVo.getCode() + "]已存在！");
             }
             // 检查名称是否重复
@@ -324,7 +308,7 @@ public class LlmModelInformationServiceImpl extends ServiceImpl<LlmModelInformat
             LambdaQueryWrapper<LlmModelInformation> codeWrapper = new LambdaQueryWrapper<>();
             codeWrapper.eq(LlmModelInformation::getCode, modelInformationVo.getCode());
             List<LlmModelInformation> codeList = this.list(codeWrapper);
-            if (codeList.size() > 1){
+            if (codeList.size() > 1) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code:" + modelInformationVo.getCode() + "]已存在！");
             }
             // 检查名称是否重复
@@ -615,7 +599,7 @@ public class LlmModelInformationServiceImpl extends ServiceImpl<LlmModelInformat
             Map<String, Object> map = new HashMap<>();
             map.put("source", modelService.getSource());
             //drools规则时，将规则用到的属性放到drools_rule_text_obj,规则执行时用
-            if (ProcessType.DROOLS.name().equalsIgnoreCase(modelService.getProcessType()) && !CharSequenceUtil.isEmpty(modelService.getExtraInfo())){
+            if (ProcessType.DROOLS.name().equalsIgnoreCase(modelService.getProcessType()) && !CharSequenceUtil.isEmpty(modelService.getExtraInfo())) {
                 map.put("drools_rule_text_obj", modelService.getExtraInfo());
             }
             serviceImplementationDefinition.setExtraInfos(map);
