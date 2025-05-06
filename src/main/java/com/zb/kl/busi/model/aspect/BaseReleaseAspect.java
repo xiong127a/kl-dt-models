@@ -123,7 +123,7 @@ public abstract class BaseReleaseAspect {
         String respString = JSONObject.toJSONString(response);
         String method = joinPoint.getTarget() + joinPoint.getSignature().getName();
         log.info("[Method execution] {}:{}", method, respString);
-        if (method.contains(TableModelInformationController.class.getSimpleName()) && method.contains("delete")) {
+        if (method.contains(this.getMainControllerClass().getSimpleName()) && method.contains("delete")) {
             // 排除掉数字模型删除
             return;
         }
@@ -146,4 +146,6 @@ public abstract class BaseReleaseAspect {
     protected abstract APIResponse<Object> release(String modelId);
 
     protected abstract String getType();
+
+    protected abstract Class<?> getMainControllerClass();
 }

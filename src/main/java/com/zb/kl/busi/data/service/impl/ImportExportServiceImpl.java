@@ -172,6 +172,9 @@ public class ImportExportServiceImpl implements IImportExportService {
         if (opeChain.contains(modelName)) {
             return;
         }
+        if (ModelType.DigitalTwin.name().equals(modelName)) {
+            return;
+        }
         opeChain.add(modelName);
         if (modelName.startsWith("DT_")) {
             /* --- 查询当前模型的依赖文件是否存在 --- */
