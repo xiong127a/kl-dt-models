@@ -580,12 +580,12 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         String entityId = null;
         try {
             // 孪生体与组织关系
-            String relationCode = modelRelation(request, request.getTwinCode());
+//            String relationCode = modelRelation(request, request.getTwinCode());
             /**
              * 3.添加实体
              * {"code":0,"msg":"请求成功！","data":{"schema":[{"code":"status","dataType":"BOOLEAN","ordinal":0},{"code":"message","dataType":"STRING","ordinal":0}],"data":[{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]}}
              */
-            APIResponse addOrgEntityResponse = addOrganizationEntity(request, relationCode);
+            APIResponse addOrgEntityResponse = addOrganizationEntity(request);
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), addOrgEntityResponse.getCode())) {
                 throw new GlobalException(addOrgEntityResponse.getMsg());
             }
@@ -731,10 +731,10 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         // 孪生体与组织关系
         String relationCode = null;
         String relationName = null;
-        if(entityType == 2){
-            relationName = "包含";
-            relationCode = modelRelation(vo, vo.getTwinCode());
-        }
+//        if(entityType == 2){
+//            relationName = "包含";
+//            relationCode = modelRelation(vo, vo.getTwinCode());
+//        }
 
         String[] entityIdArray = entityIds.split(",");
         for(String entityId : entityIdArray){
@@ -772,7 +772,6 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     /**
      * 更新实体
      * @param request
-     * @param relationCode
      * @return
      */
     public APIResponse updateOrganizationEntity(EntityAndRelationAddVo request) {
@@ -798,7 +797,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         }
     }
 
-    public APIResponse addOrganizationEntity(EntityAndRelationAddVo request, String relationCode) {
+    public APIResponse addOrganizationEntity(EntityAndRelationAddVo request) {
         //2.通过网关创建实体
         String url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/addOrganizationEntity";
         Map<String, Object> requestMap = new HashMap<>();
@@ -807,7 +806,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         requestMap.put("description", request.getDescription());
         requestMap.put("organizationId", request.getOrganizationId());
         requestMap.put("relationOrigin", "2");
-        requestMap.put("relationCode", relationCode);
+        requestMap.put("relationCode", "REF_org_include_entity");
         requestMap.put("relationName", "包含");
         requestMap.put("twinCode", request.getTwinCode());
         requestMap.put("twinName", request.getTwinName());
