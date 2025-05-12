@@ -1,16 +1,12 @@
 package com.zb.kl.busi.digitaltwin.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import java.util.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -24,7 +20,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("digital_twin_property")
-@ApiModel(value = "孪生体属性和孪生体关系的表对象", description = "孪生体属性和孪生体关系的表对象")
+@Schema(title = "孪生体属性和孪生体关系的表对象", description = "孪生体属性和孪生体关系的表对象")
 public class DigitalTwinProperty2 implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -33,7 +29,7 @@ public class DigitalTwinProperty2 implements Serializable {
      * 菜单id
     */
     
-    @ApiModelProperty("菜单id")
+    @Schema(description = "菜单id")
     @TableId("id")
     private String id;
 
@@ -41,7 +37,7 @@ public class DigitalTwinProperty2 implements Serializable {
      * 名称、关系名称
     */
     
-    @ApiModelProperty("名称、关系名称")
+    @Schema(description = "名称、关系名称")
     @TableField("name")
     private String name;
 
@@ -49,14 +45,14 @@ public class DigitalTwinProperty2 implements Serializable {
      * 显示名称
     */
     
-    @ApiModelProperty("编码")
+    @Schema(description = "编码")
     private String code;
 
-    @ApiModelProperty("模型名称")
+    @Schema(description = "模型名称")
     @TableField(exist = false)
     private String modelName;
 
-    @ApiModelProperty("模型的显示名称，和模型名称拼接的时候用")
+    @Schema(description = "模型的显示名称，和模型名称拼接的时候用")
     @TableField(exist = false)
     private String modelShowName;
 
@@ -64,19 +60,19 @@ public class DigitalTwinProperty2 implements Serializable {
      * 所属孪生体(digital_twin_manage_menu表的id)
     */
     
-    @ApiModelProperty("所属孪生体(digital_twin_manage_menu表的id)")
+    @Schema(description = "所属孪生体(digital_twin_manage_menu表的id)")
     @TableField("dtmm_id")
     private String dtmmId;
 
     @TableField(exist = false)
-    @ApiModelProperty("所属孪生体(展示用这个)")
+    @Schema(description = "所属孪生体(展示用这个)")
     private String twinName;
 
     /**
      * (数字模型的ID)对应模型的基本信息的id(aspect_model_information表的主键id)
     */
     
-    @ApiModelProperty("(数字模型的ID)对应模型的基本信息的id(aspect_model_information表的主键id)")
+    @Schema(description = "(数字模型的ID)对应模型的基本信息的id(aspect_model_information表的主键id)")
     @TableField("aspect_id")
     private String aspectId;
 
@@ -84,7 +80,7 @@ public class DigitalTwinProperty2 implements Serializable {
      * 类型: 1:自定义 2:模型引用
     */
     @JsonIgnore
-    @ApiModelProperty("类型: 1:自定义 2:模型引用")
+    @Schema(description = "类型: 1:自定义 2:模型引用")
     @TableField("model")
     private String model;
 
@@ -92,7 +88,7 @@ public class DigitalTwinProperty2 implements Serializable {
      * 创建时间
     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @ApiModelProperty("创建时间")
+    @Schema(description = "创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
 
@@ -100,7 +96,7 @@ public class DigitalTwinProperty2 implements Serializable {
      * 修改时间
     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @ApiModelProperty("修改时间")
+    @Schema(description = "修改时间")
     @TableField("update_time")
     private LocalDateTime updateTime;
 
@@ -108,7 +104,7 @@ public class DigitalTwinProperty2 implements Serializable {
      * 创建者的id
     */
     @JsonIgnore
-    @ApiModelProperty("创建者的id")
+    @Schema(description = "创建者的id")
     @TableField("create_user_id")
     private String createUserId;
 
@@ -116,7 +112,7 @@ public class DigitalTwinProperty2 implements Serializable {
      * 更新者的id
     */
     @JsonIgnore
-    @ApiModelProperty("更新者的id")
+    @Schema(description = "更新者的id")
     @TableField("update_user_id")
     private String updateUserId;
 
@@ -124,7 +120,7 @@ public class DigitalTwinProperty2 implements Serializable {
      * 其它附加信息，暂时不用
     */
     @JsonIgnore
-    @ApiModelProperty("其它附加信息，暂时不用")
+    @Schema(description = "其它附加信息，暂时不用")
     @TableField("extraInfo")
     private String extraInfo;
 
@@ -132,7 +128,7 @@ public class DigitalTwinProperty2 implements Serializable {
      * 属性描述(描述信息)
     */
     
-    @ApiModelProperty("属性描述(描述信息)")
+    @Schema(description = "属性描述(描述信息)")
     @TableField("description")
     private String description;
 
@@ -140,7 +136,7 @@ public class DigitalTwinProperty2 implements Serializable {
      * 逻辑删除状态 1：未删除；2：已删除
     */
     @JsonIgnore
-    @ApiModelProperty("逻辑删除状态 1：未删除；2：已删除")
+    @Schema(description = "逻辑删除状态 1：未删除；2：已删除")
     @TableField("delete_flag")
     private String deleteFlag;
 

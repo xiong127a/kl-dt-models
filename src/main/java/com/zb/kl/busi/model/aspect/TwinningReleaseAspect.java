@@ -8,7 +8,6 @@ import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtcommons.common.exceptions.StatusCode;
 import com.zb.kl.kldtcommons.utils.response.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
@@ -17,12 +16,10 @@ import org.aspectj.lang.annotation.*;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * .

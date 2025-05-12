@@ -1,7 +1,6 @@
 package com.zb.kl.busi.abilityCenter.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import java.io.Serializable;
@@ -11,27 +10,27 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
-@ApiModel(value = "孪生体对象", description = "孪生体对象")
+@Schema(title = "孪生体对象", description = "孪生体对象")
 public class AbilityCenterDigitalTwinRelation implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @ApiModelProperty("孪生体关系主键id")
+    @Schema(description = "孪生体关系主键id")
     private String id;
 
-    @ApiModelProperty("关系名称")
+    @Schema(description = "关系名称")
     private String name;
 
-    @ApiModelProperty("所属孪生体,本身的树节点id")
+    @Schema(description = "所属孪生体,本身的树节点id")
     private String twinId;
 
-    @ApiModelProperty("所属孪生体,本身的树节点的名称")
+    @Schema(description = "所属孪生体,本身的树节点的名称")
     private String twinName;
 
-    @ApiModelProperty("相关孪生体的id")
+    @Schema(description = "相关孪生体的id")
     private String twinRelationId;
 
-    @ApiModelProperty("相关孪生体的名称")
+    @Schema(description = "相关孪生体的名称")
     private String twinRelationName;
 
 

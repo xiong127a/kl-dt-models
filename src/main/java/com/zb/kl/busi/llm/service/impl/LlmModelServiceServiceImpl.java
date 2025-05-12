@@ -22,11 +22,6 @@ import com.zb.kl.busi.llm.mapper.LlmModelServiceMapper;
 import com.zb.kl.busi.llm.service.ILlmModelServiceService;
 import com.zb.kl.busi.model.entity.ModelBaseEntity;
 import com.zb.kl.busi.model.service.impl.ModelCommonServiceImpl;
-import com.zb.kl.busi.table.entity.TableModelInformation;
-import com.zb.kl.busi.table.entity.TableModelService;
-import com.zb.kl.busi.table.entity.TableModelServiceParam;
-import com.zb.kl.busi.table.vo.TableModelServiceParamVo;
-import com.zb.kl.busi.table.vo.TableModelServiceVo;
 import com.zb.kl.client.BuilderAspectsClient;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
@@ -56,7 +51,7 @@ import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * <p>

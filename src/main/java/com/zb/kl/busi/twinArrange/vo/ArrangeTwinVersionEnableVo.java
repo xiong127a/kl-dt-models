@@ -1,8 +1,7 @@
 package com.zb.kl.busi.twinArrange.vo;
 
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -13,24 +12,24 @@ import lombok.Data;
  * @author gxc
  * @since 2024-02-27 14:39:59
  */
-@ApiModel(value = "孪生体编排版本对象",description = "孪生体编排版本对象")
+@Schema(title = "孪生体编排版本对象",description = "孪生体编排版本对象")
 @Data
 public class ArrangeTwinVersionEnableVo {
 
 
-    @ApiModelProperty("主键id")
+    @Schema(description = "主键id")
     private String id;
 
-    @ApiModelProperty("孪生体模型id")
+    @Schema(description = "孪生体模型id")
     private String tid;
 
-    @ApiModelProperty("版本号")
+    @Schema(description = "版本号")
     private String version;
 
-    @ApiModelProperty("是否启用")
+    @Schema(description = "是否启用")
     private Boolean enabled;
 
-    @ApiModelProperty("模型定义")
+    @Schema(description = "模型定义")
     private String data;
 
 }

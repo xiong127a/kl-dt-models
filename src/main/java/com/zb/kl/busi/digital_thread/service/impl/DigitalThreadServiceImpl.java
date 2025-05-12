@@ -51,9 +51,9 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
-import javax.servlet.ServletOutputStream;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.annotation.Resource;
+import jakarta.servlet.ServletOutputStream;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -324,7 +324,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
             Long digitalThreadCode = CodeGenerateUtil.getInstance().genCode();
             DigitalThreadEntity entity = DigitalThreadEntity.builder()
                     .projectCode(projectCode)
-                    .userId(user.getUserId())
+                    .userId(Long.valueOf(user.getUserId()))
                     .username(user.getNickName())
                     .code(digitalThreadCode)
                     .name(name)
@@ -388,7 +388,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
             //1.调刘成接口构建孪生体
             DigitalThreadDefinitionRequest request = DigitalThreadDefinitionRequest.builder()
-                    .userId(user.getUserId())
+                    .userId(Long.valueOf(user.getUserId()))
                     .username(user.getNickName())
                     .projectCode(entity.getProjectCode())
                     .belongEntityCode(entity.getBelongEntityCode())
@@ -469,7 +469,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
         // 调用构建模块撤销数字线程
         RestTemplate restTemplate = this.restTemplateBuilder.build();
         DigitalThreadRequest request = DigitalThreadRequest.builder()
-                .userId(user.getUserId())
+                .userId(Long.valueOf(user.getUserId()))
                 .username(user.getUserName())
                 .projectCode(entity.getProjectCode())
                 .digitalThreadCode(entity.getCode())
@@ -648,7 +648,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
                 .globalParams(globalParams)
                 .description(description).build();
         //更新model里的数字线程，不更新DS
-        this.updateDigitalThread(user.getUserId(), user.getNickName(), digitalThread, tasks, relations);
+        this.updateDigitalThread(Long.valueOf(user.getUserId()), user.getNickName(), digitalThread, tasks, relations);
         //先撤销DS里的数字线程，再发布，因为现在改成保存即发布了，没有发布操作了，更新时需要将DS里的数字线程先撤销(删除)，再发布（新增）
         //撤销数字线程，即删除DS里的数字线程
         this.revokeDigitalThread(projectCode, code);
@@ -727,7 +727,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         DigitalThreadData data = new DigitalThreadData();
         for (DigitalThreadEntity digitalThread : digitalThreads) {
-            this.buildDigitalThreadData(targetProjectCode, user.getUserId(), user.getNickName(), digitalThread,
+            this.buildDigitalThreadData(targetProjectCode, Long.valueOf(user.getUserId()), user.getNickName(), digitalThread,
                     digitalThreadTaskMap.get(digitalThread.getCode()), relationMap.get(digitalThread.getCode()), data,
                     StringEnum.COPY.getCode());
         }
@@ -880,7 +880,7 @@ public class DigitalThreadServiceImpl extends ServiceImpl<DigitalThreadMapper, D
 
         DigitalThreadData data = new DigitalThreadData();
         for (DigitalThreadInfoVo digitalThread : digitalThreadInfos) {
-            this.buildDigitalThreadData(projectCode, user.getUserId(), user.getNickName(), digitalThread.getDigitalThread(),
+            this.buildDigitalThreadData(projectCode, Long.valueOf(user.getUserId()), user.getNickName(), digitalThread.getDigitalThread(),
                     digitalThread.getTasks(), digitalThread.getRelations(), data, StringEnum.IMPORT.getCode());
         }
 

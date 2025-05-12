@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 定时任务开关： true 开启；false 关闭（yml scheduled.enable）

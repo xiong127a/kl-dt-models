@@ -4,21 +4,21 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.RuntimeUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
-import com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DataSourceProperty;
+import com.baomidou.dynamic.datasource.creator.DataSourceProperty;
 import com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties;
 import com.zb.kl.busi.data.service.impl.BackupServiceImpl;
 import com.zb.kl.busi.data.service.impl.RestoreServiceImpl;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
@@ -31,7 +31,7 @@ import java.util.Map;
  * @since 2024-12-02
  */
 @Slf4j
-@Api(tags = "备份恢复")
+@Tag(name = "备份恢复")
 @RestController
 @RequestMapping("/backupRestore")
 public class BackupRestoreController {
@@ -43,10 +43,13 @@ public class BackupRestoreController {
     @Resource
     private DynamicDataSourceProperties properties;
 
-    @ApiOperation(value = "备份")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "json", value = "版本号JSON", paramType = "query", dataType = "JSON")
-    })
+    @Operation(
+            summary = "备份",
+            description = "备份",
+            parameters = {
+                    @Parameter(name = "json", description = "版本号JSON")
+            }
+    )
     @PostMapping("/backup")
 //    public APIResponse<Object> backup(@RequestParam(value = "version", required = false) String version) {
     public APIResponse<Object> backup(@RequestBody(required = false) JSONObject json) {
@@ -55,10 +58,13 @@ public class BackupRestoreController {
         return backupService.backupAll(json.getString("version"));
     }
 
-    @ApiOperation(value = "恢复")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "json", value = "对象名JSON", paramType = "query", dataType = "JSON")
-    })
+    @Operation(
+            summary = "恢复",
+            description = "恢复",
+            parameters = {
+                    @Parameter(name = "json", description = "对象名JSON")
+            }
+    )
     @PostMapping("/restore")
     public APIResponse<Object> restore(@RequestBody JSONObject json) {
         log.info("enter BackupRestoreController.restore::json::{}", json);
@@ -69,7 +75,7 @@ public class BackupRestoreController {
         return restoreService.restoreAll(objectName);
     }
 
-    @ApiOperation(value = "恢复（上传）", notes = "恢复（上传）")
+    @Operation(summary = "恢复（上传）", description = "恢复（上传）")
     @PostMapping("/uploadAndRestore")
     public APIResponse<Object> uploadAndRestore(@RequestParam(value = "multipartFile") @RequestPart MultipartFile multipartFile) throws Exception {
         if (multipartFile == null || multipartFile.isEmpty()) {
@@ -90,7 +96,7 @@ public class BackupRestoreController {
 //        return entityService.filesUpload(id, fileName, file);
 //    }
 
-    @ApiOperation(value = "没课", notes = "没课", hidden = true)
+    @Operation(summary = "没课", description = "没课", hidden = true)
     @PostMapping("/meike")
     public APIResponse<Object> meike() throws Exception {
         Map<String, DataSourceProperty> datasource = properties.getDatasource();
@@ -101,7 +107,7 @@ public class BackupRestoreController {
         return APIResponse.success();
     }
 
-    @ApiOperation(value = "没课2", notes = "没课2", hidden = true)
+    @Operation(summary = "没课2", description = "没课2", hidden = true)
     @PostMapping("/meike2")
     public APIResponse<Object> meike2() throws Exception {
         String databaseName = "kl_dt_models";
@@ -114,11 +120,15 @@ public class BackupRestoreController {
         return APIResponse.success(result);
     }
 
-    @ApiOperation(value = "没课3", notes = "没课3", hidden = true)
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "command", value = "命令", paramType = "query", dataType = "String",example = "mysqldump -uroot -pJd2019 -h192.168.5.163 kl_dt_models  --ignore-table=kl_dt_models.backup_restore_record"),
-            @ApiImplicitParam(name = "destFile", value = "目标文件", paramType = "query", dataType = "String",example = "/opt/test_dump.kld")
-    })
+    @Operation(
+            summary = "没课3",
+            description = "没课3",
+            hidden = true,
+            parameters = {
+                    @Parameter(name = "command", description = "命令", example = "mysqldump -uroot -pJd2019 -h192.168.5.163 kl_dt_models  --ignore-table=kl_dt_models.backup_restore_record"),
+                    @Parameter(name = "destFile", description = "目标文件", example = "/opt/test_dump.kld")
+            }
+    )
     @PostMapping("/meike3")
     public APIResponse<Object> meike3(String command, String destFile) throws Exception {
         String content = RuntimeUtil.execForStr(command);
@@ -127,11 +137,15 @@ public class BackupRestoreController {
         return APIResponse.success(content);
     }
 
-    @ApiOperation(value = "没课4", notes = "没课4", hidden = true)
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "command", value = "命令", paramType = "query", dataType = "String",example = "mysqldump -uroot -pJd2019 -h192.168.5.163 kl_dt_models  --ignore-table=kl_dt_models.backup_restore_record"),
-            @ApiImplicitParam(name = "destFile", value = "目标文件", paramType = "query", dataType = "String",example = "/opt/test_dump.kld")
-    })
+    @Operation(
+            summary = "没课4",
+            description = "没课4",
+            hidden = true,
+            parameters = {
+                    @Parameter(name = "command", description = "命令", example = "mysqldump -uroot -pJd2019 -h192.168.5.163 kl_dt_models  --ignore-table=kl_dt_models.backup_restore_record"),
+                    @Parameter(name = "destFile", description = "目标文件", example = "/opt/test_dump.kld")
+            }
+    )
     @PostMapping("/meike4")
     public APIResponse<Object> meike4(String command, String destFile) throws Exception {
 //        String content = RuntimeUtil.execForStr(command);

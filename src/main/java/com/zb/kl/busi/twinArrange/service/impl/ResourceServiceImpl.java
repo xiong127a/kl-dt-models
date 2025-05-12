@@ -9,12 +9,8 @@ import com.zb.kl.kldtskeleton.parser.managers.InternalScriptFunctionLibraryManag
 import com.zb.kl.kldtskeleton.skeleton.ResourceModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.yaml.snakeyaml.TypeDescription;
-import org.yaml.snakeyaml.Yaml;
-import org.yaml.snakeyaml.constructor.Constructor;
 
-import javax.annotation.Resource;
-import java.io.InputStream;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

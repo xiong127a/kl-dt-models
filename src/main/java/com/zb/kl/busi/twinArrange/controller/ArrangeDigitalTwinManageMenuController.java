@@ -16,17 +16,17 @@ import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Objects;
 
@@ -39,7 +39,7 @@ import java.util.Objects;
  * @since 2024-01-18 14:44:19
  */
 @Slf4j
-@Api(value = "孪生体编排表控制器", tags = "孪生体编排表控制器")
+@Tag(name = "孪生体编排表控制器", description = "孪生体编排表控制器")
 @RestController
 @RequestMapping("/arrangeDigitalTwinManageMenu")
 public class ArrangeDigitalTwinManageMenuController {
@@ -47,7 +47,7 @@ public class ArrangeDigitalTwinManageMenuController {
     @Resource
     private IArrangeDigitalTwinManageMenuService arrangeDigitalTwinManageMenuService;
 
-    @ApiOperation(value = "孪生体编排表的分页查询列表", notes = "孪生体编排表的分页查询列表")
+    @Operation(summary = "孪生体编排表的分页查询列表", description = "孪生体编排表的分页查询列表")
     @GetMapping(value = "/getArrangeDigitalTwinManageMenuPageList")
     public APIResponse<PageInfo<ArrangeDigitalTwinManageMenu>> getArrangeDigitalTwinManageMenuPageList(ArrangeDigitalTwinManageMenuVo arrangeDigitalTwinManageMenu) {
         log.info("ArrangeDigitalTwinManageMenuController.getArrangeDigitalTwinManageMenuPageList:孪生体编排表的分页查询列表请求参数为:{}", JSON.toJSONString(arrangeDigitalTwinManageMenu));
@@ -56,7 +56,7 @@ public class ArrangeDigitalTwinManageMenuController {
         return response;
     }
 
-    @ApiOperation(value = "孪生体编排基本信息保存", notes = "孪生体编排基本信息保存")
+    @Operation(summary = "孪生体编排基本信息保存", description = "孪生体编排基本信息保存")
     @PostMapping(value = "/twinSaveOrUpdate")
     public APIResponse<Void> twinSaveOrUpdate(@RequestBody ArrangeDigitalTwinManageMenu arrangeDigitalTwinManageMenu) {
         log.info("ArrangeDigitalTwinManageMenuController.twinSaveOrUpdate:孪生体编排基本信息保存请求参数为:{}", JSON.toJSONString(arrangeDigitalTwinManageMenu));
@@ -64,11 +64,14 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success();
     }
 
-    @ApiOperation(value = "孪生体编排查询详情", notes = "孪生体编排查询详情")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
-    })
+    @Operation(
+            summary = "孪生体编排查询详情",
+            description = "孪生体编排查询详情",
+            parameters = {
+                    @Parameter(name = "twinId", description = "孪生体主键id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityId", description = "能力中心id", required = true, example = "11", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/findArrangeTwinById")
     public APIResponse<ArrangeDigitalTwinManageMenu> findArrangeTwinById(String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.findArrangeTwinById:孪生体编排查询详情请求参数为:twinId{}， abilityId{}", twinId, abilityId);
@@ -77,11 +80,14 @@ public class ArrangeDigitalTwinManageMenuController {
         return response;
     }
 
-    @ApiOperation(value = "孪生体删除", notes = "孪生体删除")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
-    })
+    @Operation(
+            summary = "孪生体删除",
+            description = "孪生体删除",
+            parameters = {
+                    @Parameter(name = "twinId", description = "孪生体主键id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityId", description = "能力中心id", required = true, example = "11", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/deleteArrangeTwinByTwinId")
     public APIResponse<Void> deleteArrangeTwinByTwinId(String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.deleteArrangeTwinByTwinId:孪生体编排删除请求参数为:twinId{}， abilityId{}", twinId, abilityId);
@@ -94,11 +100,14 @@ public class ArrangeDigitalTwinManageMenuController {
      *@author wangxy
      *@since 2024-04-02
      */
-    @ApiOperation(value = "同步已编排孪生体", notes = "同步已编排孪生体")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
-    })
+    @Operation(
+            summary = "同步已编排孪生体",
+            description = "同步已编排孪生体",
+            parameters = {
+                    @Parameter(name = "twinId", description = "孪生体主键id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityId", description = "能力中心id", required = true, example = "11", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/syncArrangedTwin")
     public APIResponse<Void> syncArrangedTwin(String twinId, String abilityId) {
 
@@ -109,11 +118,14 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success();
     }
 
-    @ApiOperation(value = "发布编排孪生体", notes = "发布编排孪生体")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
-    })
+    @Operation(
+            summary = "发布编排孪生体",
+            description = "发布编排孪生体",
+            parameters = {
+                    @Parameter(name = "twinId", description = "孪生体主键id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityId", description = "能力中心id", required = true, example = "11", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/publishArrangeTwin")
     public APIResponse<Void> publishArrangeTwin(String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.publishArrangeTwin:发布编排孪生体删除请求参数为:twinId{}， abilityId{}", twinId, abilityId);
@@ -121,11 +133,14 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success();
     }
 
-    @ApiOperation(value = "撤销发布编排孪生体", notes = "撤销发布编排孪生体")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
-    })
+    @Operation(
+            summary = "撤销发布编排孪生体",
+            description = "撤销发布编排孪生体",
+            parameters = {
+                    @Parameter(name = "twinId", description = "孪生体主键id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityId", description = "能力中心id", required = true, example = "11", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/unpublishArrangeTwin")
     public APIResponse<Void> unpublishArrangeTwin(String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.unpublishArrangeTwin:撤销发布编排孪生体请求参数为:twinId{}， abilityId{}", twinId, abilityId);
@@ -143,12 +158,15 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success();
     }*/
 
-    @ApiOperation(value = "已发布孪生体查询详情", notes = "已发布孪生体查询详情-查询构建后的")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "arrangeTwinId", value = "孪生体编排id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "能力中心id", dataType = "String", required = true, example = "11")
-    })
+    @Operation(
+            summary = "已发布孪生体查询详情",
+            description = "已发布孪生体查询详情-查询构建后的",
+            parameters = {
+                    @Parameter(name = "arrangeTwinId", description = "孪生体编排id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "twinId", description = "孪生体主键id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityId", description = "能力中心id", required = true, example = "11", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/getPublishTwinDetail")
     public APIResponse<TwinningDefinition> getPublishTwinDetail(String twinId, String abilityId, String arrangeTwinId) {
         log.info("ArrangeDigitalTwinManageMenuController.getPublishTwinDetail:已发布孪生体查询详情请求参数为twinId:{}, abilityId:{}， arrangeTwinId：{}", twinId, abilityId, arrangeTwinId);
@@ -160,11 +178,14 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success(publishTwinDetail);
     }
 
-    @ApiOperation(value = "已发布模型查询详情", notes = "已发布模型查询详情-查询构建后的")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "aspectId", value = "模型主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "propertyName", value = "孪生体属性名称", dataType = "String", required = true, example = "10")
-    })
+    @Operation(
+            summary = "已发布模型查询详情",
+            description = "已发布模型查询详情-查询构建后的",
+            parameters = {
+                    @Parameter(name = "aspectId", description = "模型主键id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "propertyName", description = "孪生体属性名称", required = true, example = "10", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/getPublishAspectDetail")
     public APIResponse<JSONObject> getPublishAspectDetail(String aspectId, String propertyName) {
         log.info("ArrangeDigitalTwinManageMenuController.getPublishAspectDetail:已发布模型查询详情： aspectId:{}, propertyName:{}", aspectId, propertyName);
@@ -186,12 +207,15 @@ public class ArrangeDigitalTwinManageMenuController {
     }
 
 
-    @ApiOperation(value = "授权保存", notes = "授权保存")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "twinIds", value = "孪生体主键id列表", dataType = "String", required = true, example = "10,11"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "所在能力中心", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityIds", value = "被授权能力中心ids,多个用逗号拼接", dataType = "String", required = true, example = "11,12")
-    })
+    @Operation(
+            summary = "授权保存",
+            description = "授权保存",
+            parameters = {
+                    @Parameter(name = "twinIds", description = "孪生体主键id列表", required = true, example = "10,11", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityId", description = "所在能力中心", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityIds", description = "被授权能力中心ids,多个用逗号拼接", required = true, example = "11,12", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/authorization")
     public APIResponse<String> authorization(String twinIds, String abilityIds, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.authorization:twinIds:{}, abilityIds:{}, abilityId:{}", twinIds, abilityIds, abilityId);
@@ -200,11 +224,14 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success(response);
     }
 
-    @ApiOperation(value = "能力中心列表", notes = "能力中心列表-孪生体编排基本信息使用")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "所在能力中心", dataType = "String", required = true, example = "10")
-    })
+    @Operation(
+            summary = "能力中心列表",
+            description = "能力中心列表-孪生体编排基本信息使用",
+            parameters = {
+                    @Parameter(name = "twinId", description = "孪生体主键id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityId", description = "所在能力中心", required = true, example = "10", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/twinAbilityList")
     public APIResponse<List<AbilityCenterVo>> twinAbilityList(String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.twinAbilityList:twinId:{}, abilityId:{}", twinId, abilityId);
@@ -213,11 +240,14 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success(response);
     }
 
-    @ApiOperation(value = "计算中心列表", notes = "计算中心列表-孪生体编排基本信息使用")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "所在能力中心", dataType = "String", required = true, example = "10")
-    })
+    @Operation(
+            summary = "计算中心列表",
+            description = "计算中心列表-孪生体编排基本信息使用",
+            parameters = {
+                    @Parameter(name = "twinId", description = "孪生体主键id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityId", description = "所在能力中心", required = true, example = "10", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/twinCalculateList")
     public APIResponse<List<TwinCalculateCenterEntity>> twinCalculateList(String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.twinCalculateList孪生体计算中心列表请求参数：twinId:{}, abilityId:{}", twinId, abilityId);
@@ -226,11 +256,14 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success(response);
     }
 
-    @ApiOperation(value = "树形图", notes = "树形图")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "所在能力中心", dataType = "String", required = true, example = "10")
-    })
+    @Operation(
+            summary = "树形图",
+            description = "树形图",
+            parameters = {
+                    @Parameter(name = "twinId", description = "孪生体主键id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityId", description = "所在能力中心", required = true, example = "10", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/twinTree")
     public APIResponse<TwinTreeVo> twinTree(String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.twinTree:twinId:{}, abilityId:{}", twinId, abilityId);
@@ -239,32 +272,41 @@ public class ArrangeDigitalTwinManageMenuController {
         return APIResponse.success(response);
     }
 
-    @ApiOperation(value = "孪生体导出", notes = "孪生体导出")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(paramType = "query", name = "processType", value = "类型", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "所在能力中心", dataType = "String", required = true, example = "10")
-    })
+    @Operation(
+            summary = "孪生体导出",
+            description = "孪生体导出",
+            parameters = {
+                    @Parameter(name = "processType", description = "类型", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "twinId", description = "孪生体主键id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityId", description = "所在能力中心", required = true, example = "10", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/twinExport")
     public void twinExport(HttpServletRequest request, HttpServletResponse response, String processType, String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.twinExport:twinId:{}, abilityId:{}", twinId, abilityId);
         arrangeDigitalTwinManageMenuService.twinExport(request, response, processType, twinId, abilityId);
     }
 
-    @ApiOperation(value = "数字系统列表", notes = "数字系统列表")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(paramType = "query", name = "name", value = "数字系统名称", dataType = "String", required = true, example = "10")
-    })
+    @Operation(
+            summary = "数字系统列表",
+            description = "数字系统列表",
+            parameters = {
+                    @Parameter(name = "name", description = "数字系统名称", required = true, example = "10", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/listDataSource")
     public APIResponse<Object> listDataSource(String name) {
         log.info("ArrangeDigitalTwinManageMenuController.listDataSource:name:{}", name);
         return APIResponse.success(arrangeDigitalTwinManageMenuService.listDataSource(name));
     }
 
-    @ApiOperation(value = "首页孪生体库统计-测试", notes = "首页孪生体库统计-测试")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(paramType = "query", name = "name", value = "数字系统名称", dataType = "String", required = true, example = "10")
-    })
+    @Operation(
+            summary = "首页孪生体库统计-测试",
+            description = "首页孪生体库统计-测试",
+            parameters = {
+                    @Parameter(name = "name", description = "数字系统名称", required = true, example = "10", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/twinStatistics")
     public APIResponse<Object> twinStatistics(AbilityCenterStatisticsRequestParam param) {
         log.info("ArrangeDigitalTwinManageMenuController.twinStatistics:param:{}", param);
@@ -272,7 +314,7 @@ public class ArrangeDigitalTwinManageMenuController {
     }
 
 
-    @ApiOperation(value = "孪生体列表-能力中心首页统计", notes = "孪生体列表-能力中心首页统计")
+    @Operation(summary = "孪生体列表-能力中心首页统计", description = "孪生体列表-能力中心首页统计")
     @GetMapping(value = "/twinList")
     public APIResponse<Object> twinList() {
         log.info("ArrangeDigitalTwinManageMenuController.twinList");

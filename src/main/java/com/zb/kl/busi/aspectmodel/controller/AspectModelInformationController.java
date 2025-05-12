@@ -17,15 +17,15 @@ import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**
@@ -37,7 +37,7 @@ import java.util.List;
  * @since 2024-01-17 17:16:28
  */
 @Slf4j
-@Api(value = "数字模型", tags = "数字模型")
+@Tag(name = "数字模型", description = "数字模型")
 @RestController
 @RequestMapping("/aspectModelInformation")
 public class AspectModelInformationController {
@@ -48,10 +48,14 @@ public class AspectModelInformationController {
     private IAspectModelPropertyService aspectModelPropertyService;
 
 
-    @ApiOperation(value = "根据id查询数字模型(包含内置数字系统)的详情", notes = "根据id查询数字模型的详情")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
-    })
+
+    @Operation(
+            summary = "根据id查询数字模型(包含内置数字系统)的详情",
+            description = "根据id查询数字模型的详情",
+            parameters = {
+                    @Parameter(name = "id", description = "主键id", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
+            }
+    )
     @GetMapping(value = "/getModelAndPropertyDetailById")
     public APIResponse<AspectModelInformationRequest> getModelAndPropertyDetailById(@RequestParam("id") String id, String name) {
         log.info("AspectModelInformationController.getModelAndPropertyDetailById:根据id查询数字模型的详情的请求参数为:{},{}", id, name);
@@ -61,7 +65,7 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "列表（分页）", notes = "数字模型列表的分页查询列表")
+    @Operation(summary = "列表（分页）", description = "数字模型列表的分页查询列表")
     @GetMapping(value = "/getAspectModelInformationPageList")
     public APIResponse<PageInfo<AspectModelInformation>> getAspectModelInformationPageList(AspectModelInformationVo aspectModelInformation) {
         log.info("AspectModelInformationController.getAspectModelInformationPageList:数字模型列表的分页查询列表请求参数为:{}", JSON.toJSONString(aspectModelInformation));
@@ -81,7 +85,7 @@ public class AspectModelInformationController {
 //        return response;
 //    }
 
-    @ApiOperation(value = "属性列表（分页）", notes = "数字模型列表的分页查询")
+    @Operation(summary = "属性列表（分页）", description = "数字模型列表的分页查询")
     @GetMapping(value = "/getAspectModelPropertyPageList")
     public APIResponse<PageInfo<AspectModelProperty>> getAspectModelPropertyPageList(AspectModelPropertyVo aspectModelProperty) {
         log.info("AspectModelInformationController.getAspectModelInformationPageList:数字模型属性列表的分页查询请求参数为:{}", JSON.toJSONString(aspectModelProperty));
@@ -91,7 +95,7 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "新增或编辑（数字模型）", notes = "数字模型的新增或者编辑接口")
+    @Operation(summary = "新增或编辑（数字模型）", description = "数字模型的新增或者编辑接口")
     @PostMapping(value = "/saveOrUpdateAspectModelInformation")
     public APIResponse saveOrUpdateAspectModelInformation(@RequestBody AspectModelInformationRequest aspectModelInformation) {
         log.info("AspectModelInformationController.saveOrUpdateAspectModelInformation:数字模型列表的新增或者保存接口请求参数为:{}", JSON.toJSONString(aspectModelInformation));
@@ -101,7 +105,7 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "属性新增或编辑", notes = "数字模型属性的新增或者编辑接口")
+    @Operation(summary = "属性新增或编辑", description = "数字模型属性的新增或者编辑接口")
     @PostMapping(value = "/aspectModelProperty")
     public APIResponse saveOrUpdateAspectModelProperty(@RequestBody List<AspectModelProperty> propertyList) {
         log.info("AspectModelInformationController.saveOrUpdateAspectModelProperty:数字模型列表与属性的新增或者保存接口请求参数为:{}", JSON.toJSONString(propertyList));
@@ -117,7 +121,7 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "属性保存", notes = "数字模型属性的保存接口")
+    @Operation(summary = "属性保存", description = "数字模型属性的保存接口")
     @PostMapping(value = "/saveAspectModelProperty")
     public APIResponse saveAspectModelProperty(@RequestBody AspectModelProperty property) {
         log.info("AspectModelInformationController.saveAspectModelProperty:数字模型属性的保存接口请求参数为:{}", JSON.toJSONString(property));
@@ -130,10 +134,13 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "属性详情（id）", notes = "根据id查询数字模型列表的接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
-    })
+    @Operation(
+            summary = "属性详情（id）",
+            description = "根据id查询数字模型列表的接口",
+            parameters = {
+                    @Parameter(name = "id", description = "主键id", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
+            }
+    )
     @GetMapping(value = "/queryModelPropertyById")
     public APIResponse<AspectModelProperty> queryModelPropertyById(String id) {
         log.info("AspectModelInformationController.queryModelsByIds:根据id查询数字模型属性详情接口请求参数为:{}", id);
@@ -146,10 +153,13 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "删除（ids）", notes = "数字模型列表的删除接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "ids", value = "主键id,多个之间用逗号分隔", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
-    })
+    @Operation(
+            summary = "删除（ids）",
+            description = "数字模型列表的删除接口",
+            parameters = {
+                    @Parameter(name = "ids", description = "主键id,多个之间用逗号分隔", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
+            }
+    )
     @GetMapping(value = "/deleteAspectModelInformation")
     public APIResponse deleteAspectModelInformation(String ids) {
         log.info("AspectModelInformationController.deleteAspectModelInformation:数字模型列表的删除接口请求参数为:{}", ids);
@@ -159,7 +169,7 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "属性删除（ids）", notes = "数字模型属性的删除接口")
+    @Operation(summary = "属性删除（ids）", description = "数字模型属性的删除接口")
     @GetMapping(value = "/deleteAspectModelProperty")
     public APIResponse deleteAspectModelProperty(String ids) {
         log.info("AspectModelInformationController.deleteAspectModelProperty:数字模型属性的删除接口请求参数为:{}", ids);
@@ -169,10 +179,13 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "列表（ids）", notes = "根据id查询数字模型列表的接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "ids", value = "主键id,多个之间用逗号分隔(当id为空值时查询的全量的模型列表)", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
-    })
+    @Operation(
+            summary = "列表（ids）",
+            description = "根据id查询数字模型列表的接口",
+            parameters = {
+                    @Parameter(name = "ids", description = "主键id,多个之间用逗号分隔(当id为空值时查询的全量的模型列表)", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
+            }
+    )
     @GetMapping(value = "/queryModelsByIds")
     public APIResponse<List<AspectModelInformation>> queryModelsByIds(String ids) {
         log.info("AspectModelInformationController.queryModelsByIds:数字模型列表的查询接口请求参数为:{}", ids);
@@ -183,10 +196,13 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "模型完整定义（id、组装）", notes = "根据id查询数字模型基本信息、属性、服务，并拼装上根数字模型的服务")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
-    })
+    @Operation(
+            summary = "模型完整定义（id、组装）",
+            description = "根据id查询数字模型基本信息、属性、服务，并拼装上根数字模型的服务",
+            parameters = {
+                    @Parameter(name = "id", description = "主键id", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
+            }
+    )
     @GetMapping(value = "/queryModelCombinationById")
     public APIResponse<AspectDefinition> queryModelCombinationById(String id) {
         log.info("AspectModelInformationController.queryModelCombinationById:数字模型列表的查询接口请求参数为:{}", id);
@@ -197,10 +213,13 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "模型定义详情（id）",notes = "根据id查询模型（孪生体、数字模型）定义的详情")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "3e9660a468de48bdb6ba1703fe0c722d")
-    })
+    @Operation(
+            summary = "模型定义详情（id）",
+            description = "根据id查询模型（孪生体、数字模型）定义的详情",
+            parameters = {
+                    @Parameter(name = "id", description = "主键id", required = true, example = "3e9660a468de48bdb6ba1703fe0c722d")
+            }
+    )
     @GetMapping(value = "/definitionDetailById")
     public APIResponse<AspectDefinition> definitionDetailById(String id){
         log.info("AspectModelInformationController.definitionDetailById:根据id查询数字模型的详情的请求参数id为:{}", id);
@@ -210,7 +229,7 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "服务列表", notes = "服务查看接口")
+    @Operation(summary = "服务列表", description = "服务查看接口")
     @GetMapping(value = "/getAllServersPageList")
     public APIResponse getAllServersPageList(AspectModelServersRequest request) {
         log.info("AspectModelInformationController.getAllServersPageList:服务查看接口请求参数的为:{}", JSON.toJSONString(request));
@@ -220,10 +239,13 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "属性列表（id）", notes = "根据模型id查询属性列表接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "id", value = "模型的id", dataType = "String", required = true, example = "1e5f443fd27e46bc93569155613ffc60"),
-    })
+    @Operation(
+            summary = "属性列表（id）",
+            description = "根据模型id查询属性列表接口",
+            parameters = {
+                    @Parameter(name = "id", description = "模型的id", required = true, example = "1e5f443fd27e46bc93569155613ffc60")
+            }
+    )
     @GetMapping(value = "/getPropertyByModelId")
     public APIResponse<List<AspectModelProperty>> getPropertyByModelId(String id) {
         log.info("AspectModelInformationController.getPropertyByModelId:根据模型id查询属性列表接口请求参数的id为:{}", id);
@@ -234,7 +256,7 @@ public class AspectModelInformationController {
     }
 
 
-    @ApiOperation(value = "列表（含内置）", notes = "模型列表-包含内置模型和数字模型")
+    @Operation(summary = "列表（含内置）", description = "模型列表-包含内置模型和数字模型")
     @GetMapping(value = "/getAspectModelList")
     public APIResponse<PageInfo<AspectModelInformation>> getAspectModelList(AspectModelInformationVo aspectModelInformation) {
         log.info("AspectModelInformationController.getAspectModelList:模型列表的列表包含内置模型请求参数为:{}", JSON.toJSONString(aspectModelInformation));
@@ -245,7 +267,7 @@ public class AspectModelInformationController {
     }
 
 
-    @ApiOperation(value = "数字系统-模型列表", notes = "数字系统-模型列表(数字系统选择)")
+    @Operation(summary = "数字系统-模型列表", description = "数字系统-模型列表(数字系统选择)")
     @GetMapping(value = "/getDigitalSystemListModels")
     public APIResponse getDigitalSystemListModels(String name, String description) {
         log.info("AspectModelInformationController.getDigitalSystemListModels:服务查看接口请求参数的为:{}", "");
@@ -256,11 +278,13 @@ public class AspectModelInformationController {
     }
 
 
-    @ApiOperation(value = "数字系统-模型详情", notes = "数字系统-模型详情")
-
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "digitalSystemCode", value = "数字系统code", dataType = "String", required = true, example = "NOAH"),
-    })
+    @Operation(
+            summary = "数字系统-模型详情",
+            description = "数字系统-模型详情",
+            parameters = {
+                    @Parameter(name = "digitalSystemCode", description = "数字系统code", required = true, example = "NOAH")
+            }
+    )
     @GetMapping(value = "/getDigitalSystemModel")
     public APIResponse getDigitalSystemModel(String digitalSystemCode) {
         log.info("AspectModelInformationController.getDigitalSystemModel:服务查看接口请求参数的为:{}", "");
@@ -270,10 +294,13 @@ public class AspectModelInformationController {
         return response;
     }
 
-    @ApiOperation(value = "测试-模型原始定义生成",notes = "模型（数字模型）的原始定义接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "id",value = "模型id",dataType = "String",required = true,example = "44d41970353849fd816352badbfc1017")
-    })
+    @Operation(
+            summary = "测试-模型原始定义生成",
+            description = "模型（数字模型）的原始定义接口",
+            parameters = {
+                    @Parameter(name = "id", description = "模型id", required = true, example = "44d41970353849fd816352badbfc1017")
+            }
+    )
     @GetMapping(value = "/definition")
     public APIResponse<AspectDefinition> definition(String id){
         log.info("AspectModelInformationController.definition:模型（数字模型）的原始定义接口请求参数为:{}", id);

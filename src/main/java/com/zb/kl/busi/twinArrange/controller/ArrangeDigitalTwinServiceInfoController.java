@@ -1,7 +1,7 @@
 package com.zb.kl.busi.twinArrange.controller;
 
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @since 2024-01-18 14:41:04
  */
 @Slf4j
-@Api(value = "孪生体编排服务详情表控制器",tags = "孪生体编排服务详情表控制器")
+@Tag(name = "孪生体编排服务详情表控制器",description = "孪生体编排服务详情表控制器")
 @RestController
 @RequestMapping("/arrangeDigitalTwinServiceInfo")
 public class ArrangeDigitalTwinServiceInfoController {

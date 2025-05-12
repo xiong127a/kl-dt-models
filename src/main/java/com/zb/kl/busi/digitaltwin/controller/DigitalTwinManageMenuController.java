@@ -2,26 +2,19 @@ package com.zb.kl.busi.digitaltwin.controller;
 
 
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinManageMenu;
 import com.zb.kl.busi.digitaltwin.vo.DigitalTwinManageMenuVo;
 import com.zb.kl.busi.digitaltwin.service.IDigitalTwinManageMenuService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.util.tree.Node;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.io.File;
 import java.util.List;
 
 /**
@@ -33,7 +26,7 @@ import java.util.List;
  * @since 2024-01-25 14:44:23
  */
 @Slf4j
-@Api(value = "孪生体管理的树形菜单控制器",tags = "孪生体管理的树形菜单控制器")
+@Tag(name = "孪生体管理的树形菜单控制器",description = "孪生体管理的树形菜单控制器")
 @RestController
 @RequestMapping("/digitalTwinManageMenu")
 public class DigitalTwinManageMenuController {
@@ -41,10 +34,13 @@ public class DigitalTwinManageMenuController {
     @Autowired
     private IDigitalTwinManageMenuService digitalTwinManageMenuService;
 
-    @ApiOperation(value = "孪生体管理的树形菜单的加载",notes = "孪生体管理的树形菜单的加载")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "operationType",value = "操作类型: all:全部节点 part:部分节点（只加载已发布和待更新的）",dataType = "String",required = true,example = "all"),
-    })
+    @Operation(
+            summary = "孪生体管理的树形菜单的加载",
+            description = "孪生体管理的树形菜单的加载",
+            parameters = {
+                    @Parameter(name = "operationType", description = "操作类型: all:全部节点 part:部分节点（只加载已发布和待更新的）", required = true, example = "all")
+            }
+    )
     @GetMapping(value = "/getTreeNode")
     public APIResponse<List<Node>> getTreeNode(@RequestParam("operationType") String operationType){
         log.info("DigitalTwinManageMenuController.getTreeNode:孪生体管理的树形菜单的加载请求参数,operationType为:{}", operationType);
@@ -55,7 +51,7 @@ public class DigitalTwinManageMenuController {
     }
 
 
-    @ApiOperation(value = "孪生体管理的树形菜单的分页查询列表",notes = "孪生体管理的树形菜单的分页查询列表")
+    @Operation(summary = "孪生体管理的树形菜单的分页查询列表",description = "孪生体管理的树形菜单的分页查询列表")
     @GetMapping(value = "/getDigitalTwinManageMenuPageList")
     public APIResponse<PageInfo<DigitalTwinManageMenu>> getDigitalTwinManageMenuPageList(DigitalTwinManageMenuVo digitalTwinManageMenu){
         log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuPageList:孪生体管理的树形菜单的分页查询列表请求参数为:{}", JSON.toJSONString(digitalTwinManageMenu));
@@ -65,7 +61,7 @@ public class DigitalTwinManageMenuController {
         return response;
     }
 
-    @ApiOperation(value = "孪生体管理的树形菜单的查询列表",notes = "孪生体管理的树形菜单的查询列表")
+    @Operation(summary = "孪生体管理的树形菜单的查询列表",description = "孪生体管理的树形菜单的查询列表")
     @GetMapping(value = "/getDigitalTwinManageMenuList")
     public APIResponse<List<DigitalTwinManageMenu>> getDigitalTwinManageMenuList(DigitalTwinManageMenu digitalTwinManageMenu){
         log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuList:孪生体管理的树形菜单的查询列表请求参数为:{}", JSON.toJSONString(digitalTwinManageMenu));
@@ -75,7 +71,7 @@ public class DigitalTwinManageMenuController {
         return response;
     }
 
-    @ApiOperation(value = "孪生体管理的树形菜单表的新增或者保存接口",notes = "孪生体管理的树形菜单表的新增或者保存接口")
+    @Operation(summary = "孪生体管理的树形菜单表的新增或者保存接口",description = "孪生体管理的树形菜单表的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateDigitalTwinManageMenu")
     public APIResponse saveOrUpdateDigitalTwinManageMenu(@RequestBody DigitalTwinManageMenu digitalTwinManageMenu){
         log.info("DigitalTwinManageMenuController.saveOrUpdateDigitalTwinManageMenu:自定义模型中的模型定义表的新增或者保存接口请求参数为:{}", JSON.toJSONString(digitalTwinManageMenu));
@@ -87,10 +83,13 @@ public class DigitalTwinManageMenuController {
 
 
 
-    @ApiOperation(value = "孪生体管理的树形菜单的详情接口",notes = "孪生体管理的树形菜单的详情接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "10,11")
-    })
+    @Operation(
+            summary = "孪生体管理的树形菜单的详情接口",
+            description = "孪生体管理的树形菜单的详情接口",
+            parameters = {
+                    @Parameter(name = "id", description = "主键id", required = true, example = "10,11")
+            }
+    )
     @GetMapping(value = "/getDigitalTwinManageMenuById")
     public APIResponse<DigitalTwinManageMenu> getDigitalTwinManageMenuById(@RequestParam("id") String id){
         log.info("DigitalTwinManageMenuController.getDigitalTwinManageMenuById:孪生体管理的树形菜单的详情接口请求参数为:{}",id);
@@ -100,10 +99,13 @@ public class DigitalTwinManageMenuController {
         return response;
     }
 
-    @ApiOperation(value = "孪生体管理的树形菜单的删除接口",notes = "孪生体管理的树形菜单的删除接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
-    })
+    @Operation(
+            summary = "孪生体管理的树形菜单的删除接口",
+            description = "孪生体管理的树形菜单的删除接口",
+            parameters = {
+                    @Parameter(name = "ids", description = "主键id,多个之间用逗号分隔", required = true, example = "10,11")
+            }
+    )
     @GetMapping(value = "/deleteDigitalTwinManageMenu")
     public APIResponse deleteDigitalTwinManageMenu(String ids){
         log.info("DigitalTwinManageMenuController.deleteDigitalTwinManageMenu:孪生体管理的树形菜单的删除接口请求参数为:{}", ids);
@@ -114,11 +116,14 @@ public class DigitalTwinManageMenuController {
     }
 
 
-    @ApiOperation(value = "孪生体管理的树形菜单的发布接口",notes = "孪生体管理的树形菜单的发布接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间以逗号分隔",dataType = "String",required = true,example = "31efe86e734a412e9ee204f820e1fad1"),
-            @ApiImplicitParam(paramType = "query",name = "operateType",value = "操作类型: 发布:publish 、撤回:revocation 、更新:renewal、编辑:edit ",dataType = "String",required = true,example = "publish")
-    })
+    @Operation(
+            summary = "孪生体管理的树形菜单的发布接口",
+            description = "孪生体管理的树形菜单的发布接口",
+            parameters = {
+                    @Parameter(name = "ids", description = "主键id,多个之间以逗号分隔", required = true, example = "31efe86e734a412e9ee204f820e1fad1"),
+                    @Parameter(name = "operateType", description = "操作类型: 发布:publish 、撤回:revocation 、更新:renewal、编辑:edit ", required = true, example = "publish")
+            }
+    )
     @GetMapping(value = "/twinPublishOperate")
     public APIResponse twinPublishOperate(String ids,String operateType){
         log.info("DigitalTwinManageMenuController.twinPublishOperate:孪生体管理的树形菜单的发布接口请求参数的id为:{},操作类型为:{}", ids,operateType);

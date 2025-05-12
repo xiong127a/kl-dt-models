@@ -9,14 +9,12 @@ import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.enums.ComplementDependentMode;
 import com.zb.kl.kldtcommons.enums.ExecutionOrder;
 import com.zb.kl.kldtcommons.enums.*;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.ObjectUtils;
@@ -28,7 +26,7 @@ import org.springframework.web.bind.annotation.*;
  * @description: 执行器 controller
  */
 @Slf4j
-@Api(tags = "执行器")
+@Tag(name = "执行器")
 @RestController
 @RequestMapping("/executor")
 @RequiredArgsConstructor
@@ -37,12 +35,15 @@ public class ExecutorController {
     private final IExecutorService executorService;
 
     @Deprecated
-    @ApiOperation(value = "发布/撤销数字线程")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "code", value = "code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "releaseState", value = "发布/撤销状态", paramType = "query", dataType = "String")
-    })
+    @Operation(
+            summary = "发布/撤销数字线程",
+            description = "发布/撤销数字线程",
+            parameters = {
+                    @Parameter(name = "projectCode", description = "孪生能力中心 code", required = false),
+                    @Parameter(name = "code", description = "code", required = false),
+                    @Parameter(name = "releaseState", description = "发布/撤销状态", required = false)
+            }
+    )
     @PostMapping("/releaseDigitalThread")
     public APIResponse<Object> releaseDigitalThread(@RequestParam("projectCode") Long projectCode,
                                                     @RequestParam("code") Long code,
@@ -65,32 +66,35 @@ public class ExecutorController {
         return APIResponse.success();
     }
 
-    @ApiOperation(value = "上线数字线程")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "processDefinitionCode", value = "数字线程 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "failureStrategy", value = "失败策略", paramType = "query", dataType = "FailureStrategyEnum"),
-            @ApiImplicitParam(name = "scheduleTime", value = "定时任务时间", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "testFlag", value = "测试标识 0: 否; 1: 是", paramType = "query", dataType = "Integer"),
-            @ApiImplicitParam(name = "warningType", value = "通知策略", paramType = "query", dataType = "NoticeStrategyEnum"),
-            @ApiImplicitParam(name = "startNodeList", value = "开始节点集合", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "expectedParallelismNumber", value = "自定义并行度", paramType = "query", dataType = "Integer"),
-            @ApiImplicitParam(name = "startParams", value = "启动参数", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "timeout", value = "超时时间", paramType = "query", dataType = "Integer"),
-            @ApiImplicitParam(name = "version", value = "数字线程版本", paramType = "query", dataType = "Integer"),
-            @ApiImplicitParam(name = "execType", value = "运行类型", paramType = "query", dataType = "RunningTypeEnum"),
-            @ApiImplicitParam(name = "taskDependType", value = "依赖模式", paramType = "query", dataType = "DependentTypeEnum"),
-            @ApiImplicitParam(name = "processInstancePriority", value = "实例优先级", paramType = "query", dataType = "PriorityEnum"),
-            @ApiImplicitParam(name = "workerGroup", value = "worker 分组", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "warningGroupId", value = "warning group id", paramType = "query", dataType = "Integer"),
-            @ApiImplicitParam(name = "tenantCode", value = "租户 code", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "environmentCode", value = "环境 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "dryRun", value = "空跑标识 0: 否; 1: 是", paramType = "query", dataType = "Integer"),
-            @ApiImplicitParam(name = "executionOrder", value = "执行顺序", paramType = "query", dataType = "ExecutionOrder"),
-            @ApiImplicitParam(name = "runMode", value = "运行模式", paramType = "query", dataType = "RunModeEnum"),
-            @ApiImplicitParam(name = "complementDependentMode", value = "补数依赖的类型", paramType = "query", dataType = "ComplementDependentMode"),
-            @ApiImplicitParam(name = "allLevelDependent", value = "ALL_LEVEL_DEPENDENT", paramType = "query", dataType = "boolean")
-    })
+    @Operation(
+            summary = "上线数字线程",
+            description = "上线数字线程",
+            parameters = {
+                    @Parameter(name = "projectCode", description = "孪生能力中心 code", required = true),
+                    @Parameter(name = "processDefinitionCode", description = "数字线程 code", required = true),
+                    @Parameter(name = "failureStrategy", description = "失败策略", required = false, schema = @Schema(implementation = FailureStrategyEnum.class)),
+                    @Parameter(name = "scheduleTime", description = "定时任务时间", required = false),
+                    @Parameter(name = "testFlag", description = "测试标识 0: 否; 1: 是", required = false),
+                    @Parameter(name = "warningType", description = "通知策略", required = false, schema = @Schema(implementation = NoticeStrategyEnum.class)),
+                    @Parameter(name = "startNodeList", description = "开始节点集合", required = false),
+                    @Parameter(name = "expectedParallelismNumber", description = "自定义并行度", required = false),
+                    @Parameter(name = "startParams", description = "启动参数", required = false),
+                    @Parameter(name = "timeout", description = "超时时间", required = false),
+                    @Parameter(name = "version", description = "数字线程版本", required = false),
+                    @Parameter(name = "execType", description = "运行类型", required = false, schema = @Schema(implementation = RunningTypeEnum.class)),
+                    @Parameter(name = "taskDependType", description = "依赖模式", required = false, schema = @Schema(implementation = DependentTypeEnum.class)),
+                    @Parameter(name = "processInstancePriority", description = "实例优先级", required = false, schema = @Schema(implementation = PriorityEnum.class)),
+                    @Parameter(name = "workerGroup", description = "worker 分组", required = false),
+                    @Parameter(name = "warningGroupId", description = "warning group id", required = false),
+                    @Parameter(name = "tenantCode", description = "租户 code", required = false),
+                    @Parameter(name = "environmentCode", description = "环境 code", required = false),
+                    @Parameter(name = "dryRun", description = "空跑标识 0: 否; 1: 是", required = false),
+                    @Parameter(name = "executionOrder", description = "执行顺序", required = false, schema = @Schema(implementation = ExecutionOrder.class)),
+                    @Parameter(name = "runMode", description = "运行模式", required = false, schema = @Schema(implementation = RunModeEnum.class)),
+                    @Parameter(name = "complementDependentMode", description = "补数依赖的类型", required = false, schema = @Schema(implementation = ComplementDependentMode.class)),
+                    @Parameter(name = "allLevelDependent", description = "ALL_LEVEL_DEPENDENT", required = false)
+            }
+    )
     @PostMapping("/onlineDigitalThread")
     public APIResponse<Object> onlineDigitalThread(@RequestParam("projectCode") Long projectCode,
                                                    @RequestParam("processDefinitionCode") Long digitalThreadCode,
@@ -220,11 +224,14 @@ public class ExecutorController {
         return this.executorService.startDigitalThreadByCode(request);
     }
 
-    @ApiOperation(value = "下线数字线程")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "code", value = "code", paramType = "query", dataType = "Long")
-    })
+    @Operation(
+            summary = "下线数字线程",
+            description = "下线数字线程",
+            parameters = {
+                    @Parameter(name = "projectCode", description = "孪生能力中心 code", required = true),
+                    @Parameter(name = "code", description = "code", required = true)
+            }
+    )
     @PostMapping("/offlineDigitalThread")
     public APIResponse<Object> offlineDigitalThread(@RequestParam("projectCode") Long projectCode,
                                                     @RequestParam("code") Long code) {

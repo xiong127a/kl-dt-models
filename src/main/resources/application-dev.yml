@@ -142,3 +142,11 @@ magic:
 #    office-home: /opt/libreoffice6.4  # 指向实际安装路径
 #    max-tasks-per-process: 100        # 最大任务数
 #    port-numbers: 2002,2003           # 多端口防止阻塞
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /doc.html

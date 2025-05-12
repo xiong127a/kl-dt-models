@@ -3,10 +3,10 @@ package com.zb.kl.busi.digital_thread.controller;
 import com.zb.kl.busi.digital_thread.service.IDigitalThreadRelationService;
 import com.zb.kl.busi.digital_thread.vo.DigitalThreadRelationVo;
 import com.zb.kl.common.APIResponse;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,7 +23,7 @@ import java.util.Map;
  * @description: 数字线程关系 controller
  */
 @Slf4j
-@Api(tags = "数字线程关系")
+@Tag(name = "数字线程关系")
 @RestController
 @RequestMapping("/digitalThreadRelation")
 @RequiredArgsConstructor
@@ -31,11 +31,14 @@ public class DigitalThreadRelationController {
 
     private final IDigitalThreadRelationService digitalThreadRelationService;
 
-    @ApiOperation(value = "数字线程列表")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "digitalThreadName", value = "数字线程名称", paramType = "query", dataType = "String")
-    })
+    @Operation(
+            summary = "数字线程列表",
+            description = "数字线程列表",
+            parameters = {
+                    @Parameter(name = "projectCode", description = "孪生能力中心 code", required = true),
+                    @Parameter(name = "digitalThreadName", description = "数字线程名称", required = false)
+            }
+    )
     @PostMapping("/listDigitalThreadRelation")
     public APIResponse<List<DigitalThreadRelationVo>> listDigitalThreadRelation(@RequestParam("projectCode") Long projectCode,
                                                                                 @RequestParam(value = "digitalThreadName", required = false) String digitalThreadName) {
@@ -44,10 +47,13 @@ public class DigitalThreadRelationController {
         return APIResponse.success(this.digitalThreadRelationService.listDigitalThreadRelation(projectCode, digitalThreadName));
     }
 
-    @ApiOperation(value = "数字线程关系")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long")
-    })
+    @Operation(
+            summary = "数字线程关系",
+            description = "数字线程关系",
+            parameters = {
+                    @Parameter(name = "projectCode", description = "孪生能力中心 code", required = true)
+            }
+    )
     @PostMapping("/getDigitalThreadRelation")
     public APIResponse<Map<String, Object>> getDigitalThreadRelation(@RequestParam("projectCode") Long projectCode) {
         log.info("enter DigitalThreadRelationController.getDigitalThreadRelation()");

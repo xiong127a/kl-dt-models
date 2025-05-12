@@ -4,8 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -21,7 +20,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("arrange_digital_twin_service_info")
-@ApiModel(value = "孪生体编排服务详情表对象", description = "孪生体编排服务详情表对象")
+@Schema(title = "孪生体编排服务详情表对象", description = "孪生体编排服务详情表对象")
 public class ArrangeDigitalTwinServiceInfo implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -30,7 +29,7 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 主键id
     */
     
-    @ApiModelProperty("主键id")
+    @Schema(description = "主键id")
     @TableId("id")
     private String id;
 
@@ -38,7 +37,7 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 服务表的主键id(digital_twin_service表的id)
     */
     
-    @ApiModelProperty("服务表的主键id(arrange_digital_twin_service表的id)")
+    @Schema(description = "服务表的主键id(arrange_digital_twin_service表的id)")
     @TableField("service_id")
     private String serviceId;
 
@@ -46,7 +45,7 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 参数名称
     */
 
-    @ApiModelProperty("参数名称")
+    @Schema(description = "参数名称")
     @TableField("name")
     private String name;
 
@@ -54,7 +53,7 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 参数说明
     */
     
-    @ApiModelProperty("参数说明")
+    @Schema(description = "参数说明")
     @TableField("description")
     private String description;
 
@@ -62,7 +61,7 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 数据类型
     */
     
-    @ApiModelProperty("数据类型")
+    @Schema(description = "数据类型")
     @TableField("data_type")
     private String dataType;
 
@@ -71,7 +70,7 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 创建时间
     */
     
-    @ApiModelProperty("创建时间")
+    @Schema(description = "创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
 
@@ -79,7 +78,7 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 修改时间
     */
     
-    @ApiModelProperty("修改时间")
+    @Schema(description = "修改时间")
     @TableField("update_time")
     private LocalDateTime updateTime;
 
@@ -87,7 +86,7 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 创建者的id
     */
     
-    @ApiModelProperty("创建者的id")
+    @Schema(description = "创建者的id")
     @TableField("create_user_id")
     private String createUserId;
 
@@ -95,7 +94,7 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 更新者的id
     */
     
-    @ApiModelProperty("更新者的id")
+    @Schema(description = "更新者的id")
     @TableField("update_user_id")
     private String updateUserId;
 
@@ -103,7 +102,7 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 示例
     */
     
-    @ApiModelProperty("示例")
+    @Schema(description = "示例")
     @TableField("example_data")
     private String exampleData;
 
@@ -111,7 +110,7 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 请求参数类型: params:请求参数 headers:请求头 body:请求体
     */
     
-    @ApiModelProperty("请求参数类型: params:请求参数 headers:请求头 body:请求体")
+    @Schema(description = "请求参数类型: params:请求参数 headers:请求头 body:请求体")
     @TableField("request_type")
     private String requestType;
 
@@ -119,7 +118,7 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 类型: 1:自定义模型 2:孪生体服务
     */
     
-    @ApiModelProperty("类型: 1:自定义模型 2:孪生体服务")
+    @Schema(description = "类型: 1:自定义模型 2:孪生体服务")
     @TableField("model")
     private String model;
 
@@ -127,14 +126,14 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
      * 备注
     */
     
-    @ApiModelProperty("备注")
+    @Schema(description = "备注")
     @TableField("remark")
     private String remark;
 
     /**
      * 额外信息
      */
-    @ApiModelProperty("额外信息")
+    @Schema(description = "额外信息")
     @TableField("extra_info")
     private String extraInfo;
 
@@ -142,28 +141,28 @@ public class ArrangeDigitalTwinServiceInfo implements Serializable {
     /**
      * 额外信息JSON
      */
-    @ApiModelProperty("额外信息JSON")
+    @Schema(description = "额外信息JSON")
     @TableField(exist = false)
     private JSONObject extraInfos;
 
     /**
      * 能力中心id
      */
-    @ApiModelProperty("能力中心id")
+    @Schema(description = "能力中心id")
     @TableField("ability_id")
     private String abilityId;
 
 //    /**
 //     * 能力中心id
 //     */
-//    @ApiModelProperty("能力中心id")
+//    @Schema(description = "能力中心id")
 //    @TableField(exist = false)
 //    private String defaultValue;
 //
 //    /**
 //     * 能力中心id
 //     */
-//    @ApiModelProperty("能力中心id")
+//    @Schema(description = "能力中心id")
 //    @TableField(exist = false)
 //    private Boolean request;
 

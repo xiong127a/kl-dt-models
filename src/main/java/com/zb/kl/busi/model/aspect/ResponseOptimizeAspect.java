@@ -14,10 +14,8 @@ import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
-
-import static org.apache.commons.lang3.SystemUtils.getUserName;
 
 /**
  * 将接口响应数据优化，添加或丰富用户信息 （IPage、List、Entity等）

@@ -5,14 +5,14 @@ import com.alibaba.fastjson.JSON;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinRelationService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.ArrangeDigitalTwinRelation;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**
@@ -24,14 +24,14 @@ import java.util.List;
  * @since 2024-01-18 14:40:27
  */
 @Slf4j
-@Api(value = "孪生体编排关系表控制器",tags = "孪生体编排关系表控制器")
+@Tag(name = "孪生体编排关系表控制器",description = "孪生体编排关系表控制器")
 @RestController
 @RequestMapping("/arrangeDigitalTwinRelation")
 public class ArrangeDigitalTwinRelationController {
     @Resource
     private IArrangeDigitalTwinRelationService arrangeDigitalTwinRelationService;
 
-    @ApiOperation(value = "孪生体编排关系表的查询列表",notes = "孪生体编排关系表的查询列表")
+    @Operation(summary = "孪生体编排关系表的查询列表",description = "孪生体编排关系表的查询列表")
     @GetMapping(value = "/getArrangeDigitalTwinRelationList")
     public APIResponse<List<ArrangeDigitalTwinRelation>> getArrangeDigitalTwinRelationList(ArrangeDigitalTwinRelation arrangeDigitalTwinRelation){
         log.info("ArrangeDigitalTwinRelationController.getArrangeDigitalTwinRelationList:孪生体编排关表的查询列表请求参数为:{}", JSON.toJSONString(arrangeDigitalTwinRelation));

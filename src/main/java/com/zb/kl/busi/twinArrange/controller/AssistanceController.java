@@ -4,14 +4,15 @@ import com.zb.kl.busi.twinArrange.vo.assistance.JSCodeSegment;
 import com.zb.kl.busi.twinArrange.vo.assistance.JSCodeSegmentCollection;
 import com.zb.kl.busi.twinArrange.vo.assistance.JSCodeSegments;
 import com.zb.kl.common.APIResponse;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.TypeDescription;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
@@ -26,7 +27,7 @@ import java.util.List;
  * @since 2019-12-18
  */
 @Slf4j
-@Api(value = "辅助代码",tags = "辅助代码")
+@Tag(name = "辅助代码",description = "辅助代码")
 @RestController
 @RequestMapping("/assistance")
 public class AssistanceController {
@@ -35,7 +36,7 @@ public class AssistanceController {
 
   public static Constructor getJSCodeSegmentCollectionContructor() {
 
-    Constructor constructor = new Constructor(JSCodeSegmentCollection.class);
+    Constructor constructor = new Constructor(JSCodeSegmentCollection.class, new LoaderOptions());
 
     TypeDescription segmentsDescroption = new TypeDescription(JSCodeSegments.class);
     segmentsDescroption.putListPropertyType("segments", JSCodeSegment.class);
@@ -48,7 +49,7 @@ public class AssistanceController {
     return constructor;
   }
 
-  @ApiOperation(value = "辅助代码列表", notes = "辅助代码列表")
+  @Operation(summary = "辅助代码列表", description = "辅助代码列表")
   @GetMapping(path = "/jscode/segments")
   public APIResponse<List<JSCodeSegments>> getJScodSegments() {
 

@@ -1,25 +1,17 @@
 package com.zb.kl.busi.data.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.data.service.IImportExportService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.util.ExportUtil;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
-import java.io.ByteArrayInputStream;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -29,7 +21,7 @@ import java.util.List;
  * @since 2024-12-26
  */
 @Slf4j
-@Api(tags = "导入导出")
+@Tag(name = "导入导出")
 @RestController
 @RequestMapping("/importExport")
 public class ImportExportController {
@@ -37,7 +29,7 @@ public class ImportExportController {
     @Resource
     private IImportExportService importExportService;
 
-    @ApiOperation(value = "导入（上传）", notes = "导入（上传）")
+    @Operation(summary = "导入（上传）", description = "导入（上传）")
     @PostMapping("/import")
     public APIResponse<Object> uploadAndRestore(@RequestParam(value = "multipartFile") @RequestPart MultipartFile multipartFile) throws Exception {
         if (multipartFile == null || multipartFile.isEmpty()) {
@@ -46,7 +38,7 @@ public class ImportExportController {
         return importExportService.mainImport(multipartFile);
     }
 
-    @ApiOperation(value = "导出")
+    @Operation(summary = "导出", description = "导出")
 //    @ApiImplicitParams(value = {
 //            @ApiImplicitParam(name = "json", value = "版本号JSON", paramType = "query", dataType = "JSON")
 //    })
@@ -58,7 +50,7 @@ public class ImportExportController {
         ExportUtil.export(response, file);
     }
 
-    @ApiOperation(value = "导出测试")
+    @Operation(summary = "导出测试", description = "导出测试")
 //    @ApiImplicitParams(value = {
 //            @ApiImplicitParam(name = "json", value = "版本号JSON", paramType = "query", dataType = "JSON")
 //    })

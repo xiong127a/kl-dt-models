@@ -10,10 +10,10 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.util.RSAUtil;
 import com.zb.kl.util.SaBase64Util;
 import com.zb.kl.util.SignUtil;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +28,7 @@ import java.util.UUID;
  * @CreateTime: 2025-02-26  18:25
  * @Description: 登录
  */
-@Api(value = "登录", tags = "登录")
+@Tag(name = "登录", description = "登录")
 @RestController
 public class LoginController {
 
@@ -59,11 +59,14 @@ public class LoginController {
     /**
      * 登录
      */
-    @ApiOperation(value = "登录", notes = "登录")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "username", value = "登录", dataType = "String", required = true),
-            @ApiImplicitParam(paramType = "query", name = "password", value = "密码", dataType = "String", required = true)
-    })
+    @Operation(
+            summary = "登录",
+            description = "登录",
+            parameters = {
+                    @Parameter(name = "username", description = "登录", required = true, in = ParameterIn.QUERY),
+                    @Parameter(name = "password", description = "密码", required = true, in = ParameterIn.QUERY)
+            }
+    )
     @RequestMapping(value = "login", method = RequestMethod.POST)
     public APIResponse<Object> login(@RequestBody Map<String, String> requestBody) throws Exception {
         String username = requestBody.get("username");
@@ -133,10 +136,13 @@ public class LoginController {
     /**
      * 登出
      */
-    @ApiOperation(value = "登出", notes = "登出")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "token", value = "token", dataType = "String", required = true)
-    })
+    @Operation(
+            summary = "登出",
+            description = "登出接口",
+            parameters = {
+                    @Parameter(name = "token", description = "token", required = true, in = ParameterIn.QUERY)
+            }
+    )
     @RequestMapping(value = "logout", method = RequestMethod.POST)
     public APIResponse<Object> logout(@RequestBody Map<String, String> requestBody) {
         String token = requestBody.get("token");
@@ -157,10 +163,13 @@ public class LoginController {
      * 获取用户信息
      * @param token token
      */
-    @ApiOperation(value = "获取用户信息", notes = "获取用户信息")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "token", value = "token", dataType = "String", required = true)
-    })
+    @Operation(
+            summary = "获取用户信息",
+            description = "获取用户信息接口",
+            parameters = {
+                    @Parameter(name = "token", description = "token", required = true, in = ParameterIn.QUERY)
+            }
+    )
     @RequestMapping(value = "userInfo", method = RequestMethod.GET)
     public APIResponse<Object> getUserInfo(String token) {
         UserDto userDto = commonInterface.getUser();

@@ -5,10 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import java.util.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -22,7 +20,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("aspect_model_property")
-@ApiModel(value = "自定义模型中的属性定义表对象", description = "自定义模型中的属性定义表对象")
+@Schema(title = "自定义模型中的属性定义表对象", description = "自定义模型中的属性定义表对象")
 public class AspectModelProperty implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -31,20 +29,20 @@ public class AspectModelProperty implements Serializable {
      * 主键id
     */
     
-    @ApiModelProperty("主键id")
+    @Schema(description = "主键id")
     @TableId("id")
     private String id;
 
     /**
      * 字段名
     */
-    @ApiModelProperty("名称")
+    @Schema(description = "名称")
     private String name;
 
-    @ApiModelProperty("编码")
+    @Schema(description = "编码")
     private String code;
 
-    @ApiModelProperty("实体唯一标识，1：是；0否")
+    @Schema(description = "实体唯一标识，1：是；0否")
     @TableField("entity_key")
     private String entityKey;
 
@@ -52,7 +50,7 @@ public class AspectModelProperty implements Serializable {
      * 字段说明
     */
     
-    @ApiModelProperty("字段说明")
+    @Schema(description = "字段说明")
     @TableField("description")
     private String description;
 
@@ -60,7 +58,7 @@ public class AspectModelProperty implements Serializable {
      * 数据类型
     */
     
-    @ApiModelProperty("数据类型")
+    @Schema(description = "数据类型")
     @TableField("data_type")
     private String dataType;
 
@@ -68,7 +66,7 @@ public class AspectModelProperty implements Serializable {
      * 数据长度
     */
     
-    @ApiModelProperty("数据长度")
+    @Schema(description = "数据长度")
     @TableField("data_length")
     private String dataLength;
 
@@ -76,7 +74,7 @@ public class AspectModelProperty implements Serializable {
      * 扩展信息，其中包括数据长度:存取一个json
     */
     @JsonIgnore
-    @ApiModelProperty("扩展信息，其中包括数据长度:存取一个json")
+    @Schema(description = "扩展信息，其中包括数据长度:存取一个json")
     @TableField("extra_info")
     private String extraInfo;
 
@@ -84,7 +82,7 @@ public class AspectModelProperty implements Serializable {
      * 数据示例
     */
     
-    @ApiModelProperty("数据示例")
+    @Schema(description = "数据示例")
     @TableField("data_example")
     private String dataExample;
 
@@ -93,7 +91,7 @@ public class AspectModelProperty implements Serializable {
     */
     @JsonIgnore
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @ApiModelProperty("创建时间")
+    @Schema(description = "创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
 
@@ -102,7 +100,7 @@ public class AspectModelProperty implements Serializable {
     */
     @JsonIgnore
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @ApiModelProperty("修改时间")
+    @Schema(description = "修改时间")
     @TableField("update_time")
     private LocalDateTime updateTime;
 
@@ -110,7 +108,7 @@ public class AspectModelProperty implements Serializable {
      * 创建者的id
     */
     @JsonIgnore
-    @ApiModelProperty("创建者的id")
+    @Schema(description = "创建者的id")
     @TableField("create_user_id")
     private String createUserId;
 
@@ -118,7 +116,7 @@ public class AspectModelProperty implements Serializable {
      * 更新者的id
     */
     @JsonIgnore
-    @ApiModelProperty("更新者的id")
+    @Schema(description = "更新者的id")
     @TableField("update_user_id")
     private String updateUserId;
 
@@ -126,7 +124,7 @@ public class AspectModelProperty implements Serializable {
      * 显示顺序
     */
     
-    @ApiModelProperty("显示顺序")
+    @Schema(description = "显示顺序")
     @TableField("ordinal")
     private Integer ordinal;
 
@@ -134,7 +132,7 @@ public class AspectModelProperty implements Serializable {
      * 模型分类(来源于aspect_model_type表的id字段)
     */
     
-    @ApiModelProperty("模型分类(来源于aspect_model_type表的id字段)")
+    @Schema(description = "模型分类(来源于aspect_model_type表的id字段)")
     @TableField("model_type_id")
     private String modelTypeId;
 
@@ -142,7 +140,7 @@ public class AspectModelProperty implements Serializable {
      * 预留菜单字段（最外层的模块的树形菜单的id，暂时没有具体表名称）
     */
     @JsonIgnore
-    @ApiModelProperty("预留菜单字段（最外层的模块的树形菜单的id，暂时没有具体表名称）")
+    @Schema(description = "预留菜单字段（最外层的模块的树形菜单的id，暂时没有具体表名称）")
     @TableField("digital_model")
     private String digitalModel;
 
@@ -150,24 +148,24 @@ public class AspectModelProperty implements Serializable {
      * 基本信息的id(aspect_model_information表的主键id)
     */
     
-    @ApiModelProperty("基本信息的id(aspect_model_information表的主键id)")
+    @Schema(description = "基本信息的id(aspect_model_information表的主键id)")
     @TableField("ami_id")
     private String amiId;
 
-    @ApiModelProperty("单位")
+    @Schema(description = "单位")
     @TableField("unit")
     private String unit;
 
-    @ApiModelProperty("是否储存历史数据,1:是；0:否")
+    @Schema(description = "是否储存历史数据,1:是；0:否")
     @TableField("store_historical_data")
     private String storeHistoricalData;
 
-    @ApiModelProperty("是否持久化,1:是;0:否")
+    @Schema(description = "是否持久化,1:是;0:否")
     @TableField("persistence")
     private String persistence;
 
     @TableField(exist = false)
-    @ApiModelProperty("是否需要保存: true:需要保存 false:不需要保存")
+    @Schema(description = "是否需要保存: true:需要保存 false:不需要保存")
     private Boolean saveFlag;
 
 }

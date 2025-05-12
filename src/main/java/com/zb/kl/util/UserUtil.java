@@ -58,7 +58,7 @@ public class UserUtil {
      * @return
      */
     public static Long getUserId() {
-        return getUser().getUserId();
+        return Long.valueOf(getUser().getUserId());
     }
 
     /**

@@ -20,7 +20,6 @@ import com.zb.kl.busi.model.service.IModelPropertyService;
 import com.zb.kl.busi.model.vo.ModelPropertyVo;
 import com.zb.kl.busi.schema.dto.SchemaModelCmd;
 import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
-import com.zb.kl.busi.table.entity.TableModelInformation;
 import com.zb.kl.busi.table.service.ITableModelInformationService;
 import com.zb.kl.busi.table.vo.TableModelInformationVo;
 import com.zb.kl.client.BuilderTwinningClient;
@@ -33,8 +32,6 @@ import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.util.PageUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.checkerframework.checker.units.qual.N;
-import org.redisson.RedissonNode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,7 +43,7 @@ import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.common.APIResponse;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * <p>
