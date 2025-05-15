@@ -1,17 +1,7 @@
 package com.zb.kl;
 
-import com.alibaba.fastjson.JSON;
-import com.zb.kl.kldtmetadata.metadata.annotations.KLConfigurationTable;
-import com.zb.kl.kldtmetadata.metadata.annotations.KLConfigurationTables;
-import com.zb.kl.kldtskeleton.skeleton.AIAgent;
-import com.zb.kl.kldtskeleton.skeleton.MagicAIAgent;
-import org.springframework.core.annotation.AliasFor;
+import com.zb.kl.kldtskeleton.skeleton.agent.MagicDesk;
 import org.springframework.core.annotation.AnnotationUtils;
-
-import java.lang.annotation.*;
-import java.lang.reflect.AnnotatedType;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * .
@@ -81,7 +71,7 @@ public class ObjectTest {
     }
 }
 
-class AAA extends MagicAIAgent {
+class AAA extends MagicDesk {
     public String a = "1";
 
 }
