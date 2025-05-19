@@ -8,14 +8,14 @@ import com.zb.kl.busi.aspectmodel.vo.AspectModelServiceVo;
 import com.zb.kl.busi.aspectmodel.vo.ServiceDefinitionVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**
@@ -27,7 +27,7 @@ import java.util.List;
  * @since 2024-04-17 15:24:38
  */
 @Slf4j
-@Api(value = "模型服务（数字模型）", tags = "模型服务（数字模型）")
+@Tag(name = "模型服务（数字模型）", description = "模型服务（数字模型）")
 @RestController
 @RequestMapping("/aspectModelService")
 public class AspectModelServiceController {
@@ -35,7 +35,7 @@ public class AspectModelServiceController {
     @Resource
     private IAspectModelServiceService aspectModelServiceService;
 
-    @ApiOperation(value = "列表（分页）", notes = "数字模型的服务的分页查询列表")
+    @Operation(summary = "列表（分页）", description = "数字模型的服务的分页查询列表")
     @GetMapping(value = "/getAspectModelServicePageList")
     public APIResponse<PageInfo<AspectModelService>> getAspectModelServicePageList(AspectModelServiceVo aspectModelService) {
         log.info("AspectModelServiceController.getAspectModelServicePageList:数字模型的服务的分页查询列表请求参数为:{}", JSON.toJSONString(aspectModelService));
@@ -45,7 +45,7 @@ public class AspectModelServiceController {
         return response;
     }
 
-    @ApiOperation(value = "列表", notes = "数字模型的服务的查询列表")
+    @Operation(summary = "列表", description = "数字模型的服务的查询列表")
     @GetMapping(value = "/getAspectModelServiceList")
     public APIResponse<List<ServiceDefinitionVo>> getAspectModelServiceList(AspectModelService aspectModelService) {
         log.info("AspectModelServiceController.getAspectModelServiceList:数字模型的服务的查询列表请求参数为:{}", JSON.toJSONString(aspectModelService));
@@ -56,10 +56,13 @@ public class AspectModelServiceController {
         return response;
     }
 
-    @ApiOperation(value = "详情（id）", notes = "根据id查询数字模型的服务的详情")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "id", value = "主键id", dataType = "String", required = true, example = "11")
-    })
+    @Operation(
+            summary = "详情（id）",
+            description = "根据id查询数字模型的服务的详情",
+            parameters = {
+                    @Parameter(name = "id", description = "主键id", required = true, example = "11")
+            }
+    )
     @GetMapping(value = "/getAspectModelServiceDetailById")
     public APIResponse<AspectModelService> getAspectModelServiceDetailById(String id) {
         log.info("AspectModelServiceController.getAspectModelServiceDetailById:根据id查询数字模型的服务的详情的请求参数id为:{}", id);
@@ -69,7 +72,7 @@ public class AspectModelServiceController {
         return response;
     }
 
-    @ApiOperation(value = "新增或编辑", notes = "数字模型服务的新增或者编辑接口")
+    @Operation(summary = "新增或编辑", description = "数字模型服务的新增或者编辑接口")
     @PostMapping(value = "/saveOrUpdateAspectModelService")
     public APIResponse saveOrUpdateAspectModelService(@RequestBody AspectModelService aspectModelService) {
         log.info("AspectModelServiceController.saveOrUpdateAspectModelService:数字模型服务的新增或者编辑接口请求参数为:{}", JSON.toJSONString(aspectModelService));
@@ -79,10 +82,13 @@ public class AspectModelServiceController {
         return response;
     }
 
-    @ApiOperation(value = "删除（ids）", notes = "数字模型的服务的删除接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "ids", value = "主键id,多个之间用逗号分隔", dataType = "String", required = true, example = "10,11")
-    })
+    @Operation(
+            summary = "删除（ids）",
+            description = "数字模型的服务的删除接口",
+            parameters = {
+                    @Parameter(name = "ids", description = "主键id,多个之间用逗号分隔", required = true, example = "10,11")
+            }
+    )
     @GetMapping(value = "/deleteAspectModelService")
     public APIResponse deleteAspectModelService(String ids) {
         log.info("AspectModelServiceController.deleteAspectModelService:数字模型的服务的删除接口请求参数为:{}", ids);

@@ -1,19 +1,16 @@
 package com.zb.kl.busi.twinArrange.controller;
 
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.twinArrange.service.IArrangeDigitalTwinVersionService;
 import com.zb.kl.busi.twinArrange.vo.ArrangeTwinVersionEnableVo;
 import com.zb.kl.busi.twinArrange.vo.ArrangeTwinVersionVo;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.exception.GlobalException;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,7 +28,7 @@ import java.util.List;
  * @since 2024-01-18 14:44:19
  */
 @Slf4j
-@Api(value = "孪生体编排版本控制器", tags = "孪生体编排版本控制器")
+@Tag(name = "孪生体编排版本控制器", description = "孪生体编排版本控制器")
 @RestController
 @RequestMapping("/arrangeDigitalTwinVersion")
 public class ArrangeDigitalTwinVersionController {
@@ -39,11 +36,14 @@ public class ArrangeDigitalTwinVersionController {
     @Autowired
     private IArrangeDigitalTwinVersionService arrangeDigitalTwinVersionService;
 
-    @ApiOperation(value = "孪生体发布版本列表", notes = "孪生体发布版本列表")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "所在能力中心", dataType = "String", required = true, example = "10")
-    })
+    @Operation(
+            summary = "孪生体发布版本列表",
+            description = "孪生体发布版本列表",
+            parameters = {
+                    @Parameter(name = "twinId", description = "孪生体主键id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityId", description = "所在能力中心", required = true, example = "10", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/twinVersion")
     public APIResponse<List<ArrangeTwinVersionVo>> twinVersion(String twinId, String abilityId) {
         log.info("ArrangeDigitalTwinManageMenuController.twinVersion:twinId:{}, abilityId:{}", twinId, abilityId);
@@ -52,11 +52,14 @@ public class ArrangeDigitalTwinVersionController {
         return APIResponse.success(response);
     }
 
-    @ApiOperation(value = "孪生体版本启用", notes = "孪生体发布版本列表")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(paramType = "query", name = "twinId", value = "孪生体主键id", dataType = "String", required = true, example = "10"),
-            @ApiImplicitParam(paramType = "query", name = "abilityId", value = "所在能力中心", dataType = "String", required = true, example = "10")
-    })
+    @Operation(
+            summary = "孪生体版本启用",
+            description = "孪生体发布版本列表",
+            parameters = {
+                    @Parameter(name = "twinId", description = "孪生体主键id", required = true, example = "10", in = ParameterIn.QUERY),
+                    @Parameter(name = "abilityId", description = "所在能力中心", required = true, example = "10", in = ParameterIn.QUERY)
+            }
+    )
     @PostMapping(value = "/twinVersionEnable")
     public APIResponse<Void> twinVersionEnable(@RequestBody ArrangeTwinVersionEnableVo versionEnableVo) {
         log.info("ArrangeDigitalTwinManageMenuController.twinVersionEnable:versionEnableVo:{}", versionEnableVo);

@@ -46,7 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.client.RestTemplate;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.*;
 
 /**
@@ -148,7 +148,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
             //1.调刘成接口构建孪生体
             DigitalThreadDefinitionRequest request = DigitalThreadDefinitionRequest.builder()
-                    .userId(user.getUserId())
+                    .userId(Long.valueOf(user.getUserId()))
                     .username(user.getNickName())
                     .projectCode(entity.getProjectCode())
                     .belongEntityCode(entity.getBelongEntityCode())
@@ -500,7 +500,7 @@ public class ExecutorServiceImpl implements IExecutorService {
         // 调用构建模块撤销数字线程
         RestTemplate restTemplate = this.restTemplateBuilder.build();
         DigitalThreadRequest request = DigitalThreadRequest.builder()
-                .userId(user.getUserId())
+                .userId(Long.valueOf(user.getUserId()))
                 .username(user.getUserName())
                 .projectCode(entity.getProjectCode())
                 .digitalThreadCode(entity.getCode())
@@ -576,7 +576,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             restTemplate = this.restTemplateBuilder.build();
 
             DigitalThreadOnlineRequest request = DigitalThreadOnlineRequest.builder()
-                    .userId(user.getUserId())
+                    .userId(Long.valueOf(user.getUserId()))
                     .username(user.getNickName())
                     .projectCode(projectCode)
                     .digitalThreadCode(digitalThreadCode)
@@ -715,7 +715,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             restTemplate = this.restTemplateBuilder.build();
 
             DigitalThreadStartRequest request = DigitalThreadStartRequest.builder()
-                    .userId(user.getUserId())
+                    .userId(Long.valueOf(user.getUserId()))
                     .username(user.getNickName())
                     .projectCode(projectCode)
                     .digitalThreadCode(processDefinitionCode)

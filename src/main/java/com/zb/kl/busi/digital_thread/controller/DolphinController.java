@@ -1,8 +1,8 @@
 package com.zb.kl.busi.digital_thread.controller;
 
 import com.zb.kl.common.APIResponse;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @description: dolphin controller
  */
 @Slf4j
-@Api(tags = "dolphin")
+@Tag(name = "dolphin")
 @RestController
 @RequestMapping("/dolphin")
 @RequiredArgsConstructor
@@ -25,7 +25,7 @@ public class DolphinController {
     @Value("${app.dolphin.token}")
     private String dolphinToken;
 
-    @ApiOperation(value = "获取 dolphin 授权 token")
+    @Operation(summary = "获取 dolphin 授权 token")
     @PostMapping("/getDolphinToken")
     public APIResponse<String> getDolphinToken() {
         log.info("enter DolphinController.getDolphinToken()");

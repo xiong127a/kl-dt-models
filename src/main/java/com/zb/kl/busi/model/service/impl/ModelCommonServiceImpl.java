@@ -8,14 +8,12 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.service.IModelCommonService;
-import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;

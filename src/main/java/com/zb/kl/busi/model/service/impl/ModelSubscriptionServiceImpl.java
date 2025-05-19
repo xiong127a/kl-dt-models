@@ -31,7 +31,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
@@ -409,11 +409,11 @@ public class ModelSubscriptionServiceImpl extends ModelCommonServiceImpl<ModelSu
     }
 
     @Override
-    public boolean enable(String id, boolean isEnable) {
-        LambdaUpdateWrapper<ModelSubscription> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(ModelSubscription::getId, id);
-        wrapper.set(ModelSubscription::getEnable, isEnable);
-        return this.update(wrapper);
+    public String enable(String id, boolean isEnable) {
+        ModelSubscription modelSubscription = this.getById(id);
+        modelSubscription.setEnable(isEnable);
+        boolean res = this.saveOrUpdate(modelSubscription);
+        return res ? modelSubscription.getModelId() : null;
     }
 
     @Override

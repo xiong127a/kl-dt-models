@@ -1,16 +1,11 @@
 package com.zb.kl.busi.schema.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.zb.kl.kldtmetadata.types.ModelType;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import java.util.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -24,7 +19,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("schema_model_information")
-@ApiModel(value = "自定义模型列表对象", description = "自定义模型列表对象")
+@Schema(title = "自定义模型列表对象", description = "自定义模型列表对象")
 public class SchemaModelInformation implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -33,7 +28,7 @@ public class SchemaModelInformation implements Serializable {
      * 主键id
     */
     
-    @ApiModelProperty("主键id")
+    @Schema(description = "主键id")
     @TableId("id")
     private String id;
 
@@ -41,7 +36,7 @@ public class SchemaModelInformation implements Serializable {
      * 编码
     */
     
-    @ApiModelProperty("编码")
+    @Schema(description = "编码")
     @TableField("code")
     private String code;
 
@@ -49,7 +44,7 @@ public class SchemaModelInformation implements Serializable {
      * 名称
     */
     
-    @ApiModelProperty("名称")
+    @Schema(description = "名称")
     @TableField("name")
     private String name;
 
@@ -57,7 +52,7 @@ public class SchemaModelInformation implements Serializable {
      * 模型描述
     */
     
-    @ApiModelProperty("模型描述")
+    @Schema(description = "模型描述")
     @TableField("description")
     private String description;
 
@@ -65,7 +60,7 @@ public class SchemaModelInformation implements Serializable {
      * 模型类型：AspectModel(数字模型); DigitalTwin(孪生体模型); DataSchema(数据模型)
     */
     
-    @ApiModelProperty("模型类型：AspectModel(数字模型、默认); DigitalTwin(孪生体模型);")
+    @Schema(description = "模型类型：AspectModel(数字模型、默认); DigitalTwin(孪生体模型);")
     @TableField("model_type")
     private ModelType modelType = ModelType.AspectModel;
 
@@ -73,7 +68,7 @@ public class SchemaModelInformation implements Serializable {
      * 分类id（对应aspect_model_type表id）
      */
 
-    @ApiModelProperty("分类id（对应aspect_model_type表id）")
+    @Schema(description = "分类id（对应aspect_model_type表id）")
     @TableField("category_id")
     private String categoryId;
 
@@ -81,7 +76,7 @@ public class SchemaModelInformation implements Serializable {
      * 是否私有
      */
 
-    @ApiModelProperty("是否私有, true:私有；false:公共")
+    @Schema(description = "是否私有, true:私有；false:公共")
     @TableField("personal")
     private Boolean personal = false;
 
@@ -89,7 +84,7 @@ public class SchemaModelInformation implements Serializable {
      * 创建时间
     */
     
-    @ApiModelProperty("创建时间")
+    @Schema(description = "创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
 
@@ -97,7 +92,7 @@ public class SchemaModelInformation implements Serializable {
      * 修改时间
     */
     
-    @ApiModelProperty("修改时间")
+    @Schema(description = "修改时间")
     @TableField("update_time")
     private LocalDateTime updateTime;
 
@@ -105,7 +100,7 @@ public class SchemaModelInformation implements Serializable {
      * 创建者的id
     */
     
-    @ApiModelProperty("创建者的id")
+    @Schema(description = "创建者的id")
     @TableField("creator_id")
     private String creatorId;
 
@@ -113,7 +108,7 @@ public class SchemaModelInformation implements Serializable {
      * 更新者的id
     */
     
-    @ApiModelProperty("更新者的id")
+    @Schema(description = "更新者的id")
     @TableField("updater_id")
     private String updaterId;
 

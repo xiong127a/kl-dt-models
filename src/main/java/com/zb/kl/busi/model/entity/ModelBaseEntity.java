@@ -2,7 +2,7 @@ package com.zb.kl.busi.model.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -21,7 +21,7 @@ public class ModelBaseEntity implements Serializable {
      * 主键唯一id
      */
 
-    @ApiModelProperty("主键唯一id")
+    @Schema(description = "主键唯一id")
     @TableId("id")
     private String id;
 
@@ -29,7 +29,7 @@ public class ModelBaseEntity implements Serializable {
      * 事件名称
      */
 
-    @ApiModelProperty("名称")
+    @Schema(description = "名称")
     @TableField("name")
     private String name;
 
@@ -37,7 +37,7 @@ public class ModelBaseEntity implements Serializable {
      * 事件唯一code
      */
 
-    @ApiModelProperty("唯一code")
+    @Schema(description = "唯一code")
     @TableField("code")
     private String code;
 
@@ -45,7 +45,7 @@ public class ModelBaseEntity implements Serializable {
      * 描述
      */
 
-    @ApiModelProperty("描述")
+    @Schema(description = "描述")
     @TableField("description")
     private String description;
 
@@ -53,7 +53,7 @@ public class ModelBaseEntity implements Serializable {
      * 模型id（关联model_information的id）
      */
 
-    @ApiModelProperty("模型id（关联主模型表的id）")
+    @Schema(description = "模型id（关联主模型表的id）")
     @TableField("model_id")
     private String modelId;
 
@@ -61,7 +61,7 @@ public class ModelBaseEntity implements Serializable {
      * 是否删除（0:否，1:是）
      */
 
-    @ApiModelProperty("是否删除（0:否，1:是）")
+    @Schema(description = "是否删除（0:否，1:是）")
     @TableField("deleted")
     private Boolean deleted;
 
@@ -69,7 +69,7 @@ public class ModelBaseEntity implements Serializable {
      * 创建者id
      */
 
-    @ApiModelProperty("创建者id")
+    @Schema(description = "创建者id")
     @TableField("creator_id")
     private String creatorId;
 
@@ -77,7 +77,7 @@ public class ModelBaseEntity implements Serializable {
      * 更新者id
      */
 
-    @ApiModelProperty("更新者id")
+    @Schema(description = "更新者id")
     @TableField("updater_id")
     private String updaterId;
 
@@ -85,7 +85,7 @@ public class ModelBaseEntity implements Serializable {
      * 创建时间
      */
 
-    @ApiModelProperty("创建时间")
+    @Schema(description = "创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
 
@@ -93,7 +93,7 @@ public class ModelBaseEntity implements Serializable {
      * 更新时间
      */
 
-    @ApiModelProperty("更新时间")
+    @Schema(description = "更新时间")
     @TableField("update_time")
     private LocalDateTime updateTime;
 
@@ -101,7 +101,7 @@ public class ModelBaseEntity implements Serializable {
      * 创建者id
      */
 
-    @ApiModelProperty("创建者名称")
+    @Schema(description = "创建者名称")
     @TableField(exist = false)
     private String creatorName;
 
@@ -109,7 +109,7 @@ public class ModelBaseEntity implements Serializable {
      * 更新者id
      */
 
-    @ApiModelProperty("更新者名称")
+    @Schema(description = "更新者名称")
     @TableField(exist = false)
     private String updaterName;
 }

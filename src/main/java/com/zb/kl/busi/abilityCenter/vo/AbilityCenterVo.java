@@ -1,7 +1,6 @@
 package com.zb.kl.busi.abilityCenter.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -12,51 +11,51 @@ import lombok.Data;
  * @author gxc
  * @since 2024-01-31 11:16:28
  */
-@ApiModel(value = "能力中心",description = "能力中心对象")
+@Schema(title = "能力中心",description = "能力中心对象")
 @Data
 public class AbilityCenterVo {
 
-    @ApiModelProperty("项目编码")
+    @Schema(description = "项目编码")
     private String code;
 
 
-    @ApiModelProperty("项目描述")
+    @Schema(description = "项目描述")
     private String description;
 
-    @ApiModelProperty("主键id")
+    @Schema(description = "主键id")
     private String id;
 
-    @ApiModelProperty("项目名称")
+    @Schema(description = "项目名称")
     private String name;
 
-    @ApiModelProperty("创建时间")
+    @Schema(description = "创建时间")
     private String createTime;
 
-    @ApiModelProperty("更新时间")
+    @Schema(description = "更新时间")
     private String updateTime;
 
-    @ApiModelProperty("创建人id")
+    @Schema(description = "创建人id")
     private String userId;
 
-    @ApiModelProperty("创建人名称")
+    @Schema(description = "创建人名称")
     private String userName;
 
-    @ApiModelProperty("数字线程定义数")
+    @Schema(description = "数字线程定义数")
     private Integer threadCount;
 
-    @ApiModelProperty("数字线程运行数")
+    @Schema(description = "数字线程运行数")
     private Integer threadRunCount;
 
-    @ApiModelProperty("任务定义数")
+    @Schema(description = "任务定义数")
     private Integer taskCount;
 
-    @ApiModelProperty("任务运行数")
+    @Schema(description = "任务运行数")
     private Integer taskRunCount;
 
-    @ApiModelProperty("孪生体定义数")
+    @Schema(description = "孪生体定义数")
     private Integer twinCount;
 
-    @ApiModelProperty("孪生体运行数")
+    @Schema(description = "孪生体运行数")
     private Integer twinRunCount;
 
     private String fileUrl;

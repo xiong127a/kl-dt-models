@@ -1,12 +1,9 @@
 package com.zb.kl.busi.aspectmodel.vo;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import java.io.Serializable;
@@ -26,7 +23,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Data
 @TableName("digital_twin_service")
-@ApiModel(value = "孪生体服务的表对象", description = "孪生体服务的表对象")
+@Schema(title = "孪生体服务的表对象", description = "孪生体服务的表对象")
 public class DigitalTwinAspectModelServiceVo implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -35,109 +32,109 @@ public class DigitalTwinAspectModelServiceVo implements Serializable {
      * 主键id
     */
     
-    @ApiModelProperty("主键id")
+    @Schema(description = "主键id")
     private String id;
 
     /**
      * 基本信息的id(aspect_model_information表的主键id)
     */
     
-    @ApiModelProperty("基本信息的id(aspect_model_information表的主键id)")
+    @Schema(description = "基本信息的id(aspect_model_information表的主键id)")
     private String amiId;
 
     /**
      * 孪生体的id(digital_twin_manage_menu的id)
     */
     @JsonIgnore
-    @ApiModelProperty("孪生体的id(digital_twin_manage_menu的id)")
+    @Schema(description = "孪生体的id(digital_twin_manage_menu的id)")
     private String twinId;
 
     /**
      * 名称
     */
     
-    @ApiModelProperty("名称")
+    @Schema(description = "名称")
     private String name;
 
     /**
      * 请求地址的前缀(例如:http://10.11.3.14/kl-special/specialDisposition/)
     */
     
-    @ApiModelProperty("请求地址的前缀(例如:http://10.11.3.14/kl-special/specialDisposition/)")
+    @Schema(description = "请求地址的前缀(例如:http://10.11.3.14/kl-special/specialDisposition/)")
     private String urlPrefix;
 
     /**
      * 显示名称
     */
     
-    @ApiModelProperty("编码")
+    @Schema(description = "编码")
     private String code;
 
     /**
      * 服务描述
     */
     
-    @ApiModelProperty("服务描述")
+    @Schema(description = "服务描述")
     private String description;
 
     /**
      * 响应类型
     */
     
-    @ApiModelProperty("响应类型")
+    @Schema(description = "响应类型")
     private String responseType;
 
     /**
      * 响应描述
     */
     
-    @ApiModelProperty("响应描述")
+    @Schema(description = "响应描述")
     private String responseDescribe;
 
     /**
      * 创建时间
     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @ApiModelProperty("创建时间")
+    @Schema(description = "创建时间")
     private LocalDateTime createTime;
 
     /**
      * 修改时间
     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @ApiModelProperty("修改时间")
+    @Schema(description = "修改时间")
     private LocalDateTime updateTime;
 
     /**
      * 创建者的id
     */
     @JsonIgnore
-    @ApiModelProperty("创建者的id")
+    @Schema(description = "创建者的id")
     private String createUserId;
 
     /**
      * 更新者的id
     */
     @JsonIgnore
-    @ApiModelProperty("更新者的id")
+    @Schema(description = "更新者的id")
     private String updateUserId;
 
     /**
      * 接口的请求方法，例如: GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS,TRACE
     */
     
-    @ApiModelProperty("接口的请求方法，例如: GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS,TRACE")
+    @Schema(description = "接口的请求方法，例如: GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS,TRACE")
     private String requestMethod;
 
     /**
      * 类型: 1:自定义模型 2:孪生体服务 3:其他
     */
     @JsonIgnore
-    @ApiModelProperty("类型: 1:自定义模型 2:孪生体服务 3:其他")
+    @Schema(description = "类型: 1:自定义模型 2:孪生体服务 3:其他")
     private String model;
 
 
-    @ApiModelProperty("服务类型:自定义、内置")
+    @Schema(description = "服务类型:自定义、内置")
     private String serviceType;
 
 

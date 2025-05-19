@@ -1,22 +1,17 @@
 package com.zb.kl.busi.model.aspect;
 
 import com.alibaba.fastjson.JSONObject;
-import com.zb.kl.busi.table.controller.TableModelInformationController;
-import com.zb.kl.busi.table.service.ITableModelInformationService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
-import org.aspectj.lang.annotation.*;
-import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 数字模型变更触发此切面执行发布或删除

@@ -1,13 +1,9 @@
 package com.zb.kl.busi.model.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import java.util.*;
 import java.io.Serializable;
@@ -23,7 +19,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("model_information")
-@ApiModel(value = "模型（孪生体、数字模型）表对象", description = "模型（孪生体、数字模型）表对象")
+@Schema(title = "模型（孪生体、数字模型）表对象", description = "模型（孪生体、数字模型）表对象")
 public class ModelInformation implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -32,7 +28,7 @@ public class ModelInformation implements Serializable {
      * 菜单id
     */
     
-    @ApiModelProperty("菜单id")
+    @Schema(description = "菜单id")
     @TableId("id")
     private String id;
 
@@ -40,7 +36,7 @@ public class ModelInformation implements Serializable {
      * 菜单名称
     */
     
-    @ApiModelProperty("菜单名称")
+    @Schema(description = "菜单名称")
     @TableField("name")
     private String name;
 
@@ -48,7 +44,7 @@ public class ModelInformation implements Serializable {
      * 编码
     */
     
-    @ApiModelProperty("编码")
+    @Schema(description = "编码")
     @TableField("code")
     private String code;
 
@@ -56,7 +52,7 @@ public class ModelInformation implements Serializable {
      * 备注(孪生体描述)
     */
     
-    @ApiModelProperty("备注(孪生体描述)")
+    @Schema(description = "备注(孪生体描述)")
     @TableField("description")
     private String description;
 
@@ -64,7 +60,7 @@ public class ModelInformation implements Serializable {
      * 孪生体的父菜单ID，一级菜单为-1
     */
     
-    @ApiModelProperty("孪生体的父菜单ID，一级菜单为-1")
+    @Schema(description = "孪生体的父菜单ID，一级菜单为-1")
     @TableField("parent_id")
     private String parentId;
 
@@ -72,7 +68,7 @@ public class ModelInformation implements Serializable {
      * URL
     */
     
-    @ApiModelProperty("URL")
+    @Schema(description = "URL")
     @TableField("url")
     private String url;
 
@@ -80,7 +76,7 @@ public class ModelInformation implements Serializable {
      * 发布撤回状态: 1:未发布 2:已撤回 3:已发布 4:待更新
     */
     
-    @ApiModelProperty("发布撤回状态: 1:未发布 2:已撤回 3:已发布 4:待更新")
+    @Schema(description = "发布撤回状态: 1:未发布 2:已撤回 3:已发布 4:待更新")
     @TableField("status")
     private String status;
 
@@ -88,7 +84,7 @@ public class ModelInformation implements Serializable {
      * 图标
     */
     
-    @ApiModelProperty("图标")
+    @Schema(description = "图标")
     @TableField("icon")
     private String icon;
 
@@ -96,7 +92,7 @@ public class ModelInformation implements Serializable {
      * 顺序
     */
     
-    @ApiModelProperty("顺序")
+    @Schema(description = "顺序")
     @TableField("ordinal")
     private Integer ordinal;
 
@@ -104,7 +100,7 @@ public class ModelInformation implements Serializable {
      * 模型类型：AspectModel(数字模型) DigitalTwin(孪生体模型)
     */
     
-    @ApiModelProperty("模型类型：AspectModel(数字模型) DigitalTwin(孪生体模型)")
+    @Schema(description = "模型类型：AspectModel(数字模型) DigitalTwin(孪生体模型)")
     @TableField("model_type")
     private String modelType;
 
@@ -112,7 +108,7 @@ public class ModelInformation implements Serializable {
      * 来源类型:UserDef
     */
     
-    @ApiModelProperty("来源类型:UserDef")
+    @Schema(description = "来源类型:UserDef")
     @TableField("origin_type")
     private String originType;
 
@@ -120,7 +116,7 @@ public class ModelInformation implements Serializable {
      * 版本号，后期需要更新到该字段
     */
     
-    @ApiModelProperty("版本号，后期需要更新到该字段")
+    @Schema(description = "版本号，后期需要更新到该字段")
     @TableField("version")
     private String version;
 
@@ -128,7 +124,7 @@ public class ModelInformation implements Serializable {
      * 最后修改时间
     */
     
-    @ApiModelProperty("最后修改时间")
+    @Schema(description = "最后修改时间")
     @TableField("last_modified_timestamp")
     private Date lastModifiedTimestamp;
 
@@ -136,7 +132,7 @@ public class ModelInformation implements Serializable {
      * 逻辑删除状态 1：未删除；2：已删除
     */
     
-    @ApiModelProperty("逻辑删除状态 0：未删除；1：已删除")
+    @Schema(description = "逻辑删除状态 0：未删除；1：已删除")
     @TableField("deleted")
     private Boolean deleted;
 
@@ -144,7 +140,7 @@ public class ModelInformation implements Serializable {
      * 创建者的id
     */
     
-    @ApiModelProperty("创建者的id")
+    @Schema(description = "创建者的id")
     @TableField("creator_id")
     private String creatorId;
 
@@ -152,7 +148,7 @@ public class ModelInformation implements Serializable {
      * 更新者的id
     */
     
-    @ApiModelProperty("更新者的id")
+    @Schema(description = "更新者的id")
     @TableField("updater_id")
     private String updaterId;
 
@@ -160,7 +156,7 @@ public class ModelInformation implements Serializable {
      * 创建时间
     */
     
-    @ApiModelProperty("创建时间")
+    @Schema(description = "创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
 
@@ -168,7 +164,7 @@ public class ModelInformation implements Serializable {
      * 修改时间
     */
     
-    @ApiModelProperty("修改时间")
+    @Schema(description = "修改时间")
     @TableField("update_time")
     private LocalDateTime updateTime;
 

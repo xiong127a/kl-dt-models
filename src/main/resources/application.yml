@@ -123,6 +123,7 @@ app:
     builder-twinning-version-url: ${twin.builder-server-prefix}/builderTwinningVersion/listByTid          #孪生体版本列表
     builder-twinning-detail-url: ${twin.builder-server-prefix}/twinning/getAndBuildModelById              #孪生体详情-构建后的
     builder-twinning-detail-by-code-url: ${twin.builder-server-prefix}/twinning/getAndBuildModelByCode    #孪生体详情-构建后的
+    builder-twinning-tree-url: ${twin.builder-server-prefix}/twinning/twinningTreeBy                      #孪生体树（By条件）
     builder-aspect-detail-url: ${twin.builder-server-prefix}/aspect/getAndBuildModelById                  #数字模型详情-构建后的
     builder-aspect-detail-by-code-url: ${twin.builder-server-prefix}/aspect/getAndBuildModelByCode        #根据code查询数字模型详情-构建后的
     builder-instance-twin-url: ${twin.builder-server-prefix}/instanceTwin/findPage                        #孪生体实体分页查询
@@ -139,6 +140,10 @@ app:
     builder-data-table-detail-url: ${twin.builder-server-prefix}/dataTable/detail                         #数据表模型详情
     builder-data-table-detail-by-code-url: ${twin.builder-server-prefix}/dataTable/detailByCode           #数据表模型详情（BY code）
     builder-get-entities-by-codes-url: ${twin.builder-server-prefix}/digitalTwinEntity/getEntityNameByCode
+    builder-tools-list-url: ${twin.builder-server-prefix}/tools/list                                      #工具列表
+    builder-tools-full-list-url: ${twin.builder-server-prefix}/tools/fullList                             #完整工具列表
+    builder-tools-full-page-url: ${twin.builder-server-prefix}/tools/fullPage                             #完整工具分页列表
+    builder-tools-detail-url: ${twin.builder-server-prefix}/tools/detail                                  #工具详情
     #通过孪生体code初始化孪生体服务
     builder-init-twin-service-by-twin-code-url: ${twin.builder-server-prefix}/digitalTwinService/initTwinServiceByTwinCode
     builder-backup-url: ${twin.builder-server-prefix}/br/backup

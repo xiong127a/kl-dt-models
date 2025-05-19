@@ -7,18 +7,14 @@ import com.zb.kl.busi.model.entity.ModelServiceInfo;
 import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
 import com.zb.kl.busi.model.service.IModelServiceInfoService;
 import com.zb.kl.common.APIResponse;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.io.File;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**
@@ -30,7 +26,7 @@ import java.util.List;
  * @since 2024-08-29 14:27:47
  */
 @Slf4j
-@Api(value = "模型服务参数（孪生体、数字模型等）",tags = "模型服务参数（孪生体、数字模型等）")
+@Tag(name = "[MODEL] 服务参数（孪生体、数字模型等）",description = "[MODEL] 服务参数（孪生体、数字模型等）")
 @RestController
 @RequestMapping("/modelServiceInfo")
 public class ModelServiceInfoController {
@@ -38,7 +34,7 @@ public class ModelServiceInfoController {
     @Resource
     private IModelServiceInfoService modelServiceInfoService;
 
-    @ApiOperation(value = "模型（孪生体、数字模型等）服务参数（输入）的分页查询列表",notes = "模型（孪生体、数字模型等）服务参数（输入）的分页查询列表")
+    @Operation(summary = "模型（孪生体、数字模型等）服务参数（输入）的分页查询列表",description = "模型（孪生体、数字模型等）服务参数（输入）的分页查询列表")
     @GetMapping(value = "/getModelServiceInfoPageList")
     public APIResponse<PageInfo<ModelServiceInfo>> getModelServiceInfoPageList(ModelServiceInfoVo modelServiceInfo){
         log.info("ModelServiceInfoController.getModelServiceInfoPageList:模型（孪生体、数字模型等）服务参数（输入）的分页查询列表请求参数为:{}", JSONObject.toJSONString(modelServiceInfo));
@@ -48,7 +44,7 @@ public class ModelServiceInfoController {
         return response;
     }
 
-    @ApiOperation(value = "模型（孪生体、数字模型等）服务参数（输入）的查询列表",notes = "模型（孪生体、数字模型等）服务参数（输入）的查询列表")
+    @Operation(summary = "模型（孪生体、数字模型等）服务参数（输入）的查询列表",description = "模型（孪生体、数字模型等）服务参数（输入）的查询列表")
     @GetMapping(value = "/getModelServiceInfoList")
     public APIResponse<List<ModelServiceInfo>> getModelServiceInfoList(ModelServiceInfo modelServiceInfo){
         log.info("ModelServiceInfoController.getModelServiceInfoList:模型（孪生体、数字模型等）服务参数（输入）的查询列表请求参数为:{}", JSONObject.toJSONString(modelServiceInfo));
@@ -58,10 +54,13 @@ public class ModelServiceInfoController {
         return response;
     }
 
-    @ApiOperation(value = "根据id查询模型（孪生体、数字模型等）服务参数（输入）的详情",notes = "根据id查询模型（孪生体、数字模型等）服务参数（输入）的详情")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
-    })
+    @Operation(
+            summary = "根据id查询模型（孪生体、数字模型等）服务参数（输入）的详情",
+            description = "根据id查询模型（孪生体、数字模型等）服务参数（输入）的详情",
+            parameters = {
+                    @Parameter(name = "id", description = "主键id", required = true, example = "11", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/getModelServiceInfoDetailById")
     public APIResponse<ModelServiceInfo> getModelServiceInfoDetailById(String id){
         log.info("ModelServiceInfoController.getModelServiceInfoDetailById:根据id查询模型（孪生体、数字模型等）服务参数（输入）的详情的请求参数id为:{}", id);
@@ -71,7 +70,7 @@ public class ModelServiceInfoController {
         return response;
     }
 
-    @ApiOperation(value = "模型（孪生体、数字模型等）服务参数（输入）的新增或者保存接口",notes = "模型（孪生体、数字模型等）服务参数（输入）的新增或者保存接口")
+    @Operation(summary = "模型（孪生体、数字模型等）服务参数（输入）的新增或者保存接口",description = "模型（孪生体、数字模型等）服务参数（输入）的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateModelServiceInfo")
     public APIResponse saveOrUpdateModelServiceInfo(@RequestBody ModelServiceInfo modelServiceInfo){
         log.info("ModelServiceInfoController.saveOrUpdateModelServiceInfo:模型（孪生体、数字模型等）服务参数（输入）的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(modelServiceInfo));
@@ -81,10 +80,13 @@ public class ModelServiceInfoController {
         return response;
     }
 
-    @ApiOperation(value = "模型（孪生体、数字模型等）服务参数（输入）的删除接口",notes = "模型（孪生体、数字模型等）服务参数（输入）的删除接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
-    })
+    @Operation(
+            summary = "模型（孪生体、数字模型等）服务参数（输入）的删除接口",
+            description = "模型（孪生体、数字模型等）服务参数（输入）的删除接口",
+            parameters = {
+                    @Parameter(name = "ids", description = "主键id,多个之间用逗号分隔", required = true, example = "10,11", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/deleteModelServiceInfo")
     public APIResponse deleteModelServiceInfo(String ids){
         log.info("ModelServiceInfoController.deleteModelServiceInfo:模型（孪生体、数字模型等）服务参数（输入）的删除接口请求参数为:{}", ids);

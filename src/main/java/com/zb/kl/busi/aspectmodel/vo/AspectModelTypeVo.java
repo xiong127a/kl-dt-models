@@ -1,9 +1,6 @@
 package com.zb.kl.busi.aspectmodel.vo;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -18,17 +15,17 @@ import java.io.Serializable;
  * @author hhw
  * @since 2024-01-17 14:34:00
  */
-@ApiModel(value = "自定义模型的树形菜单请求对象",description = "自定义模型的树形菜单请求对象")
+@Schema(title = "自定义模型的树形菜单请求对象",description = "自定义模型的树形菜单请求对象")
 @Data
 public class AspectModelTypeVo extends BasePageInfo implements Serializable {
 
-    @ApiModelProperty(value = "菜单名称",required = false)
+    @Schema(description = "菜单名称",required = false)
     private String name;
 
-    @ApiModelProperty("描述")
+    @Schema(description = "描述")
     private String description;
 
 
-    @ApiModelProperty("数字模型类型：时空模型 、几何模型、地理模型、气象模型、AI模型、LLM模型")
+    @Schema(description = "数字模型类型：时空模型 、几何模型、地理模型、气象模型、AI模型、LLM模型")
     private String aspectModelType;
 }

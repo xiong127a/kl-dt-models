@@ -3,7 +3,6 @@ package com.zb.kl.busi.model.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
@@ -31,27 +30,20 @@ import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
-import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.*;
-import com.zb.kl.kldtmetadata.types.collections.KVCollectionList;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
@@ -92,6 +84,32 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     //网关服务器IP
     @Value("${app.http.gatewayURL}")
     private String gatewayURL;
+
+    @Value("${magic.entity-code}")
+    private String magicEntityCode;
+    @Value("${magic.twin-code}")
+    private String magicTwinCode;
+    @Value("${magic.twin-id}")
+    private String magicTwinId;
+    @Value("${magic.twin-name}")
+    private String magicTwinName;
+    @Value("${magic.ability-Code}")
+    private String magicAbilityCode;
+    @Value("${magic.organizationId}")
+    private String magicOrganizationId;
+    @Value("${magic.system-prompt}")
+    private String magicSystemPrompt;
+    @Value("${magic.next-step-prompt}")
+    private String nextStepPrompt;
+    @Value("${magic.vllm-datasource}")
+    private String magicVLLMDatasource;
+
+    @Value("${magic.organizationModelId}")
+    private String organizationModelId;
+    @Value("${magic.organizationModelCode}")
+    private String organizationModelCode;
+    @Value("${magic.organizationModelName}")
+    private String organizationModelName;
 
     @Override
     public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
@@ -508,7 +526,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 
           return null;
         }
-         
+
         List<String> targetTwinLineages = targetTwinDef.getEntityReferences().getLineages();
         List<TwinRelation> result = new ArrayList<>();
         for(ModelRelation dtr : list){
@@ -585,15 +603,20 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
              * 3.添加实体
              * {"code":0,"msg":"请求成功！","data":{"schema":[{"code":"status","dataType":"BOOLEAN","ordinal":0},{"code":"message","dataType":"STRING","ordinal":0}],"data":[{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]}}
              */
+            APIResponse gEntityResponse = addOrganizationEntity(request, relationCode);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), gEntityResponse.getCode())) {
+                throw new GlobalException(gEntityResponse.getMsg());
             APIResponse addOrgEntityResponse = addOrganizationEntity(request);
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), addOrgEntityResponse.getCode())) {
                 throw new GlobalException(addOrgEntityResponse.getMsg());
             }
-            JSONObject addOrgEntityResponseObj = (JSONObject) addOrgEntityResponse.getData();
+            JSONObject addOrgEntityResponseObj = (JSONObject) gEntityResponse.getData();
             // [{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]
             JSONArray jsonArray = addOrgEntityResponseObj.getJSONArray("data");
+            if(jsonArray == null){
+                return APIResponse.failure(-1, "添加实体失败，jsonArray is null");
+            }
             JSONObject jsonObject = (JSONObject) jsonArray.get(0);
-
             //添加成功后的实体id
             entityId = String.valueOf(jsonObject.get("message"));
 
@@ -623,6 +646,99 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         }
     }
 
+    public String getDataSet() {
+        return """
+                {
+                    "schema": [
+                        {
+                            "code": "systemPrompt",
+                            "dataType": "STRING",
+                            "name": "系统提示词",
+                            "description": "系统提示词",
+                            "ordinal": 0
+                        },
+                        {
+                            "code": "nextStepPrompt",
+                            "dataType": "STRING",
+                            "name": "下一步提示词",
+                            "description": "下一步提示词",
+                            "ordinal": 1
+                        },
+                        {
+                            "code": "vllmDatasource",
+                            "dataType": "STRING",
+                            "name": "VLLM数据源",
+                            "description": "VLLM数据源",
+                            "ordinal": 2
+                        },
+                        {
+                            "code": "toolCodeArray",
+                            "dataType": "JSON",
+                            "name": "工具编码集合",
+                            "description": "工具编码集合",
+                            "ordinal": 3
+                        }
+                    ]
+                }
+                """;
+    }
+
+    public EntityAndRelationAddVo getEntityAndRelationAddVo(EntityAndRelationAddVo request) {
+        request.setTwinId(magicTwinId);
+        request.setTwinCode(magicTwinCode);
+        request.setTwinName(magicTwinName);
+        request.setAbilityCode(magicAbilityCode);
+        if(StrUtil.isEmpty(request.getEntityCode())){
+            request.setEntityCode(magicEntityCode+IdUtil.getSnowflakeNextIdStr());
+        }
+        request.setOrganizationId(magicOrganizationId);
+        request.setModelId(organizationModelId);
+        request.setModelCode(organizationModelCode);
+        request.setModelName(organizationModelName);
+        request.setClientType(1);
+
+        JSONObject data0 = new JSONObject();
+        if(StrUtil.isEmpty(request.getSystemPrompt())){
+            data0.put("systemPrompt", magicSystemPrompt);
+        }else{
+            data0.put("systemPrompt", request.getSystemPrompt());
+        }
+        if(StrUtil.isEmpty(request.getNextStepPrompt())){
+            data0.put("nextStepPrompt", nextStepPrompt);
+        }else{
+            data0.put("nextStepPrompt", request.getNextStepPrompt());
+        }
+        if(StrUtil.isEmpty(request.getVllmDatasource())){
+            data0.put("vllmDatasource", magicVLLMDatasource);
+        }else{
+            data0.put("vllmDatasource", request.getVllmDatasource());
+        }
+        if(StrUtil.isNotEmpty(request.getSettingInfo())){
+            JSONObject toolCodeArray = JSON.parseObject(request.getSettingInfo());
+            data0.put("toolCodeArray", toolCodeArray);
+        }
+        JSONArray data = new JSONArray();
+        data.add(data0);
+        JSONObject dataSet = JSON.parseObject(getDataSet());
+        dataSet.put("data", data);
+        request.setSettingInfo(dataSet.toJSONString());
+
+
+        return request;
+    }
+
+    @Override
+    public APIResponse addEntityAndRelationMagic(EntityAndRelationAddVo request) {
+        getEntityAndRelationAddVo(request);
+        return addEntityAndRelation(request);
+    }
+
+    @Override
+    public APIResponse updateEntityAndRelationMagic(EntityAndRelationAddVo request) {
+        getEntityAndRelationAddVo(request);
+        return updateEntityAndRelation(request);
+    }
+
     /**
      * 能力中心-实体管理-更新实体
      *
@@ -643,14 +759,26 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             JSONObject addOrgEntityResponseObj = (JSONObject) addOrgEntityResponse.getData();
             // [{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]
             JSONArray jsonArray = addOrgEntityResponseObj.getJSONArray("data");
-            JSONObject jsonObject = (JSONObject) jsonArray.get(0);
-
-            //2.重新构建孪生体
-            APIResponse<Object> respRelease = modelInformationService.release(request.getTwinId());
-            if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
-                throw new GlobalException(respRelease.getMsg());
+            if(jsonArray != null && !jsonArray.isEmpty()){
+                JSONObject jsonObject = (JSONObject) jsonArray.get(0);
+                if(jsonObject.containsKey("status")){
+                    if(!jsonObject.getBoolean("status")){
+                        throw new GlobalException(jsonObject.getString("message"));
+                    }
+                }
             }
 
+            //2.重新构建孪生体
+            APIResponse<TwinningDefinition> twinningDefinitionResp = modelInformationService.getModelInformationDefinitionDetailById(request.getTwinId());
+            if (ResponseCode.SUCCESS.getCode().equals(twinningDefinitionResp.getCode())) {
+                TwinningDefinition twinningDefinition = twinningDefinitionResp.getData();
+                if (OriginType.UserDef.equals(twinningDefinition.getOriginType())) {
+                    APIResponse<Object> respRelease = modelInformationService.release(request.getTwinId());
+                    if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
+                        throw new GlobalException(respRelease.getMsg());
+                    }
+                }
+            }
             /**
              * 3.更新实体别名
              * {"alias":[{"id":"","alias":"dsa"},{"id":"","alias":"dsa2"}],"entityCode":"jjiuu","entityName":"12641","entityId":"d0be627e-3b61-4d34-b729-d343426fa053"}
@@ -775,8 +903,6 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
      * @return
      */
     public APIResponse updateOrganizationEntity(EntityAndRelationAddVo request) {
-        //2.通过网关创建实体
-        String url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/updateOrganizationEntity";
         Map<String, Object> requestMap = new HashMap<>();
         requestMap.put("abilityCode", request.getAbilityCode());
         requestMap.put("description", request.getDescription());
@@ -788,7 +914,26 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         requestMap.put("relationCode", request.getRelationCode());
         requestMap.put("relationName", request.getRelationName());
         requestMap.put("twinCode", request.getTwinCode());
+        if(StrUtil.isNotEmpty(request.getSettingInfo())){
+            requestMap.put("settingInfo", request.getSettingInfo());
+        }
+        if(StrUtil.isNotEmpty(request.getUserId())){
+            requestMap.put("userId", request.getUserId());
+        }
+        if(StrUtil.isNotEmpty(request.getUserName())){
+            requestMap.put("userName", request.getUserName());
+        }
+
+        //2.通过网关创建实体
+        String url;
+        if(StrUtil.isEmpty(request.getSettingInfo())){
+            url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/updateOrganizationEntity";
+        }else{
+            requestMap.put("settingInfo", request.getSettingInfo());
+            url = gatewayURL+"/gateway/"+request.getAbilityCode()+"/twin/"+request.getTwinCode()+"/entity/"+request.getEntityCode()+"/service/updateOrganizationEntity";
+        }
         String resultStr = HttpUtil.post(url, com.alibaba.fastjson2.JSON.toJSONString(requestMap));
+        log.info("updateOrganizationEntity resultStr = {}", resultStr);
         JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
         if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)){
             return APIResponse.success(gatewayResultJsonObj.get("data"));
@@ -812,7 +957,29 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         requestMap.put("twinName", request.getTwinName());
         requestMap.put("abilityCode", request.getAbilityCode());
         requestMap.put("entityType", "2");
+        if(StrUtil.isNotEmpty(request.getSettingInfo())){
+            requestMap.put("settingInfo", request.getSettingInfo());
+        }
+        if(StrUtil.isNotEmpty(request.getUserId())){
+            requestMap.put("userId", request.getUserId());
+        }
+        if(StrUtil.isNotEmpty(request.getUserName())){
+            requestMap.put("userName", request.getUserName());
+        }
+
+        //2.通过网关创建实体
+        String url;
+        if((request.getClientType() != null && request.getClientType() == 1) || StrUtil.isNotEmpty(request.getSettingInfo())){
+            if(StrUtil.isNotEmpty(request.getSettingInfo())){
+                requestMap.put("settingInfo", request.getSettingInfo());
+            }
+            url = gatewayURL+"/gateway/"+request.getAbilityCode()+"/twin/"+request.getTwinCode()+"/entity/"+request.getEntityCode()+"/service/addOrganizationEntity";
+        }else{
+            url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/addOrganizationEntity";
+        }
+
         String resultStr = HttpUtil.post(url, com.alibaba.fastjson2.JSON.toJSONString(requestMap));
+        log.info("addOrganizationEntity resultStr = {}", resultStr);
         JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
         if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)){
             return APIResponse.success(gatewayResultJsonObj.get("data"));
@@ -823,6 +990,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 
     /**
      * 删除实体
+     * @param entityId
      * @return
      */
     public APIResponse deleteEntity(String entityId) {
@@ -839,6 +1007,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 
     /**
      * 添加实体别名
+     * @param entityAlias
      * @return
      */
     public APIResponse saveEntityAlias(EntityAlias entityAlias) {

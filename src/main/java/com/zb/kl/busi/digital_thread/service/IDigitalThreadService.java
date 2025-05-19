@@ -10,7 +10,7 @@ import com.zb.kl.busi.digital_thread.vo.DigitalThreadVo;
 import com.zb.kl.common.PageInfo;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**

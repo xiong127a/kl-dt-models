@@ -1,18 +1,10 @@
 package com.zb.kl.busi.table.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.zb.kl.busi.model.entity.ModelBaseEntity;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import java.util.*;
-import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * <p>
@@ -24,7 +16,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("table_model_property")
-@ApiModel(value = "table_model_property对象", description = "table_model_property对象")
+@Schema(title = "table_model_property对象", description = "table_model_property对象")
 public class TableModelProperty extends ModelBaseEntity {
 
     private static final long serialVersionUID = 1L;
@@ -33,7 +25,7 @@ public class TableModelProperty extends ModelBaseEntity {
      * 数据类型
     */
     
-    @ApiModelProperty("数据类型")
+    @Schema(description = "数据类型")
     @TableField("data_type")
     private String dataType;
 
@@ -41,7 +33,7 @@ public class TableModelProperty extends ModelBaseEntity {
      * 扩展信息
     */
     
-    @ApiModelProperty("扩展信息")
+    @Schema(description = "扩展信息")
     @TableField("extra_info")
     private String extraInfo;
 
@@ -49,7 +41,7 @@ public class TableModelProperty extends ModelBaseEntity {
      * 顺序
     */
     
-    @ApiModelProperty("顺序")
+    @Schema(description = "顺序")
     @TableField("ordinal")
     private Integer ordinal;
 

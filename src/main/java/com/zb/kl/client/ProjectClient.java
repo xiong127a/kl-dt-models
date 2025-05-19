@@ -17,7 +17,6 @@ import com.zb.kl.config.MinioComponent;
 import com.zb.kl.config.MinioConfig;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.entity.dto.MinIoUploadResDTO;
-import com.zb.kl.kldtcommons.utils.HttpClient;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
@@ -27,8 +26,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
-import java.io.File;
+import jakarta.annotation.Resource;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;

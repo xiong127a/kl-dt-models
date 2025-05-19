@@ -1,7 +1,6 @@
 package com.zb.kl.busi.aspectmodel.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -15,14 +14,14 @@ import java.io.Serializable;
  * @author hhw
  * @since 2024-01-17 17:16:28
  */
-@ApiModel(value = "分页基类对象",description = "分页基类对象")
+@Schema(title = "分页基类对象",description = "分页基类对象")
 @Data
 public class BasePageInfo implements Serializable {
 
-    @ApiModelProperty("当前页数")
+    @Schema(description = "当前页数")
     private Long pageNo;
 
-    @ApiModelProperty("每页显示条数")
+    @Schema(description = "每页显示条数")
     private Long pageSize;
 
 }

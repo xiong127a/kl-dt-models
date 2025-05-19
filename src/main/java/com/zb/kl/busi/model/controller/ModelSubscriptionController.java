@@ -8,14 +8,14 @@ import com.zb.kl.busi.model.entity.ModelSubscription;
 import com.zb.kl.busi.model.vo.ModelSubscriptionVo;
 import com.zb.kl.busi.model.service.IModelSubscriptionService;
 import com.zb.kl.common.APIResponse;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**
@@ -27,7 +27,7 @@ import java.util.List;
  * @since 2024-09-18 11:15:13
  */
 @Slf4j
-@Api(value = "模型订阅（孪生体）",tags = "模型订阅（孪生体）")
+@Tag(name = "[MODEL] 订阅（孪生体）",description = "[MODEL] 订阅（孪生体）")
 @RestController
 @RequestMapping("/modelSubscription")
 public class ModelSubscriptionController {
@@ -35,15 +35,18 @@ public class ModelSubscriptionController {
     @Resource
     private IModelSubscriptionService modelSubscriptionService;
 
-    @ApiOperation(value = "完整列表（分页、搜索）",notes = "模型（孪生体模型）订阅的分页查询构建后的完整列表")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "44d41970353849fd816352badbfc1017"),
-            @ApiImplicitParam(paramType = "query",name = "eventName",value = "事件名称",dataType = "String",required = false,example = ""),
-            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = ""),
-            @ApiImplicitParam(paramType = "query",name = "isEnable",value = "是否启用 true:启用，false:停用",dataType = "Boolean",required = false,example = ""),
-            @ApiImplicitParam(paramType = "query",name = "current",value = "当前页",dataType = "Long",required = true,example = "1"),
-            @ApiImplicitParam(paramType = "query",name = "size",value = "页大小",dataType = "Long",required = true,example = "20")
-    })
+    @Operation(
+            summary = "完整列表（分页、搜索）",
+            description = "模型（孪生体模型）订阅的分页查询构建后的完整列表",
+            parameters = {
+                    @Parameter(name = "modelId", description = "模型id", required = true, example = "44d41970353849fd816352badbfc1017", in = ParameterIn.QUERY),
+                    @Parameter(name = "eventName", description = "事件名称", required = false, example = "", in = ParameterIn.QUERY),
+                    @Parameter(name = "search", description = "搜索关键字（名称、编码、描述）", required = false, example = "", in = ParameterIn.QUERY),
+                    @Parameter(name = "isEnable", description = "是否启用 true:启用，false:停用", required = false, example = "false", in = ParameterIn.QUERY),
+                    @Parameter(name = "current", description = "当前页", required = true, example = "1", in = ParameterIn.QUERY),
+                    @Parameter(name = "size", description = "页大小", required = true, example = "20", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/fullPageList")
     public APIResponse<IPage<ModelSubscriptionVo>> fullPageList(String modelId, String eventName, String search, Boolean isEnable,
                                                               @RequestParam(value = "current", defaultValue = "1") long current,
@@ -55,7 +58,7 @@ public class ModelSubscriptionController {
         return response;
     }
 
-    @ApiOperation(value = "列表（分页）",notes = "模型（孪生体模型）订阅的分页查询列表")
+    @Operation(summary = "列表（分页）",description = "模型（孪生体模型）订阅的分页查询列表")
     @GetMapping(value = "/pageList")
     public APIResponse<PageInfo<ModelSubscription>> pageList(ModelSubscriptionVo modelSubscription){
         log.info("ModelSubscriptionController.pageList:模型（孪生体模型）订阅的分页查询列表请求参数为:{}", JSONObject.toJSONString(modelSubscription));
@@ -65,7 +68,7 @@ public class ModelSubscriptionController {
         return response;
     }
 
-    @ApiOperation(value = "列表",notes = "模型（孪生体模型）订阅的查询列表")
+    @Operation(summary = "列表",description = "模型（孪生体模型）订阅的查询列表")
     @GetMapping(value = "/list")
     public APIResponse<List<ModelSubscription>> list(ModelSubscription modelSubscription){
         log.info("ModelSubscriptionController.list:模型（孪生体模型）订阅的查询列表请求参数为:{}", JSONObject.toJSONString(modelSubscription));
@@ -75,13 +78,16 @@ public class ModelSubscriptionController {
         return response;
     }
 
-    @ApiOperation(value = "完整列表（搜索）",notes = "模型（孪生体模型）订阅的查询构建后的完整列表")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "modelId",value = "模型id",dataType = "String",required = true,example = "44d41970353849fd816352badbfc1017"),
-            @ApiImplicitParam(paramType = "query",name = "eventName",value = "事件名称",dataType = "String",required = false,example = ""),
-            @ApiImplicitParam(paramType = "query",name = "search",value = "搜索关键字（名称、编码、描述）",dataType = "String",required = false,example = ""),
-            @ApiImplicitParam(paramType = "query",name = "isEnable",value = "是否启用 true:启用，false:停用",dataType = "Boolean",required = false,example = "")
-    })
+    @Operation(
+            summary = "完整列表（搜索）",
+            description = "模型（孪生体模型）订阅的查询构建后的完整列表",
+            parameters = {
+                    @Parameter(name = "modelId", description = "模型id", required = true, example = "44d41970353849fd816352badbfc1017", in = ParameterIn.QUERY),
+                    @Parameter(name = "eventName", description = "事件名称", required = false, example = "", in = ParameterIn.QUERY),
+                    @Parameter(name = "search", description = "搜索关键字（名称、编码、描述）", required = false, example = "", in = ParameterIn.QUERY),
+                    @Parameter(name = "isEnable", description = "是否启用 true:启用，false:停用", required = false, example = "false", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/fullList")
     public APIResponse<List<ModelSubscriptionVo>> fullList(String modelId, String eventName, String search, Boolean isEnable){
         log.info("ModelSubscriptionController.getModelSubscriptionList:模型（孪生体模型）订阅的查询列表请求参数为:{}, {}, {}, {}", modelId, eventName, search, isEnable);
@@ -91,10 +97,13 @@ public class ModelSubscriptionController {
         return response;
     }
 
-    @ApiOperation(value = "详情（id）",notes = "根据id查询模型（孪生体模型）订阅的详情")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
-    })
+    @Operation(
+            summary = "详情（id）",
+            description = "根据id查询模型（孪生体模型）订阅的详情",
+            parameters = {
+                    @Parameter(name = "id", description = "主键id", required = true, example = "11", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/detailById")
     public APIResponse<ModelSubscriptionVo> detailById(String id){
         log.info("ModelSubscriptionController.detailById:根据id查询模型（孪生体模型）订阅的详情的请求参数id为:{}", id);
@@ -104,7 +113,7 @@ public class ModelSubscriptionController {
         return response;
     }
 
-    @ApiOperation(value = "新增或编辑",notes = "模型（孪生体模型）订阅的新增或者保存接口")
+    @Operation(summary = "新增或编辑",description = "模型（孪生体模型）订阅的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdate")
     public APIResponse<Object> saveOrUpdate(@RequestBody ModelSubscriptionVo subscriptionVo){
         log.info("ModelSubscriptionController.saveOrUpdate:模型（孪生体模型）订阅的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(subscriptionVo));
@@ -114,24 +123,30 @@ public class ModelSubscriptionController {
         return response;
     }
 
-    @ApiOperation(value = "启用或停用",notes = "模型（孪生体模型）订阅的启用或停用接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "id",value = "订阅，主键id",dataType = "String",required = true,example = "4df9f450f49c437fb18849a42c1211f7"),
-            @ApiImplicitParam(paramType = "query",name = "enable",value = "是否启用（true:启用，false:停用）",dataType = "Boolean",required = true,example = "false")
-    })
+    @Operation(
+            summary = "启用或停用",
+            description = "模型（孪生体模型）订阅的启用或停用接口",
+            parameters = {
+                    @Parameter(name = "id", description = "订阅，主键id", required = true, example = "4df9f450f49c437fb18849a42c1211f7", in = ParameterIn.QUERY),
+                    @Parameter(name = "enable", description = "是否启用（true:启用，false:停用）", required = true, example = "false", in = ParameterIn.QUERY)
+            }
+    )
     @PostMapping(value = "/saveEnable")
     public APIResponse<Object> saveEnable(@RequestParam("id") String id, @RequestParam("enable") boolean enable){
         log.info("ModelSubscriptionController.saveEnable:模型（孪生体模型）订阅的启用或停用接口请求参数为:订阅id:{} 是否启用状态:{}", id, enable);
         APIResponse<Object> response = APIResponse.failure();
-        boolean status = modelSubscriptionService.enable(id, enable);
+        String modelId = modelSubscriptionService.enable(id, enable);
         log.info("ModelSubscriptionController.saveEnable:模型（孪生体模型）订阅的启用或停用接口响应结果为:{}", JSONObject.toJSONString(response));
-        return status ? APIResponse.success() : response;
+        return APIResponse.success(modelId);
     }
 
-    @ApiOperation(value = "删除（ids）",notes = "模型（孪生体模型）订阅的删除接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
-    })
+    @Operation(
+            summary = "删除（ids）",
+            description = "模型（孪生体模型）订阅的删除接口",
+            parameters = {
+                    @Parameter(name = "ids", description = "主键id,多个之间用逗号分隔", required = true, example = "10,11", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/delete")
     public APIResponse<Object> delete(String ids){
         log.info("ModelSubscriptionController.delete:模型（孪生体模型）订阅的删除接口请求参数为:{}", ids);

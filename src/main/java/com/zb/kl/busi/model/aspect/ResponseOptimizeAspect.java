@@ -3,6 +3,7 @@ package com.zb.kl.busi.model.aspect;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.norinrd.interfaces.api.CommonInterface;
+import com.norinrd.interfaces.dto.UserDto;
 import com.zb.kl.busi.model.entity.ModelBaseEntity;
 import com.zb.kl.common.APIResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -13,7 +14,7 @@ import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**
@@ -61,13 +62,19 @@ public class ResponseOptimizeAspect {
         if (obj instanceof ModelBaseEntity entity) {
             String creatorId = entity.getCreatorId();
             if (StrUtil.isNotEmpty(creatorId)) {
-                String username = commonInterface.getRealTimeUsersById(creatorId).getUserName();
-                entity.setCreatorName(username);
+                UserDto realTimeUser = commonInterface.getRealTimeUsersById(creatorId);
+                if (realTimeUser != null) {
+                    String username = realTimeUser.getUserName();
+                    entity.setCreatorName(username);
+                }
             }
             String updaterId = entity.getUpdaterId();
             if (StrUtil.isNotEmpty(updaterId)) {
-                String username = commonInterface.getRealTimeUsersById(updaterId).getUserName();
-                entity.setUpdaterName(username);
+                UserDto realTimeUser = commonInterface.getRealTimeUsersById(updaterId);
+                if (realTimeUser != null) {
+                    String username = realTimeUser.getUserName();
+                    entity.setUpdaterName(username);
+                }
             }
         }
     }

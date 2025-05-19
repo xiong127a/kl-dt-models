@@ -2,8 +2,7 @@ package com.zb.kl.busi.digitaltwin.vo;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.zb.kl.busi.digitaltwin.entity.DigitalTwinServiceInfo;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -18,16 +17,16 @@ import java.io.Serializable;
  * @author hhw
  * @since 2024-01-23 10:58:16
  */
-@ApiModel(value = "自定义模型中的模型定义表请求对象",description = "自定义模型中的模型定义表请求对象")
+@Schema(title = "自定义模型中的模型定义表请求对象",description = "自定义模型中的模型定义表请求对象")
 @Data
 public class DigitalTwinServiceInfoVo extends DigitalTwinServiceInfo implements Serializable {
 
     @TableField(exist = false)
-    @ApiModelProperty("当前页数")
+    @Schema(description = "当前页数")
     private Long pageNo;
 
     @TableField(exist = false)
-    @ApiModelProperty("每页显示条数")
+    @Schema(description = "每页显示条数")
     private Long pageSize;
 
    

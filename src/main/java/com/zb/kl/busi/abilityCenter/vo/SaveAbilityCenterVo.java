@@ -1,7 +1,6 @@
 package com.zb.kl.busi.abilityCenter.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -13,19 +12,19 @@ import org.springframework.web.multipart.MultipartFile;
  * @author gxc
  * @since 2024-01-31 11:16:28
  */
-@ApiModel(value = "保存能力在中心请求对象",description = "保存能力中心对象")
+@Schema(title = "保存能力在中心请求对象",description = "保存能力中心对象")
 @Data
 public class SaveAbilityCenterVo {
 
-    @ApiModelProperty("项目Code")
+    @Schema(description = "项目Code")
     private String code;
 
-    @ApiModelProperty("项目名称")
+    @Schema(description = "项目名称")
     private String projectName;
 
-    @ApiModelProperty("项目描述")
+    @Schema(description = "项目描述")
     private String description;
 
-    @ApiModelProperty("上传文件")
+    @Schema(description = "上传文件")
     private MultipartFile multipartFile;
 }

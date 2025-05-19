@@ -11,17 +11,14 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtcommons.ability_center.AbilityCenterStatisticsRequestParam;
 import com.zb.kl.kldtmetadata.types.ModelType;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletResponse;
-import java.util.ArrayList;
-import java.util.List;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * <p>
@@ -32,7 +29,7 @@ import java.util.List;
  * @since 2024-01-31 11:16:28
  */
 @Slf4j
-@Api(value = "能力中心控制器",tags = "能力中心控制器")
+@Tag(name = "能力中心控制器",description = "能力中心控制器")
 @RestController
 @RequestMapping("/ability")
 public class AbilityCenterController {
@@ -40,14 +37,14 @@ public class AbilityCenterController {
     @Autowired
     public IAbilityCenterService abilityCenterService;
 
-    @ApiOperation(value = "保存能力中心",notes = "保存能力中心")
+    @Operation(summary = "保存能力中心",description = "保存能力中心")
     @PostMapping(value = "/saveAbilityCenter")
     public APIResponse<String> saveAbilityCenter(@ModelAttribute SaveAbilityCenterVo abilityCenterVo){
         abilityCenterService.saveAbilityCenter(abilityCenterVo);
         return APIResponse.success("保存成功");
     }
 
-    @ApiOperation(value = "查询能力中心列表",notes = "查询能力中心列表")
+    @Operation(summary = "查询能力中心列表",description = "查询能力中心列表")
     @GetMapping(value = "/findAbilityCenterPage")
     public APIResponse<PageInfo<AbilityCenterVo>> findAbilityCenterPage(QueryAbilityCenterVo abilityCenterVo){
         log.info("AbilityCenterController.findAbilityCenterPage:查询能力中心列表的请求参数为:{}", JSON.toJSONString(abilityCenterVo));
@@ -56,7 +53,7 @@ public class AbilityCenterController {
         return response;
     }
 
-    @ApiOperation(value = "孪生体库的统计",notes = "孪生体库的统计")
+    @Operation(summary = "孪生体库的统计",description = "孪生体库的统计")
     @GetMapping(value = "/digitalTwinStatistics")
     public APIResponse<AbilityCenterDigitalTwinDbVo> digitalTwinStatistics(AbilityCenterStatisticsRequestParam request){
         log.info("AbilityCenterController.digitalTwinStatistics:孪生体库的统计的请求参数为:{}", JSON.toJSONString(request));
@@ -66,7 +63,7 @@ public class AbilityCenterController {
         return response;
     }
 
-    @ApiOperation(value = "删除项目",notes = "删除项目")
+    @Operation(summary = "删除项目",description = "删除项目")
     @GetMapping(value = "/deleteProject")
     public APIResponse<Void> deleteProject(String id){
         log.info("AbilityCenterController.deleteProject:删除项目的请求参数id:{}", id);
@@ -75,18 +72,18 @@ public class AbilityCenterController {
     }
 
     @GetMapping(value = "/imageUrl/{imageName}")
-    @ApiOperation(value = "图片下载")
+    @Operation(summary = "图片下载")
     public void fileDownload(@PathVariable String imageName, HttpServletResponse response){
         abilityCenterService.fileDownload(imageName, response);
     }
 
-    @ApiOperation(value = "服务查看",notes = "能力中心的整体服务查看功能")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "code", value = "能力中心code", dataType = "String", required = true, example = "12771259453344"),
-            @ApiImplicitParam(paramType = "query", name = "modelType", value = "服务类型", dataType = "ModelType", required = false, example = ""),
-            @ApiImplicitParam(paramType = "query", name = "serviceName", value = "服务名字", dataType = "String", required = false, example = ""),
-            @ApiImplicitParam(paramType = "query", name = "current", value = "当前第几页", dataType = "Integer", required = true, example = "1"),
-            @ApiImplicitParam(paramType = "query", name = "size", value = "当前页大小", dataType = "Integer", required = true, example = "10")
+    @Operation(summary = "服务查看",description = "能力中心的整体服务查看功能",
+            parameters = {
+            @Parameter(name = "code", description = "能力中心code", required = true, example = "12771259453344"),
+            @Parameter(name = "modelType", description = "服务类型", required = false, example = ""),
+            @Parameter(name = "serviceName", description = "服务名字", required = false, example = ""),
+            @Parameter(name = "current", description = "当前第几页", required = true, example = "1"),
+            @Parameter(name = "size", description = "当前页大小", required = true, example = "10")
     })
     @GetMapping(value = "/services")
     public APIResponse<IPage<AbilityCenterServiceVo>> services(String code,
@@ -100,7 +97,7 @@ public class AbilityCenterController {
         return APIResponse.success(services);
     }
 
-    @ApiOperation(value = "服务类型列表",notes = "服务类型列表")
+    @Operation(summary = "服务类型列表",description = "服务类型列表")
     @GetMapping(value = "/serviceTypeList")
     public APIResponse<JSONArray> serviceTypeList(){
         JSONArray arr = new JSONArray();

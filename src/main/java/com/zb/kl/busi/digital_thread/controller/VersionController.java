@@ -5,10 +5,10 @@ import com.zb.kl.busi.digital_thread.vo.VersionVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.IntegerEnum;
 import com.zb.kl.common.PageInfo;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
  * @description: 版本 controller
  */
 @Slf4j
-@Api(tags = "版本（数字线程、任务）")
+@Tag(name = "版本（数字线程、任务）")
 @RestController
 @RequestMapping("/version")
 @RequiredArgsConstructor
@@ -27,13 +27,16 @@ public class VersionController {
 
     private final IVersionService versionService;
 
-    @ApiOperation(value = "分页查询数字线程版本")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "code", value = "数字线程 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "pageNo", value = "当前页", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "pageSize", value = "页面大小", paramType = "query", dataType = "Long")
-    })
+    @Operation(
+            summary = "分页查询数字线程版本",
+            description = "分页查询数字线程版本",
+            parameters = {
+                    @Parameter(name = "projectCode", description = "孪生能力中心 code", required = true),
+                    @Parameter(name = "code", description = "数字线程 code", required = true),
+                    @Parameter(name = "pageNo", description = "当前页", required = true, example = "1"),
+                    @Parameter(name = "pageSize", description = "页面大小", required = true, example = "20")
+            }
+    )
     @PostMapping("/listDigitalThreadVersionPage")
     public APIResponse<PageInfo<VersionVo>> listDigitalThreadVersionPage(@RequestParam("projectCode") Long projectCode,
                                                                          @RequestParam("code") Long code,
@@ -45,13 +48,16 @@ public class VersionController {
                 IntegerEnum.VERSION_TYPE_0.getCode()));
     }
 
-    @ApiOperation(value = "分页查询任务版本")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "code", value = "任务 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "pageNo", value = "当前页", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "pageSize", value = "页面大小", paramType = "query", dataType = "Long")
-    })
+    @Operation(
+            summary = "分页查询任务版本",
+            description = "分页查询任务版本",
+            parameters = {
+                    @Parameter(name = "projectCode", description = "孪生能力中心 code", required = true),
+                    @Parameter(name = "code", description = "任务 code", required = true),
+                    @Parameter(name = "pageNo", description = "当前页", required = true, example = "1"),
+                    @Parameter(name = "pageSize", description = "页面大小", required = true, example = "20")
+            }
+    )
     @PostMapping("/listTaskVersionPage")
     public APIResponse<PageInfo<VersionVo>> listTaskVersionPage(@RequestParam("projectCode") Long projectCode,
                                                                 @RequestParam("code") Long code,
@@ -63,12 +69,15 @@ public class VersionController {
                 IntegerEnum.VERSION_TYPE_1.getCode()));
     }
 
-    @ApiOperation(value = "删除数字线程版本")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "code", value = "数字线程 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "version", value = "版本号", paramType = "query", dataType = "Integer")
-    })
+    @Operation(
+            summary = "删除数字线程版本",
+            description = "删除数字线程版本",
+            parameters = {
+                    @Parameter(name = "projectCode", description = "孪生能力中心 code", required = true),
+                    @Parameter(name = "code", description = "数字线程 code", required = true),
+                    @Parameter(name = "version", description = "版本号", required = true)
+            }
+    )
     @PostMapping("/deleteDigitalThreadVersion")
     public APIResponse<Object> deleteDigitalThreadVersion(@RequestParam("projectCode") Long projectCode,
                                                           @RequestParam("code") Long code,
@@ -80,12 +89,15 @@ public class VersionController {
         return APIResponse.success();
     }
 
-    @ApiOperation(value = "删除任务版本")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "projectCode", value = "孪生能力中心 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "code", value = "任务 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "version", value = "版本号", paramType = "query", dataType = "Integer")
-    })
+    @Operation(
+            summary = "删除任务版本",
+            description = "删除任务版本",
+            parameters = {
+                    @Parameter(name = "projectCode", description = "孪生能力中心 code", required = true),
+                    @Parameter(name = "code", description = "任务 code", required = true),
+                    @Parameter(name = "version", description = "版本号", required = true)
+            }
+    )
     @PostMapping("/deleteTaskVersion")
     public APIResponse<Object> deleteTaskVersion(@RequestParam("projectCode") Long projectCode,
                                                  @RequestParam("code") Long code,

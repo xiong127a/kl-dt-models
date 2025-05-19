@@ -4,10 +4,10 @@ import com.zb.kl.kldtcommons.enums.ExecutionStateEnum;
 import com.zb.kl.busi.digital_thread.service.ITaskInstanceService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.util.DateTimeUtil;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,7 +25,7 @@ import java.time.LocalTime;
  * @description: 任务实例 controller
  */
 @Slf4j
-@Api(tags = "任务实例")
+@Tag(name = "任务实例")
 @RestController
 @RequestMapping("/taskInstance")
 @RequiredArgsConstructor
@@ -33,21 +33,24 @@ public class TaskInstanceController extends BaseController {
 
     private final ITaskInstanceService taskInstanceService;
 
-    @ApiOperation(value = "分页查询任务实例")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "calculateCenterId", value = "孪生计算中心 id", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "pageNo", value = "当前页（默认 1）", paramType = "query", dataType = "Integer"),
-            @ApiImplicitParam(name = "pageSize", value = "页面大小（默认 10）", paramType = "query", dataType = "Integer"),
-            @ApiImplicitParam(name = "processInstanceId", value = "数字线程实例 id", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "processInstanceName", value = "数字线程实例名称", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "taskCode", value = "任务 code", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "searchVal", value = "任务名称", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "executorName", value = "执行用户", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "host", value = "主机", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "stateType", value = "状态", paramType = "query", dataType = "ExecutionStateEnum"),
-            @ApiImplicitParam(name = "startDate", value = "开始时间", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "endDate", value = "结束时间", paramType = "query", dataType = "String")
-    })
+    @Operation(
+            summary = "分页查询任务实例",
+            description = "分页查询任务实例",
+            parameters = {
+                    @Parameter(name = "calculateCenterId", description = "孪生计算中心 id", required = true),
+                    @Parameter(name = "pageNo", description = "当前页（默认 1）", required = true),
+                    @Parameter(name = "pageSize", description = "页面大小（默认 10）", required = true),
+                    @Parameter(name = "processInstanceId", description = "数字线程实例 id", required = false),
+                    @Parameter(name = "processInstanceName", description = "数字线程实例名称", required = false),
+                    @Parameter(name = "taskCode", description = "任务 code", required = false),
+                    @Parameter(name = "searchVal", description = "任务名称", required = false),
+                    @Parameter(name = "executorName", description = "执行用户", required = false),
+                    @Parameter(name = "host", description = "主机", required = false),
+                    @Parameter(name = "state", description = "状态", required = false),
+                    @Parameter(name = "startDate", description = "开始时间", required = false),
+                    @Parameter(name = "endDate", description = "结束时间", required = false)
+            }
+    )
     @PostMapping("/listTaskInstancePage")
     public APIResponse<Object> listTaskInstancePage(@RequestParam("calculateCenterId") Long calculateCenterId,
                                                       @RequestParam("pageNo") Integer currentPage,

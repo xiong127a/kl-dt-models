@@ -7,18 +7,14 @@ import com.zb.kl.busi.model.entity.ModelEventSupport;
 import com.zb.kl.busi.model.vo.ModelEventSupportVo;
 import com.zb.kl.busi.model.service.IModelEventSupportService;
 import com.zb.kl.common.APIResponse;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.io.File;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**
@@ -30,7 +26,7 @@ import java.util.List;
  * @since 2024-09-26 16:48:13
  */
 @Slf4j
-@Api(value = "模型（孪生体）事件支撑控制器",tags = "模型（孪生体）事件支撑控制器")
+@Tag(name = "模型（孪生体）事件支撑控制器",description = "模型（孪生体）事件支撑控制器")
 @RestController
 @RequestMapping("/modelEventSupport")
 public class ModelEventSupportController {
@@ -38,7 +34,7 @@ public class ModelEventSupportController {
     @Resource
     private IModelEventSupportService modelEventSupportService;
 
-    @ApiOperation(value = "模型（孪生体）事件支撑的分页查询列表",notes = "模型（孪生体）事件支撑的分页查询列表")
+    @Operation(summary = "模型（孪生体）事件支撑的分页查询列表",description = "模型（孪生体）事件支撑的分页查询列表")
     @GetMapping(value = "/getModelEventSupportPageList")
     public APIResponse<PageInfo<ModelEventSupport>> getModelEventSupportPageList(ModelEventSupportVo modelEventSupport){
         log.info("ModelEventSupportController.getModelEventSupportPageList:模型（孪生体）事件支撑的分页查询列表请求参数为:{}", JSONObject.toJSONString(modelEventSupport));
@@ -48,7 +44,7 @@ public class ModelEventSupportController {
         return response;
     }
 
-    @ApiOperation(value = "模型（孪生体）事件支撑的查询列表",notes = "模型（孪生体）事件支撑的查询列表")
+    @Operation(summary = "模型（孪生体）事件支撑的查询列表",description = "模型（孪生体）事件支撑的查询列表")
     @GetMapping(value = "/getModelEventSupportList")
     public APIResponse<List<ModelEventSupport>> getModelEventSupportList(ModelEventSupport modelEventSupport){
         log.info("ModelEventSupportController.getModelEventSupportList:模型（孪生体）事件支撑的查询列表请求参数为:{}", JSONObject.toJSONString(modelEventSupport));
@@ -58,10 +54,13 @@ public class ModelEventSupportController {
         return response;
     }
 
-    @ApiOperation(value = "根据id查询模型（孪生体）事件支撑的详情",notes = "根据id查询模型（孪生体）事件支撑的详情")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "11")
-    })
+    @Operation(
+            summary = "根据id查询模型（孪生体）事件支撑的详情",
+            description = "根据id查询模型（孪生体）事件支撑的详情",
+            parameters = {
+                    @Parameter(name = "id", description = "主键id", required = true, example = "11", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/getModelEventSupportDetailById")
     public APIResponse<ModelEventSupport> getModelEventSupportDetailById(String id){
         log.info("ModelEventSupportController.getModelEventSupportDetailById:根据id查询模型（孪生体）事件支撑的详情的请求参数id为:{}", id);
@@ -71,7 +70,7 @@ public class ModelEventSupportController {
         return response;
     }
 
-    @ApiOperation(value = "模型（孪生体）事件支撑的新增或者保存接口",notes = "模型（孪生体）事件支撑的新增或者保存接口")
+    @Operation(summary = "模型（孪生体）事件支撑的新增或者保存接口",description = "模型（孪生体）事件支撑的新增或者保存接口")
     @PostMapping(value = "/saveOrUpdateModelEventSupport")
     public APIResponse saveOrUpdateModelEventSupport(@RequestBody ModelEventSupport modelEventSupport){
         log.info("ModelEventSupportController.saveOrUpdateModelEventSupport:模型（孪生体）事件支撑的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(modelEventSupport));
@@ -81,10 +80,13 @@ public class ModelEventSupportController {
         return response;
     }
 
-    @ApiOperation(value = "模型（孪生体）事件支撑的删除接口",notes = "模型（孪生体）事件支撑的删除接口")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "ids",value = "主键id,多个之间用逗号分隔",dataType = "String",required = true,example = "10,11")
-    })
+    @Operation(
+            summary = "模型（孪生体）事件支撑的删除接口",
+            description = "模型（孪生体）事件支撑的删除接口",
+            parameters = {
+                    @Parameter(name = "ids", description = "主键id,多个之间用逗号分隔", required = true, example = "10,11", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(value = "/deleteModelEventSupport")
     public APIResponse deleteModelEventSupport(String ids){
         log.info("ModelEventSupportController.deleteModelEventSupport:模型（孪生体）事件支撑的删除接口请求参数为:{}", ids);

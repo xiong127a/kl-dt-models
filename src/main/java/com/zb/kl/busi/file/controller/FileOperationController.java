@@ -3,7 +3,10 @@ package com.zb.kl.busi.file.controller;
 
 import com.zb.kl.busi.file.service.UploadService;
 import com.zb.kl.kldtcommons.utils.response.Response;
-import io.swagger.annotations.*;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -23,7 +26,7 @@ import java.util.Map;
  * @description
  **/
 
-@Api(tags = "实体属性为文件时操作")
+@Tag(name = "实体属性为文件时操作")
 @RequestMapping("/entityPropFile")
 @RequiredArgsConstructor
 @Slf4j
@@ -31,8 +34,7 @@ import java.util.Map;
 public class FileOperationController {
     private final UploadService uploadService;
 
-    @ApiOperation(value = "上传")
-    @ApiImplicitParam(name = "file", value = "文件", required = true, dataType = "MultipartFile", paramType = "query")
+    @Operation(summary = "上传")
     @PostMapping("/upload")
     public Response<Map<String, Object>> upload(@RequestParam("file") MultipartFile multipartFile) {
         log.info("Upload start...");
@@ -50,12 +52,15 @@ public class FileOperationController {
         }
     }
 
-    @ApiOperation(value = "下载")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "fileName", value = "文件名称", required = true, dataType = "String", paramType = "query"),
-            @ApiImplicitParam(name = "minFileName", value = "minio中对象名称", required = true, dataType = "String", paramType = "query"),
-            @ApiImplicitParam(name = "contentType", value = "文件类型", required = true, dataType = "String", paramType = "query")
-    })
+    @Operation(
+            summary = "下载",
+            description = "下载文件",
+            parameters = {
+                    @Parameter(name = "fileName", description = "文件名称", required = true),
+                    @Parameter(name = "minFileName", description = "minio中对象名称", required = true),
+                    @Parameter(name = "contentType", description = "文件类型", required = true)
+            }
+    )
     @PostMapping("/download")
     public ResponseEntity<byte[]> download(@RequestParam("fileName") String fileName,
                                            @RequestParam("minFileName") String minFileName,
@@ -87,8 +92,13 @@ public class FileOperationController {
         }
     }
 
-    @ApiOperation(value = "删除")
-    @ApiImplicitParam(name = "minFileName", value = "minio中对象名称", required = true, dataType = "String", paramType = "query")
+    @Operation(
+            summary = "删除",
+            description = "删除文件",
+            parameters = {
+                    @Parameter(name = "minFileName", description = "minio中对象名称", required = true)
+            }
+    )
     @GetMapping("/delete")
     public Response<Void> delete(@RequestParam("minFileName") String minFileName) {
         log.info("Delete start[minFileName={}]...", minFileName);
@@ -106,10 +116,13 @@ public class FileOperationController {
         }
     }
 
-    @ApiOperation(value = "文档转化为PDF字节流")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "file", value = "文件", required = true, dataType = "MultipartFile", paramType = "query")
-    })
+    @Operation(
+            summary = "文档转化为PDF字节流",
+            description = "文档转化为PDF字节流",
+            parameters = {
+                    @Parameter(name = "file", description = "文件", required = true)
+            }
+    )
     @PostMapping("/convertDocumentByFile")
     public ResponseEntity<byte[]> convertDocumentByFile(@RequestParam("file") MultipartFile file) {
         try {
@@ -142,11 +155,14 @@ public class FileOperationController {
         }
     }
 
-    @ApiOperation(value = "根据minio中对象名称转化为PDF字节流")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "minFileName", value = "minio中对象名称", required = true, dataType = "String", paramType = "query"),
-            @ApiImplicitParam(name = "fileName", value = "文件名称", required = true, dataType = "String", paramType = "query")
-    })
+    @Operation(
+            summary = "根据minio中对象名称转化为PDF字节流",
+            description = "通过 MinIO 对象名称将 Word 或 Excel 文档转换为 PDF 字节流",
+            parameters = {
+                    @Parameter(name = "minFileName", description = "minio中对象名称", required = true),
+                    @Parameter(name = "fileName", description = "文件名称", required = true)
+            }
+    )
     @GetMapping("/convertDocumentByName")
     public ResponseEntity<byte[]> convertDocumentByName(@RequestParam("minFileName") String minFileName, @RequestParam("fileName") String fileName) {
         try {

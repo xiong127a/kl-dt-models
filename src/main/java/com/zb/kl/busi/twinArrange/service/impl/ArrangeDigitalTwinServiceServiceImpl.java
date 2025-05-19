@@ -43,7 +43,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -178,13 +178,13 @@ public class ArrangeDigitalTwinServiceServiceImpl extends ServiceImpl<ArrangeDig
         if (CollectionUtils.isEmpty(updateUserIdList)) {
             return;
         }
-        Map<Long, String> nameMap = usersInfoByUserIds.stream().collect(Collectors.toMap(UserDto::getUserId, UserDto::getUserName));
+        Map<String, String> nameMap = usersInfoByUserIds.stream().collect(Collectors.toMap(UserDto::getUserId, UserDto::getUserName));
         list.forEach(service -> {
             if (StringUtils.isNotEmpty(service.getCreateUserId())) {
-                service.setCreateUserName(nameMap.get(Long.parseLong(service.getCreateUserId())));
+                service.setCreateUserName(nameMap.get(service.getCreateUserId()));
             }
             if (StringUtils.isNotEmpty(service.getUpdateUserId())) {
-                service.setUpdateUserName(nameMap.get(Long.parseLong(service.getUpdateUserId())));
+                service.setUpdateUserName(nameMap.get(service.getUpdateUserId()));
             }
         });
 

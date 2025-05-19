@@ -1,15 +1,10 @@
 package com.zb.kl.busi.llm.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import java.util.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -23,7 +18,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("llm_model_service_param")
-@ApiModel(value = "LLM数字模型服务参数对象", description = "LLM数字模型服务参数对象")
+@Schema(title = "LLM数字模型服务参数对象", description = "LLM数字模型服务参数对象")
 public class LlmModelServiceParam implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -32,7 +27,7 @@ public class LlmModelServiceParam implements Serializable {
      * 主键id
     */
     
-    @ApiModelProperty("主键id")
+    @Schema(description = "主键id")
     @TableId("id")
     private String id;
 
@@ -40,7 +35,7 @@ public class LlmModelServiceParam implements Serializable {
      * 编码
     */
     
-    @ApiModelProperty("编码")
+    @Schema(description = "编码")
     @TableField("code")
     private String code;
 
@@ -48,7 +43,7 @@ public class LlmModelServiceParam implements Serializable {
      * 名称
     */
     
-    @ApiModelProperty("名称")
+    @Schema(description = "名称")
     @TableField("name")
     private String name;
 
@@ -56,7 +51,7 @@ public class LlmModelServiceParam implements Serializable {
      * 描述
     */
     
-    @ApiModelProperty("描述")
+    @Schema(description = "描述")
     @TableField("description")
     private String description;
 
@@ -64,7 +59,7 @@ public class LlmModelServiceParam implements Serializable {
      * 服务id
     */
     
-    @ApiModelProperty("服务id")
+    @Schema(description = "服务id")
     @TableField("service_id")
     private String serviceId;
 
@@ -72,7 +67,7 @@ public class LlmModelServiceParam implements Serializable {
      * 数据类型
     */
     
-    @ApiModelProperty("数据类型")
+    @Schema(description = "数据类型")
     @TableField("data_type")
     private String dataType;
 
@@ -80,7 +75,7 @@ public class LlmModelServiceParam implements Serializable {
      * 序号
     */
     
-    @ApiModelProperty("序号")
+    @Schema(description = "序号")
     @TableField("ordinal")
     private Integer ordinal;
 
@@ -88,7 +83,7 @@ public class LlmModelServiceParam implements Serializable {
      * 扩展信息
     */
     
-    @ApiModelProperty("扩展信息")
+    @Schema(description = "扩展信息")
     @TableField("extra_info")
     private String extraInfo;
 
@@ -96,7 +91,7 @@ public class LlmModelServiceParam implements Serializable {
      * 是否删除
     */
     
-    @ApiModelProperty("是否删除")
+    @Schema(description = "是否删除")
     @TableField("deleted")
     private Boolean deleted;
 
@@ -104,7 +99,7 @@ public class LlmModelServiceParam implements Serializable {
      * 创建者id
     */
     
-    @ApiModelProperty("创建者id")
+    @Schema(description = "创建者id")
     @TableField("creator_id")
     private String creatorId;
 
@@ -112,7 +107,7 @@ public class LlmModelServiceParam implements Serializable {
      * 更新者id
     */
     
-    @ApiModelProperty("更新者id")
+    @Schema(description = "更新者id")
     @TableField("updater_id")
     private String updaterId;
 
@@ -120,7 +115,7 @@ public class LlmModelServiceParam implements Serializable {
      * 创建时间
     */
     
-    @ApiModelProperty("创建时间")
+    @Schema(description = "创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
 
@@ -128,7 +123,7 @@ public class LlmModelServiceParam implements Serializable {
      * 更新时间
     */
     
-    @ApiModelProperty("更新时间")
+    @Schema(description = "更新时间")
     @TableField("update_time")
     private LocalDateTime updateTime;
 

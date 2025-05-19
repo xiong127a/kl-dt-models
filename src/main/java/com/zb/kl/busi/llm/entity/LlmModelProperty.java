@@ -1,14 +1,10 @@
 package com.zb.kl.busi.llm.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.zb.kl.busi.model.entity.ModelBaseEntity;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * <p>
@@ -20,7 +16,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("llm_model_property")
-@ApiModel(value = "LLM数字模型属性对象", description = "LLM数字模型属性对象")
+@Schema(title = "LLM数字模型属性对象", description = "LLM数字模型属性对象")
 public class LlmModelProperty extends ModelBaseEntity {
 
     private static final long serialVersionUID = 1L;
@@ -29,7 +25,7 @@ public class LlmModelProperty extends ModelBaseEntity {
      * 数据类型
     */
     
-    @ApiModelProperty("数据类型")
+    @Schema(description = "数据类型")
     @TableField("data_type")
     private String dataType;
 
@@ -37,7 +33,7 @@ public class LlmModelProperty extends ModelBaseEntity {
      * 扩展信息（JSON）
     */
     
-    @ApiModelProperty("扩展信息（JSON）")
+    @Schema(description = "扩展信息（JSON）")
     @TableField("extra_info")
     private String extraInfo;
 
@@ -45,7 +41,7 @@ public class LlmModelProperty extends ModelBaseEntity {
      * 序号
     */
     
-    @ApiModelProperty("序号")
+    @Schema(description = "序号")
     @TableField("ordinal")
     private Integer ordinal;
 

@@ -39,7 +39,7 @@ import com.zb.kl.common.Constent;
 import com.zb.kl.common.PageInfo;
 import org.springframework.util.CollectionUtils;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * <p>

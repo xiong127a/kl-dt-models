@@ -1,7 +1,6 @@
 package com.zb.kl.busi.twinArrange.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -15,29 +14,29 @@ import java.io.Serializable;
  * @author gxc
  * @since 2024-01-18 14:40:46
  */
-@ApiModel(value = "孪生体编排属性表请求对象",description = "孪生体编排属性表请求对象")
+@Schema(title = "孪生体编排属性表请求对象",description = "孪生体编排属性表请求对象")
 @Data
 public class ArrangeDigitalTwinPropertyVo implements Serializable {
 
-    @ApiModelProperty("孪生体的属性的id")
+    @Schema(description = "孪生体的属性的id")
     private String twinPropertyId;
 
-    @ApiModelProperty("名称、关系名称")
+    @Schema(description = "名称、关系名称")
     private String name;
 
-    @ApiModelProperty("所属孪生体(arrange_digital_twin_manage_menu)")
+    @Schema(description = "所属孪生体(arrange_digital_twin_manage_menu)")
     private String arrangeTwinId;
 
-    @ApiModelProperty("所属孪生体(digital_twin_manage_menu表的id)")
+    @Schema(description = "所属孪生体(digital_twin_manage_menu表的id)")
     private String dtmmId;
 
-    @ApiModelProperty("(数字模型的ID)对应模型的基本信息的id(aspect_model_information表的主键id)")
+    @Schema(description = "(数字模型的ID)对应模型的基本信息的id(aspect_model_information表的主键id)")
     private String aspectId;
 
-    @ApiModelProperty("类型: 1:自定义 2:模型引用")
+    @Schema(description = "类型: 1:自定义 2:模型引用")
     private String model;
 
-    @ApiModelProperty("能力中心id")
+    @Schema(description = "能力中心id")
     private String abilityId;
 
    

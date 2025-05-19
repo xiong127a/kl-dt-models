@@ -1,12 +1,11 @@
 package com.zb.kl.client;
 
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
@@ -38,6 +37,9 @@ public class BuilderTwinningClient {
 
     @Value("${app.http.builder-twinning-delete-url}")
     private String deleteUrl;
+
+    @Value("${app.http.builder-twinning-tree-url}")
+    private String treeUrl;
 
     /**
      * 查询构建后的孪生体模型详情
@@ -114,6 +116,23 @@ public class BuilderTwinningClient {
             throw new GlobalException(e.getMessage());
         }
         return response;
+    }
+
+    public JSONArray twinningTree(String pid, Integer originType, boolean isChild) {
+
+        log.info("BuilderTwinningClient.twinningTree:孪生体树的请求参数是:pid:{}, originType:{}, isChild:{}", pid, originType, isChild);
+        String result = httpclient().get(treeUrl + "?pid=" + pid + "&originType=" + originType + "&isChild=" + isChild);
+        log.info("BuilderTwinningClient.twinningTree:孪生体树的请求响应结果是:{}", result);
+        try {
+            JSONObject jsonObject = JSON.parseObject(result);
+            Integer respCode = jsonObject.getInteger("code");
+            if (Objects.equals(respCode, ResponseCode.SUCCESS.getCode())) {
+                return jsonObject.getJSONArray("data");
+            }
+        } catch (Exception e) {
+            log.error("BuilderTwinningClient.twinningTree,孪生体树获取异常:{}", e.getMessage());
+        }
+        return null;
     }
 
     private Httpclient httpclient() {

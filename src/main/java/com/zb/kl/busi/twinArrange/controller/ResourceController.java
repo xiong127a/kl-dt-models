@@ -5,10 +5,10 @@ import com.zb.kl.busi.twinArrange.vo.assistance.JSCodeSegment;
 import com.zb.kl.busi.twinArrange.vo.assistance.JSCodeSegmentCollection;
 import com.zb.kl.busi.twinArrange.vo.assistance.JSCodeSegments;
 import com.zb.kl.common.APIResponse;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
  * @since 2024-02-01
  */
 @Slf4j
-@Api(value = "辅助函数和方法",tags = "辅助函数和方法")
+@Tag(name = "辅助函数和方法",description = "辅助函数和方法")
 @RestController
 @RequestMapping("/resource")
 public class ResourceController {
@@ -43,24 +43,27 @@ public class ResourceController {
     private IResourceService resourceService;
 
 
-    @ApiOperation(value = "辅助方法", notes = "辅助方法")
+    @Operation(summary = "辅助方法", description = "辅助方法")
     @GetMapping(path = "/functionList")
     public Object functionList() {
 
         return APIResponse.success(resourceService.getFunctionList());
     }
 
-    @ApiOperation(value = "辅助资源", notes = "辅助资源")
+    @Operation(summary = "辅助资源", description = "辅助资源")
     @GetMapping(path = "/resourceList")
     public Object resourceList() {
 
         return APIResponse.success(resourceService.getResourceList());
     }
 
-    @ApiOperation(value = "辅助资源的元数据", notes = "辅助资源的元数据")
-    @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "resourceName", value = "模型主键id", dataType = "String", required = true, example = "10")
-    })
+    @Operation(
+            summary = "辅助资源的元数据",
+            description = "辅助资源的元数据",
+            parameters = {
+                    @Parameter(name = "resourceName", description = "模型主键id", required = true, example = "10", in = ParameterIn.QUERY)
+            }
+    )
     @GetMapping(path = "/resource/selfMetadata")
     public Object resourceSelfMetadata(String resourceName) {
 

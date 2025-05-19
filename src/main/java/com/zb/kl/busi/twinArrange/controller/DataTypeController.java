@@ -1,11 +1,10 @@
 package com.zb.kl.busi.twinArrange.controller;
 
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtmetadata.types.DataType;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,12 +26,12 @@ import java.util.stream.Collectors;
  * @since 2024-01-18 14:44:19
  */
 @Slf4j
-@Api(value = "数据类型控制器", tags = "数据类型控制器")
+@Tag(name = "数据类型控制器", description = "数据类型控制器")
 @RestController
 @RequestMapping("/dataType")
 public class DataTypeController {
 
-    @ApiOperation(value = "数据类型列表查询", notes = "数据类型列表查询")
+    @Operation(summary = "数据类型列表查询", description = "数据类型列表查询")
     @GetMapping(value = "/dataTypeList")
     public APIResponse<Map<String, String>> dataTypeList(String name) {
 

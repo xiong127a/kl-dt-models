@@ -8,10 +8,10 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.common.ResponseEnum;
 import com.zb.kl.exception.GlobalException;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
  * @description: digital system controller
  */
 @Slf4j
-@Api(tags = "数字系统")
+@Tag(name = "数字系统")
 @RestController
 @RequestMapping("/digitalSystem")
 @RequiredArgsConstructor
@@ -32,12 +32,15 @@ public class DigitalSystemController {
 
     private final ObjectMapper objectMapper;
 
-    @ApiOperation(value = "数字系统列表-分页")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "currentPage", value = "当前页（默认 1）", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "pageSize", value = "页面大小（默认 10）", paramType = "query", dataType = "Long"),
-            @ApiImplicitParam(name = "searchVal", value = "查询内容", paramType = "query", dataType = "String")
-    })
+    @Operation(
+            summary = "数字系统列表-分页",
+            description = "数字系统列表-分页",
+            parameters = {
+                    @Parameter(name = "currentPage", description = "当前页（默认 1）", required = false),
+                    @Parameter(name = "pageSize", description = "页面大小（默认 10）", required = false),
+                    @Parameter(name = "searchVal", description = "查询内容", required = false)
+            }
+    )
     @PostMapping("/listDigitalSystemPage")
     public APIResponse<PageInfo<DigitalSystemEntity>> listDigitalSystemPage(@RequestParam("currentPage") Long currentPage,
                                                                             @RequestParam("pageSize") Long pageSize,
@@ -52,10 +55,13 @@ public class DigitalSystemController {
         return APIResponse.success(this.digitalSystemService.listDigitalSystemPage(entity));
     }
 
-    @ApiOperation(value = "数字系统详情")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "id", value = "数字系统 id", paramType = "query", dataType = "Long")
-    })
+    @Operation(
+            summary = "数字系统详情",
+            description = "数字系统详情",
+            parameters = {
+                    @Parameter(name = "id", description = "数字系统 id", required = true)
+            }
+    )
     @PostMapping("/getDigitalSystem")
     public APIResponse<DigitalSystemEntity> getDigitalSystem(@RequestParam("id") Long id) {
         log.info("enter DigitalSystemController.getDigitalSystem()");
@@ -63,7 +69,7 @@ public class DigitalSystemController {
         return APIResponse.success(this.digitalSystemService.getDigitalSystem(id));
     }
 
-    @ApiOperation(value = "新增数字系统")
+    @Operation(summary = "新增数字系统")
     @PostMapping("/addDigitalSystem")
     public APIResponse<DigitalSystemEntity> addDigitalSystem(@RequestBody DigitalSystemEntity entity) throws JsonProcessingException {
         log.info("enter DigitalSystemController.addDigitalSystem()");
@@ -73,10 +79,13 @@ public class DigitalSystemController {
         return APIResponse.success();
     }
 
-    @ApiOperation(value = "删除数字系统")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "id", value = "数字系统 id", paramType = "query", dataType = "Long")
-    })
+    @Operation(
+            summary = "删除数字系统",
+            description = "删除数字系统",
+            parameters = {
+                    @Parameter(name = "id", description = "数字系统 id", required = true)
+            }
+    )
     @PostMapping("/deleteDigitalSystem")
     public APIResponse<DigitalSystemEntity> deleteDigitalSystem(@RequestParam("id") Long id) {
         log.info("enter DigitalSystemController.deleteDigitalSystem()");
@@ -86,10 +95,13 @@ public class DigitalSystemController {
         return APIResponse.success();
     }
 
-    @ApiOperation(value = "更新数字系统")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "dataSourceParam", value = "数字系统定义", paramType = "query", dataType = "String")
-    })
+    @Operation(
+            summary = "更新数字系统",
+            description = "更新数字系统",
+            parameters = {
+                    @Parameter(name = "dataSourceParam", description = "数字系统定义", required = true)
+            }
+    )
     @PostMapping("/updateDigitalSystem")
     public APIResponse<DigitalSystemEntity> updateDigitalSystem(@RequestParam("dataSourceParam") String dataSourceParam) {
         log.info("enter DigitalSystemController.updateDigitalSystem()");
@@ -106,7 +118,7 @@ public class DigitalSystemController {
         return APIResponse.success();
     }
 
-    @ApiOperation(value = "测试连接")
+    @Operation(summary = "测试连接")
     @PostMapping("/testConnect")
     public APIResponse<Object> testConnect(@RequestBody DigitalSystemEntity entity) {
         log.info("enter DigitalSystemController.testConnect()");

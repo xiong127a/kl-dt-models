@@ -1,6 +1,6 @@
 package com.zb.kl.busi.index.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,31 +25,31 @@ public class IndexVo implements Serializable {
     @Serial
     private static final long serialVersionUID = -8314398327106113597L;
 
-    @ApiModelProperty("数字模型数量")
+    @Schema(description = "数字模型数量")
     private Long digitalModelNumber;
 
-    @ApiModelProperty("孪生体数量")
+    @Schema(description = "孪生体数量")
     private Long twinBodyNumber;
 
-    @ApiModelProperty("数字线程数量")
+    @Schema(description = "数字线程数量")
     private Long digitalThreadNumber;
 
-    @ApiModelProperty("任务数量")
+    @Schema(description = "任务数量")
     private Long taskNumber;
 
-    @ApiModelProperty("数字模型属性分布概览")
+    @Schema(description = "数字模型属性分布概览")
     private Map<String, Object> digitalModelDistribution;
 
-    @ApiModelProperty("当月实例运行趋势")
+    @Schema(description = "当月实例运行趋势")
     private Map<String, Object> currentMonthInstanceRunning;
 
-    @ApiModelProperty("当月服务调用趋势")
+    @Schema(description = "当月服务调用趋势")
     private Map<String, Object> currentMonthServiceCall;
 
-    @ApiModelProperty("能力分组分布")
+    @Schema(description = "能力分组分布")
     private List<Map<String, Object>> abilityGroupingDistribution;
 
-    @ApiModelProperty("今日服务调用次数 TOP 10")
+    @Schema(description = "今日服务调用次数 TOP 10")
     private List<Map<String, Object>> todayServiceCallTop;
 
 }

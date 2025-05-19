@@ -16,7 +16,7 @@ import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 数字模型变更触发此切面执行发布或删除
