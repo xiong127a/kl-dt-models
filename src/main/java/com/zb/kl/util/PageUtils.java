@@ -3,10 +3,12 @@ package com.zb.kl.util;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zb.kl.common.PageInfo;
+import org.apache.ibatis.type.Alias;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Alias("PageUtils2")
 public class PageUtils {
 
     /**

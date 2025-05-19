@@ -17,7 +17,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.digitaltwin.dto.TwinRelation;
-import com.zb.kl.busi.model.entity.*;
+import com.zb.kl.busi.model.entity.ModelInformation;
+import com.zb.kl.busi.model.entity.ModelRelation;
+import com.zb.kl.busi.model.entity.ModelRelationProperty;
 import com.zb.kl.busi.model.mapper.ModelRelationMapper;
 import com.zb.kl.busi.model.mapper.ModelRelationPropertyMapper;
 import com.zb.kl.busi.model.service.IModelInformationService;
@@ -33,9 +35,13 @@ import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
-import com.zb.kl.kldtmetadata.types.*;
+import com.zb.kl.kldtmetadata.types.LinkType;
+import com.zb.kl.kldtmetadata.types.ModelType;
+import com.zb.kl.kldtmetadata.types.OriginType;
+import com.zb.kl.kldtmetadata.types.RelationshipType;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -43,7 +49,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
-import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
@@ -306,32 +311,32 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             boolean flag = false;
             LocalDateTime localDateTime = LocalDateTime.now();
 //            synchronized (ModelRelationServiceImpl.class) {
-                APIResponse<Object> checkResp = check2(modelRelation);
-                if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResp.getCode())) {
-                    return checkResp;
-                }
+            APIResponse<Object> checkResp = check2(modelRelation);
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResp.getCode())) {
+                return checkResp;
+            }
 
-                //属性列表
-                if(StrUtil.isNotBlank(modelRelationVo.getId())){//更新
-                    relationId = modelRelationVo.getId();
-                    modelRelation.setUpdateTime(localDateTime);
-                    modelRelation.setUpdaterId(commonInterface.getUserId());
-                }else {//新增
-                    relationId = IdUtil.getSnowflakeNextIdStr();
-                    modelRelation.setId(relationId);
-                    modelRelation.setCreateTime(localDateTime);
-                    modelRelation.setUpdateTime(localDateTime);
-                    modelRelation.setDeleted(false);
-                    modelRelation.setUpdaterId(commonInterface.getUserId());
-                    modelRelation.setCreatorId(commonInterface.getUserId());
-                    modelRelation.setSourceType(OriginType.UserDef.name());
-                    ModelInformation modelInformation = informationService.getById(modelRelation.getModelId());
-                    if (modelInformation != null) {
-                        modelRelation.setSourceCode(modelInformation.getCode());
-                    }
+            //属性列表
+            if(StrUtil.isNotBlank(modelRelationVo.getId())){//更新
+                relationId = modelRelationVo.getId();
+                modelRelation.setUpdateTime(localDateTime);
+                modelRelation.setUpdaterId(commonInterface.getUserId());
+            }else {//新增
+                relationId = IdUtil.getSnowflakeNextIdStr();
+                modelRelation.setId(relationId);
+                modelRelation.setCreateTime(localDateTime);
+                modelRelation.setUpdateTime(localDateTime);
+                modelRelation.setDeleted(false);
+                modelRelation.setUpdaterId(commonInterface.getUserId());
+                modelRelation.setCreatorId(commonInterface.getUserId());
+                modelRelation.setSourceType(OriginType.UserDef.name());
+                ModelInformation modelInformation = informationService.getById(modelRelation.getModelId());
+                if (modelInformation != null) {
+                    modelRelation.setSourceCode(modelInformation.getCode());
                 }
+            }
 
-                flag = this.saveOrUpdate(modelRelation);
+            flag = this.saveOrUpdate(modelRelation);
 //            }
 
             if(flag){
@@ -542,6 +547,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
           result.add(tr);
         }
         return result;
+
     }
 
     @Override
@@ -603,14 +609,11 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
              * 3.添加实体
              * {"code":0,"msg":"请求成功！","data":{"schema":[{"code":"status","dataType":"BOOLEAN","ordinal":0},{"code":"message","dataType":"STRING","ordinal":0}],"data":[{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]}}
              */
-            APIResponse gEntityResponse = addOrganizationEntity(request, relationCode);
-            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), gEntityResponse.getCode())) {
-                throw new GlobalException(gEntityResponse.getMsg());
             APIResponse addOrgEntityResponse = addOrganizationEntity(request);
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), addOrgEntityResponse.getCode())) {
                 throw new GlobalException(addOrgEntityResponse.getMsg());
             }
-            JSONObject addOrgEntityResponseObj = (JSONObject) gEntityResponse.getData();
+            JSONObject addOrgEntityResponseObj = (JSONObject) addOrgEntityResponse.getData();
             // [{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]
             JSONArray jsonArray = addOrgEntityResponseObj.getJSONArray("data");
             if(jsonArray == null){
@@ -783,14 +786,16 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
              * 3.更新实体别名
              * {"alias":[{"id":"","alias":"dsa"},{"id":"","alias":"dsa2"}],"entityCode":"jjiuu","entityName":"12641","entityId":"d0be627e-3b61-4d34-b729-d343426fa053"}
              */
-            EntityAlias entityAlias = new EntityAlias();
-            entityAlias.setEntityId(request.getEntityId());
-            entityAlias.setEntityCode(request.getEntityCode());
-            entityAlias.setEntityName(request.getEntityName());
-            entityAlias.setAlias(request.getAlias());
-            APIResponse saveEntityAliasResponse = this.saveEntityAlias(entityAlias);
-            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveEntityAliasResponse.getCode())) {
-                throw new GlobalException(saveEntityAliasResponse.getMsg());
+            if (CollUtil.isNotEmpty(request.getAlias())){
+                EntityAlias entityAlias = new EntityAlias();
+                entityAlias.setEntityId(request.getEntityId());
+                entityAlias.setEntityCode(request.getEntityCode());
+                entityAlias.setEntityName(request.getEntityName());
+                entityAlias.setAlias(request.getAlias());
+                APIResponse saveEntityAliasResponse = this.saveEntityAlias(entityAlias);
+                if (!Objects.equals(ResponseCode.SUCCESS.getCode(), saveEntityAliasResponse.getCode())) {
+                    throw new GlobalException(saveEntityAliasResponse.getMsg());
+                }
             }
         } catch (Exception e) {
             log.error("更新实体异常,e={}", e);
@@ -943,8 +948,6 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     }
 
     public APIResponse addOrganizationEntity(EntityAndRelationAddVo request) {
-        //2.通过网关创建实体
-        String url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/addOrganizationEntity";
         Map<String, Object> requestMap = new HashMap<>();
         requestMap.put("entityName", request.getEntityName());
         requestMap.put("entityCode", request.getEntityCode());
@@ -1007,7 +1010,6 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 
     /**
      * 添加实体别名
-     * @param entityAlias
      * @return
      */
     public APIResponse saveEntityAlias(EntityAlias entityAlias) {

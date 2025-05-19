@@ -1,10 +1,8 @@
 package com.zb.kl.busi.twinArrange.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.alibaba.fastjson2.TypeReference;
 import com.zb.kl.busi.twinArrange.controller.AssistanceController;
 import com.zb.kl.busi.twinArrange.service.IResourceService;
 import com.zb.kl.busi.twinArrange.vo.assistance.JSCodeSegment;
@@ -16,18 +14,15 @@ import com.zb.kl.kldtskeleton.parser.InternalResourceParser;
 import com.zb.kl.kldtskeleton.parser.managers.InternalResourceManager;
 import com.zb.kl.kldtskeleton.parser.managers.InternalScriptFunctionLibraryManager;
 import com.zb.kl.kldtskeleton.skeleton.ResourceModel;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.TypeDescription;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
 
-import jakarta.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import javax.annotation.Resource;
 import java.io.InputStream;
 import java.util.*;
 import java.util.function.Function;
@@ -211,7 +206,7 @@ public class ResourceServiceImpl implements IResourceService {
 
     public static Constructor getJSCodeSegmentCollectionContructor() {
 
-        Constructor constructor = new Constructor(JSCodeSegmentCollection.class);
+        Constructor constructor = new Constructor(JSCodeSegmentCollection.class,new LoaderOptions());
 
         TypeDescription segmentsDescroption = new TypeDescription(JSCodeSegments.class);
         segmentsDescroption.putListPropertyType("segments", JSCodeSegment.class);
