@@ -1318,6 +1318,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 definition.setMemberType(MemberType.Relation);
                 definition.setLinkType(relation.getLinkType());
                 definition.setVisible(relation.getVisible());
+                definition.setSourceType(relation.getSourceType());
+                definition.setSourceCode(relation.getSourceCode());
                 return definition;
             }).toList());
 
