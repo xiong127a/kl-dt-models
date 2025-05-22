@@ -1,6 +1,6 @@
 package com.zb.kl;
 
-import com.zb.kl.kldtskeleton.skeleton.agent.MagicDesk;
+import com.zb.kl.kldtskeleton.skeleton.agent.MagicAgent;
 import org.springframework.core.annotation.AnnotationUtils;
 
 /**
@@ -71,7 +71,7 @@ public class ObjectTest {
     }
 }
 
-class AAA extends MagicDesk {
+class AAA extends MagicAgent {
     public String a = "1";
 
 }
