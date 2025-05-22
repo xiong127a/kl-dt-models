@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @description: index controller（智平台首页）
  */
 @Tag(name = "智平台首页")
-@RestController
+@RestController("zbIndexController")
 @RequestMapping("/index")
 @RequiredArgsConstructor
 public class IndexController {

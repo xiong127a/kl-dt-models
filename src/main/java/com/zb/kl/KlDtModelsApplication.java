@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @MapperScan(basePackages = {"com.zb.kl.busi.**.mapper","com.zb.kl.**.mapper","com.zb.kl.exception","com.zb.kl.**.aspect"})
 //@EnableSsoClient
 @EnableInternalModel
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = {"com.zb.kl.*","com.orcadt.iot"})
 //@EnableAspectJAutoProxy
 @EnableTransactionManagement
 public class KlDtModelsApplication {

@@ -41,13 +41,13 @@ sa-token:
     # 是否是从单点登录1.0兼容而来，默认false
     compatible: false
     # 是否启用SSO单点登录模式，默认true
-    active: true
+    active: false
     #auth-url: http://192.168.1.176:8001/index.html
     auth-url: http://192.168.1.176/sso/index.html
     server-url: http://192.168.1.176:9009/sso-server/
     servicecode: kl_intelligence_platform
     public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCTvafiUkrl+7qUdVBt7uhUtaO/wjgiySRtqj7gcpqYlBqDelXhOsNdZUCuyzas1/rrdOmQ7jyKgjy04DGZbPhiCJ3CU/DLD3dE9zwwoDsQw+eRVOrlnphkV2SKM5iouMuis3+WVKRdj4vX0vqIPS9ZIAgHM7mr0ig8Hma2rjiBrQIDAQAB
-    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs","/login"]
+    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs","/login","lic/client"]
     # 前端不同域 + 后端不同 Redis（server端的redis和业务接入的client端的redis不同）	需要打开此开关，使用Http请求获取会话
     # 若此处设置为false，下述两处redis的配置同单点登录server不是同一个的话，会报错！！！最常见的就是登陆成功，显示token无效
     isHttp: true
@@ -74,13 +74,25 @@ sa-token:
         max-idle: 10
         min-idle: 0
 
+# License 相关配置
+license:
+  # 主题-需询问授权方
+  subject: zb
+  # license 位置可自定义存放位置
+  licensePath: C:${file.separator}.lic${file.separator}config${file.separator}license.lic
+
+  publicCertsKeystore: C:${file.separator}.lic${file.separator}config${file.separator}publicCerts.keystore
+  #忽略权限路径地址
+  excludeUrls: [ "/v3/**" ]
+
+
 # app config
 app:
   dolphin:
     token: 4a707fde9865025b85022c77d594b4e1
   http:
     #网关服务IP地址
-    gatewayURL: http://192.168.18.41:8081/kl-dt-gateway
+    gatewayURL: http://192.168.6.86:8000/kl-dt-gateway
   # 各服务端口
   port:
     # 执行引擎服务

@@ -2,7 +2,6 @@ package com.zb.kl;
 
 import com.baomidou.dynamic.datasource.creator.DataSourceProperty;
 import com.baomidou.dynamic.datasource.spring.boot.autoconfigure.DynamicDataSourceProperties;
-import com.mysql.cj.jdbc.MysqlDataSource;
 import com.zb.kl.busi.twinArrange.service.IDigitalTwinEntityService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
