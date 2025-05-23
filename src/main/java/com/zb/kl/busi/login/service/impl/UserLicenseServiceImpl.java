@@ -3,9 +3,6 @@ package com.zb.kl.busi.login.service.impl;
 import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.norinrd.interfaces.api.CommonInterface;
-import com.norinrd.interfaces.dto.PageInfo;
-import com.norinrd.interfaces.dto.TenantDto;
-import com.norinrd.interfaces.dto.UserDto;
 import com.zb.kl.busi.login.entity.UserLicense;
 import com.zb.kl.busi.login.mapper.UserLicenseMapper;
 import com.zb.kl.busi.login.service.UserLicenseService;
@@ -14,9 +11,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @Author: wyt
@@ -42,20 +37,7 @@ public class UserLicenseServiceImpl extends ServiceImpl<UserLicenseMapper, UserL
 
     @Override
     public void updateUserSize() {
-        Map<String, Object> params = new HashMap<>();
-        params.put("pageNum", 1);
-        params.put("pageSize", 99999);
-        int allUserSize = 0;
-        List<TenantDto> tenants = commonInterface.getTenantsByServiceCode();
-        if(tenants != null && !tenants.isEmpty()){
-            for(TenantDto tenant : tenants){
-                params.put("tenantId", tenant.getTenantId());
-                PageInfo<UserDto> pageInfo = commonInterface.getRealTimeUsersByTenantId(params);
-                if(pageInfo != null && pageInfo.getList() != null && !pageInfo.getList().isEmpty()){
-                    allUserSize += pageInfo.getList().size();
-                }
-            }
-        }
+        int allUserSize = commonInterface.getUserCount();
         if(allUserSize > 0){
             Date date = new Date();
             UserLicense userLicense = getUserLicense();

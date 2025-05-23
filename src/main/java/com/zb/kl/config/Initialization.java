@@ -21,7 +21,7 @@ public class Initialization implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         System.out.println("UserLicenseService 启动初始化");
-//        userLicenseService.updateUserSize();
+        userLicenseService.updateUserSize();
         userLicenseService.updateDigitalTwinSize();
     }
 }

@@ -21,13 +21,7 @@ public class Scheduling {
     @Scheduled(cron = "0 */1 * * * ?")
     public void ACUserSize(){
         System.out.println("ACUserSize 用户数量更新");
-//        userLicenseService.updateUserSize();
-    }
-
-    @Scheduled(cron = "0 */1 * * * ?")
-    public void ACDigitalTwinSize(){
-        System.out.println("ACDigitalTwinSize 孪生体数量更新");
-        userLicenseService.updateDigitalTwinSize();
+        userLicenseService.updateUserSize();
     }
 
 }

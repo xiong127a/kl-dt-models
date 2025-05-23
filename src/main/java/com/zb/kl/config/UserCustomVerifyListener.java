@@ -7,6 +7,7 @@ import com.orcadt.iot.listener.ACustomVerifyListener;
 import com.zb.kl.busi.login.entity.UserLicense;
 import com.zb.kl.busi.login.service.UserLicenseService;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.List;
  * @CreateTime: 2025-04-23  17:38
  * @Description: TODO
  */
+@Slf4j
 @Component
 public class UserCustomVerifyListener extends ACustomVerifyListener {
 
@@ -24,8 +26,6 @@ public class UserCustomVerifyListener extends ACustomVerifyListener {
 
     @Override
     public boolean verify(LicenseCheckModel licenseCheckModel) throws CommonException {
-        System.out.println("自定义验证监听器");
-        System.out.println("licenseExtraParam:"+licenseCheckModel);
         List<LicenseAuthModel> authModels = licenseCheckModel.getAuthModels();
         if(authModels != null && !authModels.isEmpty()){
 
@@ -34,7 +34,7 @@ public class UserCustomVerifyListener extends ACustomVerifyListener {
                 return true;
             }
             for (LicenseAuthModel authModel : authModels) {
-                System.out.println("key:"+authModel.getKey()+" value:"+authModel.getValue());
+               log.info("key:{}, value:{}", authModel.getKey(), authModel.getValue());
                 if("user_count".equals(authModel.getKey()) && authModel.getValue() != null){
                     int licenseUserCount = Integer.parseInt(authModel.getValue().toString());
                     if(userLicense.getUserCount() != null && userLicense.getUserCount() > 0 && licenseUserCount > 0 && userLicense.getUserCount() > licenseUserCount){

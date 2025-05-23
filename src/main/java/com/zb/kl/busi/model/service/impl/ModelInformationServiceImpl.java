@@ -20,7 +20,6 @@ import com.zb.kl.busi.aspectmodel.entity.AspectModelType;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelInformationService;
 import com.zb.kl.busi.aspectmodel.service.IAspectModelTypeService;
 import com.zb.kl.busi.digital_thread.service.IExecutorService;
-import com.zb.kl.busi.login.entity.UserLicense;
 import com.zb.kl.busi.login.service.UserLicenseService;
 import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.mapper.ModelInformationMapper;
@@ -284,22 +283,6 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         return response;
     }
 
-    public void updateModelSize(int addSize){
-        long modelSize = this.count();
-        modelSize += addSize;
-        UserLicense userLicense = userLicenseService.getUserLicense();
-        Date date = new Date();
-        if(userLicense == null){
-            userLicense = new UserLicense();
-            userLicense.setId(IdUtil.getSnowflakeNextId()+"").setAgentCount((int)modelSize)
-                    .setCreateTime(date).setUpdateTime(date);
-            userLicenseService.save(userLicense);
-        }else {
-            userLicense.setAgentCount((int)modelSize).setUpdateTime(date);
-            userLicenseService.updateById(userLicense);
-        }
-    }
-
     @Override
     public APIResponse<Object> saveOrUpdateModelInformation(ModelInformationVo modelInformationVo){
         APIResponse<Object> response=new APIResponse<>();
@@ -375,7 +358,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             }
             boolean flag = this.saveOrUpdate(modelInformation);
             if(flag){
-                updateModelSize(1);
+                userLicenseService.updateDigitalTwinSize();
                 response= APIResponse.success(0,"成功!", modelInformation.getId());
             }else {
                 response=APIResponse.failure(1,"失败!");

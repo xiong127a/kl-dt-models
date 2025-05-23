@@ -2,6 +2,10 @@ package com.zb.kl.redis.controller;
 
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.redis.service.IRedisService;
+import com.zb.kl.redis.service.impl.RedissonDistributedLocker;
+import jakarta.annotation.Resource;
+import lombok.Getter;
+import org.redisson.api.RLock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -10,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 @RestController
@@ -18,6 +23,8 @@ public class RedisController {
 
     @Autowired
     private IRedisService redisService;
+    @Resource
+    private RedissonDistributedLocker locker;
 
     /**
      * String类型 set
@@ -190,5 +197,72 @@ public class RedisController {
     public APIResponse<Boolean> expireKey(String key, long timeout) {
         redisService.expireKey(key, timeout, TimeUnit.SECONDS);
         return APIResponse.success(true);
+    }
+
+
+    @GetMapping("lockTest")
+    public void lockTest() throws InterruptedException {
+        String lockKey = "inventory_lock";
+        StockService stockService = new StockService();
+        CountDownLatch latch = new CountDownLatch(2); // 两个线程
+        Thread increaseThread = new Thread(() -> {
+            try {
+                for (int i = 0; i < 5; i++) {
+                    RLock lock = locker.lock(lockKey); // 获取锁
+                    try {
+                        stockService.increaseStock(); // 安全地修改共享资源
+                    } finally {
+                        locker.unlock(lock); // 确保释放锁
+                    }
+                    try {
+                        System.out.println("increaseThread: " + stockService.getStock());
+                        Thread.sleep(100); // 模拟业务逻辑延迟
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+            } finally {
+                latch.countDown();
+            }
+        }, "IncreaseThread");
+
+        Thread decreaseThread = new Thread(() -> {
+            try {
+                for (int i = 0; i < 5; i++) {
+                    RLock lock = locker.lock(lockKey); // 获取锁
+                    try {
+                        stockService.decreaseStock(); // 安全地修改共享资源
+                    } finally {
+                        locker.unlock(lock); // 确保释放锁
+                    }
+                    try {
+                        System.out.println("decreaseThread: " + stockService.getStock());
+                        Thread.sleep(150); // 模拟业务逻辑延迟
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+            } finally {
+                latch.countDown();
+            }
+        }, "DecreaseThread");
+
+        increaseThread.start();
+        decreaseThread.start();
+
+        latch.await(); // 等待所有线程完成
+
+        System.out.println("最终库存: " + stockService.getStock());
+    }
+
+    @Getter
+    private static class StockService {
+        private int stock = 0;
+        public void increaseStock() {
+            stock++;
+        }
+        public void decreaseStock() {
+            stock--;
+        }
     }
 }

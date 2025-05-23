@@ -99,10 +99,6 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-redis</artifactId>
-        </dependency>
-        <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>dynamic-datasource-spring-boot3-starter</artifactId> <!-- 多数据源 -->
             <version>4.3.1</version>
@@ -304,7 +300,20 @@
         <dependency>
             <groupId>com.appleyk</groupId>
             <artifactId>license-verify-spring-boot-starter</artifactId>
-            <version>1.2.0</version>
+            <version>1.2.2</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.redisson</groupId>
+            <artifactId>redisson-spring-boot-starter</artifactId>
+            <version>3.40.1</version>
+        </dependency>
+
+        <!-- 或者只引入核心库 -->
+        <dependency>
+            <groupId>org.redisson</groupId>
+            <artifactId>redisson</artifactId>
+            <version>3.40.1</version>
         </dependency>
 
     </dependencies>
