@@ -121,9 +121,9 @@ import-export:
 
 magic:
   entity-code: ENTITY_MAGIC_
-  twin-id: MagicAIAgent
-  twin-code: MagicAIAgent
-  twin-name: MagicAIAgent
+  twin-id: MagicAgent
+  twin-code: MagicAgent
+  twin-name: MagicAgent
   organizationModelId: a2c8d521d473471ba2aece630b8e9845
   organizationModelCode: DT_organization
   organizationModelName: 组织
