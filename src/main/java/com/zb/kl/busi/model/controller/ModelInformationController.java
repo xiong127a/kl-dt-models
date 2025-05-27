@@ -14,6 +14,7 @@ import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.util.tree.Node;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
@@ -151,6 +152,19 @@ public class ModelInformationController {
         APIResponse<List<Node>> response=new APIResponse<>();
         response=modelInformationService.getTreeNode("");
         log.info("ModelInformationController.getTreeNode:孪生体管理的树形菜单的加载响应参数为:{}", JSON.toJSONString(response));
+        return response;
+    }
+
+    @Operation(summary = "本体树形菜单",description = "本体树形菜单的加载")
+    @Parameters({
+            @Parameter(name = "type", description = "本体树类型：org：组织结构树，other：非本体结构树，默认加载组织结构树，当为空串的时候也加载组织结构树, all：所有树形结构", required = false, example = "org", in = ParameterIn.QUERY)
+    })
+    @GetMapping(value = "/getOntologyTree")
+    public APIResponse<JSONObject> getOntologyTree(@RequestParam("operationType") String operationType){
+        log.info("ModelInformationController.getOntologyTree:孪生体管理的本体树形菜单的加载请求参数,operationType为:{}", "");
+        APIResponse<JSONObject> response=new APIResponse<>();
+        response=modelInformationService.getOntologyTree("",operationType);
+        log.info("ModelInformationController.getOntologyTree:孪生体管理的本体树形菜单的加载响应参数为:{}", JSON.toJSONString(response));
         return response;
     }
 

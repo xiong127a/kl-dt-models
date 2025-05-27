@@ -1,5 +1,6 @@
 package com.zb.kl.busi.model.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -49,12 +50,14 @@ import com.zb.kl.util.PageUtils;
 import com.zb.kl.util.tree.Node;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.MimeTypeUtils;
 
 import jakarta.annotation.Resource;
+
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -73,7 +76,7 @@ import java.util.stream.Collectors;
 public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMapper, ModelInformation> implements IModelInformationService {
 
     @Autowired
-    private  ObjectMapper objectMapper;
+    private ObjectMapper objectMapper;
     @Resource
     private MinioComponent minioComponent;
     @Resource
@@ -126,29 +129,30 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private final SnowflakeIdWorker sfw = new SnowflakeIdWorker(0, 1);
 
     @Override
-    public APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation){
-        APIResponse<List<ModelInformation>> response=new APIResponse<>();
-        try{
-            log.info("ModelInformationServiceImpl.getModelInformationList,模型（孪生体、数字模型）表查询列表的请求参数为:{}",JSONObject.toJSONString(modelInformation));
-            List<ModelInformation> list=new ArrayList<>();
-            if(ObjectUtil.isNotEmpty(modelInformation)){
-                Map<String, Object> map = objectMapper.convertValue(modelInformation, new TypeReference<>() {});
+    public APIResponse<List<ModelInformation>> getModelInformationList(ModelInformation modelInformation) {
+        APIResponse<List<ModelInformation>> response = new APIResponse<>();
+        try {
+            log.info("ModelInformationServiceImpl.getModelInformationList,模型（孪生体、数字模型）表查询列表的请求参数为:{}", JSONObject.toJSONString(modelInformation));
+            List<ModelInformation> list = new ArrayList<>();
+            if (ObjectUtil.isNotEmpty(modelInformation)) {
+                Map<String, Object> map = objectMapper.convertValue(modelInformation, new TypeReference<>() {
+                });
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
-                response=APIResponse.success(list);
+                response = APIResponse.success(list);
             }
-            log.info("ModelInformationServiceImpl.getModelInformationList,模型（孪生体、数字模型）表查询列表的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
+            log.info("ModelInformationServiceImpl.getModelInformationList,模型（孪生体、数字模型）表查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
             e.printStackTrace();
-            log.error("ModelInformationServiceImpl.getModelInformationList,模型（孪生体、数字模型）表查询列表异常:",e);
+            log.error("ModelInformationServiceImpl.getModelInformationList,模型（孪生体、数字模型）表查询列表异常:", e);
         }
         return response;
     }
 
     @Override
-    public APIResponse<IPage<ModelInformationVo>> getModelInformationPageList(String parentId, String search, long current, long size){
+    public APIResponse<IPage<ModelInformationVo>> getModelInformationPageList(String parentId, String search, long current, long size) {
         APIResponse<IPage<ModelInformationVo>> response = new APIResponse<>();
-        try{
+        try {
             log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的请求参数为:{}，{}，{}", search, current, size);
             List<ModelInformationVo> listBuiltinVo = new ArrayList<>();
             JSONArray treeArr = twinningClient.twinningTree(parentId, 0, false);
@@ -169,7 +173,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             }
             LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
             if (StrUtil.isNotEmpty(search)) {
-                wrapper.and( w -> {
+                wrapper.and(w -> {
                     w.like(ModelInformation::getName, search).or();
                     w.like(ModelInformation::getCode, search).or();
                     w.like(ModelInformation::getDescription, search);
@@ -203,9 +207,9 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 }
             }
             response = APIResponse.success(page2);
-            log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
-            log.error("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的异常:",e);
+            log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            log.error("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的异常:", e);
         }
         return response;
     }
@@ -248,7 +252,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             ModelInformationVo vo = new ModelInformationVo();
             ModelInformation modelInformation = new ModelInformation();
             if (StrUtil.isNotBlank(id)) {
-                modelInformation=this.getById(id);
+                modelInformation = this.getById(id);
                 if (modelInformation != null) {
                     vo = JSON.parseObject(JSON.toJSONString(modelInformation), ModelInformationVo.class);
                     ModelTag tag = new ModelTag();
@@ -281,9 +285,9 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
 
 
     @Override
-    public APIResponse<Object> saveOrUpdateModelInformation(ModelInformationVo modelInformationVo){
-        APIResponse<Object> response=new APIResponse<>();
-        try{
+    public APIResponse<Object> saveOrUpdateModelInformation(ModelInformationVo modelInformationVo) {
+        APIResponse<Object> response = new APIResponse<>();
+        try {
             log.info("ModelInformationServiceImpl.saveOrUpdateModelInformation,模型（孪生体、数字模型）表新增或者修改的请求参数为:{}", JSONObject.toJSONString(modelInformationVo));
             APIResponse<Object> checkResponse = checkModelInformation(modelInformationVo);
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
@@ -354,14 +358,14 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 }
             }
             boolean flag = this.saveOrUpdate(modelInformation);
-            if(flag){
-                response= APIResponse.success(0,"成功!", modelInformation.getId());
-            }else {
-                response=APIResponse.failure(1,"失败!");
+            if (flag) {
+                response = APIResponse.success(0, "成功!", modelInformation.getId());
+            } else {
+                response = APIResponse.failure(1, "失败!");
             }
-            log.info("ModelInformationServiceImpl.saveOrUpdateModelInformation,模型（孪生体、数字模型）表新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
-            log.error("ModelInformationServiceImpl.saveOrUpdateModelInformation,模型（孪生体、数字模型）表新增或者修改的异常:",e);
+            log.info("ModelInformationServiceImpl.saveOrUpdateModelInformation,模型（孪生体、数字模型）表新增或者修改的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            log.error("ModelInformationServiceImpl.saveOrUpdateModelInformation,模型（孪生体、数字模型）表新增或者修改的异常:", e);
             throw new GlobalException(e.getMessage());
         }
         return response;
@@ -381,7 +385,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ModelInformation::getCode, modelInformationVo.getCode());
             List<ModelInformation> list = this.list(wrapper);
-            if (!list.isEmpty()){
+            if (!list.isEmpty()) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code:" + modelInformationVo.getCode() + "]已存在！");
             }
             // 检查名称是否重复
@@ -402,7 +406,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             LambdaQueryWrapper<ModelInformation> codeWrapper = new LambdaQueryWrapper<>();
             codeWrapper.eq(ModelInformation::getCode, modelInformationVo.getCode());
             List<ModelInformation> codeList = this.list(codeWrapper);
-            if (codeList.size() > 1){
+            if (codeList.size() > 1) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，编码[code:" + modelInformationVo.getCode() + "]已存在！");
             }
             // 检查名称是否重复
@@ -422,10 +426,10 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
 
     @Override
     public APIResponse<List<String>> deleteModelInformation(String ids) {
-        APIResponse<List<String>> response = APIResponse.failure(1,"删除失败!");
-        try{
-            log.info("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除的请求参数为:{}",ids);
-            if(StrUtil.isNotBlank(ids)){
+        APIResponse<List<String>> response = APIResponse.failure(1, "删除失败!");
+        try {
+            log.info("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除的请求参数为:{}", ids);
+            if (StrUtil.isNotBlank(ids)) {
                 List<String> idList = StrUtil.split(ids, ",");
                 // 需要删除属性、服务、订阅、事件、关系等，且需调用构建服务删除孪生体
                 List<String> codeList = new ArrayList<>();
@@ -465,13 +469,13 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 }
                 // 删除模型基本信息
                 boolean flag = this.removeByIds(idList);
-                if(flag){
-                    response = APIResponse.success(0,"删除成功!", idList);
+                if (flag) {
+                    response = APIResponse.success(0, "删除成功!", idList);
                 }
             }
-            log.info("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
-            log.error("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除异常:{}",e.getMessage());
+            log.info("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            log.error("ModelInformationServiceImpl.deleteModelInformation,模型（孪生体、数字模型）表删除异常:{}", e.getMessage());
             throw new GlobalException(e.getMessage());
         }
         return response;
@@ -483,7 +487,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         wrapper.orderByAsc(ModelInformation::getOrdinal);
         wrapper.orderByDesc(ModelInformation::getCreateTime);
         List<ModelInformation> modelInformationList = this.list(wrapper);
-        List<Node> nodeList = modelInformationList.stream().map( e -> Node.builder()
+        List<Node> nodeList = modelInformationList.stream().map(e -> Node.builder()
                 .id(e.getId())
                 .label(e.getName())
                 .name(e.getName())
@@ -500,34 +504,102 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         return nodeList;
     }
 
+
+    private List<Node> getTreeNodeList(String id) {
+        List<Node> list = getTreeNode2(id);
+        if(CollUtil.isEmpty(list)){
+            return new ArrayList<>();
+        }
+        for (Node node : list) {
+            if (OriginType.Builtin.name().equals(node.getOriginType()) || ModelType.DigitalTwin.name().equals(node.getCode())) {
+                // 添加内置
+                JSONArray array = twinningClient.twinningTree(node.getCode(), 0, true);
+                List<Node> tmpNodeList = new ArrayList<>();
+                toNode(tmpNodeList, array);
+                List<Node> children = new ArrayList<>(node.getChildren());
+                tmpNodeList.addAll(children);
+                node.setChildren(tmpNodeList);
+            }
+        }
+        return list;
+    }
+
     @Override
     public APIResponse<List<Node>> getTreeNode(String id) {
         APIResponse<List<Node>> response = new APIResponse<>();
-        try{
+        try {
             log.info("ModelInformationServiceImpl.getTreeNode,孪生体管理的树形菜单加载的请求参数id为:{}", id);
 //            if (StrUtil.isEmpty(id)) {
 //                id = "c0771e783a83473c9d2bf1b627c9cc99";
 //            }
-            List<Node> list = getTreeNode2(id);
-            for (Node node : list) {
-                if (OriginType.Builtin.name().equals(node.getOriginType()) || ModelType.DigitalTwin.name().equals(node.getCode())) {
-                    // 添加内置
-                    JSONArray array = twinningClient.twinningTree(node.getCode(), 0, true);
-                    List<Node> tmpNodeList = new ArrayList<>();
-                    toNode(tmpNodeList, array);
-                    List<Node> children = new ArrayList<>(node.getChildren());
-                    tmpNodeList.addAll(children);
-                    node.setChildren(tmpNodeList);
-                }
-            }
+            List<Node> list = getTreeNodeList(id);
             response = APIResponse.success(list);
             log.info("ModelInformationServiceImpl.getTreeNode,孪生体管理的树形菜单加载的响应参数为:{}", JSON.toJSONString(response));
-        }catch (Exception e){
-            response=APIResponse.failure(1, "失败！");
+        } catch (Exception e) {
+            response = APIResponse.failure(1, "失败！");
             log.error("ModelInformationServiceImpl.getTreeNode,孪生体管理的树形菜单加载异常:", e);
         }
         return response;
     }
+
+    @Override
+    public APIResponse<JSONObject> getOntologyTree(String id, String type) {
+        APIResponse<JSONObject> response = new APIResponse<>();
+        try {
+            log.info("ModelInformationServiceImpl.getOntologyTree,孪生体管理的组织或者非组织树的加载的请求参数id为:{}，type为:{}", id, type);
+            JSONObject jsonObject = new JSONObject();
+            List<Node> resultList=new ArrayList<>();
+            List<Node> list = getTreeNodeList(id);
+            List<Node> result=list.stream()
+                    .map(Node::getChildren)
+                    .filter(Objects::nonNull)
+                    .flatMap(List::stream)
+                    .collect(Collectors.toList());
+            switch (type){
+                case "org":
+                    Optional<Node> first = result.stream()
+                            .filter(k -> "DT_organization".equals(k.getCode()))
+                            .findFirst();
+                    first.ifPresent(resultList::add);
+                    jsonObject.put("org",resultList);
+                    jsonObject.put("other",new ArrayList<>());
+                    break;
+                case "other":
+                    resultList.addAll(result.stream()
+                            .filter(k->!"DT_organization".equals(k.getCode()))
+                            .toList());
+                    jsonObject.put("org",new ArrayList<>());
+                    jsonObject.put("other",resultList);
+                    break;
+                case "all":
+                    Optional<Node> optional = result.stream()
+                            .filter(k -> "DT_organization".equals(k.getCode()))
+                            .findFirst();
+                    optional.ifPresent(resultList::add);
+                    List<Node> otherList = result.stream()
+                            .filter(k -> !"DT_organization".equals(k.getCode()))
+                            .toList();
+                    jsonObject.put("org",resultList);
+                    jsonObject.put("other",otherList);
+                    break;
+                default:
+                    Optional<Node> firstNode = result.stream()
+                            .filter(k -> "DT_organization".equals(k.getCode()))
+                            .findFirst();
+                    firstNode.ifPresent(resultList::add);
+                    jsonObject.put("org",resultList);
+                    jsonObject.put("other",new ArrayList<>());
+                    break;
+            }
+            response = APIResponse.success(jsonObject);
+            log.info("ModelInformationServiceImpl.getOntologyTree,孪生体管理的组织或者非组织树的加载的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
+            response = APIResponse.failure(1, "失败！");
+            log.error("ModelInformationServiceImpl.getOntologyTree,孪生体管理的组织或者非组织树加载异常:", e);
+        }
+        return response;
+    }
+
 
     public static void main(String[] args) {
         String s = "[\n" +
@@ -748,6 +820,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
 
     /**
      * 自定义的原始模型定义的解析方法
+     *
      * @param modelContent 自定义的原始模型定义
      * @return 模型
      */
@@ -1016,7 +1089,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             Map<String, Object> map = new HashMap<>();
             map.put("source", modelService.getSource());
             //drools规则时，将规则用到的属性放到drools_rule_text_obj,规则执行时用
-            if (ProcessType.DROOLS.name().equalsIgnoreCase(modelService.getProcessType()) && !CharSequenceUtil.isEmpty(modelService.getExtraInfo())){
+            if (ProcessType.DROOLS.name().equalsIgnoreCase(modelService.getProcessType()) && !CharSequenceUtil.isEmpty(modelService.getExtraInfo())) {
                 map.put("drools_rule_text_obj", modelService.getExtraInfo());
             }
             serviceImplementationDefinition.setExtraInfos(map);
@@ -1050,7 +1123,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 fieldDefinition.setId(eventField.getId());
                 fieldDefinition.setName(eventField.getName());
 
-               fieldDefinition.setCode(eventField.getCode());
+                fieldDefinition.setCode(eventField.getCode());
                 fieldDefinition.setDescription(eventField.getDescription());
                 fieldDefinition.setCreateTime(eventField.getCreateTime());
                 fieldDefinition.setUpdateTime(eventField.getUpdateTime());
@@ -1150,7 +1223,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
 //        if (AspectType.DATA_SCHEMA.getName().equals(modelProperty.getAspectType())) {
 //            propertyBindingDefinition.setDataSchemaId(modelProperty.getAspectId());
 //        } else {
-            propertyBindingDefinition.setAspectId(modelProperty.getAspectId());
+        propertyBindingDefinition.setAspectId(modelProperty.getAspectId());
 //        }
         propertyBindingDefinition.setId(modelProperty.getId());
         propertyBindingDefinition.setName(modelProperty.getName());
@@ -1167,7 +1240,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         lqw.eq(ModelInformation::getName, name);
         lqw.eq(ModelInformation::getModelType, ModelType.DigitalTwin);
         List<ModelInformation> list = this.list(lqw);
-        if(list.isEmpty()){
+        if (list.isEmpty()) {
             return null;
         }
         return list.get(0);
@@ -1184,22 +1257,22 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     public APIResponse<Object> saveModelPropertySetting(ModelPropertySetting setting) {
         boolean flag;
         Date date = new Date();
-        if(StrUtil.isEmpty(setting.getId())){
+        if (StrUtil.isEmpty(setting.getId())) {
             LambdaQueryWrapper<ModelPropertySetting> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ModelPropertySetting::getAbilityCode, setting.getAbilityCode());
             wrapper.eq(ModelPropertySetting::getTwinCode, setting.getTwinCode());
-            if(propertySettingService.count(wrapper) > 0){
+            if (propertySettingService.count(wrapper) > 0) {
                 return APIResponse.failure(7, "已存在属性设置信息，请勿重复添加");
             }
-            setting.setId(sfw.nextId()+"");
+            setting.setId(sfw.nextId() + "");
             setting.setCreateTime(date);
             setting.setUpdateTime(date);
             flag = propertySettingService.save(setting);
-        }else{
+        } else {
             setting.setUpdateTime(date);
             flag = propertySettingService.updateById(setting);
         }
-        if(!flag){
+        if (!flag) {
             return APIResponse.failure(7, "保存属性设置信息失败");
         }
         return APIResponse.success();
@@ -1211,11 +1284,11 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         wrapper.eq(ModelPropertySetting::getAbilityCode, abilityCode);
         wrapper.eq(ModelPropertySetting::getTwinCode, twinCode);
         ModelPropertySetting setting = propertySettingService.getOne(wrapper);
-        if(setting != null && StrUtil.isNotEmpty(setting.getAttributeSetting())){
+        if (setting != null && StrUtil.isNotEmpty(setting.getAttributeSetting())) {
             try {
                 setting.setAttributeSettingObj(objectMapper.readTree(setting.getAttributeSetting()));
                 setting.setAttributeSetting(null);
-            }catch (JsonProcessingException e){
+            } catch (JsonProcessingException e) {
                 log.error("JSON序列化异常", e);
             }
         }
@@ -1329,7 +1402,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     }
 
 
-    public APIResponse<Object> testGetById(String id){
+    public APIResponse<Object> testGetById(String id) {
         ModelInformation setting = this.getById(id);
         setting.setParentId("1111111111111111");
         ModelInformation setting2 = this.getById(id);

@@ -90,6 +90,14 @@ public interface IModelInformationService extends IService<ModelInformation> {
     APIResponse<List<Node>> getTreeNode(String id);
 
     /**
+     * 获取本体树形菜单
+     * @param id  跟节点的id
+     * @param type 本体树类型：org：组织结构树，other：非本体结构树 all：所有树形结构
+     * @return
+     */
+    APIResponse<JSONObject> getOntologyTree(String id,String type);
+
+    /**
      * 模型发布
      * @param id 模型id
      * @return 是否成功
