@@ -11,6 +11,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -154,23 +155,23 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         APIResponse<IPage<ModelInformationVo>> response = new APIResponse<>();
         try {
             log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的请求参数为:{}，{}，{}", search, current, size);
-            List<ModelInformationVo> listBuiltinVo = new ArrayList<>();
-            JSONArray treeArr = twinningClient.twinningTree(parentId, 0, false);
-            if (treeArr != null && !treeArr.isEmpty()) {
-                for (int i = 0; i < treeArr.size(); i++) {
-                    JSONObject object = treeArr.getJSONObject(i);
-                    String code = object.getString("code");
-                    TwinningDefinition detail = twinningClient.detail(code);
-                    if (detail != null) {
-                        if (StrUtil.isNotEmpty(search) && !detail.getName().contains(search) && !detail.getCode().contains(search) && !detail.getDescription().contains(search)) {
-                            continue;
-                        }
-                        ModelInformation modelInformation = toModelInformation(detail);
-                        ModelInformationVo modelInformationVo = JSON.parseObject(JSON.toJSONString(modelInformation), ModelInformationVo.class);
-                        listBuiltinVo.add(modelInformationVo);
-                    }
-                }
-            }
+//            List<ModelInformationVo> listBuiltinVo = new ArrayList<>();
+//            JSONArray treeArr = twinningClient.twinningTree(parentId, 0, false);
+//            if (treeArr != null && !treeArr.isEmpty()) {
+//                for (int i = 0; i < treeArr.size(); i++) {
+//                    JSONObject object = treeArr.getJSONObject(i);
+//                    String code = object.getString("code");
+//                    TwinningDefinition detail = twinningClient.detail(code);
+//                    if (detail != null) {
+//                        if (StrUtil.isNotEmpty(search) && !detail.getName().contains(search) && !detail.getCode().contains(search) && !detail.getDescription().contains(search)) {
+//                            continue;
+//                        }
+//                        ModelInformation modelInformation = toModelInformation(detail);
+//                        ModelInformationVo modelInformationVo = JSON.parseObject(JSON.toJSONString(modelInformation), ModelInformationVo.class);
+//                        listBuiltinVo.add(modelInformationVo);
+//                    }
+//                }
+//            }
             LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
             if (StrUtil.isNotEmpty(search)) {
                 wrapper.and(w -> {
@@ -192,9 +193,9 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                 vo.setTags(modelTagList.getData());
                 listVo.add(vo);
             });
-            if (!listBuiltinVo.isEmpty()) {
-                listVo.addAll(0, listBuiltinVo);
-            }
+//            if (!listBuiltinVo.isEmpty()) {
+//                listVo.addAll(0, listBuiltinVo);
+//            }
             IPage<ModelInformationVo> page2 = PageUtils.pageList(listVo, current, size);
             List<ModelInformationVo> records = page2.getRecords();
             for (ModelInformationVo modelInformationVo : records) {
@@ -484,8 +485,16 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private List<Node> getTreeNode2(String id) {
         LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelInformation::getParentId, id);
-        wrapper.orderByAsc(ModelInformation::getOrdinal);
+//        wrapper.orderByAsc(ModelInformation::getOrdinal);
+//        wrapper.orderByAsc(ModelInformation::getOriginType);
+
+        List<SFunction<ModelInformation, ?>> orderByFields = Arrays.asList(
+                ModelInformation::getOrdinal,
+                ModelInformation::getOriginType
+        );
+        wrapper.orderByAsc(true, orderByFields);
         wrapper.orderByDesc(ModelInformation::getCreateTime);
+
         List<ModelInformation> modelInformationList = this.list(wrapper);
         List<Node> nodeList = modelInformationList.stream().map(e -> Node.builder()
                 .id(e.getId())
@@ -503,7 +512,6 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         }
         return nodeList;
     }
-
 
     private List<Node> getTreeNodeList(String id) {
         List<Node> list = getTreeNode2(id);
@@ -527,12 +535,23 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     @Override
     public APIResponse<List<Node>> getTreeNode(String id) {
         APIResponse<List<Node>> response = new APIResponse<>();
-        try {
+        try{
             log.info("ModelInformationServiceImpl.getTreeNode,孪生体管理的树形菜单加载的请求参数id为:{}", id);
 //            if (StrUtil.isEmpty(id)) {
 //                id = "c0771e783a83473c9d2bf1b627c9cc99";
 //            }
-            List<Node> list = getTreeNodeList(id);
+            List<Node> list = getTreeNode2(id);
+//            for (Node node : list) {
+//                if (OriginType.Builtin.name().equals(node.getOriginType()) || ModelType.DigitalTwin.name().equals(node.getCode())) {
+//                    // 添加内置
+//                    JSONArray array = twinningClient.twinningTree(node.getCode(), 0, true);
+//                    List<Node> tmpNodeList = new ArrayList<>();
+//                    toNode(tmpNodeList, array);
+//                    List<Node> children = new ArrayList<>(node.getChildren());
+//                    tmpNodeList.addAll(children);
+//                    node.setChildren(tmpNodeList);
+//                }
+//            }
             response = APIResponse.success(list);
             log.info("ModelInformationServiceImpl.getTreeNode,孪生体管理的树形菜单加载的响应参数为:{}", JSON.toJSONString(response));
         } catch (Exception e) {

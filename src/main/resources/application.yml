@@ -122,6 +122,7 @@ app:
     builder-twinning-unrelease-url: ${twin.builder-server-prefix}/twinning/unrelease                      # 撤销发布孪生体
     builder-twinning-version-url: ${twin.builder-server-prefix}/builderTwinningVersion/listByTid          #孪生体版本列表
     builder-twinning-detail-url: ${twin.builder-server-prefix}/twinning/getAndBuildModelById              #孪生体详情-构建后的
+    builder-builtin-twinning-detail-url: ${twin.builder-server-prefix}/twinning/getBuiltinModelById               #原始内置孪生体
     builder-twinning-detail-by-code-url: ${twin.builder-server-prefix}/twinning/getAndBuildModelByCode    #孪生体详情-构建后的
     builder-twinning-tree-url: ${twin.builder-server-prefix}/twinning/twinningTreeBy                      #孪生体树（By条件）
     builder-aspect-detail-url: ${twin.builder-server-prefix}/aspect/getAndBuildModelById                  #数字模型详情-构建后的

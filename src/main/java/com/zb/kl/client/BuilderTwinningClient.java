@@ -29,6 +29,9 @@ public class BuilderTwinningClient {
     @Value("${app.http.builder-twinning-detail-url}")
     private String detailUrl;
 
+    @Value("${app.http.builder-builtin-twinning-detail-url}")
+    private String builtinDetailUrl;
+
     @Value("${app.http.builder-twinning-detail-by-code-url}")
     private String detailByCodeUrl;
 
@@ -50,6 +53,27 @@ public class BuilderTwinningClient {
         log.info("BuilderTwinningClient.detail:孪生体模型详情的请求参数是:{}", id);
         String result = httpclient().get(detailUrl + "?id=" + id);
         log.info("BuilderTwinningClient.detail:孪生体模型详情的请求响应结果是:{}", result);
+        try {
+            JSONObject jsonObject = JSON.parseObject(result);
+            Integer code = jsonObject.getInteger("code");
+            if (Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
+                return jsonObject.getObject("data", TwinningDefinition.class);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    /**
+     * 查询构建后的孪生体模型详情
+     * @param id 孪生体模型id
+     */
+    public TwinningDefinition builtinDetail(String id) {
+
+        log.info("BuilderTwinningClient.builtinDetail:内置孪生体模型详情的请求参数是:{}", id);
+        String result = httpclient().get(builtinDetailUrl + "?id=" + id);
+        log.info("BuilderTwinningClient.builtinDetail:内置孪生体模型详情的请求响应结果是:{}", result);
         try {
             JSONObject jsonObject = JSON.parseObject(result);
             Integer code = jsonObject.getInteger("code");
