@@ -1,0 +1,157 @@
+spring:
+  datasource:
+    dynamic: # 多数据源配置
+      datasource:
+        master:
+          url: jdbc:mysql://192.168.5.163:3306/kl_dt_model_uat?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          username: kunlun
+          password: Jd2019
+        slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
+          url: jdbc:mysql://192.168.5.163:3306/kl_dt_model_uat?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          username: kunlun
+          password: Jd2019
+  redis:
+    host: 192.168.1.88
+    port: 6379
+    timeout: 20000  # 连接超时时间（毫秒）
+    password: zb@123
+    database: 0   #Redis数据库索引0-255其中一个，默认0
+    jedis:
+      pool:
+        max-active: 50  #连接池最大连接数（使用负值表示没有限制）
+        max-idle: 50  # 连接池中的最大空闲连接
+        min-idle: 10  # 连接池中的最小空闲连接
+        max-wait: 2000 # 连接池最大阻塞等待时间（使用负值表示没有限制）
+        time-between-eviction-runs: 60000
+#  redis:
+#    database: 2
+#    password: 'zb@123'
+#    timeout: 3000
+#    cluster:
+#      nodes:
+#        - 192.168.5.160:6379
+#        - 192.168.5.160:6380
+#        - 192.168.5.161:6379
+#        - 192.168.5.161:6380
+#        - 192.168.5.162:6379
+#        - 192.168.5.162:6380
+#    jedis:
+#      pool:
+#        max-active: 100
+#        max-wait: -1
+#        max-idle: 20
+#        min-idle: 8
+
+#swagger 开关（生产系统请关闭）
+swagger-show: true
+
+# 单点登录client端配置
+sa-token:
+  sso:
+  # 是否是从单点登录1.0兼容而来，默认false
+    compatible: false
+    auth-url: http://192.168.1.176/sso/index.html
+    server-url: http://192.168.1.176:9009/sso-server/
+    servicecode: kl_intelligence_platform
+    public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCTvafiUkrl+7qUdVBt7uhUtaO/wjgiySRtqj7gcpqYlBqDelXhOsNdZUCuyzas1/rrdOmQ7jyKgjy04DGZbPhiCJ3CU/DLD3dE9zwwoDsQw+eRVOrlnphkV2SKM5iouMuis3+WVKRdj4vX0vqIPS9ZIAgHM7mr0ig8Hma2rjiBrQIDAQAB
+    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs",
+                    "/digitalThread/*", "/executor/*", "/digitalSystem/*", "/twinCalculateCenter/*", "/digitalThreadInstance/*", "/taskInstance/*", "/ability/imageUrl/*","/login" ]
+    # 前端不同域 + 后端不同 Redis（server端的redis和业务接入的client端的redis不同） 需要打开此开关，使用Http请求获取会话
+    # 若此处设置为false，下述两处redis的配置同单点登录server不是同一个的话，会报错！！！最常见的就是登陆成功，显示token无效
+    isHttp: true
+    tenantcode: kl_stmp
+  # 是否打印启动成功标志
+  is-print: false
+  #是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录) =-1
+  isConcurrent: true
+  #在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token)
+  isShare: false
+  # 是否使用redis存储信息，默认false使用内存来存储信息，true使用spring redis存储信息（请配置spring redis），
+  # 若配置下述alone-redis，则使用下述alone-redis存储信息（不必再配置spring redis）。
+  redis-enabled: true
+  alone-redis:
+    nodes: 192.168.5.160:6379,192.168.5.161:6379,192.168.5.162:6379
+    password: zb@123
+    port: 6379
+    database: 1
+    connect-timeout: 10s
+    lettuce:
+      pool:
+        max-active: 200
+        max-wait: -1ms
+        max-idle: 10
+        min-idle: 0
+# 单点登录配置
+#sso:
+#  client:
+#    serverurl: http://192.168.1.174:8443/dc-sso-server
+#    servicecode: KLIL
+#    redirect: '--'
+#    mypublishurl:
+#    serverurl4-local:
+#    active: false #单点登录开关
+#    excludedpaths: ${excludedpaths},/user/login  #不需要单点登录拦截的接口地址 请不要删除
+#    logoutpath: /user/logout
+#    changepassword: /changepassword
+
+# app config
+app:
+  http:
+    #网关服务IP地址
+    gatewayURL: http://192.168.1.88:8081/kl-dt-gateway
+  # 各服务端口
+  port:
+    # 执行引擎服务
+    kl-dt-engine: 7667
+
+twin:
+   builder-server-prefix: http://192.168.1.89:7887/builder
+   link-info-prefix: http://192.168.1.88:7667/kunlun/dt/api/entity/
+   dolphin-server-prefix: http://192.168.1.88:12345/dolphinscheduler
+minio:
+  endpoint: http://192.168.5.224 # http://192.168.1.44
+  endpointNginx: http://192.168.5.224 # http://192.168.1.44
+  accessKey: root
+  secretKey: 1234qwer #ENC(HygbFzaZ59NmL81vEXbceNXuU2fLGAf3)
+  secure: false
+  bucketName: digital-twin-icon-uat
+  backupBucketName: digital-twin-backup-uat  # 备份后的数据包存储位置
+
+backup:
+  root-dir: /opt/backup/
+  temp-package-dir: /tmp/
+backup-restore-config:
+  thread:
+    host: "192.168.5.163"
+    user: "kunlun"
+    password: "Jd2019"
+    dbName: "dolphinscheduler_uat"
+  minio: # minio中需要备份的桶
+    bucketName: digital-twin-icon-uat,digital-twin-multimedia-uat
+
+
+pringdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /doc.html
+
+magic:
+  entity-code: ENTITY_MAGIC_
+  twin-id: MagicAgent
+  twin-code: MagicAgent
+  twin-name: MagicAgent
+  organizationModelId: a2c8d521d473471ba2aece630b8e9845
+  organizationModelCode: DT_organization
+  organizationModelName: 组织
+  ability-Code: 16938880252000
+  organizationId: 33dfbd70-52b5-4d02-a3f6-628bdea2dbbc
+  system-prompt: "你是MagicAIAgent，一个全能的人工智能助手，旨在解决用户提出的任何任务和问题。你可以使用各种工具来高效地完成复杂的请求。无论是编程、信息检索、文件处理还是网页浏览，你都可以处理。"
+  next-step-prompt: "您可以使用magicAgentTool将本地电脑上录制的鼠标和键盘的操作进行回放执行，通过fileSaver保存重要内容和信息文件，使用browserUse打开浏览器，以及使用baiduSearch检索信息。magicAgentTool：将本地电脑上录制的鼠标和键盘的操作进行回放执行。fileSaver：在本地保存文件，如txt、py、html等。browserUse：打开、浏览和使用网络浏览器,并返回执行结果。如果打开本地HTML文件，则必须提供文件的绝对路
+径。baiduSearch：执行网络信息检索。terminate：当任务完成或需要用户提供额外信息时，结束当前交互。使用此工具表明您已经完成了对用户请求的处理，或者需要在进一步进行之前进行澄清。根据用户需求，主动选择>最合适的工具或工具组合。对于复杂的任务，您可以分解问题并使用不同的工具逐步解决。使用每个工具后，请尝试基于工具结果总结分析，如果可以回答，就不要继续调用工具；如果仍然不能回答，清楚地解释执行结果并>建议下一步。"
+  vllm-datasource: 125
+
