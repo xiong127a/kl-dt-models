@@ -1018,7 +1018,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         definition.setCode(modelInformation.getCode());
         definition.setDescription(modelInformation.getDescription());
         definition.setModelType(ModelType.DigitalTwin);
-        definition.setOriginType(OriginType.UserDef);
+        definition.setOriginType(OriginType.valueOf(modelInformation.getOriginType()));
         definition.setIconUrl(modelInformation.getUrl());
         definition.setCreateTime(modelInformation.getCreateTime());
         definition.setUpdateTime(modelInformation.getUpdateTime());
