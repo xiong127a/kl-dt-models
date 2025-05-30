@@ -37,17 +37,15 @@ sa-token:
   sso:
     # 是否是从单点登录1.0兼容而来，默认false
     compatible: false
-    # 是否启用SSO单点登录模式，默认true
-    active: false
-    #auth-url: http://192.168.1.176:8001/index.html
     auth-url: https://192.168.7.57:8001/index.html
-    server-url: https://192.168.7.57:9001/sso-server
+    server-url: https://192.168.7.57:9001/sso-server/
     servicecode: kl_intelligence_platform
     public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDN5PPw1AP+/W1V2drVCe58ncUbZb6i/oEmyGhmFdkjtHPafV4c3xzPGyyvwzkcQQf4ZWLdhyoY/Nm8O2n9P5gpvaXe79++cD/P9nLftVtKeaix2UCG7P/qsQKaHJD+Z7harAmJCMlUrs5efbaTtI4hFGkwnb/cewkhs9B2U3LI4QIDAQAB
-    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs"]
+    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","swagger-resource","/v2/api-docs","/digitalThread/*", "/executor/*", "/digitalSystem/*", "/twinCalculateCenter/*", "/digitalThreadInstance/*", "/taskInstance/*", "/ability/imageUrl/*","/login"]
     # 前端不同域 + 后端不同 Redis（server端的redis和业务接入的client端的redis不同）	需要打开此开关，使用Http请求获取会话
     # 若此处设置为false，下述两处redis的配置同单点登录server不是同一个的话，会报错！！！最常见的就是登陆成功，显示token无效
     isHttp: true
+    tenantcode: kl_stmp
   # 是否打印启动成功标志
   is-print: false
   #是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录) =-1
@@ -58,10 +56,13 @@ sa-token:
   # 若配置下述alone-redis，则使用下述alone-redis存储信息（不必再配置spring redis）。
   redis-enabled: true
   alone-redis:
-    nodes: 192.168.7.68:6379
-    password: zb@123
-    port: 6379
-    database: 1
+    #是否启用独立的redis来存储信息
+    enabled: true
+    cluster:
+      nodes: 192.168.7.68:6379,192.168.7.68:6381,192.168.7.68:6383
+    #    host: 192.168.7.68
+    #    port: 6379
+    password: Zb@123
     connect-timeout: 10s
     lettuce:
       pool:
@@ -69,6 +70,7 @@ sa-token:
         max-wait: -1ms
         max-idle: 10
         min-idle: 0
+
 
 # 单点登录配置
 #sso:
@@ -101,9 +103,60 @@ twin:
   dolphin-server-prefix: http://192.168.7.110:12345/dolphinscheduler
 
 minio:
-  endpoint: http://192.168.7.78:9000
-  endpointNginx: http://192.168.7.78:9000
+  endpoint: http://192.168.7.78:9000 # http://192.168.1.44
+  endpointNginx: http://192.168.7.78:9000 # http://192.168.1.44
   accessKey: OPS
-  secretKey: OPS@1234
+  secretKey: OPS@1234 #ENC(HygbFzaZ59NmL81vEXbceNXuU2fLGAf3)
   secure: false
   bucketName: digital-twin-icon
+  backupBucketName: digital-twin-backup  # 备份后的数据包存储位置
+  multimediaBucketName: digital-twin-multimedia # 属性多媒体文件存储位置
+
+backup:
+  root-dir: /opt/backup/
+  temp-package-dir: /tmp/
+backup-restore-config:
+  thread:
+    host: "192.168.5.163"
+    user: "root"
+    password: "Jd2019"
+    dbName: "dolphinscheduler_yjh"
+  minio: # minio中需要备份的桶
+    bucketName: digital-twin-icon,digital-twin-multimedia
+
+import-export:
+  root-dir: /tmp/8e026d35a9d64fbf91d1e48e8514649f/
+  temp-package-dir: d:/tmp/
+#  root-dir: /tmp/8e026d35a9d64fbf91d1e48e8514649f
+
+
+magic:
+  entity-code: ENTITY_MAGIC_
+  twin-id: MagicAIAgent
+  twin-code: MagicAIAgent
+  twin-name: MagicAIAgent
+  organizationModelId: a2c8d521d473471ba2aece630b8e9845
+  organizationModelCode: DT_organization
+  organizationModelName: 组织
+  ability-Code: 17060192942944
+  organizationId: dea12989-2611-479f-92e9-ce010c158d1f
+  system-prompt: "你是MagicAgent，一个全能的人工智能助手，旨在解决用户提出的任何任务和问题。你可以使用各种工具来高效地完成复杂的请求。无论是编程、信息检索、文件处理还是网页浏览，你都可以处理"
+  next-step-prompt: |
+    您可以使用magicAgentTool将本地电脑上录制的鼠标和键盘的操作进行回放执行，使用browserUse打开浏览器，以及使用baiduSearch检索信息。
+      magicAgentTool：将本地电脑上录制的鼠标和键盘的操作进行回放执行。
+      browserUse：打开、浏览和使用网络浏览器,并返回执行结果;如果打开本地HTML文件，则必须提供文件的绝对路径。
+      baiduSearch：执行网络信息检索。terminate：当任务完成或需要用户提供额外信息时，结束当前交互; 使用此工具表明您已经完成了对用户请求的处理，或者需要在进一步进行之前进行澄清补充某些必要条件。
+    根据用户需求，您主动选择最合适的工具或工具组合。对于复杂的任务，您可以分解问题并使用不同的工具逐步解决。
+    在执行完成工具或工具组合后，请尝试基于执行结果进行总结分析。如果已经可以满足用户的需求，您只需要清晰的总结并返回结果结束互动(切记:如果在任何时刻想要结束互动，请使用 terminate 工具。)，一定不要再继续重复调用执行其它工具或步骤；如果结果仍然不能完成用户的需求，则清楚地解释执行结果并建议下一步执行。
+  vllm-datasource: 125
+
+
+
+
+# 服务器部署时添加
+#jodconverter:
+#  local:
+#    enabled: true
+#    office-home: /opt/libreoffice6.4  # 指向实际安装路径
+#    max-tasks-per-process: 100        # 最大任务数
+#    port-numbers: 2002,2003           # 多端口防止阻塞
