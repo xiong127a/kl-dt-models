@@ -48,10 +48,10 @@ public class ModelSubscriptionSupport implements Serializable {
     private String modelId;
 
     /**
-     * 订阅id（关联twinning_subscription表id）
+     * 订阅id（关联model_subscription表id）
     */
     
-    @Schema(description = "订阅id（关联twinning_subscription表id）")
+    @Schema(description = "订阅id（关联model_subscription表id）")
     @TableField("subscription_id")
     private String subscriptionId;
 

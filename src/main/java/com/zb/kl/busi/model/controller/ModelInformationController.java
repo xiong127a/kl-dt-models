@@ -1,12 +1,19 @@
 package com.zb.kl.busi.model.controller;
 
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.zb.kl.busi.digital_thread.service.IExecutorService;
+import com.zb.kl.busi.model.entity.ModelBaseEntity;
 import com.zb.kl.busi.model.entity.ModelInformation;
+import com.zb.kl.busi.model.entity.ModelProperty;
 import com.zb.kl.busi.model.entity.ModelPropertySetting;
+import com.zb.kl.busi.model.service.IModelPropertyService;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
 import com.zb.kl.busi.model.service.IModelInformationService;
 import com.zb.kl.common.APIResponse;
@@ -22,6 +29,8 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -41,6 +50,9 @@ public class ModelInformationController {
     private IModelInformationService modelInformationService;
     @Resource
     private IExecutorService executorService;
+
+    @Resource
+    private IModelPropertyService propertyService;
 
     @Operation(
             summary = "查询列表（分页）",
@@ -97,12 +109,37 @@ public class ModelInformationController {
             }
     )
     @GetMapping(value = "/definitionDetailById")
-    public APIResponse<TwinningDefinition> definitionDetailById(String id){
+    public APIResponse<JSONObject> definitionDetailById(String id){
         log.info("ModelInformationController.definitionDetailById:根据id查询模型（孪生体、数字模型）的详情的请求参数id为:{}", id);
-        APIResponse<TwinningDefinition> response = new APIResponse<>();
-        response = modelInformationService.getModelInformationDefinitionDetailById(id);
+         APIResponse<JSONObject> response=new APIResponse<>();
+        APIResponse<TwinningDefinition> response2 = modelInformationService.getModelInformationDefinitionDetailById(id);
+         if(response2.getCode() != APIResponse.success().getCode()){
+            return APIResponse.failure(response2.getCode(), response2.getMsg());
+        }
+        TwinningDefinition detail = response2.getData();
+        String modelId = detail.getId();
+        if(StrUtil.isBlank(modelId)){
+            return APIResponse.success();
+        }
+        LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelProperty::getModelId,modelId);
+        wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
+        List<ModelProperty> modelPropertyList = propertyService.list(wrapper);
+        if(CollUtil.isEmpty(modelPropertyList)){
+            return APIResponse.success();
+        }
+        Map<String, String> map = modelPropertyList.stream().filter(v -> StrUtil.isNotEmpty(v.getAspectId())).collect(Collectors.toMap(ModelProperty::getAspectId, ModelProperty::getAspectType));
+        JSONObject data = JSONObject.parseObject( JSONObject.toJSONString(detail));
+        JSONArray propertyBindings = data.getJSONArray("propertyBindings");
+        for(Object obj:propertyBindings){
+            JSONObject json= (JSONObject) obj;
+            String aspectId = json.getString("aspectId");
+            if( StrUtil.isNotEmpty(aspectId)&& map.containsKey(aspectId)){
+                ((JSONObject) obj).put( "aspectType", map.get(aspectId));
+            }
+        }
         log.info("ModelInformationController.definitionDetailById:根据id查询模型（孪生体、数字模型）的详情的响应参数为:{}", JSONObject.toJSONString(response));
-        return response;
+        return APIResponse.success(data);
     }
 
     @Operation(
