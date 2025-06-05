@@ -300,7 +300,7 @@
         <dependency>
             <groupId>com.appleyk</groupId>
             <artifactId>license-verify-spring-boot-starter</artifactId>
-            <version>1.2.2</version>
+            <version>1.0</version>
         </dependency>
 
         <dependency>

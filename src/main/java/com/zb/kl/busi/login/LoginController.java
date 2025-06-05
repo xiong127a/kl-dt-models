@@ -161,7 +161,6 @@ public class LoginController {
 
     /**
      * 获取用户信息
-     * @param token token
      */
     @Operation(
             summary = "获取用户信息",
@@ -171,7 +170,7 @@ public class LoginController {
             }
     )
     @RequestMapping(value = "userInfo", method = RequestMethod.GET)
-    public APIResponse<Object> getUserInfo(String token) {
+    public APIResponse<Object> getUserInfo() {
         UserDto userDto = commonInterface.getUser();
         log.info("userDto：{}", userDto);
         return APIResponse.success(userDto);
