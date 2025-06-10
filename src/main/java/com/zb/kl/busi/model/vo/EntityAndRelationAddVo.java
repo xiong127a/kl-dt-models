@@ -74,6 +74,9 @@ public class EntityAndRelationAddVo implements Serializable {
     @Schema(description = "客户端类型 1：Magic客户端  2：智平台", example = "1")
     private Integer clientType;
 
+    @Schema(description = "智能体类型 1：MagicAgent  2：Software", example = "1")
+    private Integer agentType;
+
     @Schema(description = "vllm数据源", example = "vllm数据源")
     private String vllmDatasource;
     @Schema(description = "系统提示词", example = "系统提示词")

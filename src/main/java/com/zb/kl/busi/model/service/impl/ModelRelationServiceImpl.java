@@ -68,7 +68,7 @@ import java.util.stream.Collectors;
 public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelationMapper, ModelRelation> implements IModelRelationService {
 
     @Resource
-    private  ObjectMapper objectMapper;
+    private ObjectMapper objectMapper;
     @Resource
     private IModelRelationPropertyService relationPropertyService;
     @Resource
@@ -89,6 +89,17 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     //网关服务器IP
     @Value("${app.http.gatewayURL}")
     private String gatewayURL;
+
+    @Value("${software.entity-code}")
+    private String softwareEntityCode;
+    @Value("${software.twin-code}")
+    private String softwareTwinCode;
+    @Value("${software.twin-id}")
+    private String softwareTwinId;
+    @Value("${software.twin-name}")
+    private String softwareTwinName;
+    @Value("${software.organizationId}")
+    private String softwareOrganizationId;
 
     @Value("${magic.entity-code}")
     private String magicEntityCode;
@@ -117,22 +128,22 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     private String organizationModelName;
 
     @Override
-    public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation){
-        APIResponse<List<ModelRelation>> response=new APIResponse<>();
-        try{
-            log.info("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表的请求参数为:{}",JSONObject.toJSONString(modelRelation));
+    public APIResponse<List<ModelRelation>> getModelRelationList(ModelRelation modelRelation) {
+        APIResponse<List<ModelRelation>> response = new APIResponse<>();
+        try {
+            log.info("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表的请求参数为:{}", JSONObject.toJSONString(modelRelation));
             List<ModelRelation> list = new ArrayList<>();
-            if(ObjectUtil.isNotEmpty(modelRelation)){
+            if (ObjectUtil.isNotEmpty(modelRelation)) {
                 Map<String, Object> map = objectMapper.convertValue(modelRelation, new TypeReference<Map<String, Object>>() {
                 });
                 Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
                 list = this.listByMap(columnMap);
                 response = APIResponse.success(list);
             }
-            log.info("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
+            log.info("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
             e.printStackTrace();
-            log.error("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表异常:",e);
+            log.error("ModelRelationServiceImpl.getModelRelationList,关系（孪生体）查询列表异常:", e);
         }
         return response;
     }
@@ -144,7 +155,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         LambdaQueryWrapper<ModelRelation> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelRelation::getModelId, modelId);
         if (StrUtil.isNotEmpty(search)) {
-            wrapper.and( w -> {
+            wrapper.and(w -> {
                 w.like(ModelRelation::getCode, search).or();
                 w.like(ModelRelation::getName, search).or();
                 w.like(ModelRelation::getDescription, search);
@@ -230,30 +241,30 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     }
 
     @Override
-    public APIResponse<PageInfo<ModelRelation>> getModelRelationPageList(ModelRelationVo modelRelation){
-        APIResponse<PageInfo<ModelRelation>> response=new APIResponse<>();
-        try{
-            log.info("ModelRelationServiceImpl.getModelRelationPageList,关系（孪生体）分页查询列表的请求参数为:{}",JSONObject.toJSONString(modelRelation));
-            if(ObjectUtil.isNotEmpty(modelRelation)){
-                QueryWrapper<ModelRelation> qw=new QueryWrapper<>();
+    public APIResponse<PageInfo<ModelRelation>> getModelRelationPageList(ModelRelationVo modelRelation) {
+        APIResponse<PageInfo<ModelRelation>> response = new APIResponse<>();
+        try {
+            log.info("ModelRelationServiceImpl.getModelRelationPageList,关系（孪生体）分页查询列表的请求参数为:{}", JSONObject.toJSONString(modelRelation));
+            if (ObjectUtil.isNotEmpty(modelRelation)) {
+                QueryWrapper<ModelRelation> qw = new QueryWrapper<>();
                 Map<String, Object> map = objectMapper.convertValue(modelRelation, new TypeReference<Map<String, Object>>() {
                 });
                 String current = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_NO_KEY);
-                current=StrUtil.isNotBlank(current)?current: Constent.PAGE_NO;
-                String size=GetDataByObjectUtill.getStringToObject(map,Constent.PAGE_SIZE_KEY);
-                size=StrUtil.isNotBlank(size)?size:Constent.PAGE_SIZE;
+                current = StrUtil.isNotBlank(current) ? current : Constent.PAGE_NO;
+                String size = GetDataByObjectUtill.getStringToObject(map, Constent.PAGE_SIZE_KEY);
+                size = StrUtil.isNotBlank(size) ? size : Constent.PAGE_SIZE;
                 Long pageNo = Long.parseLong(current); //开始页
                 Long pageSize = Long.parseLong(size);  //每页显示多少条
-                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue())&&!v.getKey().equals(Constent.PAGE_NO_KEY)&&!v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
-                for(Map.Entry<String,Object> mp:columnMap.entrySet()){
+                Map<String, Object> columnMap = map.entrySet().stream().filter(v -> ObjectUtil.isNotEmpty(v.getValue()) && !v.getKey().equals(Constent.PAGE_NO_KEY) && !v.getKey().equals(Constent.PAGE_SIZE_KEY)).collect(Collectors.toMap(k -> StrUtil.toUnderlineCase(k.getKey()), v -> v.getValue()));
+                for (Map.Entry<String, Object> mp : columnMap.entrySet()) {
                     String key = mp.getKey();
-                    Object value= mp.getValue();
-                    if(ObjectUtil.isNotEmpty(value)){
+                    Object value = mp.getValue();
+                    if (ObjectUtil.isNotEmpty(value)) {
                         //如果是关系名称name时模糊查询
-                        if(StrUtil.equals(key,"name")){
-                            qw.like(key,value);
-                        }else{
-                            qw.eq(key,value);
+                        if (StrUtil.equals(key, "name")) {
+                            qw.like(key, value);
+                        } else {
+                            qw.eq(key, value);
                         }
                     }
                 }
@@ -261,12 +272,12 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
                 IPage<ModelRelation> page = new Page<>(pageNo, pageSize);
                 IPage<ModelRelation> pageInfo = this.page(page, qw);
                 PageInfo<ModelRelation> result = PageInfo.page(pageInfo);
-                response=APIResponse.success(result);
+                response = APIResponse.success(result);
             }
-            log.info("ModelRelationServiceImpl.getModelRelationPageList,关系（孪生体）分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
+            log.info("ModelRelationServiceImpl.getModelRelationPageList,关系（孪生体）分页查询列表的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
             e.printStackTrace();
-            log.error("ModelRelationServiceImpl.getModelRelationPageList,关系（孪生体）分页查询列表的异常:",e);
+            log.error("ModelRelationServiceImpl.getModelRelationPageList,关系（孪生体）分页查询列表的异常:", e);
         }
         return response;
     }
@@ -279,7 +290,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             ModelRelationInsertVo modelRelationInsertVo = new ModelRelationInsertVo();
             ModelRelation modelRelation = new ModelRelation();
             if (StrUtil.isNotBlank(id)) {
-                modelRelation=this.getById(id);
+                modelRelation = this.getById(id);
                 BeanUtils.copyProperties(modelRelation, modelRelationInsertVo);
             }
             //查询孪生体属性列表
@@ -300,10 +311,10 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 
 
     @Override
-    public synchronized APIResponse saveOrUpdateModelRelation(ModelRelationInsertVo modelRelationVo){
-        APIResponse response=new APIResponse();
-        try{
-            log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的请求参数为:{}",JSONObject.toJSONString(modelRelationVo));
+    public synchronized APIResponse saveOrUpdateModelRelation(ModelRelationInsertVo modelRelationVo) {
+        APIResponse response = new APIResponse();
+        try {
+            log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的请求参数为:{}", JSONObject.toJSONString(modelRelationVo));
             ModelRelation modelRelation = new ModelRelation();
             BeanUtils.copyProperties(modelRelationVo, modelRelation);
             String relationId;
@@ -317,11 +328,11 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             }
 
             //属性列表
-            if(StrUtil.isNotBlank(modelRelationVo.getId())){//更新
+            if (StrUtil.isNotBlank(modelRelationVo.getId())) {//更新
                 relationId = modelRelationVo.getId();
                 modelRelation.setUpdateTime(localDateTime);
                 modelRelation.setUpdaterId(commonInterface.getUserId());
-            }else {//新增
+            } else {//新增
                 relationId = IdUtil.getSnowflakeNextIdStr();
                 modelRelation.setId(relationId);
                 modelRelation.setCreateTime(localDateTime);
@@ -339,10 +350,10 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             flag = this.saveOrUpdate(modelRelation);
 //            }
 
-            if(flag){
-                response= APIResponse.success(0,"成功!", modelRelation.getModelId());
-            }else {
-                response = APIResponse.failure(1,"失败!");
+            if (flag) {
+                response = APIResponse.success(0, "成功!", modelRelation.getModelId());
+            } else {
+                response = APIResponse.failure(1, "失败!");
             }
             /*
              * 先删除再新增，因为属性列表数据条数可能会变化，这样最简便
@@ -352,7 +363,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             deleteWrapper.eq(ModelRelationProperty::getRelationId, modelRelation.getId());
             modelRelationPropertyMapper.delete(deleteWrapper);
             //再新增
-            if(CollUtil.isNotEmpty(modelRelationVo.getModelRelationPropertyList())){
+            if (CollUtil.isNotEmpty(modelRelationVo.getModelRelationPropertyList())) {
                 for (ModelRelationProperty modelRelationProperty : modelRelationVo.getModelRelationPropertyList()) {
                     modelRelationProperty.setId(IdUtil.getSnowflakeNextIdStr());
                     modelRelationProperty.setRelationId(relationId);
@@ -364,8 +375,8 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
                     relationPropertyService.save(modelRelationProperty);
                 }
             }
-            log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
+            log.info("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
             log.error("ModelRelationServiceImpl.saveOrUpdateModelRelation,关系（孪生体）新增或者修改的异常:{}", e.getMessage());
             throw new GlobalException(String.format("孪生体[%s]关系保存失败！", modelRelationVo.getModelCode()));
         }
@@ -410,10 +421,10 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 
     @Override
     public APIResponse<Object> deleteModelRelation(String ids) {
-        APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
-        try{
-            log.info("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除的请求参数为:{}",ids);
-            if(StrUtil.isNotBlank(ids)){
+        APIResponse<Object> response = APIResponse.failure(1, "删除失败!");
+        try {
+            log.info("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除的请求参数为:{}", ids);
+            if (StrUtil.isNotBlank(ids)) {
                 List<String> idList = StrUtil.split(ids, ",");
                 HashSet<String> modelIdSet = new HashSet<>();
                 for (String id : idList) {
@@ -421,19 +432,19 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
                     modelIdSet.add(modelRelation.getModelId());
                 }
                 if (modelIdSet.size() != 1) {
-                    return APIResponse.failure(1,"删除失败！集合中包含不同模型关系！");
+                    return APIResponse.failure(1, "删除失败！集合中包含不同模型关系！");
                 }
                 boolean flag = this.removeByIds(idList);
-                if(flag){
+                if (flag) {
                     //根据relationId删除modelRelationPropertyService表中数据
                     LambdaQueryWrapper<ModelRelationProperty> deleteWrapper = new LambdaQueryWrapper<ModelRelationProperty>();
                     deleteWrapper.in(ModelRelationProperty::getRelationId, idList);
                     modelRelationPropertyMapper.delete(deleteWrapper);
-                    response = APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
+                    response = APIResponse.success(0, "删除成功!", new ArrayList<>(modelIdSet).get(0));
                 }
             }
-            log.info("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
+            log.info("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
             log.error("ModelRelationServiceImpl.deleteModelRelation,关系（孪生体）删除异常:{}", e.getMessage());
             throw new GlobalException(e.getMessage());
         }
@@ -461,8 +472,8 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     @Override
     public APIResponse<List<ModelRelationGraphResponseVo>> getTwinRelationGraph(ModelRelationGraphRequestVo request) {
         APIResponse<List<ModelRelationGraphResponseVo>> response = APIResponse.success();
-        try{
-            log.info("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除的请求参数为:{}",JSONObject.toJSONString(request));
+        try {
+            log.info("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除的请求参数为:{}", JSONObject.toJSONString(request));
             List<ModelRelationGraphResponseVo> list = new ArrayList<>();
             APIResponse<List<ModelRelationVo>> relResp = this.getModelRelationFullList(request.getModelId(), null, null);
             if (ResponseCode.SUCCESS.getCode().equals(relResp.getCode())) {
@@ -489,8 +500,8 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
                 });
             }
             response = APIResponse.success(list);
-            log.info("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除的响应参数为:{}",JSONObject.toJSONString(response));
-        }catch (Exception e){
+            log.info("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除的响应参数为:{}", JSONObject.toJSONString(response));
+        } catch (Exception e) {
             log.error("ModelRelationServiceImpl.getTwinRelationGraph,关系（孪生体）删除异常:{}", e.getMessage());
             throw new GlobalException("查询关系图表失败！");
         }
@@ -522,29 +533,29 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         //Modify by wangxy
         qw.eq(ModelRelation::getModelCode, twinCode);
         List<ModelRelation> list = this.list(qw);
-        if(list.isEmpty()){
+        if (list.isEmpty()) {
             return null;
         }
 
         TwinningDefinition targetTwinDef = twinningClient.detailByCode(twinRelationCode);
         if (null == targetTwinDef || null == targetTwinDef.getEntityReferences()) {
 
-          return null;
+            return null;
         }
 
         List<String> targetTwinLineages = targetTwinDef.getEntityReferences().getLineages();
         List<TwinRelation> result = new ArrayList<>();
-        for(ModelRelation dtr : list){
-          if (!targetTwinLineages.contains(dtr.getRelationCode())) {
+        for (ModelRelation dtr : list) {
+            if (!targetTwinLineages.contains(dtr.getRelationCode())) {
 
-            continue;
-          }
+                continue;
+            }
 
-          TwinRelation tr = new TwinRelation();
-          tr.setId(dtr.getId());
-          tr.setCode(dtr.getCode());
-          tr.setName(dtr.getName());
-          result.add(tr);
+            TwinRelation tr = new TwinRelation();
+            tr.setId(dtr.getId());
+            tr.setCode(dtr.getCode());
+            tr.setName(dtr.getName());
+            result.add(tr);
         }
         return result;
 
@@ -556,38 +567,39 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         LambdaQueryWrapper<ModelRelation> qw = new LambdaQueryWrapper<>();
         qw.eq(ModelRelation::getModelCode, twinCode);
         List<ModelRelation> list = this.list(qw);
-        if(list.isEmpty()){
+        if (list.isEmpty()) {
             return null;
         }
         try {
             List<DigitalTwinEntityVo> voList = null;
             List<String> relationCodeList = list.stream().map(ModelRelation::getRelationCode).toList();
             String codeStr = CollUtil.join(relationCodeList, ",");
-            String url = getEntityByTwinCodes+"?twinCodes="+codeStr+"&entityType=3";
-            String response =  HttpUtil.get(url);
+            String url = getEntityByTwinCodes + "?twinCodes=" + codeStr + "&entityType=3";
+            String response = HttpUtil.get(url);
             System.out.println(response);
-            if(StrUtil.isNotEmpty(response)){
+            if (StrUtil.isNotEmpty(response)) {
                 JSONObject jsonObject = JSON.parseObject(response);
-                if(jsonObject.getIntValue("code") != 100000){
+                if (jsonObject.getIntValue("code") != 100000) {
                     return null;
                 }
                 String data = jsonObject.getString("data");
                 System.out.println(data);
-                voList = objectMapper.readValue(data, new TypeReference<>() {});
+                voList = objectMapper.readValue(data, new TypeReference<>() {
+                });
             }
-            if(voList != null && !voList.isEmpty()){
+            if (voList != null && !voList.isEmpty()) {
                 Iterator<DigitalTwinEntityVo> iterator = voList.iterator();
-                while (iterator.hasNext()){
+                while (iterator.hasNext()) {
                     DigitalTwinEntityVo vo = iterator.next();
-                    if(entityId.equals(vo.getId())){
+                    if (entityId.equals(vo.getId())) {
                         iterator.remove();
                         break;
                     }
                 }
             }
             return voList;
-        }catch (Exception e){
-            log.error("ModelRelationServiceImpl.getTwinRelationEntity,查询孪生体关系异常:",e);
+        } catch (Exception e) {
+            log.error("ModelRelationServiceImpl.getTwinRelationEntity,查询孪生体关系异常:", e);
         }
         return null;
     }
@@ -616,7 +628,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             JSONObject addOrgEntityResponseObj = (JSONObject) addOrgEntityResponse.getData();
             // [{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]
             JSONArray jsonArray = addOrgEntityResponseObj.getJSONArray("data");
-            if(jsonArray == null){
+            if (jsonArray == null) {
                 return APIResponse.failure(-1, "添加实体失败，jsonArray is null");
             }
             JSONObject jsonObject = (JSONObject) jsonArray.get(0);
@@ -624,7 +636,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             entityId = String.valueOf(jsonObject.get("message"));
 
             //4.添加实体别名
-            if (CollUtil.isNotEmpty(request.getAlias())){
+            if (CollUtil.isNotEmpty(request.getAlias())) {
                 EntityAlias entityAlias = new EntityAlias();
                 entityAlias.setEntityId(entityId);
                 entityAlias.setAlias(request.getAlias());
@@ -641,7 +653,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             log.error("添加实体异常,e={}", e);
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             //删除实体
-            if (entityId != null){
+            if (entityId != null) {
                 this.deleteEntity(entityId);
             }
             // 抛出全局异常
@@ -687,45 +699,55 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     }
 
     public EntityAndRelationAddVo getEntityAndRelationAddVo(EntityAndRelationAddVo request) {
-        request.setTwinId(magicTwinId);
-        request.setTwinCode(magicTwinCode);
-        request.setTwinName(magicTwinName);
-        request.setAbilityCode(magicAbilityCode);
-        if(StrUtil.isEmpty(request.getEntityCode())){
-            request.setEntityCode(magicEntityCode+IdUtil.getSnowflakeNextIdStr());
+        if (null != request.getAgentType() && request.getAgentType() == 2) {
+            request.setTwinId(softwareTwinId);
+            request.setTwinCode(softwareTwinCode);
+            request.setTwinName(softwareTwinName);
+            request.setOrganizationId(softwareOrganizationId);
+            if (StrUtil.isEmpty(request.getEntityCode())) {
+                request.setEntityCode(softwareEntityCode + IdUtil.getSnowflakeNextIdStr());
+            }
+        } else {
+            request.setTwinId(magicTwinId);
+            request.setTwinCode(magicTwinCode);
+            request.setTwinName(magicTwinName);
+            request.setOrganizationId(magicOrganizationId);
+            if (StrUtil.isEmpty(request.getEntityCode())) {
+                request.setEntityCode(magicEntityCode + IdUtil.getSnowflakeNextIdStr());
+            }
+
+            JSONObject data0 = new JSONObject();
+            if (StrUtil.isEmpty(request.getSystemPrompt())) {
+                data0.put("systemPrompt", magicSystemPrompt);
+            } else {
+                data0.put("systemPrompt", request.getSystemPrompt());
+            }
+            if (StrUtil.isEmpty(request.getNextStepPrompt())) {
+                data0.put("nextStepPrompt", nextStepPrompt);
+            } else {
+                data0.put("nextStepPrompt", request.getNextStepPrompt());
+            }
+            if (StrUtil.isEmpty(request.getVllmDatasource())) {
+                data0.put("vllmDatasource", magicVLLMDatasource);
+            } else {
+                data0.put("vllmDatasource", request.getVllmDatasource());
+            }
+            if (StrUtil.isNotEmpty(request.getSettingInfo())) {
+                JSONObject toolCodeArray = JSON.parseObject(request.getSettingInfo());
+                data0.put("toolCodeArray", toolCodeArray);
+            }
+            JSONArray data = new JSONArray();
+            data.add(data0);
+            JSONObject dataSet = JSON.parseObject(getDataSet());
+            dataSet.put("data", data);
+            request.setSettingInfo(dataSet.toJSONString());
         }
-        request.setOrganizationId(magicOrganizationId);
+        request.setAbilityCode(magicAbilityCode);
+
         request.setModelId(organizationModelId);
         request.setModelCode(organizationModelCode);
         request.setModelName(organizationModelName);
         request.setClientType(1);
-
-        JSONObject data0 = new JSONObject();
-        if(StrUtil.isEmpty(request.getSystemPrompt())){
-            data0.put("systemPrompt", magicSystemPrompt);
-        }else{
-            data0.put("systemPrompt", request.getSystemPrompt());
-        }
-        if(StrUtil.isEmpty(request.getNextStepPrompt())){
-            data0.put("nextStepPrompt", nextStepPrompt);
-        }else{
-            data0.put("nextStepPrompt", request.getNextStepPrompt());
-        }
-        if(StrUtil.isEmpty(request.getVllmDatasource())){
-            data0.put("vllmDatasource", magicVLLMDatasource);
-        }else{
-            data0.put("vllmDatasource", request.getVllmDatasource());
-        }
-        if(StrUtil.isNotEmpty(request.getSettingInfo())){
-            JSONObject toolCodeArray = JSON.parseObject(request.getSettingInfo());
-            data0.put("toolCodeArray", toolCodeArray);
-        }
-        JSONArray data = new JSONArray();
-        data.add(data0);
-        JSONObject dataSet = JSON.parseObject(getDataSet());
-        dataSet.put("data", data);
-        request.setSettingInfo(dataSet.toJSONString());
-
 
         return request;
     }
@@ -762,10 +784,10 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             JSONObject addOrgEntityResponseObj = (JSONObject) addOrgEntityResponse.getData();
             // [{"message":"e6eb9a5a-126d-46a7-a126-967d6fe8b951","status":true}]
             JSONArray jsonArray = addOrgEntityResponseObj.getJSONArray("data");
-            if(jsonArray != null && !jsonArray.isEmpty()){
+            if (jsonArray != null && !jsonArray.isEmpty()) {
                 JSONObject jsonObject = (JSONObject) jsonArray.get(0);
-                if(jsonObject.containsKey("status")){
-                    if(!jsonObject.getBoolean("status")){
+                if (jsonObject.containsKey("status")) {
+                    if (!jsonObject.getBoolean("status")) {
                         throw new GlobalException(jsonObject.getString("message"));
                     }
                 }
@@ -786,7 +808,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
              * 3.更新实体别名
              * {"alias":[{"id":"","alias":"dsa"},{"id":"","alias":"dsa2"}],"entityCode":"jjiuu","entityName":"12641","entityId":"d0be627e-3b61-4d34-b729-d343426fa053"}
              */
-            if (CollUtil.isNotEmpty(request.getAlias())){
+            if (CollUtil.isNotEmpty(request.getAlias())) {
                 EntityAlias entityAlias = new EntityAlias();
                 entityAlias.setEntityId(request.getEntityId());
                 entityAlias.setEntityCode(request.getEntityCode());
@@ -825,12 +847,12 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         modelRelationInsertVo.setRelationType(RelationshipType.ASSOCIATION);
         //检查组织孪生体和当前孪生体是否已创建“包含”关系
         List<ModelRelation> modelRelationList = modelRelationMapper.checkRelation(modelRelationInsertVo);
-        if (CollUtil.isEmpty(modelRelationList)){
+        if (CollUtil.isEmpty(modelRelationList)) {
             APIResponse addModelRelationResponse = this.saveOrUpdateModelRelation(modelRelationInsertVo);
-            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), addModelRelationResponse.getCode())){
+            if (!Objects.equals(ResponseCode.SUCCESS.getCode(), addModelRelationResponse.getCode())) {
                 return APIResponse.failure(-1, "添加实体时创建其和组织孪生体关系失败！");
             }
-        }else{
+        } else {
             //如果之前组织孪生体和当前孪生体已建立过关系则取出直接用
             relationCode = modelRelationList.get(0).getCode();
         }
@@ -843,7 +865,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         LambdaQueryWrapper<ModelInformation> modelMapper = new LambdaQueryWrapper<>();
         modelMapper.eq(ModelInformation::getCode, "DT_organization");
         ModelInformation modelInfo = informationService.getOne(modelMapper);
-        if(modelInfo == null){
+        if (modelInfo == null) {
             return APIResponse.failure(-1, "组织 孪生体模型不存在！");
         }
         EntityAndRelationAddVo vo = new EntityAndRelationAddVo();
@@ -854,8 +876,8 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         modelMapper.clear();
         modelMapper.eq(ModelInformation::getCode, twinCode);
         ModelInformation modelTwin = informationService.getOne(modelMapper);
-        if(modelTwin == null){
-            return APIResponse.failure(-1, twinCode+" 孪生体模型不存在！");
+        if (modelTwin == null) {
+            return APIResponse.failure(-1, twinCode + " 孪生体模型不存在！");
         }
         vo.setTwinId(modelTwin.getId());
         vo.setTwinCode(modelTwin.getCode());
@@ -870,19 +892,19 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 //        }
 
         String[] entityIdArray = entityIds.split(",");
-        for(String entityId : entityIdArray){
+        for (String entityId : entityIdArray) {
             // 添加实体关系数据
-            String url = gatewayURL+"/instanceTwin/manageCenterAddEntity?abilityCode="+abilityCode+"&organizationIds="+organizationIds+"&entityIds="+entityId+"&entityType="+entityType+"&relationCode="+relationCode+"&relationName="+relationName;
+            String url = gatewayURL + "/instanceTwin/manageCenterAddEntity?abilityCode=" + abilityCode + "&organizationIds=" + organizationIds + "&entityIds=" + entityId + "&entityType=" + entityType + "&relationCode=" + relationCode + "&relationName=" + relationName;
             String resultStr = HttpUtil.get(url);
             JSONObject jsonObject = JSON.parseObject(resultStr);
-            if(jsonObject.getIntValue("code") != 100000){
+            if (jsonObject.getIntValue("code") != 100000) {
                 return APIResponse.failure(-1, jsonObject.getString("msg"));
             }
         }
         return APIResponse.success();
     }
 
-    public String modelRelation(EntityAndRelationAddVo vo, String twinCode){
+    public String modelRelation(EntityAndRelationAddVo vo, String twinCode) {
         //默认的关系code：BH_孪生体名称全拼_两位随机数光宇
         String relationCode = "REF_BH_" + twinCode;
         //1.创建组织孪生体和当前孪生体的“包含”关系
@@ -919,30 +941,30 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         requestMap.put("relationCode", request.getRelationCode());
         requestMap.put("relationName", request.getRelationName());
         requestMap.put("twinCode", request.getTwinCode());
-        if(StrUtil.isNotEmpty(request.getSettingInfo())){
+        if (StrUtil.isNotEmpty(request.getSettingInfo())) {
             requestMap.put("settingInfo", request.getSettingInfo());
         }
-        if(StrUtil.isNotEmpty(request.getUserId())){
+        if (StrUtil.isNotEmpty(request.getUserId())) {
             requestMap.put("userId", request.getUserId());
         }
-        if(StrUtil.isNotEmpty(request.getUserName())){
+        if (StrUtil.isNotEmpty(request.getUserName())) {
             requestMap.put("userName", request.getUserName());
         }
 
         //2.通过网关创建实体
         String url;
-        if(StrUtil.isEmpty(request.getSettingInfo())){
-            url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/updateOrganizationEntity";
-        }else{
+        if (StrUtil.isEmpty(request.getSettingInfo())) {
+            url = gatewayURL + "/gateway/resource/DigitalTwinEntityService/service/updateOrganizationEntity";
+        } else {
             requestMap.put("settingInfo", request.getSettingInfo());
-            url = gatewayURL+"/gateway/"+request.getAbilityCode()+"/twin/"+request.getTwinCode()+"/entity/"+request.getEntityCode()+"/service/updateOrganizationEntity";
+            url = gatewayURL + "/gateway/" + request.getAbilityCode() + "/twin/" + request.getTwinCode() + "/entity/" + request.getEntityCode() + "/service/updateOrganizationEntity";
         }
         String resultStr = HttpUtil.post(url, com.alibaba.fastjson2.JSON.toJSONString(requestMap));
         log.info("updateOrganizationEntity resultStr = {}", resultStr);
         JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
-        if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)){
+        if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)) {
             return APIResponse.success(gatewayResultJsonObj.get("data"));
-        }else {
+        } else {
             return APIResponse.failure(-1, "通过网关调用引擎更新实体失败,原因：" + gatewayResultJsonObj);
         }
     }
@@ -960,33 +982,33 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         requestMap.put("twinName", request.getTwinName());
         requestMap.put("abilityCode", request.getAbilityCode());
         requestMap.put("entityType", "2");
-        if(StrUtil.isNotEmpty(request.getSettingInfo())){
+        if (StrUtil.isNotEmpty(request.getSettingInfo())) {
             requestMap.put("settingInfo", request.getSettingInfo());
         }
-        if(StrUtil.isNotEmpty(request.getUserId())){
+        if (StrUtil.isNotEmpty(request.getUserId())) {
             requestMap.put("userId", request.getUserId());
         }
-        if(StrUtil.isNotEmpty(request.getUserName())){
+        if (StrUtil.isNotEmpty(request.getUserName())) {
             requestMap.put("userName", request.getUserName());
         }
 
         //2.通过网关创建实体
         String url;
-        if((request.getClientType() != null && request.getClientType() == 1) || StrUtil.isNotEmpty(request.getSettingInfo())){
-            if(StrUtil.isNotEmpty(request.getSettingInfo())){
+        if ((request.getClientType() != null && request.getClientType() == 1) || StrUtil.isNotEmpty(request.getSettingInfo())) {
+            if (StrUtil.isNotEmpty(request.getSettingInfo())) {
                 requestMap.put("settingInfo", request.getSettingInfo());
             }
-            url = gatewayURL+"/gateway/"+request.getAbilityCode()+"/twin/"+request.getTwinCode()+"/entity/"+request.getEntityCode()+"/service/addOrganizationEntity";
-        }else{
-            url = gatewayURL+"/gateway/resource/DigitalTwinEntityService/service/addOrganizationEntity";
+            url = gatewayURL + "/gateway/" + request.getAbilityCode() + "/twin/" + request.getTwinCode() + "/entity/" + request.getEntityCode() + "/service/addOrganizationEntity";
+        } else {
+            url = gatewayURL + "/gateway/resource/DigitalTwinEntityService/service/addOrganizationEntity";
         }
 
         String resultStr = HttpUtil.post(url, com.alibaba.fastjson2.JSON.toJSONString(requestMap));
         log.info("addOrganizationEntity resultStr = {}", resultStr);
         JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
-        if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)){
+        if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)) {
             return APIResponse.success(gatewayResultJsonObj.get("data"));
-        }else {
+        } else {
             return APIResponse.failure(-1, "通过网关调用引擎添加实体失败,原因：" + gatewayResultJsonObj);
         }
     }
@@ -998,12 +1020,12 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
      */
     public APIResponse deleteEntity(String entityId) {
         //2.通过网关创建实体
-        String url = gatewayURL+"/instanceTwin/deleteById?id=" + entityId;
+        String url = gatewayURL + "/instanceTwin/deleteById?id=" + entityId;
         String resultStr = HttpUtil.get(url);
         JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
-        if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)){
+        if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(0)) {
             return APIResponse.success(gatewayResultJsonObj.get("data"));
-        }else {
+        } else {
             return APIResponse.failure(-1, "删除实体失败,原因：" + gatewayResultJsonObj);
         }
     }
@@ -1013,12 +1035,12 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
      * @return
      */
     public APIResponse saveEntityAlias(EntityAlias entityAlias) {
-        String url = gatewayURL+"/instanceTwin/saveEntityAlias";
+        String url = gatewayURL + "/instanceTwin/saveEntityAlias";
         String resultStr = HttpUtil.post(url, JSON.toJSONString(entityAlias));
         JSONObject gatewayResultJsonObj = JSON.parseObject(resultStr);
-        if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(100000)){
+        if (gatewayResultJsonObj != null && gatewayResultJsonObj.containsKey("code") && gatewayResultJsonObj.get("code").equals(100000)) {
             return APIResponse.success("添加实体别名成功！");
-        }else {
+        } else {
             return APIResponse.failure(-1, String.valueOf(gatewayResultJsonObj.get("message")));
         }
     }

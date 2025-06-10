@@ -150,7 +150,12 @@ magic:
     在执行完成工具或工具组合后，请尝试基于执行结果进行总结分析。如果已经可以满足用户的需求，您只需要清晰的总结并返回结果结束互动(切记:如果在任何时刻想要结束互动，请使用 terminate 工具。)，一定不要再继续重复调用执行其它工具或步骤；如果结果仍然不能完成用户的需求，则清楚地解释执行结果并建议下一步执行。
   vllm-datasource: 125
 
-
+software:
+  entity-code: ENTITY_SOFTWARE_
+  twin-id: SoftWare
+  twin-code: SoftWare
+  twin-name: SoftWare
+  organizationId: b964301b-b466-4e49-adf0-a83e702f7986
 
 
 # 服务器部署时添加

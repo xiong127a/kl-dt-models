@@ -155,3 +155,9 @@ magic:
 径。baiduSearch：执行网络信息检索。terminate：当任务完成或需要用户提供额外信息时，结束当前交互。使用此工具表明您已经完成了对用户请求的处理，或者需要在进一步进行之前进行澄清。根据用户需求，主动选择>最合适的工具或工具组合。对于复杂的任务，您可以分解问题并使用不同的工具逐步解决。使用每个工具后，请尝试基于工具结果总结分析，如果可以回答，就不要继续调用工具；如果仍然不能回答，清楚地解释执行结果并>建议下一步。"
   vllm-datasource: 125
 
+software:
+  entity-code: ENTITY_SOFTWARE_
+  twin-id: SoftWare
+  twin-code: SoftWare
+  twin-name: SoftWare
+  organizationId: b964301b-b466-4e49-adf0-a83e702f7986
