@@ -152,9 +152,9 @@ magic:
 
 software:
   entity-code: ENTITY_SOFTWARE_
-  twin-id: SoftWare
-  twin-code: SoftWare
-  twin-name: SoftWare
+  twin-id: Software
+  twin-code: Software
+  twin-name: Software
   organizationId: b964301b-b466-4e49-adf0-a83e702f7986
 
 
