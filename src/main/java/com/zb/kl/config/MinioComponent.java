@@ -39,7 +39,7 @@ public class MinioComponent {
     /**
      * 默认过期时间(分钟)
      */
-    private final static Integer DEFAULT_EXPIRY = 60 * 12 * 7;
+    private final static Integer DEFAULT_EXPIRY = 60 * 24 * 7;
 
     @Resource
     private MinioClient minio;
