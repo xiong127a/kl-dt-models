@@ -64,9 +64,9 @@ public class ModelService extends ModelBaseEntity {
      * 类型: 1:自定义模型 2:孪生体服务 3:其他
     */
     
-    @Schema(description = "类型: 1:自定义模型 2:孪生体服务 3:其他")
-    @TableField("model")
-    private String model;
+//    @Schema(description = "类型: 1:自定义模型 2:孪生体服务 3:其他")
+//    @TableField("model")
+//    private String model;
 
     /**
      * 自定义源码（自定义服务源码、规则服务源码）
