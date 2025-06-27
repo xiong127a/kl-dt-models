@@ -197,7 +197,7 @@ public class ModelSubscriptionServiceImpl extends ModelCommonServiceImpl<ModelSu
             list = list.stream().filter(e -> e.getAsync() == isAsync).toList();
         }
         if(StrUtil.isNotBlank(entityCode)){
-            list = list.stream().filter(e -> e.getSubscriberEntitySet().contains(entityCode)).toList();
+            list = list.stream().filter(e -> e.getSubscriberEntitySet() != null && e.getSubscriberEntitySet().contains(entityCode)).toList();
         }
         return list;
     }
