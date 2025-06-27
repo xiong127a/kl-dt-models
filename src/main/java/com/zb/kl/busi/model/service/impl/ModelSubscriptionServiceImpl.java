@@ -88,8 +88,8 @@ public class ModelSubscriptionServiceImpl extends ModelCommonServiceImpl<ModelSu
     }
 
     @Override
-    public APIResponse<List<ModelSubscriptionVo>> getModelSubscriptionFullList(String modelId, String eventName, String search, Boolean isEnable) {
-        log.info("ModelSubscriptionServiceImpl.getModelSubscriptionFullList, 订阅（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{},{}", modelId, eventName, search, isEnable);
+    public APIResponse<List<ModelSubscriptionVo>> getModelSubscriptionFullList(String modelId, String eventName, String search, Boolean isEnable,String entityCode) {
+        log.info("ModelSubscriptionServiceImpl.getModelSubscriptionFullList, 订阅（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{},{},{}", modelId, eventName, search, isEnable,entityCode);
         List<ModelSubscriptionVo> retList = new ArrayList<>();
         // 获取当前孪生体模型自定义服务（及服务实现）
         LambdaQueryWrapper<ModelSubscription> wrapper = new LambdaQueryWrapper<>();
@@ -165,7 +165,7 @@ public class ModelSubscriptionServiceImpl extends ModelCommonServiceImpl<ModelSu
             }
         }
         // 搜索筛选
-        retList = filtration(retList, search, eventName, isEnable);
+        retList = filtration(retList, search, eventName, isEnable,entityCode);
         // 填充所属能力中心
         retList.forEach(e -> {
             List<ModelSubscriptionSupport> supportList = subscriptionSupportService.listByCondition(e.getId(), null);
@@ -186,7 +186,7 @@ public class ModelSubscriptionServiceImpl extends ModelCommonServiceImpl<ModelSu
      * @param isAsync 是否异步标识
      * @return 过滤后的集合
      */
-    private List<ModelSubscriptionVo> filtration(List<ModelSubscriptionVo> list, String search, String eventName, Boolean isAsync) {
+    private List<ModelSubscriptionVo> filtration(List<ModelSubscriptionVo> list, String search, String eventName, Boolean isAsync,String entityCode) {
         if (StrUtil.isNotEmpty(search)) {
             list = list.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
         }
@@ -196,13 +196,16 @@ public class ModelSubscriptionServiceImpl extends ModelCommonServiceImpl<ModelSu
         if (isAsync != null) {
             list = list.stream().filter(e -> e.getAsync() == isAsync).toList();
         }
+        if(StrUtil.isNotBlank(entityCode)){
+            list = list.stream().filter(e -> e.getSubscriberEntitySet().contains(entityCode)).toList();
+        }
         return list;
     }
 
     @Override
-    public APIResponse<IPage<ModelSubscriptionVo>> getModelSubscriptionFullPageList(String modelId, String eventName, String search, Boolean isEnable, long current, long size) {
-        log.info("ModelSubscriptionServiceImpl.getModelSubscriptionFullPageList, 订阅（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{},{}", modelId, eventName, search, isEnable, current, size);
-        APIResponse<List<ModelSubscriptionVo>> modelSubscriptionFullList = getModelSubscriptionFullList(modelId, eventName, search, isEnable);
+    public APIResponse<IPage<ModelSubscriptionVo>> getModelSubscriptionFullPageList(String modelId, String eventName, String search, Boolean isEnable, long current, long size,String entityCode) {
+        log.info("ModelSubscriptionServiceImpl.getModelSubscriptionFullPageList, 订阅（孪生体、数字模型等）查询构建后的完整分页列表的请求参数为:{},{},{},{},{},{},{}", modelId, eventName, search, isEnable, current, size,entityCode);
+        APIResponse<List<ModelSubscriptionVo>> modelSubscriptionFullList = getModelSubscriptionFullList(modelId, eventName, search, isEnable,entityCode);
         return APIResponse.success(PageUtils.pageList(modelSubscriptionFullList.getData(), current, size));
     }
 

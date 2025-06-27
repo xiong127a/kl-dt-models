@@ -44,16 +44,17 @@ public class ModelSubscriptionController {
                     @Parameter(name = "search", description = "搜索关键字（名称、编码、描述）", required = false, example = "", in = ParameterIn.QUERY),
                     @Parameter(name = "isEnable", description = "是否启用 true:启用，false:停用", required = false, example = "false", in = ParameterIn.QUERY),
                     @Parameter(name = "current", description = "当前页", required = true, example = "1", in = ParameterIn.QUERY),
-                    @Parameter(name = "size", description = "页大小", required = true, example = "20", in = ParameterIn.QUERY)
+                    @Parameter(name = "size", description = "页大小", required = true, example = "20", in = ParameterIn.QUERY),
+                    @Parameter(name = "entityCode", description = "实体code，如果有值则按条件过滤，没有则是全部，非必填", required = false, example = "ENTITY_zxdystcs", in = ParameterIn.QUERY),
             }
     )
     @GetMapping(value = "/fullPageList")
     public APIResponse<IPage<ModelSubscriptionVo>> fullPageList(String modelId, String eventName, String search, Boolean isEnable,
                                                               @RequestParam(value = "current", defaultValue = "1") long current,
-                                                              @RequestParam(value = "size", defaultValue = "20") long size){
-        log.info("ModelSubscriptionController.fullPageList:模型（孪生体模型）订阅的分页查询列表请求参数为:{}, {}, {}, {}, {}, {}", modelId, eventName, search, isEnable, current, search);
+                                                              @RequestParam(value = "size", defaultValue = "20") long size,String entityCode){
+        log.info("ModelSubscriptionController.fullPageList:模型（孪生体模型）订阅的分页查询列表请求参数为:{}, {}, {}, {}, {}, {},{}", modelId, eventName, search, isEnable, current, search, entityCode);
         APIResponse<IPage<ModelSubscriptionVo>> response = new APIResponse<>();
-        response = modelSubscriptionService.getModelSubscriptionFullPageList(modelId, eventName, search, isEnable, current, size);
+        response = modelSubscriptionService.getModelSubscriptionFullPageList(modelId, eventName, search, isEnable, current, size,entityCode);
         log.info("ModelSubscriptionController.fullPageList:模型（孪生体模型）订阅的分页查询列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -85,14 +86,15 @@ public class ModelSubscriptionController {
                     @Parameter(name = "modelId", description = "模型id", required = true, example = "44d41970353849fd816352badbfc1017", in = ParameterIn.QUERY),
                     @Parameter(name = "eventName", description = "事件名称", required = false, example = "", in = ParameterIn.QUERY),
                     @Parameter(name = "search", description = "搜索关键字（名称、编码、描述）", required = false, example = "", in = ParameterIn.QUERY),
-                    @Parameter(name = "isEnable", description = "是否启用 true:启用，false:停用", required = false, example = "false", in = ParameterIn.QUERY)
+                    @Parameter(name = "isEnable", description = "是否启用 true:启用，false:停用", required = false, example = "false", in = ParameterIn.QUERY),
+                    @Parameter(name = "entityCode", description = "实体code，如果有值则按条件过滤，没有则是全部，非必填", required = false, example = "ENTITY_zxdystcs", in = ParameterIn.QUERY),
             }
     )
     @GetMapping(value = "/fullList")
-    public APIResponse<List<ModelSubscriptionVo>> fullList(String modelId, String eventName, String search, Boolean isEnable){
-        log.info("ModelSubscriptionController.getModelSubscriptionList:模型（孪生体模型）订阅的查询列表请求参数为:{}, {}, {}, {}", modelId, eventName, search, isEnable);
+    public APIResponse<List<ModelSubscriptionVo>> fullList(String modelId, String eventName, String search, Boolean isEnable,String entityCode){
+        log.info("ModelSubscriptionController.getModelSubscriptionList:模型（孪生体模型）订阅的查询列表请求参数为:{}, {}, {}, {},{}", modelId, eventName, search, isEnable, entityCode);
         APIResponse<List<ModelSubscriptionVo>> response = new APIResponse<>();
-        response = modelSubscriptionService.getModelSubscriptionFullList(modelId, eventName, search, isEnable);
+        response = modelSubscriptionService.getModelSubscriptionFullList(modelId, eventName, search, isEnable,entityCode);
         log.info("ModelSubscriptionController.fullList:模型（孪生体模型）订阅的查询列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }

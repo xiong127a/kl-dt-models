@@ -41,9 +41,10 @@ public interface IModelSubscriptionService extends IModelCommonService<ModelSubs
      * @param isAsync 是否异步
      * @param current 当前页
      * @param size 页大小
+     * @param entityCode 实体code，如果有值则按条件过滤，没有则是全部，非必填
      * @return 完整订阅列表（分页）
      */
-    APIResponse<IPage<ModelSubscriptionVo>> getModelSubscriptionFullPageList(String modelId, String eventName, String search, Boolean isAsync, long current, long size);
+    APIResponse<IPage<ModelSubscriptionVo>> getModelSubscriptionFullPageList(String modelId, String eventName, String search, Boolean isAsync, long current, long size, String entityCode);
 
     /**
      * 按条件查询列表
@@ -58,9 +59,10 @@ public interface IModelSubscriptionService extends IModelCommonService<ModelSubs
      * @param eventName 事件名称
      * @param search 编辑、名称、描述
      * @param isEnable 是否启用 true:启用，false:停用
+     * @param entityCode 实体code，如果有值则按条件过滤，没有则是全部，非必填
      * @return 完整订阅列表
      */
-    APIResponse<List<ModelSubscriptionVo>> getModelSubscriptionFullList(String modelId, String eventName, String search, Boolean isEnable);
+    APIResponse<List<ModelSubscriptionVo>> getModelSubscriptionFullList(String modelId, String eventName, String search, Boolean isEnable, String entityCode);
 
     /**
      * 根据id查询详情
