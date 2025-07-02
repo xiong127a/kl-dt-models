@@ -59,7 +59,7 @@ spring:
     allow-bean-definition-overriding: true
 
 mybatis-plus:
-  #type-aliases-package: com.zb.kl
+#  type-aliases-package: com.zb.kl 打开后会扫描 com.zb.kl.kldtskeleton.managers.AiToolsManager 类，初始化此类时会报错
   mapper-locations: classpath*:mapper/*.xml
   configuration:
     map-underscore-to-camel-case: true # 虽然默认为 true ，但是还是显示去指定下。
