@@ -119,23 +119,22 @@ public class ModelInformationController {
         TwinningDefinition detail = response2.getData();
         String modelId = detail.getId();
         if(StrUtil.isBlank(modelId)){
-            return APIResponse.success();
+            return APIResponse.failure();
         }
         LambdaQueryWrapper<ModelProperty> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelProperty::getModelId,modelId);
         wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
         List<ModelProperty> modelPropertyList = propertyService.list(wrapper);
-        if(CollUtil.isEmpty(modelPropertyList)){
-            return APIResponse.success();
-        }
-        Map<String, String> map = modelPropertyList.stream().filter(v -> StrUtil.isNotEmpty(v.getAspectId())).collect(Collectors.toMap(ModelProperty::getAspectId, ModelProperty::getAspectType));
         JSONObject data = JSONObject.parseObject( JSONObject.toJSONString(detail));
-        JSONArray propertyBindings = data.getJSONArray("propertyBindings");
-        for(Object obj:propertyBindings){
-            JSONObject json= (JSONObject) obj;
-            String aspectId = json.getString("aspectId");
-            if( StrUtil.isNotEmpty(aspectId)&& map.containsKey(aspectId)){
-                ((JSONObject) obj).put( "aspectType", map.get(aspectId));
+        if (CollUtil.isNotEmpty(modelPropertyList)) {
+            Map<String, String> map = modelPropertyList.stream().filter(v -> StrUtil.isNotEmpty(v.getAspectId())).collect(Collectors.toMap(ModelProperty::getAspectId, ModelProperty::getAspectType));
+            JSONArray propertyBindings = data.getJSONArray("propertyBindings");
+            for (Object obj : propertyBindings) {
+                JSONObject json = (JSONObject) obj;
+                String aspectId = json.getString("aspectId");
+                if (StrUtil.isNotEmpty(aspectId) && map.containsKey(aspectId)) {
+                    ((JSONObject) obj).put("aspectType", map.get(aspectId));
+                }
             }
         }
         log.info("ModelInformationController.definitionDetailById:根据id查询模型（孪生体、数字模型）的详情的响应参数为:{}", JSONObject.toJSONString(response));
