@@ -113,7 +113,7 @@ public class ModelInformationController {
         log.info("ModelInformationController.definitionDetailById:根据id查询模型（孪生体、数字模型）的详情的请求参数id为:{}", id);
          APIResponse<JSONObject> response=new APIResponse<>();
         APIResponse<TwinningDefinition> response2 = modelInformationService.getModelInformationDefinitionDetailById(id);
-         if(response2.getCode() != APIResponse.success().getCode()){
+         if(!APIResponse.success().getCode().equals(response2.getCode()) || response2.getData() == null) {
             return APIResponse.failure(response2.getCode(), response2.getMsg());
         }
         TwinningDefinition detail = response2.getData();
