@@ -429,8 +429,16 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                 List<String> dataTableIdList = new ArrayList<>();
                 List<String> propCodeList = new ArrayList<>();
                 HashSet<String> modelIdSet = new HashSet<>();
+                Map<String, ModelProperty> tmpIdMap = new HashMap<>();
                 for (String id : idList) {
                     ModelProperty modelProperty = this.getById(id);
+                    if (modelProperty == null) {
+                        return APIResponse.failure(1,"[参数错误] 参数(id:" + id + ")对应的属性不存在!");
+                    }
+                    tmpIdMap.put(id, modelProperty);
+                }
+                for (String id : tmpIdMap.keySet()) {
+                    ModelProperty modelProperty = tmpIdMap.get(id);
                     modelIdSet.add(modelProperty.getModelId());
                     // 删除属性上绑定的私有数字模型（数据表模型、数据模型），公共模型不需要处理
                     if (modelProperty.isPersonal()) {
@@ -481,7 +489,7 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                         }
                     }
                 }
-                boolean flag = this.removeByIds(idList);
+                boolean flag = this.removeByIds(tmpIdMap.keySet());
                 if(flag){
                     response=APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
                 }
