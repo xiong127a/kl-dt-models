@@ -308,7 +308,7 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                 if (AspectType.DATA_SCHEMA.getName().equals(modelPropertyVo.getAspectType())) {
                     // DataSchema模型的code生成
                     SchemaModelCmd dataSchemaVo = modelPropertyVo.getDataSchemaVo();
-                    dataSchemaVo.setName(modelPropertyVo.getName());
+                    dataSchemaVo.setName(generateModelName(modelPropertyVo.getName(), modelInformation.getName()));
                     dataSchemaVo.setCode(generateDataSchemaCode(modelPropertyVo.getCode(), modelInformation.getCode()));
                     dataSchemaVo.setDescription(modelPropertyVo.getDescription());
                     dataSchemaVo.setPersonal(true);
@@ -329,7 +329,7 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                 } else if (AspectType.DATA_TABLE.getName().equals(modelPropertyVo.getAspectType())) {
                     // 数字模型增加数据表模型类型
                     TableModelInformationVo dataTableVo = modelPropertyVo.getDataTableVo();
-                    dataTableVo.setName(modelPropertyVo.getName());
+                    dataTableVo.setName(generateModelName(modelPropertyVo.getName(), modelInformation.getName()));
                     dataTableVo.setCode(generateDataTableCode(modelPropertyVo.getCode(), modelInformation.getCode()));
                     dataTableVo.setDescription(modelPropertyVo.getDescription());
                     dataTableVo.setPersonal(true);
@@ -386,6 +386,10 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
             throw new GlobalException(e.getMessage());
         }
         return response;
+    }
+
+    private String generateModelName(String propertyName, String twinName) {
+        return twinName + "__" + propertyName;
     }
 
     private String generateDataSchemaCode(String propertyCode, String twinCode) {
