@@ -166,6 +166,15 @@ public class ModelInformationController {
         return response;
     }
 
+    @Operation(summary = "新增或保存概述（MCP）",description = "模型概述（MCP）的新增或者保存接口")
+    @PostMapping(value = "/saveOrUpdateModel")
+    public APIResponse<Object> saveOrUpdateModel(@RequestBody ModelInformation modelInformation){
+        log.info("ModelInformationController.saveOrUpdateModel:模型概述（MCP）的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(modelInformation));
+        APIResponse<Object> response = modelInformationService.saveOrUpdateModel(modelInformation);
+        log.info("ModelInformationController.saveOrUpdateModel:模型概述（MCP）的新增或者保存接口响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
     @Operation(
             summary = "删除",
             description = "模型（孪生体、数字模型）表的删除接口",

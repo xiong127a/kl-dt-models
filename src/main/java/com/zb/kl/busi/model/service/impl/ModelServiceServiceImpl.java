@@ -309,7 +309,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
                 }
             }
             String processType = modelService.getProcessType();
-            if (processType.equalsIgnoreCase(ProcessTypeEnum.DROOLS.getDesc())) {
+            if (StrUtil.isNotEmpty(processType) && processType.equalsIgnoreCase(ProcessTypeEnum.DROOLS.getDesc())) {
                 //生成规则drl内容
                 String drl = ruleService.generateDrl(modelService);
                 if (CharSequenceUtil.isEmpty(drl)){

@@ -1314,6 +1314,12 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         return setting;
     }
 
+    @Override
+    public APIResponse<Object> saveOrUpdateModel(ModelInformation modelInformation) {
+        boolean b = this.saveOrUpdate(modelInformation);
+        return b ? APIResponse.success() : APIResponse.failure();
+    }
+
     public ModelInformation toModelInformation(TwinningDefinition twinningDefinition) {
         ModelInformation modelInformation = new ModelInformation();
         modelInformation.setId(twinningDefinition.getId());

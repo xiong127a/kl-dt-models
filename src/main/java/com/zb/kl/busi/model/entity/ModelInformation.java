@@ -56,6 +56,10 @@ public class ModelInformation implements Serializable {
     @TableField("description")
     private String description;
 
+    @Schema(description = "概述（MCP）")
+    @TableField("note")
+    private String note;
+
     /**
      * 孪生体的父菜单ID，一级菜单为-1
     */

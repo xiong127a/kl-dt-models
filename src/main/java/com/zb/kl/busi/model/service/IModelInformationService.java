@@ -160,4 +160,11 @@ public interface IModelInformationService extends IService<ModelInformation> {
     APIResponse<Object> saveModelPropertySetting(ModelPropertySetting setting);
 
     ModelPropertySetting getModelPropertySetting(String abilityCode, String twinCode);
+
+    /**
+     * 新增或者更新模型概述
+     * @param modelInformation 模型信息
+     * @return 响应
+     */
+    APIResponse<Object> saveOrUpdateModel(ModelInformation modelInformation);
 }
