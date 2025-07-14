@@ -22,7 +22,10 @@ import com.zb.kl.util.tree.Node;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.StringToClassMapItem;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -166,7 +169,27 @@ public class ModelInformationController {
         return response;
     }
 
-    @Operation(summary = "新增或保存概述（MCP）",description = "模型概述（MCP）的新增或者保存接口")
+    @Operation(summary = "新增或保存概述（MCP）",description = "模型概述（MCP）的新增或者保存接口", requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            description = "模型信息，包括模型id和概述",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(
+                            type = "object",
+                            requiredProperties = {"id", "note"},
+                            properties = {
+                                    @StringToClassMapItem(
+                                            key = "id",
+                                            value = String.class
+                                    ),
+                                    @StringToClassMapItem(
+                                            key = "note",
+                                            value = String.class
+                                    )
+                            }
+                    )
+            )
+    ))
     @PostMapping(value = "/saveOrUpdateModel")
     public APIResponse<Object> saveOrUpdateModel(@RequestBody ModelInformation modelInformation){
         log.info("ModelInformationController.saveOrUpdateModel:模型概述（MCP）的新增或者保存接口请求参数为:{}", JSONObject.toJSONString(modelInformation));

@@ -10,8 +10,12 @@ import com.zb.kl.busi.model.service.IModelServiceService;
 import com.zb.kl.common.APIResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.StringToClassMapItem;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Nullable;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -69,20 +73,22 @@ public class ModelServiceController {
                     @Parameter(name = "search", description = "搜索关键字（名称、编码、描述）", required = false, example = "小学", in = ParameterIn.QUERY),
                     @Parameter(name = "originType", description = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）", required = false, example = "UserDef", in = ParameterIn.QUERY),
                     @Parameter(name = "processType", description = "辅助代码类型（js、drools）", required = false, example = "js", in = ParameterIn.QUERY),
+                    @Parameter(name = "externalMcp", description = "MCP是否对外", required = false, example = "false", in = ParameterIn.QUERY),
                     @Parameter(name = "current", description = "当前页", required = true, example = "1", in = ParameterIn.QUERY),
                     @Parameter(name = "size", description = "页大小", required = true, example = "20", in = ParameterIn.QUERY)
             }
     )
     @GetMapping(value = "/getModelServiceFullPageList")
     public APIResponse<IPage<ModelServiceVo>> getModelServiceFullPageList(String modelId,
-                                                                    String search,
-                                                                    String sourceType,
-                                                                    String processType,
+                                                                    @Nullable String search,
+                                                                    @Nullable String sourceType,
+                                                                    @Nullable String processType,
+                                                                    @Nullable Boolean externalMcp,
                                                                     @RequestParam(value = "current", defaultValue = "0") long current,
                                                                     @RequestParam(value = "size", defaultValue = "20") long size){
         log.info("ModelServiceController.getModelServiceFullPageList:服务（孪生体、数字模型等）的分页查询列表请求参数为: modelId:{}，search:{}，sourceType:{}，processType:{}，current:{}，size:{}", modelId, search, sourceType, processType, current, size);
         APIResponse<IPage<ModelServiceVo>> response = new APIResponse<>();
-        response = modelServiceService.getModelServiceFullPageList(modelId, search, sourceType, processType, current, size);
+        response = modelServiceService.getModelServiceFullPageList(modelId, search, sourceType, processType, externalMcp, current, size);
         log.info("ModelServiceController.getModelServiceFullPageList:服务（孪生体、数字模型等）的分页查询列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -109,12 +115,13 @@ public class ModelServiceController {
     )
     @GetMapping(value = "/getModelServiceFullList")
     public APIResponse<List<ModelServiceVo>> getModelServiceFullList(String modelId,
-                                                                        String search,
-                                                                        String sourceType,
-                                                                        String processType){
+                                                                     @Nullable String search,
+                                                                     @Nullable String sourceType,
+                                                                     @Nullable String processType,
+                                                                     @Nullable Boolean externalMcp){
         log.info("ModelServiceController.getModelServiceFullList:服务（孪生体、数字模型等）的查询构建后的完整服务列表请求参数为: modelId:{}，search:{}，sourceType:{}，processType:{}", modelId, search, sourceType, processType);
         APIResponse<List<ModelServiceVo>> response = new APIResponse<>();
-        response = modelServiceService.getModelServiceFullList(modelId, search, sourceType, processType);
+        response = modelServiceService.getModelServiceFullList(modelId, search, sourceType, processType, externalMcp);
         log.info("ModelServiceController.getModelServiceFullList:服务（孪生体、数字模型等）的查询构建后的完整服务列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -142,6 +149,36 @@ public class ModelServiceController {
         APIResponse<Object> response = new APIResponse<>();
         response = modelServiceService.saveOrUpdateModelService(modelServiceVo);
         log.info("ModelServiceController.saveOrUpdate:服务（孪生体、数字模型等）的新增或者保存接口响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @Operation(summary = "保存或更新服务（是否对外）",description = "服务（MCP，是否对外）的保存或更新接口", requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            description = "服务信息，包括服务id和MCP是否对外",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(
+                            type = "object",
+                            requiredProperties = {"id", "external_mcp"},
+                            properties = {
+                                    @StringToClassMapItem(
+                                            key = "id",
+                                            value = String.class
+                                    ),
+                                    @StringToClassMapItem(
+                                            key = "external_mcp",
+                                            value = Boolean.class
+                                    )
+                            }
+                    )
+            )
+    ))
+    @PostMapping(value = "/saveOrUpdateService")
+    public APIResponse<Object> saveOrUpdateService(@RequestBody ModelService modelService){
+        log.info("ModelServiceController.saveOrUpdateService:服务（MCP，是否对外）的保存或更新接口请求参数为:{}", JSONObject.toJSONString(modelService));
+        APIResponse<Object> response;
+        response = modelServiceService.saveOrUpdateService(modelService);
+        log.info("ModelServiceController.saveOrUpdateService:服务（MCP，是否对外）的保存或更新接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

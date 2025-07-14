@@ -80,7 +80,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
     public APIResponse<List<ModelServiceVo>> getModelServiceFullList(String modelId,
                                                                         String search,
                                                                         String sourceType,
-                                                                        String processType) {
+                                                                        String processType, Boolean externalMcp) {
         log.info("ModelServiceServiceImpl.getModelServiceFullList,服务（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{},{}", modelId, search, sourceType, processType);
         List<ModelServiceVo> retList = new ArrayList<>();
         // 获取当前孪生体模型自定义服务（及服务实现）
@@ -162,7 +162,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
             }
         }
         // 搜索筛选
-        retList = serviceFiltration(retList, search, sourceType, processType);
+        retList = serviceFiltration(retList, search, sourceType, processType, externalMcp);
         // 填充所属能力中心
         retList.forEach(e -> {
             List<ModelServiceSupport> modelServiceSupportList = serviceSupportService.listByCondition(e.getId(), null);
@@ -175,7 +175,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
         return APIResponse.success(retList);
     }
 
-    private List<ModelServiceVo> serviceFiltration(List<ModelServiceVo> list, String search, String sourceType, String processType) {
+    private List<ModelServiceVo> serviceFiltration(List<ModelServiceVo> list, String search, String sourceType, String processType, Boolean externalMcp) {
         if (StrUtil.isNotEmpty(search)) {
             list = list.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
         }
@@ -184,6 +184,9 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
         }
         if (StrUtil.isNotEmpty(processType)) {
             list = list.stream().filter(e -> e.getProcessType().equalsIgnoreCase(processType)).toList();
+        }
+        if (externalMcp != null) {
+            list = list.stream().filter(e -> e.getExternalMcp().equals(externalMcp)).toList();
         }
         return list;
     }
@@ -240,8 +243,8 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
     }
 
     @Override
-    public APIResponse<IPage<ModelServiceVo>> getModelServiceFullPageList(String modelId, String search, String sourceType, String processType, long current, long size) {
-        APIResponse<List<ModelServiceVo>> response = getModelServiceFullList(modelId, search, sourceType, processType);
+    public APIResponse<IPage<ModelServiceVo>> getModelServiceFullPageList(String modelId, String search, String sourceType, String processType, Boolean externalMcp, long current, long size) {
+        APIResponse<List<ModelServiceVo>> response = getModelServiceFullList(modelId, search, sourceType, processType, externalMcp);
         return APIResponse.success(PageUtils.pageList(response.getData(), current, size));
     }
 
@@ -500,6 +503,12 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
         LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelService::getModelId, modelId);
         return this.list(wrapper);
+    }
+
+    @Override
+    public APIResponse<Object> saveOrUpdateService(ModelService modelService) {
+        boolean b = this.saveOrUpdate(modelService);
+        return b ? APIResponse.success() : APIResponse.failure();
     }
 
     @Override
