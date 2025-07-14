@@ -1317,7 +1317,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     @Override
     public APIResponse<Object> saveOrUpdateModel(ModelInformation modelInformation) {
         boolean b = this.saveOrUpdate(modelInformation);
-        return b ? APIResponse.success() : APIResponse.failure();
+        return b ? APIResponse.success(modelInformation.getId()) : APIResponse.failure();
     }
 
     public ModelInformation toModelInformation(TwinningDefinition twinningDefinition) {

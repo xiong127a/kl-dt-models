@@ -508,7 +508,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
     @Override
     public APIResponse<Object> saveOrUpdateService(ModelService modelService) {
         boolean b = this.saveOrUpdate(modelService);
-        return b ? APIResponse.success() : APIResponse.failure();
+        return b ? APIResponse.success(modelService.getModelId()) : APIResponse.failure();
     }
 
     @Override
