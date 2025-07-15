@@ -106,7 +106,7 @@ public class ModelService extends ModelBaseEntity {
 
     @Schema(description = "对外服务（MCP，是否对外开放服务，0:否  1:是）")
     @TableField("external_mcp")
-    private Boolean externalMcp = false;
+    private Boolean externalMcp;
 
     /**
      * 扩展信息
