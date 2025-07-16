@@ -34,7 +34,7 @@ public interface IModelServiceService extends IModelCommonService<ModelService> 
      * @param modelId 孪生体模型id
      * @return 完整服务列表
      */
-    APIResponse<List<ModelServiceVo>> getModelServiceFullList(String modelId, String search, String sourceType, String processType, Boolean externalMcp);
+    APIResponse<List<ModelServiceVo>> getModelServiceFullList(String modelId, String search, String sourceType, String processType, Boolean externalMcp, String category);
 
     /**
      * 分页查询列表
@@ -55,11 +55,12 @@ public interface IModelServiceService extends IModelCommonService<ModelService> 
      * @param sourceType 来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）
      * @param processType 辅助代码类型（js、drools）
      * @param externalMcp MCP 是否对外
+     * @param category 所属分类
      * @param current 当前页
      * @param size 页大小
      * @return 列表
      */
-    APIResponse<IPage<ModelServiceVo>> getModelServiceFullPageList(String modelId, String search, String sourceType, String processType, Boolean externalMcp, long current, long size);
+    APIResponse<IPage<ModelServiceVo>> getModelServiceFullPageList(String modelId, String search, String sourceType, String processType, Boolean externalMcp, String category, long current, long size);
 
     /**
      * 按条件查询列表
@@ -116,4 +117,10 @@ public interface IModelServiceService extends IModelCommonService<ModelService> 
      * @return 是否成功
      */
     APIResponse<Object> saveOrUpdateService(ModelService modelService);
+
+    /**
+     * 获取服务分类列表
+     * @return 响应
+     */
+    APIResponse<Object> categories();
 }

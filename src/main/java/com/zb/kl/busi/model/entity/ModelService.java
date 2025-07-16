@@ -131,4 +131,11 @@ public class ModelService extends ModelBaseEntity {
     @Schema(description = "来源模型code（关联model_information表code），可能会有内置模型code")
     @TableField("source_code")
     private String sourceCode;
+
+    /**
+     * 分类
+     */
+    @Schema(description = "所属分类")
+    @TableField("category")
+    private String category;
 }

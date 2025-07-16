@@ -1069,6 +1069,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             serviceDefinition.setName(modelService.getName());
             serviceDefinition.setCode(modelService.getCode());
             serviceDefinition.setDescription(modelService.getDescription());
+            serviceDefinition.setCategory(modelService.getCategory() == null ? CategoryType.UNKNOWN : modelService.getCategory());
             serviceDefinition.setCreateTime(modelService.getCreateTime());
             serviceDefinition.setUpdateTime(modelService.getUpdateTime());
             Map<String, Object> extraInfoMap = JSON.parseObject(modelService.getExtraInfo(), Map.class);

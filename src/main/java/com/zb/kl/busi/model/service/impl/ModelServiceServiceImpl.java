@@ -28,6 +28,7 @@ import com.zb.kl.kldtmetadata.metadata.FieldDefinition;
 import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
 import com.zb.kl.kldtmetadata.metadata.ServiceImplementationDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.types.CategoryType;
 import com.zb.kl.kldtmetadata.types.DataType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.util.PageUtils;
@@ -80,8 +81,10 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
     public APIResponse<List<ModelServiceVo>> getModelServiceFullList(String modelId,
                                                                         String search,
                                                                         String sourceType,
-                                                                        String processType, Boolean externalMcp) {
-        log.info("ModelServiceServiceImpl.getModelServiceFullList,服务（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{},{}", modelId, search, sourceType, processType);
+                                                                        String processType,
+                                                                        Boolean externalMcp,
+                                                                        String category) {
+        log.info("ModelServiceServiceImpl.getModelServiceFullList,服务（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{},{},{},{}", modelId, search, sourceType, processType, externalMcp, category);
         List<ModelServiceVo> retList = new ArrayList<>();
         // 获取当前孪生体模型自定义服务（及服务实现）
         LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
@@ -120,6 +123,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
                 serviceVo.setName(serviceDefinition.getName());
                 serviceVo.setCode(serviceDefinition.getCode());
                 serviceVo.setDescription(serviceDefinition.getDescription());
+                serviceVo.setCategory(serviceDefinition.getCategory());
 //                serviceVo.setModelId(definition.getId());
                 // 来源
                 serviceVo.setSourceType(serviceDefinition.getSourceType());
@@ -162,7 +166,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
             }
         }
         // 搜索筛选
-        retList = serviceFiltration(retList, search, sourceType, processType, externalMcp);
+        retList = serviceFiltration(retList, search, sourceType, processType, externalMcp, category);
         // 填充所属能力中心
         retList.forEach(e -> {
             List<ModelServiceSupport> modelServiceSupportList = serviceSupportService.listByCondition(e.getId(), null);
@@ -175,7 +179,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
         return APIResponse.success(retList);
     }
 
-    private List<ModelServiceVo> serviceFiltration(List<ModelServiceVo> list, String search, String sourceType, String processType, Boolean externalMcp) {
+    private List<ModelServiceVo> serviceFiltration(List<ModelServiceVo> list, String search, String sourceType, String processType, Boolean externalMcp, String category) {
         if (StrUtil.isNotEmpty(search)) {
             list = list.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
         }
@@ -187,6 +191,11 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
         }
         if (externalMcp != null) {
             list = list.stream().filter(e -> e.getExternalMcp().equals(externalMcp)).toList();
+        }
+        if (category != null) {
+            list = list.stream().filter(e ->
+                e.getCategory().equalsIgnoreCase(category)
+            ).toList();
         }
         return list;
     }
@@ -243,8 +252,8 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
     }
 
     @Override
-    public APIResponse<IPage<ModelServiceVo>> getModelServiceFullPageList(String modelId, String search, String sourceType, String processType, Boolean externalMcp, long current, long size) {
-        APIResponse<List<ModelServiceVo>> response = getModelServiceFullList(modelId, search, sourceType, processType, externalMcp);
+    public APIResponse<IPage<ModelServiceVo>> getModelServiceFullPageList(String modelId, String search, String sourceType, String processType, Boolean externalMcp, String category, long current, long size) {
+        APIResponse<List<ModelServiceVo>> response = getModelServiceFullList(modelId, search, sourceType, processType, externalMcp, category);
         return APIResponse.success(PageUtils.pageList(response.getData(), current, size));
     }
 
@@ -520,5 +529,20 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
             }
         }
         return super.check(modelElementVo);
+    }
+
+    @Override
+    public APIResponse<Object> categories() {
+        LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(ModelService::getCategory);
+        wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
+        List<ModelService> modelServiceList = this.list(wrapper);
+        List<String> categoryList = new ArrayList<>();
+        if (CollectionUtils.isNotEmpty(modelServiceList)) {
+            categoryList = modelServiceList.stream().map(ModelService::getCategory).distinct().collect(Collectors.toList());
+        }
+        categoryList.addAll(new ArrayList<>(CategoryType.ALL));
+        categoryList = categoryList.stream().distinct().toList();
+        return APIResponse.success(categoryList);
     }
 }

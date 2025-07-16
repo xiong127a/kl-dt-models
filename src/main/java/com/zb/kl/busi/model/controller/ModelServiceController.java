@@ -8,6 +8,7 @@ import com.zb.kl.busi.model.entity.ModelService;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.busi.model.service.IModelServiceService;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtmetadata.types.CategoryType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.StringToClassMapItem;
@@ -74,6 +75,7 @@ public class ModelServiceController {
                     @Parameter(name = "originType", description = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）", required = false, example = "UserDef", in = ParameterIn.QUERY),
                     @Parameter(name = "processType", description = "辅助代码类型（js、drools）", required = false, example = "js", in = ParameterIn.QUERY),
                     @Parameter(name = "externalMcp", description = "MCP是否对外", required = false, example = "false", in = ParameterIn.QUERY),
+                    @Parameter(name = "category", description = "所属分类", required = false, example = CategoryType.UNKNOWN, in = ParameterIn.QUERY),
                     @Parameter(name = "current", description = "当前页", required = true, example = "1", in = ParameterIn.QUERY),
                     @Parameter(name = "size", description = "页大小", required = true, example = "20", in = ParameterIn.QUERY)
             }
@@ -84,11 +86,12 @@ public class ModelServiceController {
                                                                     @Nullable String sourceType,
                                                                     @Nullable String processType,
                                                                     @Nullable Boolean externalMcp,
+                                                                    @Nullable String category,
                                                                     @RequestParam(value = "current", defaultValue = "0") long current,
                                                                     @RequestParam(value = "size", defaultValue = "20") long size){
-        log.info("ModelServiceController.getModelServiceFullPageList:服务（孪生体、数字模型等）的分页查询列表请求参数为: modelId:{}，search:{}，sourceType:{}，processType:{}，current:{}，size:{}", modelId, search, sourceType, processType, current, size);
+        log.info("ModelServiceController.getModelServiceFullPageList:服务（孪生体、数字模型等）的分页查询列表请求参数为: modelId:{}，search:{}，sourceType:{}，processType:{}，externalMcp:{}，category:{}，current:{}，size:{}", modelId, search, sourceType, processType, externalMcp, category, current, size);
         APIResponse<IPage<ModelServiceVo>> response = new APIResponse<>();
-        response = modelServiceService.getModelServiceFullPageList(modelId, search, sourceType, processType, externalMcp, current, size);
+        response = modelServiceService.getModelServiceFullPageList(modelId, search, sourceType, processType, externalMcp, category, current, size);
         log.info("ModelServiceController.getModelServiceFullPageList:服务（孪生体、数字模型等）的分页查询列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -118,10 +121,11 @@ public class ModelServiceController {
                                                                      @Nullable String search,
                                                                      @Nullable String sourceType,
                                                                      @Nullable String processType,
-                                                                     @Nullable Boolean externalMcp){
-        log.info("ModelServiceController.getModelServiceFullList:服务（孪生体、数字模型等）的查询构建后的完整服务列表请求参数为: modelId:{}，search:{}，sourceType:{}，processType:{}", modelId, search, sourceType, processType);
+                                                                     @Nullable Boolean externalMcp,
+                                                                     @Nullable String category){
+        log.info("ModelServiceController.getModelServiceFullList:服务（孪生体、数字模型等）的查询构建后的完整服务列表请求参数为: modelId:{}，search:{}，sourceType:{}，processType:{}，sourceType:{}，processType:{}", modelId, search, sourceType, processType, externalMcp, category);
         APIResponse<List<ModelServiceVo>> response = new APIResponse<>();
-        response = modelServiceService.getModelServiceFullList(modelId, search, sourceType, processType, externalMcp);
+        response = modelServiceService.getModelServiceFullList(modelId, search, sourceType, processType, externalMcp, category);
         log.info("ModelServiceController.getModelServiceFullList:服务（孪生体、数字模型等）的查询构建后的完整服务列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -207,6 +211,13 @@ public class ModelServiceController {
         log.info("ModelServiceController.external:服务（孪生体、数字模型等）的新增或者保存接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
-   
+
+    @Operation(summary = "所属分类列表",description = "服务所属分类列表")
+    @GetMapping(value = "/categories")
+    public APIResponse<Object> categories(){
+        APIResponse<Object> response = modelServiceService.categories();
+        log.info("ModelServiceController.categories:服务所属分类列表响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
 
 }
