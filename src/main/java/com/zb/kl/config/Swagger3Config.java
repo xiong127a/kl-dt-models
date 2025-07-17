@@ -21,7 +21,7 @@ public class Swagger3Config {
     @Bean
     public OpenAPI springShopOpenAPI() {
         return new OpenAPI()
-                .info(new Info().title("Swagger3")
+                .info(new Info().title("模型定义")
                         .description("Swagger3 Spring Boot 3.0 application")
                         .version("v0.0.1")
                         .license(new License().name("Apache 2.0").url("http://springdoc.org")))

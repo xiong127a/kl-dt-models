@@ -48,7 +48,7 @@ sa-token:
     servicecode: kl_intelligence_platform
     public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCTvafiUkrl+7qUdVBt7uhUtaO/wjgiySRtqj7gcpqYlBqDelXhOsNdZUCuyzas1/rrdOmQ7jyKgjy04DGZbPhiCJ3CU/DLD3dE9zwwoDsQw+eRVOrlnphkV2SKM5iouMuis3+WVKRdj4vX0vqIPS9ZIAgHM7mr0ig8Hma2rjiBrQIDAQAB
 #    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs","/v3/api-docs","/login"]
-    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.js","/swagger-resources","/v2/api-docs/**","/v3/api-docs/**","/v3/**","/webjars/**","/swagger-ui/**","/login"]
+    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.js","/swagger-resources/**","/v2/api-docs/**","/v3/api-docs/**","/v3/**","/webjars/**","/swagger-ui/**","/login","/doc.html"]
     # 前端不同域 + 后端不同 Redis（server端的redis和业务接入的client端的redis不同）	需要打开此开关，使用Http请求获取会话
     # 若此处设置为false，下述两处redis的配置同单点登录server不是同一个的话，会报错！！！最常见的就是登陆成功，显示token无效
     isHttp: true
@@ -158,4 +158,6 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     enabled: true
-    path: /doc.html
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
