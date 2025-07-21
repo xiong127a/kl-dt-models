@@ -165,14 +165,14 @@ public class ModelServiceController {
                     mediaType = "application/json",
                     schema = @Schema(
                             type = "object",
-                            requiredProperties = {"id", "external_mcp"},
+                            requiredProperties = {"id", "externalMcp"},
                             properties = {
                                     @StringToClassMapItem(
                                             key = "id",
                                             value = String.class
                                     ),
                                     @StringToClassMapItem(
-                                            key = "external_mcp",
+                                            key = "externalMcp",
                                             value = Boolean.class
                                     )
                             }

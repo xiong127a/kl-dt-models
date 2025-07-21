@@ -192,9 +192,9 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
         if (externalMcp != null) {
             list = list.stream().filter(e -> e.getExternalMcp() != null && e.getExternalMcp().equals(externalMcp)).toList();
         }
-        if (category != null) {
+        if (StrUtil.isNotEmpty(category)) {
             list = list.stream().filter(e ->
-                e.getCategory().equalsIgnoreCase(category)
+                    StrUtil.isNotEmpty(e.getCategory()) && e.getCategory().equalsIgnoreCase(category)
             ).toList();
         }
         return list;
@@ -315,6 +315,12 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
                 modelService.setCreateTime(LocalDateTime.now());
                 modelService.setUpdateTime(LocalDateTime.now());
                 modelService.setSourceType(OriginType.UserDef.name());
+                if (modelService.getExternalMcp() == null) {
+                    modelService.setExternalMcp(false);
+                }
+                if (modelService.getCategory() == null) {
+                    modelService.setCategory(CategoryType.UNKNOWN);
+                }
                 ModelInformation modelInformation = informationService.getById(modelService.getModelId());
                 if (modelInformation != null) {
                     modelService.setSourceCode(modelInformation.getCode());
