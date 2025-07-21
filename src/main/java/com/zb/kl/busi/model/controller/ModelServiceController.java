@@ -113,7 +113,9 @@ public class ModelServiceController {
                     @Parameter(name = "modelId", description = "模型id", required = true, example = "44d41970353849fd816352badbfc1017", in = ParameterIn.QUERY),
                     @Parameter(name = "search", description = "搜索关键字（名称、编码、描述）", required = false, example = "小学", in = ParameterIn.QUERY),
                     @Parameter(name = "sourceType", description = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）", required = false, example = "UserDef", in = ParameterIn.QUERY),
-                    @Parameter(name = "processType", description = "辅助代码类型（js、drools）", required = false, example = "js", in = ParameterIn.QUERY)
+                    @Parameter(name = "processType", description = "辅助代码类型（js、drools）", required = false, example = "js", in = ParameterIn.QUERY),
+                    @Parameter(name = "externalMcp", description = "MCP是否对外", required = false, example = "false", in = ParameterIn.QUERY),
+                    @Parameter(name = "category", description = "所属分类", required = false, example = CategoryType.UNKNOWN, in = ParameterIn.QUERY),
             }
     )
     @GetMapping(value = "/getModelServiceFullList")
