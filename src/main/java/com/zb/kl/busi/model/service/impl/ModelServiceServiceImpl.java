@@ -190,7 +190,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
             list = list.stream().filter(e -> e.getProcessType().equalsIgnoreCase(processType)).toList();
         }
         if (externalMcp != null) {
-            list = list.stream().filter(e -> e.getExternalMcp().equals(externalMcp)).toList();
+            list = list.stream().filter(e -> e.getExternalMcp() != null && e.getExternalMcp().equals(externalMcp)).toList();
         }
         if (category != null) {
             list = list.stream().filter(e ->
