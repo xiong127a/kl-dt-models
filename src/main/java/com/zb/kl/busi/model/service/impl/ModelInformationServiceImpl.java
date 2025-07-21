@@ -685,9 +685,15 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         // ---孪生体模型发布---
         log.info("ModelInformationServiceImpl.release:孪生体模型发布:id:{}", id);
         if (StrUtil.isEmpty(id)) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "发布的模型id不能为空！");
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "[发布失败] 模型id不能为空！");
+        }
+        if (ModelType.DigitalTwin.name().equals(id)) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "[发布失败] 根模型（DigitalTwin）不能发布！");
         }
         TwinningDefinition definition = this.definition(id);
+        if (definition == null) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "[发布失败] 当前模型（或其父）不存在！");
+        }
         String modelJson = JSON.toJSONString(definition, SerializerFeature.DisableCircularReferenceDetect);
         log.info("ModelInformationServiceImpl.release:孪生体模型完整定义发布:modelJson:{}", modelJson);
         APIResponse<Object> releaseResp = twinningClient.release(modelJson);
@@ -695,7 +701,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         if (!ResponseCode.SUCCESS.getCode().equals(releaseResp.getCode())) {
             String msg = "The parent twin does not exist!";
             if (msg.equals(releaseResp.getMsg())) {
-                releaseResp.setMsg("该孪生体的父孪生体未发布！请先发布父孪生体！");
+                releaseResp.setMsg("[发布失败] 该孪生体的父孪生体未发布！请先发布父孪生体！");
             }
             return releaseResp;
         }
@@ -1010,7 +1016,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         TwinningDefinition definition = new TwinningDefinition();
         // 孪生体模型基础信息
         ModelInformation modelInformation = this.getById(id);
-        if (modelInformation == null) {
+        if (modelInformation == null || ModelType.DigitalTwin.name().equals(modelInformation.getId())) {
             return null;
         }
         definition.setId(modelInformation.getId());
