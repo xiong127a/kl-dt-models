@@ -339,7 +339,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
             }
             boolean flag = this.saveOrUpdate(modelService);
             if(flag){
-                response=APIResponse.success(0,"成功!", modelService.getModelId());
+                response=APIResponse.success(0,"成功!", modelService.getModelId() + "," + modelService.getId());
             }else {
                 response=APIResponse.failure(1,"失败!");
             }

@@ -190,7 +190,8 @@ public class TwinningReleaseAspect {
                 log.error("孪生体发布切面的返回值未包含孪生体ID.");
                 return;
             }
-            String modelId = (String) data;
+            String[] split = ((String) data).split(",");
+            String modelId = split[0];
             APIResponse<Object> respRelease = modelInformationService.release(modelId);
             if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
                 throw new GlobalException(respRelease.getMsg());
