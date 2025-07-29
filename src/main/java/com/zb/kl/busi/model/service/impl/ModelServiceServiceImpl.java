@@ -9,19 +9,24 @@ import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.model.entity.*;
-import com.zb.kl.busi.model.service.*;
+import com.zb.kl.busi.model.mapper.ModelServiceMapper;
+import com.zb.kl.busi.model.service.IModelInformationService;
+import com.zb.kl.busi.model.service.IModelServiceInfoService;
+import com.zb.kl.busi.model.service.IModelServiceService;
+import com.zb.kl.busi.model.service.IModelServiceSupportService;
 import com.zb.kl.busi.model.vo.ModelServiceExternalVo;
 import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
-import com.zb.kl.busi.model.mapper.ModelServiceMapper;
 import com.zb.kl.busi.twinArrange.enums.ProcessTypeEnum;
 import com.zb.kl.busi.twinArrange.service.RuleService;
 import com.zb.kl.client.BuilderTwinningClient;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.FieldDefinition;
@@ -33,21 +38,18 @@ import com.zb.kl.kldtmetadata.types.DataType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.util.PageUtils;
 import com.zb.kl.util.UuidUtil;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.zb.kl.common.APIResponse;
-
-import jakarta.annotation.Resource;
 
 /**
  * <p>
@@ -522,8 +524,9 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
 
     @Override
     public APIResponse<Object> saveOrUpdateService(ModelService modelService) {
-        boolean b = this.saveOrUpdate(modelService);
-        return b ? APIResponse.success(modelService.getModelId()) : APIResponse.failure();
+        this.saveOrUpdate(modelService);
+        ModelService modelServiceResult = this.getById(modelService.getId());
+        return APIResponse.success(0,"成功!", modelServiceResult.getModelId() + "," + modelServiceResult.getId());
     }
 
     @Override
