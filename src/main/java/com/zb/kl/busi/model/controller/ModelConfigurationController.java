@@ -141,7 +141,22 @@ public class ModelConfigurationController {
         return response;
     }
 
-
+    @Operation(
+            summary = "预览",
+            description = "配置可视化接口",
+            parameters = {
+                    @Parameter(name = "modelId", description = "模型id", required = true, example = "ToolAgent", in = ParameterIn.QUERY),
+                    @Parameter(name = "confCode", description = "配置code", required = true, example = "prompt", in = ParameterIn.QUERY)
+            }
+    )
+    @GetMapping(value = "/preview")
+    public APIResponse<Object> preview(String modelId, String confCode){
+        log.info("ModelConfigurationController.preview:模型（孪生体模型）配置的预览接口请求参数为:: modelId:{}, confCode:{}", modelId, confCode);
+        APIResponse<Object> response;
+        response = modelConfigurationService.preview(modelId, confCode);
+        log.info("ModelConfigurationController.preview:模型（孪生体模型）配置的预览接口响应结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
    
 
 }

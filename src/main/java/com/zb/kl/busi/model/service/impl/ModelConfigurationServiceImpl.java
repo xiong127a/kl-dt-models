@@ -23,9 +23,16 @@ import com.zb.kl.client.BuilderTwinningClient;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
 import com.zb.kl.kldtmetadata.metadata.ConfigurationTableDefinition;
+import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
 import com.zb.kl.kldtmetadata.metadata.FieldDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.model.ConfigurationTableDataSet;
+import com.zb.kl.kldtmetadata.types.DataSet;
+import com.zb.kl.kldtmetadata.types.DataType;
 import com.zb.kl.kldtmetadata.types.OriginType;
+import com.zb.kl.kldtmetadata.types.basictypes.BasicArray;
+import com.zb.kl.kldtmetadata.types.basictypes.IBasicType;
+import com.zb.kl.kldtmetadata.types.collections.KVCollection;
 import com.zb.kl.util.PageUtils;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import lombok.extern.slf4j.Slf4j;
@@ -35,10 +42,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -324,5 +328,68 @@ public class ModelConfigurationServiceImpl extends ModelCommonServiceImpl<ModelC
         return response;
     }
 
-  
+    @Override
+    public APIResponse<Object> preview(String modelId, String confCode) {
+        log.info("ModelConfigurationServiceImpl.preview, 模型（孪生体模型）配置的预览接口请求参数为:: modelId:{}, confCode:{}", modelId, confCode);
+        if (StrUtil.isNotBlank(modelId)) {
+            TwinningDefinition twinDef = twinningClient.detail(modelId);
+            List<ConfigurationTableDefinition> configurationTables = twinDef.getConfigurationTables();
+            List<ConfigurationTableDefinition> tmpConfigurationTables = new ArrayList<>();
+            for (ConfigurationTableDefinition configurationTable : configurationTables) {
+                if (configurationTable.getCode().equals(confCode)) {
+                    tmpConfigurationTables.add(configurationTable);
+                }
+            }
+            try {
+                Object retObj = getConfigurationTableDefinition(tmpConfigurationTables);
+                IBasicType returnObject = DataType.convertToPrimitive(retObj, DataType.ARRAY);
+                DataSet dataSet = createDataSetFromPrimitive("result", returnObject);
+                return APIResponse.success(dataSet.toJSONFormatMap());
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        }
+        return APIResponse.failure();
+    }
+
+    private static DataSet createDataSetFromPrimitive(String fieldName, IBasicType value) {
+        if (value.getDataType() == DataType.DATASET) {
+            return (DataSet) value.getValue();
+        }
+
+        DataSchemaDefinition t = new DataSchemaDefinition();
+        //TODO execute method and convert primitive value need name. Need carding optimization
+//        t.addFieldDefinition(new FieldDefinition(fieldName, value.getDataType().name()));
+        t.addFieldDefinition(new FieldDefinition(fieldName, fieldName, fieldName, value.getDataType().name()));
+
+        DataSet table = new DataSet();
+        table.setSchema(t);
+        KVCollection values = new KVCollection();
+        values.put(fieldName, value);
+        table.addRow(values);
+
+        return table;
+    }
+
+    private BasicArray<ConfigurationTableDataSet> getConfigurationTableDefinition(List<ConfigurationTableDefinition> definitions) throws Exception {
+        if(definitions == null || definitions.isEmpty()){
+            return null;
+        }
+        DataSchemaDefinition ds;
+        List<ConfigurationTableDataSet> configs = new ArrayList<>();
+        for(ConfigurationTableDefinition definition : definitions){
+            ConfigurationTableDataSet config = new ConfigurationTableDataSet();
+            config.setCode(definition.getCode()).setName(definition.getName()).setDescription(definition.getDescription())
+                    .setHidden(definition.getHidden()).setMultiRow(definition.getMultiRow()).setOrder(definition.getOrder());
+            // 添加Schema字段定义
+            ds = new DataSchemaDefinition();
+            for (FieldDefinition field : definition.getItems()) {
+                ds.addFieldDefinition(field);
+            }
+            config.setSchema(ds);
+            configs.add(config);
+        }
+
+        return BasicArray.convertFromObject(configs, DataType.DATASET, ConfigurationTableDataSet.class);
+    }
 }

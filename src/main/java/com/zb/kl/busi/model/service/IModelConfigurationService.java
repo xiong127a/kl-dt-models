@@ -76,5 +76,11 @@ public interface IModelConfigurationService extends IService<ModelConfiguration>
      */
     APIResponse<Object> deleteModelConfiguration(String ids);
 
-    
+    /**
+     * 预览
+     * @param modelId 模型id
+     * @param confCode 配置组code
+     * @return 响应
+     */
+    APIResponse<Object> preview(String modelId, String confCode);
 }
