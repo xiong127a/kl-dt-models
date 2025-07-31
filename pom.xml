@@ -86,6 +86,31 @@
             </exclusions>
         </dependency>
         <dependency>
+            <groupId>com.zb.kl</groupId>
+            <artifactId>kl-dt-connector-noah</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.zb.kl</groupId>
+            <artifactId>kl-dt-connector-mysql</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.zb.kl</groupId>
+            <artifactId>kl-dt-connector-kafka</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.zb.kl</groupId>
+            <artifactId>kl-dt-connector-dameng</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.zb.kl</groupId>
+            <artifactId>kl-dt-connector-llm</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+        <dependency>
             <groupId>com.plumelog</groupId>
             <artifactId>plumelog-logback</artifactId>
             <version>3.4.2</version>
