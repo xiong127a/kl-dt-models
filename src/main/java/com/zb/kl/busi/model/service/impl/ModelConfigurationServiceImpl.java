@@ -343,8 +343,10 @@ public class ModelConfigurationServiceImpl extends ModelCommonServiceImpl<ModelC
             try {
                 Object retObj = getConfigurationTableDefinition(tmpConfigurationTables);
                 IBasicType returnObject = DataType.convertToPrimitive(retObj, DataType.ARRAY);
-                DataSet dataSet = createDataSetFromPrimitive("result", returnObject);
-                return APIResponse.success(dataSet.toJSONFormatMap());
+                if (returnObject != null) {
+                    DataSet dataSet = createDataSetFromPrimitive("result", returnObject);
+                    return APIResponse.success(dataSet.toJSONFormatMap());
+                }
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
