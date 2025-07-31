@@ -320,7 +320,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
                 if (modelService.getExternalMcp() == null) {
                     modelService.setExternalMcp(false);
                 }
-                if (modelService.getCategory() == null) {
+                if (StrUtil.isEmpty(modelService.getCategory())) {
                     modelService.setCategory(CategoryType.UNKNOWN);
                 }
                 ModelInformation modelInformation = informationService.getById(modelService.getModelId());
