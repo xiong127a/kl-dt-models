@@ -14,10 +14,12 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.StringToClassMapItem;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Nullable;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
@@ -162,7 +164,7 @@ public class ModelServiceController {
             required = true,
             description = "服务信息，包括服务id和MCP是否对外",
             content = @Content(
-                    mediaType = "application/json",
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(
                             type = "object",
                             requiredProperties = {"externalMcp"},
@@ -184,6 +186,15 @@ public class ModelServiceController {
                                             value = Boolean.class
                                     )
                             }
+                    ),
+                    examples = @ExampleObject(
+                            name = "示例请求",
+                            value = """
+                                    {
+                                        "modelId": "ToolAgent",
+                                        "code": "SERV_t13",
+                                        "externalMcp": true
+                                    }"""
                     )
             )
     ))
