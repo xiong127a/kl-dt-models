@@ -524,9 +524,24 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
 
     @Override
     public APIResponse<Object> saveOrUpdateService(ModelService modelService) {
-        this.saveOrUpdate(modelService);
-        ModelService modelServiceResult = this.getById(modelService.getId());
-        return APIResponse.success(0,"成功!", modelServiceResult.getModelId() + "," + modelServiceResult.getId());
+        if (StrUtil.isEmpty(modelService.getId()) && StrUtil.isNotEmpty(modelService.getModelId()) && StrUtil.isNotEmpty(modelService.getCode()) && modelService.getExternalMcp() != null) {
+            LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelService::getModelId, modelService.getModelId());
+            wrapper.eq(ModelService::getCode, modelService.getCode());
+            List<ModelService> list = this.list(wrapper);
+            if (list.size() == 1) {
+                ModelService tmpService = list.get(0);
+                tmpService.setExternalMcp(modelService.getExternalMcp());
+                this.saveOrUpdate(tmpService);
+                return APIResponse.success(0,"成功!", tmpService.getModelId() + "," + tmpService.getId());
+            } else {
+                return APIResponse.failure();
+            }
+        } else {
+            this.saveOrUpdate(modelService);
+            ModelService modelServiceResult = this.getById(modelService.getId());
+            return APIResponse.success(0, "成功!", modelServiceResult.getModelId() + "," + modelServiceResult.getId());
+        }
     }
 
     @Override
