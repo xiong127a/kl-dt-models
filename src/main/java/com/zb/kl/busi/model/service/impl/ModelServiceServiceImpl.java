@@ -36,6 +36,7 @@ import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.CategoryType;
 import com.zb.kl.kldtmetadata.types.DataType;
 import com.zb.kl.kldtmetadata.types.OriginType;
+import com.zb.kl.kldtmetadata.types.constants.ExtraInfos;
 import com.zb.kl.util.PageUtils;
 import com.zb.kl.util.UuidUtil;
 import jakarta.annotation.Resource;
@@ -154,6 +155,12 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
                 serviceVo.setResponseName(result.getName());
                 serviceVo.setResponseType(result.getDataType());
                 serviceVo.setResponseDescription(result.getDescription());
+                // 扩展信息
+                Map<String, Object> extraInfos = serviceDefinition.getExtraInfos();
+                if (extraInfos != null) {
+                    Object o = extraInfos.get(ExtraInfos.EXTRA_INFO_ISEXTERNALMCP);
+                    serviceVo.setExternalMcp(o == null ? null : (Boolean) o);
+                }
                 if (serviceImplementationDefinition != null) {
                     // 服务类型
                     serviceVo.setProcessType(serviceImplementationDefinition.getProcessType());
