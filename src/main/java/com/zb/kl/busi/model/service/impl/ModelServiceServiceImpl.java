@@ -186,7 +186,12 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
             list = list.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
         }
         if (StrUtil.isNotEmpty(sourceType)) {
-            list = list.stream().filter(e -> e.getSourceType().equalsIgnoreCase(sourceType)).toList();
+            if (sourceType.contains(",")) {
+                String[] sourceTypes = sourceType.split(",");
+                list = list.stream().filter(e -> Arrays.asList(sourceTypes).contains(e.getSourceType())).toList();
+            } else {
+                list = list.stream().filter(e -> e.getSourceType().equalsIgnoreCase(sourceType)).toList();
+            }
         }
         if (StrUtil.isNotEmpty(processType)) {
             list = list.stream().filter(e -> e.getProcessType().equalsIgnoreCase(processType)).toList();
