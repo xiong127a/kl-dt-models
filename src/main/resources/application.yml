@@ -165,6 +165,11 @@ app:
     deleteDataTable: ${app.http.gatewayURL}/instanceTwin/deleteDataTable
     # 网关调用engine普通方法,与孪生体无关
     engine-method-invoke-url: ${app.http.gatewayURL}/gateway/engineMethodInvoke
+    # 应用中心
+    assembly-sync-url: ${twin.assembly-server-prefix}/mManageInfo          # [POST]   应用中心保存
+    assembly-cancel-url: ${twin.assembly-server-prefix}/mManageInfo/%s     # [DELETE] 应用中心内删除
+    assembly-detail-url: ${twin.assembly-server-prefix}/mManageInfo/%s     # [GET]    应用中心内详情
+
 
 out:
   url:

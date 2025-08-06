@@ -1,8 +1,10 @@
 package com.zb.kl.config;
 
+import com.zb.kl.kldtcommons.utils.MinIoUtils;
 import io.minio.MinioClient;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -39,6 +41,11 @@ public class MinioConfig {
                 .endpoint(endpoint)
                 .credentials(accessKey, secretKey)
                 .build();
+    }
+
+    @Bean
+    public MinIoUtils createMinIoUtils(@Autowired MinioClient client) {
+        return new MinIoUtils(client);
     }
 
 }
