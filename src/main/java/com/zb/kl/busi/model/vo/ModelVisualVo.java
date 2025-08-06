@@ -36,6 +36,10 @@ public class ModelVisualVo extends ModelVisual {
     @Schema(description = "发布状态")
     private int publishStatus;
 
+    @TableField(exist = false)
+    @Schema(description = "发布状态")
+    private String imageUrl;
+
     @JsonIgnore
     @JSONField(serialize = false)
     @TableField(exist = false)

@@ -44,7 +44,7 @@ public class ModelVisualController {
     @Operation(summary = "保存或更新", description = "保存或更新")
     @RequestMapping(value = "/saveOrUpdate", method = RequestMethod.POST, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 //    @PostMapping()
-    public APIResponse<Object> saveOrUpdate(ModelVisualVo modelVisualVo, @RequestPart("multipartFile") MultipartFile multipartFile) {
+    public APIResponse<Object> saveOrUpdate(ModelVisualVo modelVisualVo, @RequestPart(value = "multipartFile", required = false) MultipartFile multipartFile) {
         modelVisualVo.setMultipartFile(multipartFile);
         return visualService.saveOrUpdateModelVisual(modelVisualVo);
     }
@@ -65,7 +65,7 @@ public class ModelVisualController {
             }
     )
     @GetMapping(value = "/detail")
-    public APIResponse<ModelVisual> detail(String id){
+    public APIResponse<Object> detail(String id){
         return visualService.detail(id);
     }
 

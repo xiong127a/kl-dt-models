@@ -25,7 +25,7 @@ public interface IModelVisualService extends IService<ModelVisual> {
 
     APIResponse<Object> delete(String ids);
 
-    APIResponse<ModelVisual> detail(String id);
+    APIResponse<Object> detail(String id);
 
     APIResponse<Object> sync(String id);
 

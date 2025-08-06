@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -95,15 +96,14 @@ public class ModelVisualServiceImpl extends ServiceImpl<ModelVisualMapper, Model
             if(StrUtil.isNotBlank(modelVisual.getId())){
                 modelVisual.setUpdateTime(LocalDateTime.now().format(formatter));
                 ModelVisual entity = this.getById(modelVisual.getId());
-                // 删除minio文件
-                if(StrUtil.isNotEmpty(entity.getFileUrl())){
-                    String[] split = entity.getFileUrl().split(",");
-                    if(split.length == 2){
-                        minIoUtils.removeObject(visualBucketName, split[1]);
-                    }
-                    modelVisual.setFileUrl("");
-                }
                 if(modelVisual.getMultipartFile() != null && modelVisual.getMultipartFile().getSize() > 0){
+                    if(StrUtil.isNotEmpty(entity.getFileUrl())){
+                        String[] split = entity.getFileUrl().split(",");
+                        if(split.length == 2){
+                            minIoUtils.removeObject(visualBucketName, split[1]);
+                        }
+                        modelVisual.setFileUrl("");
+                    }
                     resFile = minIoUtils.upload(modelVisual.getMultipartFile(), visualBucketName, MARKDOWN_IMAGE);
                     String path = modelVisual.getMultipartFile().getOriginalFilename() + "," + resFile.getMinFileName();
                     modelVisual.setFileUrl(path);
@@ -140,17 +140,25 @@ public class ModelVisualServiceImpl extends ServiceImpl<ModelVisualMapper, Model
         if (StrUtil.isBlank(modelVisual.getName())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，名称[name]缺失！");
         }
-        if (modelVisual.getMultipartFile() == null) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，请上传缩略图！");
+        if (StrUtil.isEmpty(modelVisual.getModelId())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]缺失！");
         }
+        ModelInformation modelInformation = informationService.getById(modelVisual.getModelId());
+        if (modelInformation == null) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，模型id[modelId]对应模型不存在！");
+        }
+//        if (modelVisual.getMultipartFile() == null) {
+//            return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，请上传缩略图！");
+//        }
         if (StrUtil.isEmpty(modelVisual.getKey())) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，组件Key缺失！");
         }
         APIResponse<Object> resp = APIResponse.success();
         LambdaQueryWrapper<ModelVisual> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelVisual::getModelId, modelVisual.getModelId());
         wrapper.eq(ModelVisual::getName, modelVisual.getName());
         List<ModelVisual> list = this.list(wrapper);
-        if (!list.isEmpty()) {
+        if (list.size() > 1) {
             resp = APIResponse.failure(ResponseCode.FAILED.getCode(), "可视化[" + modelVisual.getName() + "]已存在，请更换！");
         }
         return resp;
@@ -206,16 +214,22 @@ public class ModelVisualServiceImpl extends ServiceImpl<ModelVisualMapper, Model
     }
 
     @Override
-    public APIResponse<ModelVisual> detail(String id) {
-        APIResponse<ModelVisual> response = APIResponse.failure();
+    public APIResponse<Object> detail(String id) {
+        APIResponse<Object> response = APIResponse.failure();
         try {
             log.info("模型可视化详情的请求参数id为:{}", id);
-            ModelVisual modelTag = null;
+            ModelVisual entity = null;
             if (StrUtil.isNotBlank(id)) {
-                modelTag = this.getById(id);
+                entity = this.getById(id);
+                String entityStr = JSON.toJSONString(entity);
+                ModelVisualVo vo = JSON.parseObject(entityStr, ModelVisualVo.class);
+                if (StrUtil.isNotEmpty(vo.getFileUrl()) && vo.getFileUrl().contains(",")) {
+                    String[] split = vo.getFileUrl().split(",");
+                    vo.setImageUrl(endpoint + "/" + visualBucketName + "/" + split[1]);
+                }
+                response = APIResponse.success(vo);
+                log.info("模型可视化详情的请求参数id为:{}", JSONObject.toJSONString(response));
             }
-            response = APIResponse.success(modelTag);
-            log.info("模型可视化详情的请求参数id为:{}", JSONObject.toJSONString(response));
         } catch (Exception e) {
             log.error("模型可视化详情的请求异常,异常信息为:{}", e.getMessage());
             response = APIResponse.failure(1, "可视化详情异常！");
@@ -374,5 +388,12 @@ public class ModelVisualServiceImpl extends ServiceImpl<ModelVisualMapper, Model
         }
 
         return tempFile;
+    }
+
+    private String getImageUrl(String imageName) {
+        return endpoint + "/" +
+                visualBucketName + "/" +
+                MARKDOWN_IMAGE +
+                imageName;
     }
 }
