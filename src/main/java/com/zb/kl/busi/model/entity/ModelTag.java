@@ -67,7 +67,7 @@ public class ModelTag implements Serializable {
      * 逻辑删除状态 1：未删除；2：已删除
     */
     
-    @Schema(description = "逻辑删除状态 1：未删除；2：已删除")
+    @Schema(description = "逻辑删除状态 0：未删除；1：已删除")
     @TableField("deleted")
     private Boolean deleted;
 
