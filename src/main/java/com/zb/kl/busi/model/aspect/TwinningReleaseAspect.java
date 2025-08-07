@@ -190,13 +190,23 @@ public class TwinningReleaseAspect {
                 log.error("孪生体发布切面的返回值未包含孪生体ID.");
                 return;
             }
+            if (!(data instanceof String)) {
+                log.error("[对象] 孪生体发布切面的返回值未包含孪生体ID.");
+                return;
+            }
             String[] split = ((String) data).split(",");
             String modelId = split[0];
+
+            ModelInformation modelInformation = modelInformationService.getById(modelId);
+            if (modelInformation == null) {
+                log.error("[错误] 指定发布的模型不存在！");
+                return;
+            }
+
             APIResponse<Object> respRelease = modelInformationService.release(modelId);
             if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
                 throw new GlobalException(respRelease.getMsg());
             }
-            ModelInformation modelInformation = modelInformationService.getById(modelId);
             if (!isDel) {
                 //Response<Object> objectResponse = executorService.initTwinServiceByTwinCode(modelInformation.getCode());
                 //改为调用builder

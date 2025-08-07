@@ -78,6 +78,9 @@ public class ModelVisualServiceImpl extends ServiceImpl<ModelVisualMapper, Model
         if (StrUtil.isNotEmpty(vo.getTwinCode())) {
             wrapper.eq(ModelVisual::getTwinCode, vo.getTwinCode());
         }
+        if (StrUtil.isNotEmpty(vo.getModelId())) {
+            wrapper.eq(ModelVisual::getModelId, vo.getModelId());
+        }
         wrapper.orderByDesc(ModelVisual::getCreateTime);
         return this.page(new Page<>(vo.getCurrent(), vo.getSize()), wrapper);
     }
@@ -124,7 +127,8 @@ public class ModelVisualServiceImpl extends ServiceImpl<ModelVisualMapper, Model
             }
             boolean flag = this.saveOrUpdate(modelVisual);
             if(flag){
-                response=APIResponse.success(0,"成功!");
+                ModelVisual data = this.getById(modelVisual.getId());
+                response=APIResponse.success(0,"成功!", data);
             }else {
                 response=APIResponse.failure(1,"失败!");
             }
