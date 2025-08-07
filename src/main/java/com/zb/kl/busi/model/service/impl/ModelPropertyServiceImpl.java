@@ -121,20 +121,26 @@ public class ModelPropertyServiceImpl extends ModelCommonServiceImpl<ModelProper
                 PropertyBindingDefinition propertyBindingDefinition = PropertyBindingMap.get(propertyDefinition.getCode());
 
                 ModelPropertyVo modelPropertyVo = new ModelPropertyVo();
-                modelPropertyVo.setId(propertyDefinition.getId());
-                modelPropertyVo.setName(propertyDefinition.getName());
-                modelPropertyVo.setCode(propertyDefinition.getCode());
-                modelPropertyVo.setDescription(propertyDefinition.getDescription());
-                // 数字模型
-                if (propertyBindingDefinition != null) {
-                    modelPropertyVo.setAspectId(propertyBindingDefinition.getAspectId());
+                if (OriginType.Extension.name().equals(propertyDefinition.getSourceType())) {
+                    ModelProperty entity = this.getById(propertyDefinition.getId());
+                    modelPropertyVo = JSONObject.parseObject(JSONObject.toJSONString(entity), ModelPropertyVo.class);
+                    modelPropertyVo.setSourceType(propertyDefinition.getSourceType());
+                } else {
+                    modelPropertyVo.setId(propertyDefinition.getId());
+                    modelPropertyVo.setName(propertyDefinition.getName());
+                    modelPropertyVo.setCode(propertyDefinition.getCode());
+                    modelPropertyVo.setDescription(propertyDefinition.getDescription());
+                    // 数字模型
+                    if (propertyBindingDefinition != null) {
+                        modelPropertyVo.setAspectId(propertyBindingDefinition.getAspectId());
+                    }
+                    // 来源
+                    modelPropertyVo.setSourceType(propertyDefinition.getSourceType());
+                    modelPropertyVo.setSourceCode(propertyDefinition.getSourceCode());
+                    // 时间
+                    modelPropertyVo.setCreateTime(propertyDefinition.getCreateTime());
+                    modelPropertyVo.setUpdateTime(propertyDefinition.getUpdateTime());
                 }
-                // 来源
-                modelPropertyVo.setSourceType(propertyDefinition.getSourceType());
-                modelPropertyVo.setSourceCode(propertyDefinition.getSourceCode());
-                // 时间
-                modelPropertyVo.setCreateTime(propertyDefinition.getCreateTime());
-                modelPropertyVo.setUpdateTime(propertyDefinition.getUpdateTime());
                 retList.add(modelPropertyVo);
             }
         }
