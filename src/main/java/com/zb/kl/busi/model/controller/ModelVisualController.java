@@ -5,6 +5,7 @@ import com.zb.kl.busi.model.entity.ModelVisual;
 import com.zb.kl.busi.model.service.IModelVisualService;
 import com.zb.kl.busi.model.vo.ModelVisualVo;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.ResponseCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.util.Map;
 
 /**
  * <p>
@@ -69,23 +72,31 @@ public class ModelVisualController {
         return visualService.detail(id);
     }
 
-    @Operation(summary = "同步",description = "可视化同步",
+    @Operation(summary = "同步", description = "可视化同步",
             parameters = {
                     @Parameter(name = "id", description = "主键id", required = true, example = "11", in = ParameterIn.QUERY)
             }
     )
     @PostMapping(value = "/sync")
-    public APIResponse<Object> sync(String id){
+    public APIResponse<Object> sync(@RequestBody Map<String, Object> params) {
+        String id = (String) params.get("id");
+        if (id == null || id.trim().isEmpty()) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "id 参数不能为空");
+        }
         return visualService.sync(id);
     }
 
-    @Operation(summary = "取消",description = "可视化取消",
+    @Operation(summary = "取消", description = "可视化取消",
             parameters = {
                     @Parameter(name = "id", description = "主键id", required = true, example = "11", in = ParameterIn.QUERY)
             }
     )
     @PostMapping(value = "/cancel")
-    public APIResponse<Object> cancel(String id){
+    public APIResponse<Object> cancel(@RequestBody Map<String, Object> params) {
+        String id = (String) params.get("id");
+        if (id == null || id.trim().isEmpty()) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "id 参数不能为空");
+        }
         return visualService.cancel(id);
     }
 
@@ -108,4 +119,18 @@ public class ModelVisualController {
         return APIResponse.success();
     }
 
+
+
+}
+
+class Param {
+    private String id;
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
 }
