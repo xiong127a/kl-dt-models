@@ -332,13 +332,13 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
                 if (modelService.getExternalMcp() == null) {
                     modelService.setExternalMcp(false);
                 }
-                if (StrUtil.isEmpty(modelService.getCategory())) {
-                    modelService.setCategory(CategoryType.UNKNOWN);
-                }
                 ModelInformation modelInformation = informationService.getById(modelService.getModelId());
                 if (modelInformation != null) {
                     modelService.setSourceCode(modelInformation.getCode());
                 }
+            }
+            if (StrUtil.isEmpty(modelService.getCategory())) {
+                modelService.setCategory(CategoryType.UNKNOWN);
             }
             String processType = modelService.getProcessType();
             if (StrUtil.isNotEmpty(processType) && processType.equalsIgnoreCase(ProcessTypeEnum.DROOLS.getDesc())) {
