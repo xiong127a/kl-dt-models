@@ -88,7 +88,7 @@ public class AssemblyClient {
 
     public APIResponse<Object> cancel(String id) {
         log.info("应用中心组件取消的请求参数是:{}", id);
-        String result = httpclient().delete(String.format(cancelUrl, id), null);
+        String result = httpclient().get(String.format(cancelUrl, id), null);
         log.info("应用中心组件取消的响应结果是:{}", result);
         try {
             JSONObject jsonObject = JSON.parseObject(result);
