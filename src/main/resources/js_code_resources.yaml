@@ -4170,6 +4170,37 @@ segments:
            {"array":[{"id":"72f230ef-d2d5-46d3-aead-bbf9d0ed4d7a","code":"ENTITY_test","name":"测试","childNode":null}]}
            注意：
             实际返回的字段和结构可能因系统配置和实体类型而有所不同。建议在使用前先测试查询并检查返回的数据结构。
+
+    - name: sendDataToGateway
+      segment: |
+          // result:BOOLEAN
+          var result = Resources["DigitalTwinEntityService"].sendDataToGateway({
+          	sendType: "1", /* STRING */
+          	content: {} /* JSON [Required] */
+          });
+
+      sample: |
+          说明：
+           sendDataToGateway 方法用于客户端与网关建立SSE连接时,js中执行结果向网关发送数据,同步或异步,网关再将数据通过SSE推送至客户端
+          
+          语法：
+            Resources["DigitalTwinEntityService"].sendDataToGateway({
+                 sendType: "1", /* STRING*/
+                 content: {"key1":"value1","key2":"value2"} /* JSON [Required] */
+             });
+          
+          参数：
+           sendType (字符串)：发送方式：1-同步;2-异步(事件);默认为1-同步。
+          
+          返回值：
+            BOOLEAN 
+            ◦  true：发送成功。
+            ◦  false：发送失败。
+          
+          示例：            
+            {"sendType":"1","content":{"key1":"value1","key2":"value2"}}
+            // result = true
+
   #GeoMultiPolygonServices
   - category: GeoMultiPolygonServices
     segments:
