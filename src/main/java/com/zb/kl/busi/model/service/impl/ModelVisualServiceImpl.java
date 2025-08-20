@@ -306,13 +306,21 @@ public class ModelVisualServiceImpl extends ServiceImpl<ModelVisualMapper, Model
         APIResponse<Object> detailResp = assemblyClient.detail(id);
         if (ResponseCode.SUCCESS.getCode().equals(detailResp.getCode())) {
             JSONObject dataObj = (JSONObject) detailResp.getData();
+            if (dataObj == null) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "[取消失败] 该组件不存在！");
+            }
             int status = dataObj.getIntValue("status");
             if (status == 1) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "[取消失败] 该组件已发布！");
             }
-            return assemblyClient.cancel(id);
+            APIResponse<Object> cancelResp = assemblyClient.cancel(id);
+            if (ResponseCode.SUCCESS.getCode().equals(cancelResp.getCode())) {
+                modelVisual.setStatus(0);
+                this.saveOrUpdate(modelVisual);
+                return APIResponse.success();
+            }
         }
-        return APIResponse.failure(ResponseCode.FAILED.getCode(), "取消失败！");
+        return APIResponse.failure();
     }
 
     @Override

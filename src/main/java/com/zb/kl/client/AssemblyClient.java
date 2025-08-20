@@ -5,6 +5,8 @@ import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.norinrd.gttoken.stp.StpUtil;
+import com.xxl.sso.core.util.UserInfoUtil;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
@@ -49,6 +51,7 @@ public class AssemblyClient {
                 request.form(entry.getKey(), entry.getValue());
             }
         }
+        request.header("Satoken", StpUtil.getTokenValue());
         // 发送请求
         String result;
         try (HttpResponse response = request.execute()) {
@@ -71,6 +74,11 @@ public class AssemblyClient {
 
         log.info("应用中心组件详情的请求参数是:{}", id);
         String result = httpclient().get(String.format(detailUrl, id));
+//        HttpRequest request = HttpRequest.get(String.format(detailUrl, id));
+//        String result;
+//        try (HttpResponse response = request.execute()) {
+//            result = response.body();
+//        }
         log.info("应用中心组件详情的响应结果是:{}", result);
         try {
             JSONObject jsonObject = JSON.parseObject(result);
@@ -88,7 +96,13 @@ public class AssemblyClient {
 
     public APIResponse<Object> cancel(String id) {
         log.info("应用中心组件取消的请求参数是:{}", id);
-        String result = httpclient().get(String.format(cancelUrl, id), null);
+        String result = httpclient().delete(String.format(cancelUrl, id), null);
+//        HttpRequest request = HttpRequest.delete(String.format(cancelUrl, id));
+//        request.header("Satoken", );
+//        String result;
+//        try (HttpResponse response = request.execute()) {
+//            result = response.body();
+//        }
         log.info("应用中心组件取消的响应结果是:{}", result);
         try {
             JSONObject jsonObject = JSON.parseObject(result);
@@ -105,6 +119,11 @@ public class AssemblyClient {
     }
 
     private Httpclient httpclient() {
-        return new Httpclient(new HashMap<>());
+        Map<String, String> tokens = new HashMap<>();
+//        String id = UserInfoUtil.getSessionId();
+        String token = StpUtil.getTokenValue();
+        tokens.put("satoken", token);
+        System.out.println("===token===:"+token);
+        return new Httpclient(tokens);
     }
 }
