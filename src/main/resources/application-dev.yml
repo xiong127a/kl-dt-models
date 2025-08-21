@@ -3,24 +3,28 @@ spring:
     dynamic: # 多数据源配置
       datasource:
         master:
-          url: jdbc:dm://dmHost:5236/kl_dt_models_agent?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
-          driver-class-name: dm.jdbc.driver.DmDriver
-          username: KL_DT_MODELS
-          password: Dmdba@123
+          url: jdbc:mysql://192.168.5.163:3306/kl_dt_models?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          username: kunlun
+          password: Jd2019
         slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
-          url: jdbc:dm://dmHost:5236/kl_dt_models_agent?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
-          driver-class-name: dm.jdbc.driver.DmDriver
-          username: KL_DT_MODELS
-          password: Dmdba@123
+          url: jdbc:mysql://192.168.5.163:3306/kl_dt_models?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          username: kunlun
+          password: Jd2019
   data:
     redis:
-      # 单机配置
-      host: 192.168.6.26   # Redis 主机
-      port: 6379            # Redis 端口
-      database: 0         # 数据库编号（保持不变）
-      password: 'Zb@97531'    # 密码（保持不变）
-      timeout: 3000         # 连接超时（保持不变）
-      # 去掉 cluster 节点列表
+      database: 2
+      password: 'zb@123'
+      timeout: 3000
+      cluster:
+        nodes:
+          - 192.168.5.160:6379
+          - 192.168.5.160:6380
+          - 192.168.5.161:6379
+          - 192.168.5.161:6380
+          - 192.168.5.162:6379
+          - 192.168.5.162:6380
     jedis:
       pool:
         max-active: 100
@@ -39,10 +43,10 @@ sa-token:
     # 是否启用SSO单点登录模式，默认true
     active: true
     #auth-url: http://192.168.1.176:8001/index.html
-    auth-url: http://192.168.6.34:30040/index.html
-    server-url: http://192.168.6.34:30040/sso-server/
+    auth-url: http://192.168.1.176/sso/index.html
+    server-url: http://192.168.1.176:9009/sso-server/
     servicecode: kl_intelligence_platform
-    public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDnR0ro35t8vi9r10aaN1fh6DTmq2XAsCX7yOxyFQsRxHwlsjw79c2iScPVrTqwG9GPKweQE
+    public-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCTvafiUkrl+7qUdVBt7uhUtaO/wjgiySRtqj7gcpqYlBqDelXhOsNdZUCuyzas1/rrdOmQ7jyKgjy04DGZbPhiCJ3CU/DLD3dE9zwwoDsQw+eRVOrlnphkV2SKM5iouMuis3+WVKRdj4vX0vqIPS9ZIAgHM7mr0ig8Hma2rjiBrQIDAQAB
 #    exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.html","/**/*.js","/swagger-resources","/v2/api-docs","/v3/api-docs","/login"]
     exclude-urls: [ "/sso/*","favicon.ico","/**/*.css","/**/*.js","/swagger-resources/**","/v2/api-docs/**","/v3/api-docs/**","/v3/**","/webjars/**","/swagger-ui/**","/login","/doc.html"]
     # 前端不同域 + 后端不同 Redis（server端的redis和业务接入的client端的redis不同）	需要打开此开关，使用Http请求获取会话
@@ -59,10 +63,10 @@ sa-token:
   # 若配置下述alone-redis，则使用下述alone-redis存储信息（不必再配置spring redis）。
   redis-enabled: true
   alone-redis:
-    nodes: 192.168.6.26:6379
-    password: Zb@97531
+    nodes: 192.168.5.160:6379,192.168.5.161:6379,192.168.5.162:6379
+    password: zb@123
     port: 6379
-    database: 8
+    database: 1
     connect-timeout: 10s
     lettuce:
       pool:
@@ -77,26 +81,26 @@ app:
     token: 4a707fde9865025b85022c77d594b4e1
   http:
     #网关服务IP地址
-    gatewayURL: http://192.168.6.34:8081/kl-dt-gateway
+    gatewayURL: http://192.168.18.41:8081/kl-dt-gateway
   # 各服务端口
   port:
     # 执行引擎服务
     kl-dt-engine: 7667
 
 twin:
-  builder-server-prefix: http://192.168.6.34:7887/builder
-  link-info-prefix: http://192.168.6.34:7667/kunlun/dt/api/entity/
-  dolphin-server-prefix: http://192.168.6.34:12345/dolphinscheduler
-  assembly-server-prefix: http://192.168.6.34:9101/klpbcassembly
+   builder-server-prefix: http://192.168.6.87:7887/builder
+   link-info-prefix: http://192.168.6.104:7667/kunlun/dt/api/entity/
+   dolphin-server-prefix: http://192.168.6.104:12345/dolphinscheduler
+   assembly-server-prefix: http://192.168.1.184:9101/klpbcassembly
 
 minio:
-  endpoint: http://192.168.6.34:36201
-  endpointNginx: http://192.168.6.34:36201
+  endpoint: http://192.168.5.224 # http://192.168.1.44
+  endpointNginx: http://192.168.5.224 # http://192.168.1.44
   accessKey: root
   secretKey: 1234qwer #ENC(HygbFzaZ59NmL81vEXbceNXuU2fLGAf3)
   secure: false
   bucketName: digital-twin-icon
-  backupBucketName: digital-twin-backup
+  backupBucketName: digital-twin-backup  # 备份后的数据包存储位置
   multimediaBucketName: digital-twin-multimedia # 属性多媒体文件存储位置
   visualBucketName: digital-twin-visual
 
@@ -113,8 +117,9 @@ backup-restore-config:
     bucketName: digital-twin-icon,digital-twin-multimedia
 
 import-export:
-  root-dir: /tmp/8e026d35a9d64fbf91d1e48e8514649f/
-  temp-package-dir: /tmp/
+  root-dir: d:/tmp/8e026d35a9d64fbf91d1e48e8514649f/
+  temp-package-dir: d:/tmp/
+#  root-dir: /tmp/8e026d35a9d64fbf91d1e48e8514649f
 
 
 magic:
