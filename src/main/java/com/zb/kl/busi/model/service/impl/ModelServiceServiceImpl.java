@@ -591,7 +591,20 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
                         LambdaQueryWrapper<ModelServiceSource> overrideWrapper = new LambdaQueryWrapper<>();
                         overrideWrapper.eq(ModelServiceSource::getServiceId, id);
                         overrideWrapper.eq(ModelServiceSource::getSourceType, OriginType.Override);
+                        List<ModelServiceSource> sourceList = serviceSourceService.list(overrideWrapper);
                         serviceSourceService.remove(overrideWrapper);
+                        // 注意：此时删除重写服务后需要重新发布所属的子模型
+                        for (ModelServiceSource source : sourceList) {
+                            ModelInformation modelInformation = informationService.getById(source.getModelId());
+                            if (modelInformation == null) {
+                                log.error("当前服务实现[id:{}, modelId:{}]所属的模型不存在！请检查！", source.getId(), source.getModelId());
+                                continue;
+                            }
+                            APIResponse<Object> respRelease = informationService.release(source.getModelId());
+                            if (!ResponseCode.SUCCESS.getCode().equals(respRelease.getCode())) {
+                                throw new GlobalException(respRelease.getMsg());
+                            }
+                        }
                         // 删除参数
                         LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
                         wrapper.eq(ModelServiceInfo::getServiceId, id);
