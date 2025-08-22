@@ -23,6 +23,38 @@ import java.util.List;
 @Data
 public class ModelServiceVo extends ModelService implements Serializable {
 
+    /*
+     * 以下字段参考 ModelServiceSource类
+     */
+    @Schema(description = "所属服务id（关联model_service表id）")
+    @TableField(exist = false)
+    private String serviceId;
+    @Schema(description = "自定义源码（自定义服务源码、规则服务源码）")
+    @TableField(exist = false)
+    private String source;
+    @Schema(description = "规则JSON，前端回显规则服务样式")
+    @TableField(exist = false)
+    private String ruleJson;
+    @Schema(description = "辅助代码类型（js、drools）")
+    @TableField(exist = false)
+    private String processType;
+    @Schema(description = "对外服务（是否对外开放服务，0:否  1:是）")
+    @TableField(exist = false)
+    private Boolean external;
+    @Schema(description = "对外服务（MCP，是否对外开放服务，0:否  1:是）")
+    @TableField(exist = false)
+    private Boolean externalMcp;
+    @Schema(description = "扩展信息（JSON）")
+    @TableField(exist = false)
+    private String extraInfo;
+
+    @Schema(description = "服务实现id（model_service_source的id）")
+    @TableField(exist = false)
+    private String implId;
+    @Schema(description = "当前模型id")
+    @TableField(exist = false)
+    private String currModelId;
+
     @TableField(exist = false)
     @Schema(description = "服务信息（参数）")
     private List<ModelServiceInfoVo> serviceInfos ;

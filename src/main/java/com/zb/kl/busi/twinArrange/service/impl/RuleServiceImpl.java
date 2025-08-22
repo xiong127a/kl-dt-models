@@ -11,6 +11,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zb.kl.busi.model.entity.ModelService;
+import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.busi.twinArrange.dto.rule.RuleJsonNode;
 import com.zb.kl.busi.twinArrange.dto.rule.RuleTextDto;
 import com.zb.kl.busi.twinArrange.dto.rule.ValueTypes;
@@ -192,7 +193,7 @@ public class RuleServiceImpl implements RuleService {
         return ruleText;
     }
 
-    public String generateDrl(ModelService modelService) {
+    public String generateDrl(ModelServiceVo modelService) {
         String ruleText = null;
         try {
             String serviceId  = modelService.getId();

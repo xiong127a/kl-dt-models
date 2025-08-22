@@ -2,6 +2,7 @@ package com.zb.kl.busi.twinArrange.service;
 
 
 import com.zb.kl.busi.model.entity.ModelService;
+import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.busi.twinArrange.entity.ArrangeDigitalTwinService;
 
 public interface RuleService {
@@ -18,6 +19,6 @@ public interface RuleService {
      * @param modelService 模型服务
      * @return 规则DRL内容
      */
-    String generateDrl(ModelService modelService);
+    String generateDrl(ModelServiceVo modelService);
 
 }

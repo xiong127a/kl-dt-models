@@ -26,6 +26,7 @@ import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.mapper.ModelInformationMapper;
 import com.zb.kl.busi.model.service.*;
 import com.zb.kl.busi.model.vo.ModelInformationVo;
+import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.busi.schema.entity.SchemaModelInformation;
 import com.zb.kl.busi.schema.service.ISchemaModelInformationService;
 import com.zb.kl.busi.table.entity.TableModelInformation;
@@ -92,6 +93,8 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     private IModelServiceService serviceService;
     @Resource
     private IModelServiceInfoService serviceInfoService;
+    @Resource
+    private IModelServiceSourceService serviceSourceService;
     @Resource
     private IModelRelationService relationService;
     @Resource
@@ -1068,7 +1071,19 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
         List<ServiceDefinition> serviceDefinitionList = new ArrayList<>();
         List<ServiceImplementationDefinition> serviceImplementationDefinitionList = new ArrayList<>();
         List<ModelService> modelServiceList = serviceService.listByModelId(modelInformation.getId());
+        List<ModelServiceVo> modelServiceVoList = new ArrayList<>();
         for (ModelService modelService : modelServiceList) {
+            LambdaQueryWrapper<ModelServiceSource> sourceWrapper = new LambdaQueryWrapper<>();
+            sourceWrapper.eq(ModelServiceSource::getServiceId, modelService.getId());
+            sourceWrapper.eq(ModelServiceSource::getModelId, modelInformation.getId());
+            ModelServiceSource modelServiceSource = serviceSourceService.getOne(sourceWrapper);
+            if (modelServiceSource == null) {
+                continue;
+            }
+            ModelServiceVo modelServiceVo = serviceService.mergeService(modelService, modelServiceSource);
+            modelServiceVoList.add(modelServiceVo);
+        }
+        for (ModelServiceVo modelService : modelServiceVoList) {
             // 服务
             ServiceDefinition serviceDefinition = new ServiceDefinition();
             serviceDefinition.setId(modelService.getId());

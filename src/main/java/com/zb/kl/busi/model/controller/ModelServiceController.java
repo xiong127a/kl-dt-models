@@ -55,14 +55,14 @@ public class ModelServiceController {
             }
     )
     @GetMapping(value = "/getModelServicePageList")
-    public APIResponse<IPage<ModelService>> getModelServicePageList(String modelId,
+    public APIResponse<IPage<ModelServiceVo>> getModelServicePageList(String modelId,
                                                                     String search,
                                                                     String sourceType,
                                                                     String processType,
                                                                     @RequestParam(value = "current", defaultValue = "0") long current,
                                                                     @RequestParam(value = "size", defaultValue = "20") long size){
         log.info("ModelServiceController.getModelServicePageList:服务（孪生体、数字模型等）的分页查询列表请求参数为: modelId:{}，search:{}，sourceType:{}，processType:{}，current:{}，size:{}", modelId, search, sourceType, processType, current, size);
-        APIResponse<IPage<ModelService>> response = new APIResponse<>();
+        APIResponse<IPage<ModelServiceVo>> response = new APIResponse<>();
         response = modelServiceService.getModelServicePageList(modelId, search, sourceType, processType, current, size);
         log.info("ModelServiceController.getModelServicePageList:服务（孪生体、数字模型等）的分页查询列表响应结果为:{}", JSONObject.toJSONString(response));
         return response;
@@ -74,7 +74,7 @@ public class ModelServiceController {
             parameters = {
                     @Parameter(name = "modelId", description = "模型id", required = true, example = "44d41970353849fd816352badbfc1017", in = ParameterIn.QUERY),
                     @Parameter(name = "search", description = "搜索关键字（名称、编码、描述）", required = false, example = "小学", in = ParameterIn.QUERY),
-                    @Parameter(name = "originType", description = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）", required = false, example = "UserDef", in = ParameterIn.QUERY),
+                    @Parameter(name = "sourceType", description = "来源类型（Unknown：未知, Builtin：内置, UserDef：自定义, Extension：扩展或继承）", required = false, example = "UserDef", in = ParameterIn.QUERY),
                     @Parameter(name = "processType", description = "辅助代码类型（js、drools）", required = false, example = "js", in = ParameterIn.QUERY),
                     @Parameter(name = "externalMcp", description = "MCP是否对外", required = false, example = "false", in = ParameterIn.QUERY),
                     @Parameter(name = "category", description = "所属分类", required = false, example = CategoryType.UNKNOWN, in = ParameterIn.QUERY),
@@ -138,14 +138,15 @@ public class ModelServiceController {
             summary = "详情（id）",
             description = "根据id查询服务（孪生体、数字模型等）的详情",
             parameters = {
-                    @Parameter(name = "id", description = "主键id", required = true, example = "11", in = ParameterIn.QUERY)
+                    @Parameter(name = "id", description = "主键id", required = true, example = "11", in = ParameterIn.QUERY),
+                    @Parameter(name = "modelId", description = "当前模型id, 若是非重写服务可忽略", required = false, example = "11", in = ParameterIn.QUERY)
             }
     )
     @GetMapping(value = "/detailById")
-    public APIResponse<ModelServiceVo> detailById(String id){
-        log.info("ModelServiceController.detailById:根据id查询服务（孪生体、数字模型等）的详情的请求参数id为:{}", id);
+    public APIResponse<ModelServiceVo> detailById(String id, @RequestParam(required = false) String modelId){
+        log.info("ModelServiceController.detailById:根据id查询服务（孪生体、数字模型等）的详情的请求参数id为:{}, modelId:{}", id, modelId);
         APIResponse<ModelServiceVo> response = new APIResponse<>();
-        response = modelServiceService.getModelServiceDetailById(id);
+        response = modelServiceService.getModelServiceDetailById(id, modelId);
         log.info("ModelServiceController.detailById:根据id查询服务（孪生体、数字模型等）的详情的响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -199,10 +200,10 @@ public class ModelServiceController {
             )
     ))
     @PostMapping(value = "/saveOrUpdateService")
-    public APIResponse<Object> saveOrUpdateService(@RequestBody ModelService modelService){
-        log.info("ModelServiceController.saveOrUpdateService:服务（MCP，是否对外）的保存或更新接口请求参数为:{}", JSONObject.toJSONString(modelService));
+    public APIResponse<Object> saveOrUpdateService(@RequestBody ModelServiceVo modelServiceVo){
+        log.info("ModelServiceController.saveOrUpdateService:服务（MCP，是否对外）的保存或更新接口请求参数为:{}", JSONObject.toJSONString(modelServiceVo));
         APIResponse<Object> response;
-        response = modelServiceService.saveOrUpdateService(modelService);
+        response = modelServiceService.saveOrUpdateService(modelServiceVo);
         log.info("ModelServiceController.saveOrUpdateService:服务（MCP，是否对外）的保存或更新接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
@@ -211,14 +212,15 @@ public class ModelServiceController {
             summary = "删除、批量删除",
             description = "服务（孪生体、数字模型等）的删除接口",
             parameters = {
-                    @Parameter(name = "ids", description = "主键id,多个之间用逗号分隔", required = true, example = "10,11", in = ParameterIn.QUERY)
+                    @Parameter(name = "ids", description = "主键id,多个之间用逗号分隔", required = true, example = "10,11", in = ParameterIn.QUERY),
+                    @Parameter(name = "modelId", description = "当前模型id", required = true, example = "10,11", in = ParameterIn.QUERY)
             }
     )
     @GetMapping(value = "/delete")
-    public APIResponse<Object> delete(String ids){
-        log.info("ModelServiceController.delete:服务（孪生体、数字模型等）的删除接口请求参数为:{}", ids);
+    public APIResponse<Object> delete(String ids, @RequestParam(required = true) String modelId){
+        log.info("ModelServiceController.delete:服务（孪生体、数字模型等）的删除接口请求参数为:ids:{}, modelId:{}", ids, modelId);
         APIResponse<Object> response = new APIResponse<>();
-        response = modelServiceService.deleteModelService(ids);
+        response = modelServiceService.deleteModelService(ids, modelId);
         log.info("ModelServiceController.delete:服务（孪生体、数字模型等）的删除接口响应结果为:{}", JSONObject.toJSONString(response));
         return response;
     }

@@ -14,5 +14,6 @@ import java.io.Serializable;
 public class ModelServiceExternalVo implements Serializable {
 
     private String id;
+    private String modelId;
     private boolean external;
 }

@@ -16,10 +16,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
 import com.zb.kl.busi.model.entity.*;
 import com.zb.kl.busi.model.mapper.ModelServiceMapper;
-import com.zb.kl.busi.model.service.IModelInformationService;
-import com.zb.kl.busi.model.service.IModelServiceInfoService;
-import com.zb.kl.busi.model.service.IModelServiceService;
-import com.zb.kl.busi.model.service.IModelServiceSupportService;
+import com.zb.kl.busi.model.service.*;
 import com.zb.kl.busi.model.vo.ModelServiceExternalVo;
 import com.zb.kl.busi.model.vo.ModelServiceInfoVo;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
@@ -43,6 +40,7 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -77,6 +75,8 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
     @Resource
     private IModelServiceInfoService serviceInfoService;
     @Resource
+    private IModelServiceSourceService serviceSourceService;
+    @Resource
     private BuilderTwinningClient twinningClient;
     @Resource
     private IModelServiceSupportService serviceSupportService;
@@ -90,12 +90,13 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
         log.info("ModelServiceServiceImpl.getModelServiceFullList,服务（孪生体、数字模型等）查询构建后的完整列表的请求参数为:{},{},{},{},{},{}", modelId, search, sourceType, processType, externalMcp, category);
         List<ModelServiceVo> retList = new ArrayList<>();
         // 获取当前孪生体模型自定义服务（及服务实现）
-        LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ModelService::getModelId, modelId);
-        wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
-        List<ModelService> modelServiceList = this.list(wrapper);
-        for (ModelService modelService : modelServiceList) {
-            ModelServiceVo modelServiceVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelServiceVo.class);
+//        LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
+//        wrapper.eq(ModelService::getModelId, modelId);
+//        wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
+//        List<ModelService> modelServiceList = this.list(wrapper);
+        List<ModelServiceVo> modelServiceVoList = this.listVoByModelId(modelId);
+        for (ModelServiceVo modelServiceVo : modelServiceVoList) {
+//            ModelServiceVo modelServiceVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelServiceVo.class);
             // 添加服务参数
             List<ModelServiceInfo> modelServiceInfoList = serviceInfoService.listByServiceId(modelServiceVo.getId());
             List<ModelServiceInfoVo> modelServiceInfoVoList = new ArrayList<>();
@@ -114,8 +115,8 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
             // 去掉当前孪生体模型自定义服务及服务实现
             Map<String, ServiceDefinition> serviceMap = services.stream().collect(Collectors.toMap(ServiceDefinition::getCode, Function.identity(), (value1, value2) -> value1));
             Map<String, ServiceImplementationDefinition> serviceImplementationsMap = serviceImplementations.stream().collect(Collectors.toMap(ServiceImplementationDefinition::getCode, Function.identity(), (value1, value2) -> value1));
-            modelServiceList.forEach(e -> serviceMap.remove(e.getCode()));
-            modelServiceList.forEach(e -> serviceImplementationsMap.remove(e.getCode()));
+            modelServiceVoList.forEach(e -> serviceMap.remove(e.getCode()));
+            modelServiceVoList.forEach(e -> serviceImplementationsMap.remove(e.getCode()));
             // 组装新的VO
             List<ServiceDefinition> tempList = new ArrayList<>(serviceMap.values());
             for (ServiceDefinition serviceDefinition : tempList) {
@@ -128,6 +129,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
                 serviceVo.setDescription(serviceDefinition.getDescription());
                 serviceVo.setCategory(serviceDefinition.getCategory());
 //                serviceVo.setModelId(definition.getId());
+                serviceVo.setExtraInfo(JSON.toJSONString(serviceDefinition.getExtraInfos()));
                 // 来源
                 serviceVo.setSourceType(serviceDefinition.getSourceType());
                 serviceVo.setSourceCode(serviceDefinition.getSourceCode());
@@ -235,10 +237,11 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
     }
 
     @Override
-    public APIResponse<IPage<ModelService>> getModelServicePageList(String modelId, String search, String sourceType, String processType, long current, long size){
-        APIResponse<IPage<ModelService>> response=new APIResponse<>();
+    public APIResponse<IPage<ModelServiceVo>> getModelServicePageList(String modelId, String search, String sourceType, String processType, long current, long size){
+        APIResponse<IPage<ModelServiceVo>> response=new APIResponse<>();
         try{
             log.info("ModelServiceServiceImpl.getModelServicePageList,服务（孪生体、数字模型等）分页查询列表的请求参数为: modelId:{}，search:{}，sourceType:{}，processType:{}，current:{}，size:{}", modelId, search, sourceType, processType, current, size);
+            /*
             IPage<ModelService> page = null;
             LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(ModelService::getModelId, modelId);
@@ -257,6 +260,45 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
             }
             page = this.page(new Page<>(current, size), wrapper);
             response = APIResponse.success(page);
+            */
+
+            // TODO 重构此方法
+            LambdaQueryWrapper<ModelServiceSource> sourceWrapper = new LambdaQueryWrapper<>();
+            sourceWrapper.eq(ModelServiceSource::getModelId, modelId);
+            if (StrUtil.isNotEmpty(sourceType)) {
+                sourceWrapper.eq(ModelServiceSource::getSourceType, sourceType);
+            }
+            if (StrUtil.isNotEmpty(processType)) {
+                sourceWrapper.eq(ModelServiceSource::getProcessType, processType);
+            }
+            List<ModelServiceSource> sourceList = serviceSourceService.list(sourceWrapper);
+            List<ModelServiceVo> serviceVoList = new ArrayList<>();
+            for (ModelServiceSource source : sourceList) {
+                ModelServiceVo serviceVo = JSONObject.parseObject(JSONObject.toJSONString(source), ModelServiceVo.class);
+                serviceVo.setImplId(source.getId());
+                serviceVo.setSourceType(source.getSourceType());
+                serviceVo.setCurrModelId(source.getModelId());
+                serviceVoList.add(serviceVo);
+            }
+            for (ModelServiceVo serviceVo : serviceVoList) {
+                ModelService modelService = this.getById(serviceVo.getServiceId());
+                serviceVo.setName(modelService.getName());
+                serviceVo.setCode(modelService.getCode());
+                serviceVo.setDescription(modelService.getDescription());
+                serviceVo.setResponseName(modelService.getResponseName());
+                serviceVo.setResponseDescription(modelService.getResponseDescription());
+                serviceVo.setResponseType(modelService.getResponseType());
+                serviceVo.setCategory(modelService.getCategory());
+                serviceVo.setModelId(modelService.getModelId());
+            }
+
+            if (StrUtil.isNotEmpty(search)) {
+                serviceVoList = serviceVoList.stream().filter(e -> (e.getName() != null && e.getName().contains(search)) || (e.getCode() != null && e.getCode().contains(search)) || (e.getDescription() != null && e.getDescription().contains(search))).toList();
+            }
+            if (StrUtil.isNotEmpty(processType)) {
+                serviceVoList = serviceVoList.stream().filter(e -> e.getProcessType().equalsIgnoreCase(processType)).toList();
+            }
+            response = APIResponse.success(PageUtils.pageList(serviceVoList, current, size));
             log.info("ModelServiceServiceImpl.getModelServicePageList,服务（孪生体、数字模型等）分页查询列表的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             e.printStackTrace();
@@ -272,16 +314,15 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
     }
 
     @Override
-    public APIResponse<ModelServiceVo> getModelServiceDetailById(String id) {
+    public APIResponse<ModelServiceVo> getModelServiceDetailById(String id, String modelId) {
         APIResponse<ModelServiceVo> response = new APIResponse<>();
         try {
             log.info("ModelServiceServiceImpl.getModelServiceDetailById,服务（孪生体、数字模型等）的详情的请求参数id为:{}", id);
-            ModelServiceVo modelServiceVo = new ModelServiceVo();
+            ModelServiceVo modelServiceVo = null;
             if (StrUtil.isNotBlank(id)) {
-                ModelService modelService = this.getById(id);
-                if (modelService != null) {
-//                    modelServiceVo = (ModelServiceVo) modelService; // cast error.
-                    modelServiceVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelServiceVo.class);
+                modelServiceVo = this.selectServiceVo(id, modelId);
+                if (modelServiceVo != null) {
+//                    modelServiceVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelServiceVo.class);
                     LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
                     wrapper.eq(ModelServiceInfo::getServiceId, id);
                     List<ModelServiceInfo> list = serviceInfoService.list(wrapper);
@@ -311,6 +352,9 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
         APIResponse<Object> response=new APIResponse<>();
         try{
             log.info("ModelServiceServiceImpl.saveOrUpdateModelService,服务（孪生体、数字模型等）新增或者修改的请求参数为:{}",JSONObject.toJSONString(modelServiceVo));
+            if (StrUtil.isEmpty(modelServiceVo.getCurrModelId())) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "保存失败，当前模型id[currModelId]缺失！");
+            }
             APIResponse<Object> checkResponse = check(modelServiceVo);
             if (!Objects.equals(ResponseCode.SUCCESS.getCode(), checkResponse.getCode())) {
                 return checkResponse;
@@ -318,97 +362,153 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
 //            ModelService modelService = JSONObject.parseObject(JSONObject.toJSONString(modelServiceVo), ModelService.class);
             ModelService modelService;
             modelService = modelServiceVo;
-            if(StrUtil.isNotBlank(modelService.getId())){
+            ModelServiceSource modelServiceSource = null;
+
+            if (modelServiceVo.getModelId().equals(modelServiceVo.getCurrModelId())) {
+                if (StrUtil.isEmpty(modelService.getId())) {
+                    modelService.setId(IdUtil.simpleUUID());
+                    modelService.setDeleted(false);
+                    modelService.setCreatorId(commonInterface.getUserId());
+                    modelService.setCreateTime(LocalDateTime.now());
+                    modelService.setSourceType(OriginType.UserDef.name());
+                    if (StrUtil.isEmpty(modelService.getCategory())) {
+                        modelService.setCategory(CategoryType.UNKNOWN);
+                    }
+                    ModelInformation modelInformation = informationService.getById(modelService.getModelId());
+                    if (modelInformation != null) {
+                        modelService.setSourceCode(modelInformation.getCode());
+                    }
+                }
                 modelService.setUpdaterId(commonInterface.getUserId());
                 modelService.setUpdateTime(LocalDateTime.now());
+
+                String processType = modelServiceVo.getProcessType();
+                if (StrUtil.isNotEmpty(processType) && processType.equalsIgnoreCase(ProcessTypeEnum.DROOLS.getDesc())) {
+                    modelService.setResponseName("result");
+                    modelService.setResponseType(DataType.NOTHING.friendlyName());
+                }
+                this.saveOrUpdate(modelService);
+                List<ModelServiceInfoVo> modelServiceInfoList = modelServiceVo.getServiceInfos();
+                LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
+                wrapper.eq(ModelServiceInfo::getServiceId, modelService.getId());
+                serviceInfoService.remove(wrapper);
+                if (CollectionUtils.isNotEmpty(modelServiceInfoList)) {
+                    modelServiceInfoList.forEach(service -> {
+                        if (StringUtils.isEmpty(service.getId())) {
+                            service.setId(UuidUtil.getUuid());
+                        }
+                        service.setServiceId(modelService.getId());
+                    });
+                    List<ModelServiceInfo> infoList = new ArrayList<>();
+                    for (ModelServiceInfoVo vo : modelServiceInfoList) {
+                        ModelServiceInfo info = (ModelServiceInfo) vo;
+                        info.setId(IdUtil.simpleUUID());
+                        info.setServiceId(modelService.getId());
+                        info.setUpdaterId(commonInterface.getUserId());
+                        info.setCreatorId(commonInterface.getUserId());
+                        info.setDeleted(false);
+                        info.setCreateTime(LocalDateTime.now());
+                        info.setUpdateTime(LocalDateTime.now());
+                        infoList.add(info);
+                    }
+                    serviceInfoService.saveBatch(infoList);
+                }
+                // 记录跟领域相关的服务
+                if (StrUtil.isNotEmpty(modelServiceVo.getAbilityCode())) {
+                    List<ModelServiceSupport> modelServiceSupportList = serviceSupportService.listByCondition(modelService.getId(), modelServiceVo.getAbilityCode());
+                    ModelServiceSupport serviceSupport;
+                    if (modelServiceSupportList.isEmpty()) {
+                        serviceSupport = new ModelServiceSupport();
+                        serviceSupport.setId(IdUtil.simpleUUID());
+                        serviceSupport.setModelId(modelService.getModelId());
+                        serviceSupport.setServiceId(modelService.getId());
+                        serviceSupport.setAbilityCode(modelServiceVo.getAbilityCode());
+                        serviceSupport.setAbilityName(modelServiceVo.getAbilityName());
+                        serviceSupport.setDeleted(false);
+                        serviceSupport.setCreatorId(commonInterface.getUserId());
+                        serviceSupport.setUpdaterId(commonInterface.getUserId());
+                        serviceSupport.setCreateTime(LocalDateTime.now());
+                    } else {
+                        serviceSupport = modelServiceSupportList.get(0);
+                        serviceSupport.setUpdaterId(commonInterface.getUserId());
+                    }
+                    serviceSupport.setUpdateTime(LocalDateTime.now());
+                    serviceSupportService.saveOrUpdate(serviceSupport);
+                }
+            }
+
+            if (StrUtil.isNotBlank(modelService.getId())) {
+                LambdaQueryWrapper<ModelServiceSource> wrapper = new LambdaQueryWrapper<>();
+                wrapper.eq(ModelServiceSource::getServiceId, modelService.getId());
+                wrapper.eq(ModelServiceSource::getModelId, modelServiceVo.getCurrModelId());
+                modelServiceSource = serviceSourceService.getOne(wrapper);
+                if (modelServiceSource != null) {
+                    modelServiceSource.setExternal(modelServiceVo.getExternal());
+                    modelServiceSource.setExternalMcp(modelServiceVo.getExternalMcp());
+                    modelServiceSource.setExtraInfo(modelServiceVo.getExtraInfo());
+                } else {
+                    modelServiceSource = initModelServiceSource(modelServiceVo);
+                }
             } else {
-                modelService.setId(IdUtil.simpleUUID());
-                modelService.setDeleted(false);
-                modelService.setCreatorId(commonInterface.getUserId());
-                modelService.setUpdaterId(commonInterface.getUserId());
-                modelService.setCreateTime(LocalDateTime.now());
-                modelService.setUpdateTime(LocalDateTime.now());
-                modelService.setSourceType(OriginType.UserDef.name());
-                if (modelService.getExternalMcp() == null) {
-                    modelService.setExternalMcp(false);
-                }
-                ModelInformation modelInformation = informationService.getById(modelService.getModelId());
+                modelServiceSource = initModelServiceSource(modelServiceVo);
+                ModelInformation modelInformation = informationService.getById(modelServiceVo.getCurrModelId());
                 if (modelInformation != null) {
-                    modelService.setSourceCode(modelInformation.getCode());
+                    modelServiceSource.setSourceCode(modelInformation.getCode());
                 }
             }
-            if (StrUtil.isEmpty(modelService.getCategory())) {
-                modelService.setCategory(CategoryType.UNKNOWN);
-            }
-            String processType = modelService.getProcessType();
+            modelServiceSource.setUpdaterId(commonInterface.getUserId());
+            modelServiceSource.setUpdateTime(LocalDateTime.now());
+            modelServiceSource.setServiceId(modelService.getId());
+            modelServiceSource.setModelId(modelServiceVo.getCurrModelId());
+            modelServiceSource.setSource(modelServiceVo.getSource());
+            modelServiceSource.setRuleJson(modelServiceVo.getRuleJson());
+            modelServiceSource.setProcessType(modelServiceVo.getProcessType());
+
+            String processType = modelServiceVo.getProcessType();
             if (StrUtil.isNotEmpty(processType) && processType.equalsIgnoreCase(ProcessTypeEnum.DROOLS.getDesc())) {
                 //生成规则drl内容
-                String drl = ruleService.generateDrl(modelService);
-                if (CharSequenceUtil.isEmpty(drl)){
+                String drl = ruleService.generateDrl(modelServiceVo);
+                if (CharSequenceUtil.isEmpty(drl)) {
                     return APIResponse.failure(1, "规则DRL内容生成失败！");
                 }
-                modelService.setSource(drl);
-                modelService.setResponseName("result");
-                modelService.setResponseType(DataType.NOTHING.friendlyName());
+                modelServiceSource.setSource(drl);
             }
-            boolean flag = this.saveOrUpdate(modelService);
-            if(flag){
-                response=APIResponse.success(0,"成功!", modelService.getModelId() + "," + modelService.getId());
-            }else {
-                response=APIResponse.failure(1,"失败!");
+            boolean flag = serviceSourceService.saveOrUpdate(modelServiceSource);
+            if (flag) {
+                response = APIResponse.success(0, "成功!", modelServiceVo.getCurrModelId() + "," + modelServiceVo.getId());
+            } else {
+                response = APIResponse.failure(1, "失败!");
             }
-            List<ModelServiceInfoVo> modelServiceInfoList = modelServiceVo.getServiceInfos();
-            LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(ModelServiceInfo::getServiceId, modelService.getId());
-            serviceInfoService.remove(wrapper);
-            if(CollectionUtils.isNotEmpty(modelServiceInfoList)){
-                modelServiceInfoList.forEach(service ->{
-                    if(StringUtils.isEmpty(service.getId())){
-                        service.setId(UuidUtil.getUuid());
-                    }
-                    service.setServiceId(modelService.getId());
-                });
-                List<ModelServiceInfo> infoList = new ArrayList<>();
-                for (ModelServiceInfoVo vo : modelServiceInfoList) {
-                    ModelServiceInfo info = (ModelServiceInfo) vo;
-                    info.setId(IdUtil.simpleUUID());
-                    info.setServiceId(modelService.getId());
-                    info.setUpdaterId(commonInterface.getUserId());
-                    info.setCreatorId(commonInterface.getUserId());
-                    info.setDeleted(false);
-                    info.setCreateTime(LocalDateTime.now());
-                    info.setUpdateTime(LocalDateTime.now());
-                    infoList.add(info);
-                }
-                serviceInfoService.saveBatch(infoList);
-            }
-            // 记录跟领域相关的服务
-            if (StrUtil.isNotEmpty(modelServiceVo.getAbilityCode())) {
-                List<ModelServiceSupport> modelServiceSupportList = serviceSupportService.listByCondition(modelService.getId(), modelServiceVo.getAbilityCode());
-                ModelServiceSupport serviceSupport;
-                if (modelServiceSupportList.isEmpty()) {
-                    serviceSupport = new ModelServiceSupport();
-                    serviceSupport.setId(IdUtil.simpleUUID());
-                    serviceSupport.setModelId(modelService.getModelId());
-                    serviceSupport.setServiceId(modelService.getId());
-                    serviceSupport.setAbilityCode(modelServiceVo.getAbilityCode());
-                    serviceSupport.setAbilityName(modelServiceVo.getAbilityName());
-                    serviceSupport.setDeleted(false);
-                    serviceSupport.setCreatorId(commonInterface.getUserId());
-                    serviceSupport.setUpdaterId(commonInterface.getUserId());
-                    serviceSupport.setCreateTime(LocalDateTime.now());
-                } else {
-                    serviceSupport = modelServiceSupportList.get(0);
-                    serviceSupport.setUpdaterId(commonInterface.getUserId());
-                }
-                serviceSupport.setUpdateTime(LocalDateTime.now());
-                serviceSupportService.saveOrUpdate(serviceSupport);
-            }
+
             log.info("ModelServiceServiceImpl.saveOrUpdateModelService,服务（孪生体、数字模型等）新增或者修改的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             log.error("ModelServiceServiceImpl.saveOrUpdateModelService,服务（孪生体、数字模型等）新增或者修改的异常:",e);
+            throw new GlobalException("保存服务出错了！");
         }
         return response;
+    }
+
+    private ModelServiceSource initModelServiceSource(ModelServiceVo modelServiceVo) {
+        ModelServiceSource modelServiceSource = new ModelServiceSource();
+        modelServiceSource.setId(IdUtil.simpleUUID());
+        modelServiceSource.setDeleted(false);
+        modelServiceSource.setCreatorId(commonInterface.getUserId());
+        modelServiceSource.setUpdaterId(commonInterface.getUserId());
+        modelServiceSource.setCreateTime(LocalDateTime.now());
+        modelServiceSource.setUpdateTime(LocalDateTime.now());
+        modelServiceSource.setExternal(false);
+        modelServiceSource.setExternalMcp(false);
+        if (modelServiceVo.getModelId().equals(modelServiceVo.getCurrModelId())) {
+            modelServiceSource.setSourceType(OriginType.UserDef.name());
+        } else {
+            modelServiceSource.setSourceType(OriginType.Override.name());
+        }
+        ModelInformation currModelInformation = informationService.getById(modelServiceVo.getCurrModelId());
+        if (currModelInformation != null) {
+            modelServiceSource.setSourceCode(currModelInformation.getCode());
+        }
+        modelServiceSource.setExtraInfo(modelServiceVo.getExtraInfo());
+        return modelServiceSource;
     }
 
     private APIResponse<Object> checkService(ModelServiceVo modelServiceVo) {
@@ -458,51 +558,59 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
 
     @Override
     public boolean deleteByModelId(String modelId) {
-        LambdaUpdateWrapper<ModelService> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(ModelService::getModelId, modelId);
-        List<ModelService> list = this.list(wrapper);
-        List<String> idList = list.stream().map(ModelService::getId).toList();
+        LambdaUpdateWrapper<ModelServiceSource> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(ModelServiceSource::getModelId, modelId);
+        List<ModelServiceSource> list = serviceSourceService.list(wrapper);
+        List<String> idList = list.stream().map(ModelServiceSource::getServiceId).distinct().toList();
         if (!idList.isEmpty()) {
-            APIResponse<Object> response = deleteModelService(String.join(",", idList));
+            APIResponse<Object> response = deleteModelService(String.join(",", idList), modelId);
             return ResponseCode.SUCCESS.getCode().equals(response.getCode());
         }
         return false;
     }
 
     @Override
-    public APIResponse<Object> deleteModelService(String ids) {
+    public APIResponse<Object> deleteModelService(String ids, String modelId) {
         APIResponse<Object> response = APIResponse.failure(1,"删除失败!");
         try{
             log.info("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除的请求参数为:{}",ids);
             if(StrUtil.isNotBlank(ids)){
                 List<String> idList = StrUtil.split(ids, ",");
-                HashSet<String> modelIdSet = new HashSet<>();
                 for (String id : idList) {
-                    ModelService modelService = this.getById(id);
-                    if (modelService == null) {
-                        throw new GlobalException("删除失败！服务[id:" + id + "]不存在！");
+                    LambdaQueryWrapper<ModelServiceSource> sourceWrapper = new LambdaQueryWrapper<>();
+                    sourceWrapper.eq(ModelServiceSource::getServiceId, id);
+                    sourceWrapper.eq(ModelServiceSource::getModelId, modelId);
+                    ModelServiceSource serviceSource = serviceSourceService.getOne(sourceWrapper);
+                    if (serviceSource == null) {
+                        throw new GlobalException("删除失败！参数错误！");
                     }
-                    modelIdSet.add(modelService.getModelId());
+                    if (OriginType.UserDef.name().equals(serviceSource.getSourceType())) {
+                        // 删除服务声明
+                        this.removeById(serviceSource.getServiceId());
+                        // 删除子本体重写服务实现
+                        LambdaQueryWrapper<ModelServiceSource> overrideWrapper = new LambdaQueryWrapper<>();
+                        overrideWrapper.eq(ModelServiceSource::getServiceId, id);
+                        overrideWrapper.eq(ModelServiceSource::getSourceType, OriginType.Override);
+                        serviceSourceService.remove(overrideWrapper);
+                        // 删除参数
+                        LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
+                        wrapper.eq(ModelServiceInfo::getServiceId, id);
+                        serviceInfoService.remove(wrapper);
+                        // 删除服务支撑数据（能力相关）
+                        serviceSupportService.deleteByServiceId(id);
+                    }
+                    // 删除自身重写服务实现
+                    boolean remove = serviceSourceService.remove(sourceWrapper);
+                    if (!remove) {
+                        throw new GlobalException("删除失败！服务实现删除异常！");
+                    }
                 }
-                if (modelIdSet.size() != 1) {
-                    return APIResponse.failure(1,"删除失败！集合中包含不同模型服务！");
-                }
-                for (String serviceId : idList) {
-                    LambdaQueryWrapper<ModelServiceInfo> wrapper = new LambdaQueryWrapper<>();
-                    wrapper.eq(ModelServiceInfo::getServiceId, serviceId);
-                    serviceInfoService.remove(wrapper);
-                    // 删除服务支撑数据（能力相关）
-                    serviceSupportService.deleteByServiceId(serviceId);
-                }
-                boolean flag = this.removeByIds(idList);
-                if(flag){
-                    response = APIResponse.success(0,"删除成功!", new ArrayList<>(modelIdSet).get(0));
-                }
+                response = APIResponse.success(0,"删除成功!", modelId);
             }
             log.info("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除的响应参数为:{}",JSONObject.toJSONString(response));
         }catch (Exception e){
             log.error("ModelServiceServiceImpl.deleteModelService,服务（孪生体、数字模型等）删除异常:",e);
-            throw new GlobalException(e.getMessage());
+            throw new GlobalException("删除失败！服务删除异常！");
         }
         return response;
     }
@@ -513,10 +621,11 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
         if (CollectionUtils.isNotEmpty(externalVoList)) {
             try {
                 for (ModelServiceExternalVo externalVo : externalVoList) {
-                    LambdaUpdateWrapper<ModelService> wrapper = new LambdaUpdateWrapper<>();
-                    wrapper.eq(ModelService::getId, externalVo.getId());
-                    wrapper.set(ModelService::getExternal, externalVo.isExternal());
-                    this.update(wrapper);
+                    LambdaUpdateWrapper<ModelServiceSource> wrapper = new LambdaUpdateWrapper<>();
+                    wrapper.eq(ModelServiceSource::getId, externalVo.getId());
+                    wrapper.eq(ModelServiceSource::getModelId, externalVo.getModelId());
+                    wrapper.set(ModelServiceSource::getExternal, externalVo.isExternal());
+                    serviceSourceService.update(wrapper);
                 }
                 response = APIResponse.success(0, "成功!");
             } catch (Exception e) {
@@ -528,32 +637,72 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
         return APIResponse.success(0, "成功!");
     }
 
+    @Override
     public List<ModelService> listByModelId(String modelId) {
         LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ModelService::getModelId, modelId);
-        return this.list(wrapper);
+        List<ModelService> modelServiceList = this.list(wrapper);
+        // 添加重写部分
+        LambdaQueryWrapper<ModelServiceSource> sourceWrapper = new LambdaQueryWrapper<>();
+        sourceWrapper.eq(ModelServiceSource::getModelId, modelId);
+        List<ModelServiceSource> modelServiceSourceList = serviceSourceService.list(sourceWrapper);
+        List<String> idList = modelServiceList.stream().map(ModelService::getId).distinct().toList();
+        List<String> serviceIdList = new ArrayList<>(modelServiceSourceList.stream().map(ModelServiceSource::getServiceId).distinct().toList());
+        serviceIdList.removeAll(idList);
+        serviceIdList.forEach(serviceId -> {
+            ModelService modelService = this.getById(serviceId);
+            modelServiceList.add(modelService);
+        });
+        return modelServiceList;
+    }
+
+    public List<ModelServiceVo> listVoByModelId(String modelId) {
+        LambdaQueryWrapper<ModelServiceSource> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelServiceSource::getModelId, modelId);
+        wrapper.orderByDesc(ModelServiceSource::getCreateTime);
+        List<ModelServiceSource> modelServiceSourceList = serviceSourceService.list(wrapper);
+        List<ModelServiceVo> list = new ArrayList<>();
+        List<String> ignoreSourceIds = new ArrayList<>();
+        for (ModelServiceSource modelServiceSource : modelServiceSourceList) {
+            ModelService modelService = this.getById(modelServiceSource.getServiceId());
+            if (modelService == null) {
+                ignoreSourceIds.add(modelServiceSource.getId());
+                continue;
+            }
+            list.add(this.mergeService(modelService, modelServiceSource));
+        }
+        if (!ignoreSourceIds.isEmpty()) {
+            log.error("当前服务实现没有对应的声明，是垃圾数据请删除：{}", JSON.toJSONString(ignoreSourceIds));
+        }
+        return list;
+    }
+
+    public ModelServiceVo selectServiceVo(String id, String modelId) {
+        ModelService modelService = this.getById(id);
+        if (StrUtil.isEmpty(modelId)) {
+            modelId = modelService.getModelId();
+        }
+        LambdaQueryWrapper<ModelServiceSource> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelServiceSource::getServiceId, id);
+        wrapper.eq(ModelServiceSource::getModelId, modelId);
+        ModelServiceSource modelServiceSource = serviceSourceService.getOne(wrapper);
+        return this.mergeService(modelService, modelServiceSource);
     }
 
     @Override
-    public APIResponse<Object> saveOrUpdateService(ModelService modelService) {
-        if (StrUtil.isEmpty(modelService.getId()) && StrUtil.isNotEmpty(modelService.getModelId()) && StrUtil.isNotEmpty(modelService.getCode()) && modelService.getExternalMcp() != null) {
-            LambdaQueryWrapper<ModelService> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(ModelService::getModelId, modelService.getModelId());
-            wrapper.eq(ModelService::getCode, modelService.getCode());
-            List<ModelService> list = this.list(wrapper);
-            if (list.size() == 1) {
-                ModelService tmpService = list.get(0);
-                tmpService.setExternalMcp(modelService.getExternalMcp());
-                this.saveOrUpdate(tmpService);
-                return APIResponse.success(0,"成功!", tmpService.getModelId() + "," + tmpService.getId());
-            } else {
-                return APIResponse.failure();
+    public APIResponse<Object> saveOrUpdateService(ModelServiceVo modelServiceVo) {
+        if (StrUtil.isNotEmpty(modelServiceVo.getId()) && StrUtil.isNotEmpty(modelServiceVo.getModelId()) && modelServiceVo.getExternalMcp() != null) {
+            LambdaQueryWrapper<ModelServiceSource> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ModelServiceSource::getModelId, modelServiceVo.getModelId());
+            wrapper.eq(ModelServiceSource::getServiceId, modelServiceVo.getId());
+            ModelServiceSource serviceSource = serviceSourceService.getOne(wrapper);
+            if (serviceSource != null) {
+                serviceSource.setExternalMcp(modelServiceVo.getExternalMcp());
+                serviceSourceService.saveOrUpdate(serviceSource);
+                return APIResponse.success(0,"成功!", serviceSource.getModelId() + "," + serviceSource.getId());
             }
-        } else {
-            this.saveOrUpdate(modelService);
-            ModelService modelServiceResult = this.getById(modelService.getId());
-            return APIResponse.success(0, "成功!", modelServiceResult.getModelId() + "," + modelServiceResult.getId());
         }
+        return APIResponse.failure();
     }
 
     @Override
@@ -580,5 +729,23 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
         categoryList.addAll(new ArrayList<>(CategoryType.ALL));
         categoryList = categoryList.stream().distinct().toList();
         return APIResponse.success(categoryList);
+    }
+
+    @Override
+    public ModelServiceVo mergeService(ModelService modelService, ModelServiceSource modelServiceSource) {
+        ModelServiceVo modelServiceVo = JSON.parseObject(JSON.toJSONString(modelService), ModelServiceVo.class);
+        if (modelServiceSource != null) {
+            modelServiceVo.setSource(modelServiceSource.getSource());
+            modelServiceVo.setProcessType(modelServiceSource.getProcessType());
+            modelServiceVo.setExtraInfo(modelServiceSource.getExtraInfo());
+            modelServiceVo.setSourceType(modelServiceSource.getSourceType());
+            modelServiceVo.setSourceCode(modelServiceSource.getSourceCode());
+            modelServiceVo.setImplId(modelServiceSource.getId());
+            modelServiceVo.setCurrModelId(modelServiceSource.getModelId());
+            modelServiceVo.setExternal(modelServiceSource.getExternal());
+            modelServiceVo.setExternalMcp(modelServiceSource.getExternalMcp());
+            modelServiceVo.setServiceId(modelService.getId());
+        }
+        return modelServiceVo;
     }
 }

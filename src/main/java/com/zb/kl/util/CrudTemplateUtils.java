@@ -65,7 +65,7 @@ public class CrudTemplateUtils {
                         .xml("mapper")
                 )
                 .strategyConfig(builder -> builder
-                        .addInclude("model_visual")
+                        .addInclude("model_service_bak")
                         .enableSchema()
                         .entityBuilder()
                         .enableLombok()

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.model.entity.ModelService;
+import com.zb.kl.busi.model.entity.ModelServiceSource;
 import com.zb.kl.busi.model.vo.ModelServiceExternalVo;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
 import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
@@ -46,7 +47,7 @@ public interface IModelServiceService extends IModelCommonService<ModelService> 
      * @param size 页大小
      * @return 列表
      */
-    APIResponse<IPage<ModelService>> getModelServicePageList(String modelId, String search, String sourceType, String processType, long current, long size);
+    APIResponse<IPage<ModelServiceVo>> getModelServicePageList(String modelId, String search, String sourceType, String processType, long current, long size);
 
     /**
      * 完整分页查询列表（构建后）
@@ -74,7 +75,7 @@ public interface IModelServiceService extends IModelCommonService<ModelService> 
      * @param id 主键id
      * @return 详情信息
      */
-    APIResponse<ModelServiceVo> getModelServiceDetailById(String id);
+    APIResponse<ModelServiceVo> getModelServiceDetailById(String id, String modelId);
 
     /**
      * 新增或者更新
@@ -95,7 +96,7 @@ public interface IModelServiceService extends IModelCommonService<ModelService> 
      * @param ids 主键id,多个之间用逗号分隔
      * @return 是否成功
      */
-    APIResponse<Object> deleteModelService(String ids);
+    APIResponse<Object> deleteModelService(String ids, String modelId);
 
     /**
      * 对外服务操作
@@ -112,15 +113,38 @@ public interface IModelServiceService extends IModelCommonService<ModelService> 
     List<ModelService> listByModelId(String modelId);
 
     /**
+     * 根据模型id查询该模型下的所有服务（包含重写服务）
+     * @param modelId 模型id
+     * @return 模型下的所有服务（包含重写服务)
+     */
+    List<ModelServiceVo> listVoByModelId(String modelId);
+
+    /**
+     * 查询服务详情，包含服务声明和服务实现
+     * @param id 服务id （model_service表id）
+     * @param modelId 当前模型id
+     * @return 服务详情
+     */
+    ModelServiceVo selectServiceVo(String id, String modelId);
+
+    /**
      * 新增或者更新服务（MCP，是否对外）
-     * @param modelService 需要处理的对象
+     * @param modelServiceVo 需要处理的对象
      * @return 是否成功
      */
-    APIResponse<Object> saveOrUpdateService(ModelService modelService);
+    APIResponse<Object> saveOrUpdateService(ModelServiceVo modelServiceVo);
 
     /**
      * 获取服务分类列表
      * @return 响应
      */
     APIResponse<Object> categories();
+
+    /**
+     * 合并服务，服务声明和服务实现合并
+     * @param modelService 服务声明
+     * @param modelServiceSource 服务实现
+     * @return 合并后的服务
+     */
+    ModelServiceVo mergeService(ModelService modelService, ModelServiceSource modelServiceSource);
 }
