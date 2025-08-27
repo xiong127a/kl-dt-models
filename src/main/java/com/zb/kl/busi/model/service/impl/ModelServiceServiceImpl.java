@@ -95,7 +95,6 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
 //        wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
 //        List<ModelService> modelServiceList = this.list(wrapper);
         List<ModelServiceVo> modelServiceVoList = this.listVoByModelId(modelId);
-//        modelServiceVoList.removeIf(e -> OriginType.Override.name().equals(e.getSourceType()));
         for (ModelServiceVo modelServiceVo : modelServiceVoList) {
 //            ModelServiceVo modelServiceVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelServiceVo.class);
             // 添加服务参数
