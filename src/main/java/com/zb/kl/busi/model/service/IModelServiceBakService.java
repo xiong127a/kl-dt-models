@@ -2,6 +2,7 @@ package com.zb.kl.busi.model.service;
 
 import com.zb.kl.busi.model.entity.ModelServiceBak;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.common.APIResponse;
 
 /**
  * <p>
@@ -13,4 +14,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IModelServiceBakService extends IService<ModelServiceBak> {
 
+    APIResponse<Object> sync();
 }
