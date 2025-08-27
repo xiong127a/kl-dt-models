@@ -95,6 +95,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
 //        wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
 //        List<ModelService> modelServiceList = this.list(wrapper);
         List<ModelServiceVo> modelServiceVoList = this.listVoByModelId(modelId);
+//        modelServiceVoList.removeIf(e -> OriginType.Override.name().equals(e.getSourceType()));
         for (ModelServiceVo modelServiceVo : modelServiceVoList) {
 //            ModelServiceVo modelServiceVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelServiceVo.class);
             // 添加服务参数
@@ -115,6 +116,19 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
             // 去掉当前孪生体模型自定义服务及服务实现
             Map<String, ServiceDefinition> serviceMap = services.stream().collect(Collectors.toMap(ServiceDefinition::getCode, Function.identity(), (value1, value2) -> value1));
             Map<String, ServiceImplementationDefinition> serviceImplementationsMap = serviceImplementations.stream().collect(Collectors.toMap(ServiceImplementationDefinition::getCode, Function.identity(), (value1, value2) -> value1));
+
+            // 重写服务存在时，当前服务的父服务“允许重写”设置为false时当前服务变更为继承来源，则要移除查询出来的重写服务
+            List<String> extensionCodeList = new ArrayList<>();
+            serviceMap.values().forEach(e -> {
+                if (OriginType.Extension.name().equals(e.getSourceType())) {
+                    extensionCodeList.add(e.getCode());
+                }
+            });
+            for (String code : extensionCodeList) {
+                modelServiceVoList.removeIf(ele -> ele.getCode().equals(code));
+                retList.removeIf(ele -> ele.getCode().equals(code));
+            }
+
             modelServiceVoList.forEach(e -> serviceMap.remove(e.getCode()));
             modelServiceVoList.forEach(e -> serviceImplementationsMap.remove(e.getCode()));
             // 组装新的VO
