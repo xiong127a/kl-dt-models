@@ -146,6 +146,11 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
                 // 来源
                 serviceVo.setSourceType(serviceDefinition.getSourceType());
                 serviceVo.setSourceCode(serviceDefinition.getSourceCode());
+                // 设置modelId
+                TwinningDefinition targetDef = twinningClient.detailByCode(serviceDefinition.getSourceCode());
+                if (targetDef != null) {
+                    serviceVo.setCurrModelId(targetDef.getId());
+                }
                 // 时间
                 serviceVo.setCreateTime(serviceDefinition.getCreateTime());
                 serviceVo.setUpdateTime(serviceDefinition.getUpdateTime());
