@@ -42,13 +42,18 @@ public class UploadServiceImpl implements UploadService {
 
     @Override
     public Map<String, Object> upload(MultipartFile multipartFile) throws Exception {
+        return this.upload(multipartFile, bucketName, "");
+    }
+
+    @Override
+    public Map<String, Object> upload(MultipartFile multipartFile, String bucketName, String directory) throws Exception {
         if (multipartFile.isEmpty()) {
             log.error("MultipartFile cannot be blank.");
 
             throw CommonException.error("MultipartFile cannot be blank.");
         }
 
-        MinIoUploadResDTO uploadResDTO = minioComponent.upload(multipartFile, bucketName, "");
+        MinIoUploadResDTO uploadResDTO = minioComponent.upload(multipartFile, bucketName, directory);
 
         Map<String, Object> result = Maps.newHashMap();
         result.put("fileName", multipartFile.getOriginalFilename());

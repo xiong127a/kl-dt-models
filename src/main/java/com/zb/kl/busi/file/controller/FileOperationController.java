@@ -3,6 +3,7 @@ package com.zb.kl.busi.file.controller;
 
 import com.zb.kl.busi.file.service.UploadService;
 import com.zb.kl.kldtcommons.utils.response.Response;
+import com.zb.kl.kldtskeleton.skeleton.FileRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -26,13 +27,35 @@ import java.util.Map;
  * @description
  **/
 
-@Tag(name = "实体属性为文件时操作")
-@RequestMapping("/entityPropFile")
+@Tag(name = "文件操作", description = "实体属性为文件时操作；文件提取、文档库等文件操作；")
+@RequestMapping({"/entityPropFile", "/fileOperations"})
 @RequiredArgsConstructor
 @Slf4j
 @RestController
 public class FileOperationController {
     private final UploadService uploadService;
+
+    @Operation(summary = "上传（验证）")
+    @PostMapping("/putObject")
+    public Response<Map<String, Object>> putObject(@ModelAttribute FileRepository.MetaPath metaPath, @RequestParam("file") MultipartFile multipartFile) {
+        log.info("putObject start...");
+
+        if (metaPath.isIllegal()) {
+            return Response.failure("验证失败！");
+        }
+
+        try {
+            Map<String, Object> result = uploadService.upload(multipartFile, metaPath.getBucket(), metaPath.getDirectory());
+
+            log.info("putObject completed [result={}].", result);
+
+            return Response.success(result);
+        } catch (Exception e) {
+            log.error("putObject error", e);
+
+            return Response.failure();
+        }
+    }
 
     @Operation(summary = "上传")
     @PostMapping("/upload")

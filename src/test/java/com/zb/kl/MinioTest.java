@@ -1,18 +1,25 @@
 package com.zb.kl;
 
+import cn.hutool.crypto.digest.MD5;
+import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.config.MinioComponent;
 import com.zb.kl.util.ImageUtil;
 import io.minio.Result;
+import io.minio.StatObjectResponse;
 import io.minio.messages.Item;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tika.Tika;
+import org.apache.tika.exception.TikaException;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.util.MimeTypeUtils;
 
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -29,6 +36,7 @@ public class MinioTest {
     @Resource
     private MinioComponent minioComponent;
 
+
     @Test
     public void testDelBucket() {
         minioComponent.delBucket("aaa333");
@@ -37,17 +45,17 @@ public class MinioTest {
     @Test
     @SneakyThrows
     public void testListObject() {
-        Iterable<Result<Item>> results = minioComponent.listObjects("aaa333", true);
+        Iterable<Result<Item>> results = minioComponent.listObjects("aaa", true);
         for (Result<Item> result : results) {
             Item item = result.get();
-            System.out.println(item.objectName());
+            System.out.println(item.isDir() + ", " + item.objectName());
         }
     }
 
     @Test
     @SneakyThrows
     public void testListObject2() {
-        List<String> results = minioComponent.listObjectNames("aaa333");
+        List<String> results = minioComponent.listObjectNames("aaa");
         for (String result : results) {
             System.out.println(result);
         }
@@ -68,8 +76,61 @@ public class MinioTest {
         System.out.println("ObjectURL: " + objectURL);
     }
 
+    @Test
+    @SneakyThrows
+    public void testGetObjectStream() {
+        System.out.println("--------------------------------------------------------");
+        InputStream inputStream = minioComponent.getObject("aaa", "tettttt/111.txt");
+        StringBuilder content = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                content.append(line).append("\n");
+            }
+        }
+        System.out.println("----------------\n" + content.toString());
+    }
+
+    @Test
+    @SneakyThrows
+    public void testGetObjectURL() {
+        System.out.println("--------------------------------------------------------");
+//        String url = minioComponent.getObjectURL("aaa", "tettttt/111.txt");
+        String url = minioComponent.getObjectURL("aaa", "tettttt/监控配置文档.docx");
+        System.out.println(url);
+    }
+
+    @Test
+    @SneakyThrows
+    public void testStatObject() {
+        System.out.println("--------------------------------------------------------");
+//        String url = minioComponent.getObjectURL("aaa", "tettttt/111.txt");
+        StatObjectResponse resp = minioComponent.statObject("aaa", "tettttt/监控配置文档.docx");
+        if (resp == null) {
+            System.out.println("当前文档不存在！");
+        } else {
+            System.out.println(resp.object());
+        }
+    }
+
     public static void main(String[] args) {
-        String url = "http://192.168.5.224/digital-twin-icon/0477c050d2b54aca8a02c6819cf58568.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=root%2F20250116%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20250116T074007Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=7251ee0e46d1009104fd9d22268c796eafe22882d9e096c890bc729752f8e95b";
-        System.out.println(url.substring(0, url.indexOf("?")));
+//        String url = "http://192.168.5.224/digital-twin-icon/0477c050d2b54aca8a02c6819cf58568.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=root%2F20250116%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20250116T074007Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=7251ee0e46d1009104fd9d22268c796eafe22882d9e096c890bc729752f8e95b";
+//        System.out.println(url.substring(0, url.indexOf("?")));
+
+//        String s = MD5.create().digestHex16("aaatettttt");
+//        System.out.println(s);
+
+//        String s = JSONObject.toJSONString(null);
+//        System.out.println(s);
+
+        Tika tika = new Tika();
+        try {
+            String parse = tika.parseToString(new File("C:\\Users\\lenovo\\Desktop\\111.txt"));
+            System.out.println(parse);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        } catch (TikaException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
