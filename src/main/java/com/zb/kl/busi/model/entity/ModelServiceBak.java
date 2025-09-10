@@ -51,12 +51,6 @@ public class ModelServiceBak implements Serializable {
     private String description;
 
     /**
-     * 基本信息的id(aspect_model_information表的主键id)
-     */
-    @TableField("aspect_id")
-    private String aspectId;
-
-    /**
      * 模型（孪生体、数字模型等）的id(model_information的id)
      */
     @TableField("model_id")
@@ -85,12 +79,6 @@ public class ModelServiceBak implements Serializable {
      */
     @TableField("request_method")
     private String requestMethod;
-
-    /**
-     * 类型: 1:自定义模型 2:孪生体服务 3:其他
-     */
-    @TableField("model")
-    private String model;
 
     /**
      * 自定义源码（自定义服务源码、规则服务源码）
