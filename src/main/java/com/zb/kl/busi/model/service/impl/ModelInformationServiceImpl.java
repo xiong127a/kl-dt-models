@@ -154,7 +154,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     }
 
     @Override
-    public APIResponse<IPage<ModelInformationVo>> getModelInformationPageList(String parentId, String search, long current, long size) {
+    public APIResponse<IPage<ModelInformationVo>> getModelInformationPageList(String parentId, String search, long current, long size, String originType) {
         APIResponse<IPage<ModelInformationVo>> response = new APIResponse<>();
         try {
             log.info("ModelInformationServiceImpl.getModelInformationPageList,模型（孪生体、数字模型）表分页查询列表的请求参数为:{}，{}，{}", search, current, size);
@@ -182,6 +182,9 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
                     w.like(ModelInformation::getCode, search).or();
                     w.like(ModelInformation::getDescription, search);
                 });
+            }
+            if (StrUtil.isNotEmpty(originType)) {
+                wrapper.eq(ModelInformation::getOriginType, originType);
             }
             wrapper.eq(ModelInformation::getParentId, parentId);
             wrapper.orderByAsc(ModelInformation::getOrdinal);

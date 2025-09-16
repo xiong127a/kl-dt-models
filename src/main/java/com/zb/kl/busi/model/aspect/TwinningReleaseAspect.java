@@ -200,7 +200,7 @@ public class TwinningReleaseAspect {
             ModelInformation modelInformation = modelInformationService.getById(modelId);
             if (modelInformation == null) {
                 log.error("[错误] 指定发布的模型不存在！");
-                return;
+                throw new GlobalException("[错误] 指定发布的模型不存在！");
             }
 
             APIResponse<Object> respRelease = modelInformationService.release(modelId);
