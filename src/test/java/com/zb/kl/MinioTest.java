@@ -72,8 +72,8 @@ public class MinioTest {
     @SneakyThrows
     public void testGetObject() {
         System.out.println("--------------------------------------------------------");
-        String objectURL = minioComponent.getObjectURL("digital-twin-icon", "0477c050d2b54aca8a02c6819cf58568.png");
-        System.out.println("ObjectURL: " + objectURL);
+        InputStream is = minioComponent.getObject("file-repository", "FileRepository/ENTITY_filerepositorytest/sansan4/690F54D56110496BA3E2F0C604999DD0.txt");
+        System.out.println("testGetObject: " + is.available());
     }
 
     @Test
@@ -111,6 +111,13 @@ public class MinioTest {
         } else {
             System.out.println(resp.object());
         }
+    }
+
+    @Test
+    @SneakyThrows
+    public void testRemoveObject() {
+        System.out.println("--------------------------------------------------------");
+        minioComponent.removeObject("file-repository", "FileRepository/ENTITY_filerepotest/sansan6/3211C8AED1E14007AFBA35782A3CDA00____.txt");
     }
 
     public static void main(String[] args) {
