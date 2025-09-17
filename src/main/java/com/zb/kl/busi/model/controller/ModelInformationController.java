@@ -343,9 +343,9 @@ public class ModelInformationController {
 
         if (ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
             ModelPropertyVo prop = new ModelPropertyVo();
-            prop.setName(modelInformationVo.getName());
+            prop.setName("基本信息");
             prop.setCode("PROP_generalPropertyCode");
-            prop.setDescription(modelInformationVo.getDescription());
+            prop.setDescription("基本信息");
             prop.setAspectType(AspectType.DATA_SCHEMA.getName());
             prop.setModelId(response.getData() + "");
             prop.setPersonal(true);
@@ -361,10 +361,7 @@ public class ModelInformationController {
                     SchemaModelProperty tmpProperty = new SchemaModelProperty();
                     tmpProperty.setCode(propertyVo.getCode());
                     tmpProperty.setName(propertyVo.getName());
-                    tmpProperty.setDescription(propertyVo.getName());
-                    if (StrUtil.isNotEmpty(propertyVo.getName())) {
-                        tmpProperty.setCode("Attr_" + HashUtil.fnvHash(propertyVo.getName()));
-                    }
+                    tmpProperty.setDescription(propertyVo.getDescription());
                     tmpProperty.setDataType(propertyVo.getDataType());
                     tmpProperty.setDescription(propertyVo.getDescription());
                     propertyList.add(tmpProperty);
@@ -399,9 +396,9 @@ public class ModelInformationController {
             if (modelPropertyList != null && !modelPropertyList.isEmpty()) {
                 prop = JSON.parseObject(JSON.toJSONString(modelPropertyList.get(0)), ModelPropertyVo.class);
             }
-            prop.setName(modelInformationVo.getName());
+            prop.setName("基本信息");
             prop.setCode("PROP_generalPropertyCode");
-            prop.setDescription(modelInformationVo.getDescription());
+            prop.setDescription("基本信息");
             prop.setAspectType(AspectType.DATA_SCHEMA.getName());
             prop.setModelId(response.getData() + "");
             prop.setPersonal(true);
@@ -422,10 +419,7 @@ public class ModelInformationController {
                     tmpProperty.setId(propertyVo.getId());
                     tmpProperty.setCode(propertyVo.getCode());
                     tmpProperty.setName(propertyVo.getName());
-                    tmpProperty.setDescription(propertyVo.getName());
-                    if (StrUtil.isNotEmpty(propertyVo.getName())) {
-                        tmpProperty.setCode("Attr_" + HashUtil.fnvHash(propertyVo.getName()));
-                    }
+                    tmpProperty.setDescription(propertyVo.getDescription());
                     tmpProperty.setDataType(propertyVo.getDataType());
                     tmpProperty.setDescription(propertyVo.getDescription());
                     propertyList.add(tmpProperty);
@@ -455,6 +449,7 @@ public class ModelInformationController {
             FullModelInformationVo retVo = new FullModelInformationVo();
             ModelInformationVo data = response.getData();
             retVo.setId(data.getId());
+            retVo.setCode(data.getCode());
             retVo.setName(data.getName());
             retVo.setDescription(data.getDescription());
             retVo.setParentId(data.getParentId());
