@@ -486,7 +486,36 @@ public class ModelInformationController {
             }
             retResp = APIResponse.success(retVo);
         }
-        log.info("ModelInformationController.detailByIdS:根据id查询模型（孪生体）的详情的响应参数为:{}", JSONObject.toJSONString(response));
+        log.info("ModelInformationController.detailByIdS:根据id查询模型（孪生体）的详情的响应结果为:{}", JSONObject.toJSONString(retResp));
+        return retResp;
+    }
+
+    @Operation(
+            summary = "[精简] 详情（name）",
+            description = "根据名称查询模型（本体）的详情",
+            parameters = {
+                    @Parameter(name = "name", description = "名称", required = true, example = "11", in = ParameterIn.QUERY)
+            }
+    )
+    @GetMapping(value = "/detailByNameS")
+    public APIResponse<FullModelInformationVo> detailByNameS(String name){
+        log.info("ModelInformationController.detailByNameS:根据名称查询模型的详情的请求参数name为:{}", name);
+        APIResponse<FullModelInformationVo> retResp = APIResponse.failure();
+        LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ModelInformation::getName, name);
+        List<ModelInformation> list = modelInformationService.list(wrapper);
+        if (list == null) {
+            return APIResponse.success(ResponseCode.SUCCESS.getCode(), "无数据!");
+        }
+        if (!list.isEmpty()) {
+            if (list.size() > 1) {
+                List<String> ids = list.stream().map(ModelInformation::getId).toList();
+                log.error("ModelInformationController.detailByNameS:根据名称查询模型,出现同名的模型,id为:{}", JSONObject.toJSONString(ids));
+            }
+            ModelInformation modelInformation = list.get(0);
+            return detailByIdS(modelInformation.getId());
+        }
+        log.info("ModelInformationController.detailByNameS:根据名称查询模型的详情的响应结果为:{}", JSONObject.toJSONString(retResp));
         return retResp;
     }
 
