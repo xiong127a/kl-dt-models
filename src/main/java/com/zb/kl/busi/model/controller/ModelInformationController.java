@@ -380,11 +380,16 @@ public class ModelInformationController {
     public APIResponse<Object> saveOrUpdateEditS(@RequestBody FullModelInformationVo modelInformationVo){
         log.info("ModelInformationController.saveOrUpdateEditS:模型（孪生体）的修改接口请求参数为:{}", JSONObject.toJSONString(modelInformationVo));
         ModelInformationVo realModelInformation = new ModelInformationVo();
+        if (StrUtil.isEmpty(modelInformationVo.getId())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "[参数错误] 缺少id!");
+        }
+        ModelInformation modelInformation = modelInformationService.getById(modelInformationVo.getId());
+        if (!modelInformation.getCode().equals(modelInformationVo.getCode())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "[参数错误] code不正确!");
+        }
         realModelInformation.setId(modelInformationVo.getId());
         realModelInformation.setName(modelInformationVo.getName());
-        if (StrUtil.isNotEmpty(modelInformationVo.getName())) {
-            realModelInformation.setCode("DT_" + HashUtil.fnvHash(modelInformationVo.getName()));
-        }
+        realModelInformation.setCode(modelInformation.getCode());
         realModelInformation.setDescription(modelInformationVo.getDescription());
         realModelInformation.setParentId(modelInformationVo.getParentId());
         APIResponse<Object> response = modelInformationService.saveOrUpdateModelInformation(realModelInformation);
@@ -405,11 +410,12 @@ public class ModelInformationController {
 
             SchemaModelCmd schema = new SchemaModelCmd();
             SchemaModelInformation schemaModelInformation = schemaModelInformationService.getById(prop.getAspectId());
-            if (schemaModelInformation != null) {
-                schema = JSON.parseObject(JSON.toJSONString(schemaModelInformation), SchemaModelCmd.class);
+            if (schemaModelInformation == null) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "[参数错误] AspectId不正确!");
             }
+            schema = JSON.parseObject(JSON.toJSONString(schemaModelInformation), SchemaModelCmd.class);
             schema.setName(modelInformationVo.getName());
-            schema.setCode("DS_" + HashUtil.fnvHash(modelInformationVo.getName()));
+            schema.setCode(schemaModelInformation.getCode());
             schema.setDescription(modelInformationVo.getDescription());
 
             List<SchemaModelProperty> propertyList = new ArrayList<>();
