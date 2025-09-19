@@ -362,6 +362,7 @@ public class ModelInformationController {
                     tmpProperty.setCode(propertyVo.getCode());
                     tmpProperty.setName(propertyVo.getName());
                     tmpProperty.setDescription(propertyVo.getDescription());
+                    tmpProperty.setPersistence("1");
                     tmpProperty.setDataType(propertyVo.getDataType());
                     tmpProperty.setDescription(propertyVo.getDescription());
                     propertyList.add(tmpProperty);
@@ -426,6 +427,7 @@ public class ModelInformationController {
                     tmpProperty.setCode(propertyVo.getCode());
                     tmpProperty.setName(propertyVo.getName());
                     tmpProperty.setDescription(propertyVo.getDescription());
+                    tmpProperty.setPersistence("1");
                     tmpProperty.setDataType(propertyVo.getDataType());
                     tmpProperty.setDescription(propertyVo.getDescription());
                     propertyList.add(tmpProperty);
