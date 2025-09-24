@@ -102,5 +102,13 @@ public class ModelRelation extends ModelBaseEntity {
     @TableField("source_code")
     private String sourceCode;
 
+    /**
+     * 扩展信息(JSON)
+     */
+
+    @Schema(description = "扩展信息(JSON)")
+    @TableField("extra_infos")
+    private String extraInfos;
+
 
 }
