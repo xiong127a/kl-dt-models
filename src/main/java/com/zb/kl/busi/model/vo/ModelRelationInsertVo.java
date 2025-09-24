@@ -141,4 +141,8 @@ public class ModelRelationInsertVo implements Serializable {
     @Schema(description = "修改时间")
     private List<ModelRelationProperty> modelRelationPropertyList;
 
+    @Schema(description = "扩展信息(JSON)")
+    private String extraInfos;
+
+
 }

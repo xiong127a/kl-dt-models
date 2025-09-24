@@ -1,5 +1,6 @@
 package com.zb.kl.busi.model.aspect;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.digital_thread.service.IExecutorService;
 import com.zb.kl.busi.model.controller.ModelInformationController;
@@ -190,12 +191,19 @@ public class TwinningReleaseAspect {
                 log.error("孪生体发布切面的返回值未包含孪生体ID.");
                 return;
             }
-            if (!(data instanceof String)) {
-                log.error("[对象] 孪生体发布切面的返回值未包含孪生体ID.");
+            String modelId = null;
+            if (data instanceof String) {
+                String[] split = ((String) data).split(",");
+                modelId = split[0];
+            } else if (data instanceof JSONObject) {
+                modelId = ((JSONObject) data).getString("modelId");
+            }
+
+
+            if (StrUtil.isEmpty(modelId)) {
+                log.error("[错误] 孪生体发布切面的返回值未包含孪生体ID.");
                 return;
             }
-            String[] split = ((String) data).split(",");
-            String modelId = split[0];
 
             ModelInformation modelInformation = modelInformationService.getById(modelId);
             if (modelInformation == null) {

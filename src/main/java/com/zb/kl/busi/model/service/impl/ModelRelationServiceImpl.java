@@ -353,7 +353,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 //            }
 
             if (flag) {
-                response = APIResponse.success(0, "成功!", modelRelation.getModelId());
+                response = APIResponse.success(0, "成功!", modelRelation.getModelId() + "," + modelRelation.getRelationId());
             } else {
                 response = APIResponse.failure(1, "失败!");
             }
