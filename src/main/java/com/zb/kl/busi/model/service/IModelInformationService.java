@@ -168,4 +168,13 @@ public interface IModelInformationService extends IService<ModelInformation> {
      * @return 响应
      */
     APIResponse<Object> saveOrUpdateModel(ModelInformation modelInformation);
+
+    /**
+     * 获取指定孪生体的所有子孪生体（支持通过孪生体名称检索）
+     * @param twinCode
+     * @param parentId
+     * @param search
+     * @return
+     */
+    List<ModelInformation> listAllChildren(String twinCode, String parentId, String search);
 }

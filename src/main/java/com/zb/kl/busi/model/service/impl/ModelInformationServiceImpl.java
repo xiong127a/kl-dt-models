@@ -59,6 +59,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.MimeTypeUtils;
 
 import jakarta.annotation.Resource;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -1348,6 +1349,49 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
     public APIResponse<Object> saveOrUpdateModel(ModelInformation modelInformation) {
         boolean b = this.saveOrUpdate(modelInformation);
         return b ? APIResponse.success(modelInformation.getId()) : APIResponse.failure();
+    }
+
+    @Override
+    public List<ModelInformation> listAllChildren(String twinCode, String parentId, String search) {
+
+        LambdaQueryWrapper<ModelInformation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.like(StringUtils.hasText(search), ModelInformation::getName, search);
+
+        List<ModelInformation> list = this.list(wrapper);
+        if (org.springframework.util.CollectionUtils.isEmpty(list)) {
+            return list;
+        }
+
+        if (!StringUtils.hasText(parentId)) {
+            List<ModelInformation> parentNode = list.stream().filter(item -> twinCode.equals(item.getCode())).toList();
+            if (org.springframework.util.CollectionUtils.isEmpty(parentNode)) {
+                throw new GlobalException(String.format("指定孪生体【%S】不存在！", twinCode));
+            }
+
+            parentId = parentNode.get(0).getId();
+        }
+
+        List<ModelInformation> children = new ArrayList<>();
+        this.retrieveChildren(list, parentId, children);
+
+        return children;
+    }
+
+    /**
+     * 检索指定父节点的子节点
+     * @param list
+     * @param parentId
+     * @param children
+     */
+    private void retrieveChildren(List<ModelInformation> list, String parentId, List<ModelInformation> children) {
+        for (ModelInformation information : list) {
+            if (!StringUtils.hasText(information.getParentId()) || !information.getParentId().equals(parentId)) {
+                continue;
+            }
+
+            children.add(information);
+            this.retrieveChildren(list, information.getParentId(), children);
+        }
     }
 
     public ModelInformation toModelInformation(TwinningDefinition twinningDefinition) {

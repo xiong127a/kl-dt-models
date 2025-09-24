@@ -132,4 +132,20 @@ public interface IModelRelationService extends IService<ModelRelation> {
      */
     APIResponse manageCenterAddEntity(String abilityCode, String organizationIds, String entityIds, int entityType, String twinCode);
 
+    /**
+     * 获取指定孪生体的所有子孪生体的关系
+     * @param parentId
+     * @param current
+     * @param size
+     * @return
+     */
+    IPage<ModelRelationVo2> listAllChildrenRelation(String parentId, int current, int size);
+
+    /**
+     * 获取指定起始本体的关系
+     * @param modelId
+     * @param relationId
+     * @return
+     */
+    List<ModelRelationVo2> listRelationByStartEnd(String modelId, String relationId);
 }

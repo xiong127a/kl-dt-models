@@ -48,6 +48,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -902,6 +904,60 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             }
         }
         return APIResponse.success();
+    }
+
+    @Override
+    public IPage<ModelRelationVo2> listAllChildrenRelation(String parentId, int current, int size) {
+
+        List<ModelInformation> models = this.modelInformationService.listAllChildren(null, parentId, null);
+        if (CollectionUtils.isEmpty(models)) {
+            return new Page<>();
+        }
+
+        Set<String> modelCodes = models.stream().map(ModelInformation::getCode).filter(StringUtils::hasText)
+                .collect(Collectors.toSet());
+
+        List<ModelRelation> relations = this.list(new Page<>(current, size), new LambdaQueryWrapper<ModelRelation>()
+                .in(ModelRelation::getModelCode, modelCodes)
+                .or()
+                .in(ModelRelation::getRelationCode, modelCodes));
+        if (CollectionUtils.isEmpty(relations)) {
+            return new Page<>();
+        }
+
+        ModelRelationVo2 vo;
+        List<ModelRelationVo2> list = new ArrayList<>(relations.size());
+        for (ModelRelation relation : relations) {
+            vo = new ModelRelationVo2();
+            BeanUtils.copyProperties(relation, vo);
+            list.add(vo);
+        }
+
+        return PageUtils.pageList(list, (long) current, (long) size);
+    }
+
+    @Override
+    public List<ModelRelationVo2> listRelationByStartEnd(String modelId, String relationId) {
+        if (!StringUtils.hasText(modelId) || !StringUtils.hasText(relationId)) {
+            throw new GlobalException("参数不能为空！");
+        }
+
+        List<ModelRelation> relations = this.list(new LambdaQueryWrapper<ModelRelation>()
+                .eq(ModelRelation::getModelId, modelId)
+                .eq(ModelRelation::getRelationId, relationId)
+                .or()
+                .eq(ModelRelation::getModelId, relationId)
+                .eq(ModelRelation::getRelationId, modelId));
+
+        ModelRelationVo2 vo;
+        List<ModelRelationVo2> list = new ArrayList<>(relations.size());
+        for (ModelRelation relation : relations) {
+            vo = new ModelRelationVo2();
+            BeanUtils.copyProperties(relation, vo);
+            list.add(vo);
+        }
+
+        return list;
     }
 
     public String modelRelation(EntityAndRelationAddVo vo, String twinCode) {
