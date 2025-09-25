@@ -1,5 +1,6 @@
 package com.zb.kl.busi.model.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -10,7 +11,6 @@ import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.norinrd.interfaces.api.CommonInterface;
@@ -80,6 +80,8 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
     private BuilderTwinningClient twinningClient;
     @Resource
     private IModelServiceSupportService serviceSupportService;
+    @Resource
+    private IModelServiceSourceService modelServiceSourceService;
 
     public APIResponse<List<ModelServiceVo>> getModelServiceFullList(String modelId,
                                                                         String search,
@@ -352,6 +354,14 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
                         ModelServiceSupport support = supportList.get(0);
                         modelServiceVo.setAbilityName(support.getAbilityName());
                         modelServiceVo.setAbilityCode(support.getAbilityCode());
+                    }
+
+                    //查model_service_source表,规则的ruleJson在里面,要返给前端展示
+                    LambdaQueryWrapper<ModelServiceSource> modelServiceSourceWrapper = new LambdaQueryWrapper<>();
+                    modelServiceSourceWrapper.eq(ModelServiceSource::getServiceId, id);
+                    List<ModelServiceSource> modelServiceSourceList = modelServiceSourceService.list(modelServiceSourceWrapper);
+                    if (CollUtil.isNotEmpty(modelServiceSourceList)){
+                        modelServiceVo.setRuleJson(modelServiceSourceList.get(0).getRuleJson());
                     }
                 }
             }
