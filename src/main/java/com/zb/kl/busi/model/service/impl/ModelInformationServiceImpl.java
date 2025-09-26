@@ -1390,7 +1390,7 @@ public class ModelInformationServiceImpl extends ServiceImpl<ModelInformationMap
             }
 
             children.add(information);
-            this.retrieveChildren(list, information.getParentId(), children);
+            this.retrieveChildren(list, information.getId(), children);
         }
     }
 
