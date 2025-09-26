@@ -284,6 +284,38 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         return response;
     }
 
+    /**
+     * 查询当前本体的关系,不分页
+     *
+     * @param modelRelation
+     * @return
+     */
+    @Override
+    public APIResponse<ModelAndRelationVo> getModelAndRelationModels(ModelRelationVo modelRelation) {
+        try {
+            //当前模型id/本体id
+            String modelId = modelRelation.getModelId();
+
+            ModelAndRelationVo result = new ModelAndRelationVo();
+            //查询当前模型
+            LambdaQueryWrapper<ModelInformation> modelInformationQueryWrapper = new LambdaQueryWrapper<>();
+            modelInformationQueryWrapper.eq(ModelInformation::getId, modelId);
+            ModelInformation modelInformation = modelInformationService.getOne(modelInformationQueryWrapper);
+            result.setCurrentModel(modelInformation);
+
+            //查询当前模型的关系模型
+            LambdaQueryWrapper<ModelRelation> modelRelationQueryWrapper = new LambdaQueryWrapper<>();
+            modelRelationQueryWrapper.eq(ModelRelation::getModelId, modelId);
+            List<ModelRelation> modelRelationList = this.list(modelRelationQueryWrapper);
+            result.setRelationModelList(modelRelationList);
+
+            return APIResponse.success(result);
+        } catch (Exception e) {
+            log.error("getModelAndRelationModels异常:", e);
+            return APIResponse.failure(-1, "getModelAndRelationModels异常:" + e);
+        }
+    }
+
     @Override
     public APIResponse<ModelRelationInsertVo> getModelRelationDetailById(String id) {
         APIResponse<ModelRelationInsertVo> response = new APIResponse<>();
@@ -959,6 +991,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
 
         return list;
     }
+
 
     public String modelRelation(EntityAndRelationAddVo vo, String twinCode) {
         //默认的关系code：BH_孪生体名称全拼_两位随机数光宇

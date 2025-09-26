@@ -1,7 +1,6 @@
 package com.zb.kl.busi.model.controller;
 
 
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -45,6 +44,15 @@ public class ModelRelationController {
         log.info("ModelRelationController.getModelRelationPageList:关系（孪生体）的分页查询列表请求参数为:{}", JSONObject.toJSONString(modelRelation));
         APIResponse<PageInfo<ModelRelation>> response = modelRelationService.getModelRelationPageList(modelRelation);
         log.info("ModelRelationController.getModelRelationPageList:关系（孪生体）的分页查询列表响应参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
+    @Operation(summary = "查询当前本体和关联本体,不分页",description = "查询当前本体的关系,不分页")
+    @GetMapping(value = "/getModelAndRelationModels")
+    public APIResponse<ModelAndRelationVo> getModelAndRelationModels(ModelRelationVo modelRelation){
+        log.info("ModelRelationController.getModelAndRelationModels:查询当前本体和关联本体的请求参数为:{}", JSONObject.toJSONString(modelRelation));
+        APIResponse<ModelAndRelationVo> response = modelRelationService.getModelAndRelationModels(modelRelation);
+        log.info("ModelRelationController.getModelAndRelationModels:查询当前本体和关联本体的响应参数为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

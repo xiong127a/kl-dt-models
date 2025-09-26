@@ -148,4 +148,12 @@ public interface IModelRelationService extends IService<ModelRelation> {
      * @return
      */
     List<ModelRelationVo2> listRelationByStartEnd(String modelId, String relationId);
+
+    /**
+     * 查询当前本体的关系,不分页
+     *
+     * @param modelRelation
+     * @return
+     */
+    APIResponse<ModelAndRelationVo> getModelAndRelationModels(ModelRelationVo modelRelation);
 }
