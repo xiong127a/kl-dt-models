@@ -28,6 +28,10 @@ public class StrUtil {
         return str == null || str.length() == 0;
     }
 
+    public static boolean isNotEmpty(CharSequence str) {
+        return !isEmpty(str);
+    }
+
     //截取正数第二个"_"后面的内容
     public static String substringTest03() {
         String str = "0123456_89_sdfdsdsf_23423_auauauau";

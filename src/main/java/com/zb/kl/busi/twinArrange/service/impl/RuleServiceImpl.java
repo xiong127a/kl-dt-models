@@ -642,18 +642,21 @@ public class RuleServiceImpl implements RuleService {
         List<RuleText> ruleTextResults = ruleTextDto.getRuleTextResults();
         //规则用到的对象
         List<RuleTextObject> ruleTextObjectList = ruleTextDto.getRuleTextObjects();
-        //转换成Map：key=【对象_属性】,value=RuleTextObject
+        //转换成Map：key=【对象.属性】,value=RuleTextObject
         Map<String,RuleTextObject> ruleTextObjectMap = null;
         if (!CollectionUtils.isEmpty(ruleTextObjectList)){
-            ruleTextObjectMap = ruleTextObjectList.stream().collect(Collectors.toMap(k -> k.getTwinName()+"_"+k.getPropertyName()+"_"+k.getAspectPropName(), Function.identity(), (entity1, entity2) -> entity1));
+            ruleTextObjectMap = ruleTextObjectList.stream().collect(Collectors.toMap(k -> k.getTwinCode()+"."+k.getPropertyCode()+(StringUtils.isNotEmpty(k.getAspectPropCode()) ? "."+k.getAspectPropCode() : ""), Function.identity(), (entity1, entity2) -> entity1));
         }
 
         //处理参数声明declare,按照对象类型声明
         if (!CollectionUtils.isEmpty(ruleTextObjectList)){
             for (RuleTextObject r : ruleTextObjectList) {
                 //Param中参数都定义成String类型的，后台通过对象类型进行统一转换
-                paramDeclare.append(StringUtils.uncapitalize(r.getTwinName())).append("_").append(r.getPropertyName()).append("_").append(r.getAspectPropName()).append(": String ").append("\n\t");
-                //.append(": ").append(r.getObjectType()).append(" ").append("\n\t");
+                paramDeclare.append(StringUtils.uncapitalize(r.getTwinCode())).append(".").append(r.getPropertyCode());
+                if (StringUtils.isNotEmpty(r.getAspectPropCode())) {
+                    paramDeclare.append(".").append(r.getAspectPropCode());
+                }
+                paramDeclare.append(": String ").append("\n");
             }
         }
         //处理条件when
@@ -827,9 +830,11 @@ public class RuleServiceImpl implements RuleService {
         if (ruleTextObject == null){
             return expression;
         }
-        //【孪生体名】_【属性面】_【属性】,对象首字母转成小写,大写会有取值问题
-        //String objectAndField = StringUtils.uncapitalize(ruleTextObject.getObject()) + "_" + ruleTextObject.getAttribute();
-        String objectAndField = StringUtils.uncapitalize(ruleTextObject.getTwinName()) + "_" + ruleTextObject.getPropertyName() + "_" + ruleTextObject.getAspectPropName();
+        //【孪生体名】.【属性面】.【属性】,对象首字母转成小写,大写在drools会有取值问题
+        String objectAndField = StringUtils.uncapitalize(ruleTextObject.getTwinCode()) + "." + ruleTextObject.getPropertyCode();
+        if (StrUtil.isNotEmpty(ruleTextObject.getAspectPropCode())){
+            objectAndField += "." + ruleTextObject.getAspectPropCode();
+        }
         //要替换的字符串
         String objectAndFieldReplace = objectAndField;
         //对象类型:Date、String、Double
