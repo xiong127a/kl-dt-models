@@ -543,7 +543,7 @@ public class RuleServiceImpl implements RuleService {
              * 如"alermObject":DroolsUtil.parseDouble(obj.params("mix_ewins_object_metar_m_CloudHeight"));
              */
             if (flag){
-                ruleTextObjectsMap.put(valueTypes.getNodeCode(), ruleTextObject);
+                ruleTextObjectsMap.put(StringUtils.uncapitalize(valueTypes.getNodeCode()), ruleTextObject);
             }
         }else if ("dict".equals(valueTypes.getValueType())) {
             //字典
@@ -645,16 +645,16 @@ public class RuleServiceImpl implements RuleService {
         //转换成Map：key=【对象.属性】,value=RuleTextObject
         Map<String,RuleTextObject> ruleTextObjectMap = null;
         if (!CollectionUtils.isEmpty(ruleTextObjectList)){
-            ruleTextObjectMap = ruleTextObjectList.stream().collect(Collectors.toMap(k -> k.getTwinCode()+"."+k.getPropertyCode()+(StringUtils.isNotEmpty(k.getAspectPropCode()) ? "."+k.getAspectPropCode() : ""), Function.identity(), (entity1, entity2) -> entity1));
+            ruleTextObjectMap = ruleTextObjectList.stream().collect(Collectors.toMap(k -> k.getTwinCode()+"_"+k.getPropertyCode()+(StringUtils.isNotEmpty(k.getAspectPropCode()) ? "_"+k.getAspectPropCode() : ""), Function.identity(), (entity1, entity2) -> entity1));
         }
 
         //处理参数声明declare,按照对象类型声明
         if (!CollectionUtils.isEmpty(ruleTextObjectList)){
             for (RuleTextObject r : ruleTextObjectList) {
                 //Param中参数都定义成String类型的，后台通过对象类型进行统一转换
-                paramDeclare.append(StringUtils.uncapitalize(r.getTwinCode())).append(".").append(r.getPropertyCode());
+                paramDeclare.append(StringUtils.uncapitalize(r.getTwinCode())).append("_").append(r.getPropertyCode());
                 if (StringUtils.isNotEmpty(r.getAspectPropCode())) {
-                    paramDeclare.append(".").append(r.getAspectPropCode());
+                    paramDeclare.append("_").append(r.getAspectPropCode());
                 }
                 paramDeclare.append(": String ").append("\n");
             }
@@ -830,10 +830,12 @@ public class RuleServiceImpl implements RuleService {
         if (ruleTextObject == null){
             return expression;
         }
-        //【孪生体名】.【属性面】.【属性】,对象首字母转成小写,大写在drools会有取值问题
-        String objectAndField = StringUtils.uncapitalize(ruleTextObject.getTwinCode()) + "." + ruleTextObject.getPropertyCode();
+        String twinCode = ruleTextObject.getTwinCode();
+        //【孪生体名】_【属性面】_【属性】,对象首字母转成小写,大写在drools会有取值问题
+        //ruleTextObject.setTwinCode(StringUtils.uncapitalize(twinCode));
+        String objectAndField = StringUtils.uncapitalize(twinCode) + "_" + ruleTextObject.getPropertyCode();
         if (StrUtil.isNotEmpty(ruleTextObject.getAspectPropCode())){
-            objectAndField += "." + ruleTextObject.getAspectPropCode();
+            objectAndField += "_" + ruleTextObject.getAspectPropCode();
         }
         //要替换的字符串
         String objectAndFieldReplace = objectAndField;
@@ -848,8 +850,10 @@ public class RuleServiceImpl implements RuleService {
         //表达式中是否包含对象,包含就继续处理
         boolean containObjectFlag = false;
         for (String objectAndFieldStr : objectAndFieldArr) {
-            if (objectAndFieldStr.contains(objectAndField)){
+            if (StringUtils.uncapitalize(objectAndFieldStr).contains(objectAndField)) {
                 containObjectFlag = true;
+                //如果表达式中包含变量，则将其替换成首字母小写的
+                expression = expression.replaceAll(objectAndFieldStr, StringUtils.uncapitalize(objectAndFieldStr));
                 break;
             }
         }

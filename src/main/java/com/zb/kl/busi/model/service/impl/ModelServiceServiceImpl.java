@@ -500,6 +500,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
                     return APIResponse.failure(1, "规则DRL内容生成失败！");
                 }
                 modelServiceSource.setSource(drl);
+                modelServiceSource.setExtraInfo(modelServiceVo.getExtraInfo());
             }
             boolean flag = serviceSourceService.saveOrUpdate(modelServiceSource);
             if (flag) {
