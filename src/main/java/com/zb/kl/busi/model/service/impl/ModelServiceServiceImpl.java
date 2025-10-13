@@ -722,7 +722,15 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
                 ignoreSourceIds.add(modelServiceSource.getId());
                 continue;
             }
-            list.add(this.mergeService(modelService, modelServiceSource));
+            ModelServiceVo modelServiceVo = this.mergeService(modelService, modelServiceSource);
+            //查询本体名称
+            ModelInformation modelInformation = informationService.getById(modelService.getModelId());
+            if (modelInformation != null){
+                modelServiceVo.setModelCode(modelInformation.getCode());
+                modelServiceVo.setModelName(modelInformation.getName());
+            }
+            list.add(modelServiceVo);
+
         }
         if (!ignoreSourceIds.isEmpty()) {
             log.error("当前服务实现没有对应的声明，是垃圾数据请删除：{}", JSON.toJSONString(ignoreSourceIds));

@@ -54,6 +54,12 @@ public class ModelServiceVo extends ModelService implements Serializable {
     @Schema(description = "当前模型id")
     @TableField(exist = false)
     private String currModelId;
+    @Schema(description = "模型编码")
+    @TableField(exist = false)
+    private String modelCode;
+    @Schema(description = "模型名称")
+    @TableField(exist = false)
+    private String modelName;
 
     @TableField(exist = false)
     @Schema(description = "服务信息（参数）")
