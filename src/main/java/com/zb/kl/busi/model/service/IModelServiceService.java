@@ -1,21 +1,12 @@
 package com.zb.kl.busi.model.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.model.entity.ModelService;
 import com.zb.kl.busi.model.entity.ModelServiceSource;
 import com.zb.kl.busi.model.vo.ModelServiceExternalVo;
 import com.zb.kl.busi.model.vo.ModelServiceVo;
-import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
-import com.zb.kl.kldtmetadata.types.OriginType;
-import org.springframework.web.multipart.MultipartFile;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.PageInfo;
 
 import java.util.List;
 
@@ -114,10 +105,12 @@ public interface IModelServiceService extends IModelCommonService<ModelService> 
 
     /**
      * 根据模型id查询该模型下的所有服务（包含重写服务）
-     * @param modelId 模型id
+     *
+     * @param modelId     模型id
+     * @param processType
      * @return 模型下的所有服务（包含重写服务)
      */
-    List<ModelServiceVo> listVoByModelId(String modelId);
+    List<ModelServiceVo> listVoByModelId(String modelId, String processType);
 
     /**
      * 查询服务详情，包含服务声明和服务实现

@@ -40,7 +40,6 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -96,7 +95,7 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
 //        wrapper.eq(ModelService::getModelId, modelId);
 //        wrapper.orderByDesc(ModelBaseEntity::getCreateTime);
 //        List<ModelService> modelServiceList = this.list(wrapper);
-        List<ModelServiceVo> modelServiceVoList = this.listVoByModelId(modelId);
+        List<ModelServiceVo> modelServiceVoList = this.listVoByModelId(modelId, processType);
         for (ModelServiceVo modelServiceVo : modelServiceVoList) {
 //            ModelServiceVo modelServiceVo = JSONObject.parseObject(JSONObject.toJSONString(modelService), ModelServiceVo.class);
             // 添加服务参数
@@ -698,9 +697,21 @@ public class ModelServiceServiceImpl extends ModelCommonServiceImpl<ModelService
         return modelServiceList;
     }
 
-    public List<ModelServiceVo> listVoByModelId(String modelId) {
+    /**
+     * 获取模型服务列表
+     * @param modelId     模型id
+     * @param processType 服务类型:js、drools
+     * @return
+     */
+    public List<ModelServiceVo> listVoByModelId(String modelId, String processType) {
         LambdaQueryWrapper<ModelServiceSource> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ModelServiceSource::getModelId, modelId);
+        //modelId可能为空
+        if (StrUtil.isNotEmpty(modelId)) {
+            wrapper.eq(ModelServiceSource::getModelId, modelId);
+        }
+        if (StrUtil.isNotEmpty(processType)){
+            wrapper.eq(ModelServiceSource::getProcessType, processType);
+        }
         wrapper.orderByDesc(ModelServiceSource::getCreateTime);
         List<ModelServiceSource> modelServiceSourceList = serviceSourceService.list(wrapper);
         List<ModelServiceVo> list = new ArrayList<>();
