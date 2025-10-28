@@ -15,10 +15,7 @@ import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -77,9 +74,10 @@ public class ModelInformationSController {
     })
     @GetMapping("/subModelRelationList")
     public APIResponse<IPage<ModelRelationVo2>> listAllChildrenRelation(@RequestParam(name = "parentId", required = false) String parentId,
+                                                                        @RequestParam(name = "search", required = false) String search,
                                                                         @RequestParam("current") int current,
                                                                         @RequestParam("size") int size) {
-        return APIResponse.success(this.modelRelationService.listAllChildrenRelation(parentId, current, size));
+        return APIResponse.success(this.modelRelationService.listAllChildrenRelation(parentId, search, current, size));
     }
 
     @Operation(summary = "获取指定孪生体的所有本体关系", parameters = {

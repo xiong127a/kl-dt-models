@@ -139,7 +139,7 @@ public interface IModelRelationService extends IService<ModelRelation> {
      * @param size
      * @return
      */
-    IPage<ModelRelationVo2> listAllChildrenRelation(String parentId, int current, int size);
+    IPage<ModelRelationVo2> listAllChildrenRelation(String parentId, String search, int current, int size);
 
     /**
      * 获取指定起始本体的关系

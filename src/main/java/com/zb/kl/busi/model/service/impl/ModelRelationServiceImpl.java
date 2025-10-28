@@ -939,7 +939,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
     }
 
     @Override
-    public IPage<ModelRelationVo2> listAllChildrenRelation(String parentId, int current, int size) {
+    public IPage<ModelRelationVo2> listAllChildrenRelation(String parentId, String search, int current, int size) {
 
         List<ModelInformation> models = this.modelInformationService.listAllChildren(null, parentId, null);
         if (CollectionUtils.isEmpty(models)) {
@@ -964,8 +964,21 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
             BeanUtils.copyProperties(relation, vo);
             list.add(vo);
         }
+        List<ModelRelationVo2> retList = new ArrayList<>();
+        // 过滤
+        if (StrUtil.isNotEmpty(search)) {
+            for (ModelRelationVo2 ele : list) {
+                if ((StrUtil.isNotEmpty(ele.getModelName()) && ele.getModelName().contains(search)) ||
+                        (StrUtil.isNotEmpty(ele.getRelationName()) && ele.getRelationName().contains(search)) ||
+                        (StrUtil.isNotEmpty(ele.getName()) && ele.getName().contains(search))) {
+                    retList.add(ele);
+                }
+            }
+        } else {
+            retList = list;
+        }
 
-        return PageUtils.pageList(list, (long) current, (long) size);
+        return PageUtils.pageList(retList, (long) current, (long) size);
     }
 
     @Override
