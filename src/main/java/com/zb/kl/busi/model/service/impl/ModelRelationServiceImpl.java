@@ -949,7 +949,7 @@ public class ModelRelationServiceImpl extends ModelCommonServiceImpl<ModelRelati
         Set<String> modelCodes = models.stream().map(ModelInformation::getCode).filter(StringUtils::hasText)
                 .collect(Collectors.toSet());
 
-        List<ModelRelation> relations = this.list(new Page<>(current, size), new LambdaQueryWrapper<ModelRelation>()
+        List<ModelRelation> relations = this.list(new LambdaQueryWrapper<ModelRelation>()
                 .in(ModelRelation::getModelCode, modelCodes)
                 .or()
                 .in(ModelRelation::getRelationCode, modelCodes));
